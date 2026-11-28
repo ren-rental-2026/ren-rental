@@ -62,10 +62,7 @@ export default function CalendarDatePicker({
       const popoverRect = popover.getBoundingClientRect();
       const bottomClearance = 16;
       const maxTop = window.innerHeight - bottomClearance - popoverRect.height;
-      const top = Math.max(
-        12,
-        Math.min(triggerRect.bottom + 10, maxTop),
-      );
+      const top = Math.max(12, Math.min(triggerRect.bottom + 10, maxTop));
       const left = Math.max(
         12,
         Math.min(triggerRect.left, window.innerWidth - popoverRect.width - 12),

@@ -126,7 +126,8 @@ export default function ConciergeWidget({
       nextErrors.mobile = "Enter a valid 10-digit Indian mobile number.";
     }
     if (trimmedName && !NAME_PATTERN.test(trimmedName)) {
-      nextErrors.name = "Use up to 80 letters, numbers, spaces, apostrophes, or hyphens.";
+      nextErrors.name =
+        "Use up to 80 letters, numbers, spaces, apostrophes, or hyphens.";
     }
     if (
       trimmedEmail &&
@@ -202,16 +203,10 @@ export default function ConciergeWidget({
   return (
     <>
       {isOpen && (
-        <div
-          aria-hidden="true"
-          className="rr-concierge-widget__backdrop"
-        />
+        <div aria-hidden="true" className="rr-concierge-widget__backdrop" />
       )}
 
-      <aside
-        aria-label="Callback request form"
-        className="rr-concierge-widget"
-      >
+      <aside aria-label="Callback request form" className="rr-concierge-widget">
         {isOpen && (
           <section
             aria-label="Check availability and request a callback"
@@ -297,7 +292,9 @@ export default function ConciergeWidget({
                     +91
                   </span>
                   <input
-                    aria-describedby={errors.mobile ? "concierge-mobile-error" : undefined}
+                    aria-describedby={
+                      errors.mobile ? "concierge-mobile-error" : undefined
+                    }
                     aria-invalid={Boolean(errors.mobile)}
                     autoComplete="off"
                     id="concierge-mobile"
@@ -337,13 +334,18 @@ export default function ConciergeWidget({
               <details className="rr-concierge-widget__additional">
                 <summary>
                   <span>Additional contact details (optional)</span>
-                  <span aria-hidden="true" className="rr-concierge-widget__caret">
+                  <span
+                    aria-hidden="true"
+                    className="rr-concierge-widget__caret"
+                  >
                     ▾
                   </span>
                 </summary>
                 <div className="rr-concierge-widget__optional-fields">
                   <input
-                    aria-describedby={errors.name ? "concierge-name-error" : undefined}
+                    aria-describedby={
+                      errors.name ? "concierge-name-error" : undefined
+                    }
                     aria-invalid={Boolean(errors.name)}
                     autoComplete="off"
                     maxLength={80}
@@ -367,7 +369,9 @@ export default function ConciergeWidget({
                     </p>
                   )}
                   <input
-                    aria-describedby={errors.email ? "concierge-email-error" : undefined}
+                    aria-describedby={
+                      errors.email ? "concierge-email-error" : undefined
+                    }
                     aria-invalid={Boolean(errors.email)}
                     autoComplete="off"
                     maxLength={254}
@@ -395,9 +399,7 @@ export default function ConciergeWidget({
 
               <button
                 className="rr-concierge-widget__submit"
-                disabled={
-                  isSubmitting || submitFeedback?.type === "success"
-                }
+                disabled={isSubmitting || submitFeedback?.type === "success"}
                 type="submit"
               >
                 <span>
@@ -407,11 +409,7 @@ export default function ConciergeWidget({
                       ? "Request sent"
                       : "Request callback now"}
                 </span>
-                <svg
-                  aria-hidden="true"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
+                <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
                   <path
                     d="m14 5 7 7-7 7m7-7H3"
                     stroke="currentColor"
@@ -423,8 +421,8 @@ export default function ConciergeWidget({
               </button>
 
               <p className="rr-concierge-widget__trust-note">
-                Your contact details are included in the email and pre-filled
-                in WhatsApp. Press Send in WhatsApp to share them.
+                Your contact details are included in the email and pre-filled in
+                WhatsApp. Press Send in WhatsApp to share them.
               </p>
               {submitFeedback && (
                 <p
@@ -436,14 +434,14 @@ export default function ConciergeWidget({
                 </p>
               )}
               {submitFeedback?.whatsappUrl && (
-                  <a
-                    className="rr-concierge-widget__whatsapp-fallback"
-                    href={submitFeedback.whatsappUrl}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    Open WhatsApp
-                  </a>
+                <a
+                  className="rr-concierge-widget__whatsapp-fallback"
+                  href={submitFeedback.whatsappUrl}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  Open WhatsApp
+                </a>
               )}
             </form>
           </section>
