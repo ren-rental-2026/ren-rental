@@ -1,7 +1,7 @@
 import "./App.css";
 import Home from "./pages/home/home";
 import AdminLogin from "./pages/admin/admin-login";
-import Billing from "./pages/billing/billing";
+import AdminDashboard from "./pages/admin/admin-dashboard";
 
 const ADMIN_PAGE_BY_PATH = {
   "/admin/reservations": "reservations",
@@ -17,7 +17,7 @@ function App() {
 
   if (adminPage && isAdminModeEnabled) {
     return (
-      <Billing
+      <AdminDashboard
         activePage={adminPage}
         onBack={() => window.location.assign("/")}
       />

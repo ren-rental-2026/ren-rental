@@ -469,8 +469,6 @@
   gap: 3px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: rgba(212, 175, 55, 0.35) transparent;
-  scrollbar-width: thin;
 }
 
 .billing-time-column[aria-label="Minute"] .billing-time-options {
@@ -1022,11 +1020,14 @@
     -webkit-print-color-adjust: exact !important;
   }
 
-  .billing-page > :not(.billing-invoice-overlay) {
+  .billing-page:not(.billing-invoice-overlay) > :not(.billing-invoice-overlay) {
     display: none !important;
   }
 
   .billing-invoice-overlay {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
     position: static !important;
     inset: auto !important;
     overflow: visible !important;

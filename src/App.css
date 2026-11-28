@@ -2,3 +2,77 @@ body {
   margin: 0px !important;
   background: #000 !important;
 }
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+html:has(.billing-page) {
+  scrollbar-color: #b58b27 rgba(255, 255, 255, 0.08);
+  scrollbar-width: thin;
+}
+
+html:has(.billing-page)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html:has(.billing-page)::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html:has(.billing-page)::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(#e4bd43, #a97d1e) content-box;
+}
+
+html:has(.billing-page)::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(#f2ca50, #c49327) content-box;
+}
+
+html:has(.billing-page)::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.billing-page,
+.billing-page * {
+  scrollbar-color: #b58b27 rgba(255, 255, 255, 0.08);
+  scrollbar-width: thin;
+}
+
+.billing-page::-webkit-scrollbar,
+.billing-page *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.billing-page::-webkit-scrollbar-track,
+.billing-page *::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.billing-page::-webkit-scrollbar-thumb,
+.billing-page *::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(#e4bd43, #a97d1e) content-box;
+}
+
+.billing-page::-webkit-scrollbar-thumb:hover,
+.billing-page *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(#f2ca50, #c49327) content-box;
+}
+
+.billing-page::-webkit-scrollbar-button,
+.billing-page *::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

@@ -1,24 +1,40 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import "./billing.css";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import billingContent from "./billing-content.json";
-import CalendarDatePicker from "../../components/CalendarDatePicker";
+import reservationContent from "../reservations/reservation-content.json";
 import { formatSelectedDate } from "../../components/calendarDateUtils";
+import {
+  DateTimeField,
+  Field,
+  InvoiceCard,
+  InvoiceField,
+  InvoiceRow,
+  InvoiceSectionTitle,
+  MoneyField,
+  SectionCard,
+  SectionHeader,
+  SummaryRow,
+} from "../admin/admin-form-components";
+import {
+  formatMoney,
+  formatSelectedTime,
+  toAmount,
+} from "../admin/admin-form-utils";
 
 const {
-  navigationItems,
-  adminPageDetails,
   chargeTypes,
   dispatchChecks: dispatchCheckItems,
   billingSchemes,
   invoiceSocialLinks,
 } = billingContent;
+const { vehicle: defaultVehicle } = reservationContent;
 
 const INITIAL_FORM = {
   customerName: "",
   customerPhone: "",
   customerEmail: "",
   bookingId: "",
-  vehicle: "Renault Tribber - 2025 -7 Seater",
+  vehicle: defaultVehicle.name,
   vehicleVariant: "",
   billingScheme: "day",
   pickupDate: "",
@@ -45,369 +61,24 @@ const INITIAL_FORM = {
   securityDeposit: "",
 };
 
-const moneyFormatter = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 2,
-});
-
-const toAmount = (value) => {
-  const amount = Number.parseFloat(value);
-  return Number.isFinite(amount) && amount > 0 ? amount : 0;
-};
-
-const formatMoney = (amount) => moneyFormatter.format(amount);
-
-function SectionCard({ children, className = "gap-4" }) {
-  return (
-    <section
-      className={`bg-surface-container-low p-5 rounded-DEFAULT shadow-sm flex flex-col ${className}`}
-      style={{
-        background:
-          "linear-gradient(145deg, rgba(24, 24, 24, 0.75) 0%, rgba(14, 14, 14, 0.95) 100%)",
-        backdropFilter: "blur(20px)",
-        border: "1px solid rgba(212, 175, 55, 0.2)",
-        boxShadow:
-          "0 14px 35px -8px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
-      }}
-    >
-      {children}
-    </section>
-  );
-}
-
-function SectionHeader({ icon, number, title, trailing }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5">
-        <span className="material-symbols-outlined text-primary text-[20px]">
-          {icon}
-        </span>
-        <div className="flex flex-col">
-          <span className="font-label-caps text-[10px] text-primary tracking-widest uppercase">
-            SECTION {number}
-          </span>
-          <h2 className="text-[16px] font-semibold text-on-surface tracking-wide">
-            {title}
-          </h2>
-        </div>
-      </div>
-      {trailing}
-    </div>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-  inputMode,
-  min,
-  max,
-  step,
-  required = false,
-  className = "",
-  inputClassName = "",
-  name,
-}) {
-  return (
-    <label className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-        {label}
-      </span>
-      <input
-        className={`billing-input w-full bg-surface-container-lowest text-on-surface px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary ${inputClassName}`}
-        max={max}
-        min={min}
-        name={name}
-        onChange={onChange}
-        inputMode={inputMode}
-        placeholder={placeholder}
-        required={required}
-        step={step}
-        type={type}
-        value={value}
-        style={{ borderRadius: "5px" }}
-      />
-    </label>
-  );
-}
-
-function MoneyField({
-  label,
-  value,
-  onChange,
-  placeholder = "0.00",
-  ...props
-}) {
-  return (
-    <Field
-      label={label}
-      min="0"
-      inputMode="decimal"
-      onChange={onChange}
-      placeholder={placeholder}
-      step="0.01"
-      type="text"
-      value={value}
-      {...props}
-    />
-  );
-}
-
-const HOURS = Array.from({ length: 12 }, (_, index) => index + 1);
-const MINUTES = Array.from({ length: 60 }, (_, index) => index);
-
-function toTimeParts(time) {
-  const [hour = "0", minute = "0"] = time.split(":");
-  const hour24 = Number(hour);
-  return {
-    hour: hour24 % 12 || 12,
-    minute: Number(minute),
-    period: hour24 >= 12 ? "PM" : "AM",
-  };
-}
-
-function formatSelectedTime(time) {
-  if (!time) return "Select time";
-  const { hour, minute, period } = toTimeParts(time);
-  return `${hour}:${String(minute).padStart(2, "0")} ${period}`;
-}
-
-function DateTimeField({ label, date, time, onDateChange, onTimeChange }) {
-  const pickerRef = useRef(null);
-  const [activePicker, setActivePicker] = useState(null);
-  const [draftTime, setDraftTime] = useState(() =>
-    toTimeParts(time || "00:00"),
-  );
-
-  useEffect(() => {
-    if (!activePicker) return undefined;
-
-    const closeOnOutsideClick = (event) => {
-      if (!pickerRef.current?.contains(event.target)) setActivePicker(null);
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") setActivePicker(null);
-    };
-
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [activePicker]);
-
-  const openTimePicker = () => {
-    if (activePicker === "time") {
-      setActivePicker(null);
-      return;
-    }
-
-    setDraftTime(toTimeParts(time || "00:00"));
-    setActivePicker("time");
-  };
-
-  const selectTime = () => {
-    const hour24 = (draftTime.hour % 12) + (draftTime.period === "PM" ? 12 : 0);
-    onTimeChange(
-      `${String(hour24).padStart(2, "0")}:${String(draftTime.minute).padStart(2, "0")}`,
-    );
-    setActivePicker(null);
-  };
-
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-        {label}
-      </span>
-      <div
-        className={`billing-datetime-field${activePicker ? " has-open-picker" : ""}`}
-        ref={pickerRef}
-      >
-        <CalendarDatePicker
-          date={date}
-          isOpen={activePicker === "date"}
-          label={label}
-          onDateChange={onDateChange}
-          onOpenChange={(isOpen) =>
-            setActivePicker(isOpen ? "date" : null)
-          }
-        />
-        <span className="billing-datetime-divider" aria-hidden="true" />
-        <button
-          aria-expanded={activePicker === "time"}
-          aria-haspopup="dialog"
-          aria-label={`Choose ${label.toLowerCase()} time`}
-          className={`billing-datetime-trigger billing-time-trigger${activePicker === "time" ? " is-active" : ""}`}
-          onClick={openTimePicker}
-          type="button"
-        >
-          <span className="material-symbols-outlined">schedule</span>
-          <span className={time ? "" : "is-placeholder"}>
-            {formatSelectedTime(time)}
-          </span>
-          <span className="material-symbols-outlined billing-picker-chevron">
-            expand_more
-          </span>
-        </button>
-
-        {activePicker === "time" && (
-          <div
-            aria-label={`${label} time picker`}
-            className="billing-picker-popover billing-time-popover"
-            role="dialog"
-          >
-            <div className="billing-time-heading">
-              <div>
-                <span className="billing-picker-eyebrow">SELECT TIME</span>
-                <h3>
-                  {formatSelectedTime(
-                    `${String(
-                      (draftTime.hour % 12) +
-                        (draftTime.period === "PM" ? 12 : 0),
-                    ).padStart(
-                      2,
-                      "0",
-                    )}:${String(draftTime.minute).padStart(2, "0")}`,
-                  )}
-                </h3>
-              </div>
-              <span className="material-symbols-outlined">schedule</span>
-            </div>
-            <div className="billing-time-columns">
-              <div aria-label="Hour" className="billing-time-column">
-                <span className="billing-time-column-label">HOUR</span>
-                <div className="billing-time-options">
-                  {HOURS.map((hour) => (
-                    <button
-                      aria-pressed={draftTime.hour === hour}
-                      className={`billing-time-option${draftTime.hour === hour ? " is-selected" : ""}`}
-                      key={hour}
-                      onClick={() =>
-                        setDraftTime((current) => ({ ...current, hour }))
-                      }
-                      type="button"
-                    >
-                      {String(hour).padStart(2, "0")}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div aria-label="Minute" className="billing-time-column">
-                <span className="billing-time-column-label">MINUTE</span>
-                <div className="billing-time-options">
-                  {MINUTES.map((minute) => (
-                    <button
-                      aria-pressed={draftTime.minute === minute}
-                      className={`billing-time-option${draftTime.minute === minute ? " is-selected" : ""}`}
-                      key={minute}
-                      onClick={() =>
-                        setDraftTime((current) => ({ ...current, minute }))
-                      }
-                      type="button"
-                    >
-                      {String(minute).padStart(2, "0")}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div aria-label="Period" className="billing-time-column">
-                <span className="billing-time-column-label">PERIOD</span>
-                <div className="billing-time-periods">
-                  {["AM", "PM"].map((period) => (
-                    <button
-                      aria-pressed={draftTime.period === period}
-                      className={`billing-time-option${draftTime.period === period ? " is-selected" : ""}`}
-                      key={period}
-                      onClick={() =>
-                        setDraftTime((current) => ({ ...current, period }))
-                      }
-                      type="button"
-                    >
-                      {period}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="billing-time-footer">
-              <button
-                className="billing-picker-text-button"
-                onClick={() => setActivePicker(null)}
-                type="button"
-              >
-                Cancel
-              </button>
-              <button
-                className="billing-time-done"
-                onClick={selectTime}
-                type="button"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function SummaryRow({ label, amount, className = "", amountClass = "" }) {
-  return (
-    <div className={`flex items-center justify-between gap-3 ${className}`}>
-      <span>{label}</span>
-      <span className={`shrink-0 ${amountClass}`}>{amount}</span>
-    </div>
-  );
-}
-
-function InvoiceCard({ children, className = "" }) {
-  return (
-    <section className={`billing-invoice-card ${className}`}>
-      {children}
-    </section>
-  );
-}
-
-function InvoiceSectionTitle({ icon, title }) {
-  return (
-    <h2 className="billing-invoice-section-title">
-      <span className="material-symbols-outlined">{icon}</span>
-      {title}
-    </h2>
-  );
-}
-
-function InvoiceField({ label, value }) {
-  return (
-    <div className="billing-invoice-field">
-      <span>{label}</span>
-      <strong>{value || "—"}</strong>
-    </div>
-  );
-}
-
-function InvoiceRow({ label, value, emphasis = false }) {
-  return (
-    <div className={`billing-invoice-row${emphasis ? " is-emphasis" : ""}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
-}
-
-export default function Billing({ onBack, activePage = "billing" }) {
+export default function Billing({ portalRoot }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [customCharges, setCustomCharges] = useState([]);
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [notice, setNotice] = useState("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
+
+  useEffect(() => {
+    if (!isBillPreviewOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, [isBillPreviewOpen]);
 
   useEffect(() => {
     if (!isBillPreviewOpen || !printAfterPreview) return undefined;
@@ -565,121 +236,7 @@ export default function Billing({ onBack, activePage = "billing" }) {
   };
 
   return (
-    <div className="billing-page bg-background font-body-md text-body-md text-on-surface">
-      <aside className="fixed left-0 top-0 z-50 flex h-full w-72 flex-col justify-between bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div className="flex flex-col">
-          <div className="flex h-20 items-center gap-unit bg-surface-container-lowest px-gutter">
-            <span className="material-symbols-outlined text-[28px] text-primary">
-              speed
-            </span>
-            <span
-              style={{ fontSize: "24px", textTransform: "lowercase" }}
-              className="font-headline-md text-headline-md tracking-tight text-on-surface"
-            >
-              REN RENTAL
-            </span>
-          </div>
-          <nav className="mt-unit flex flex-col gap-1 px-unit">
-            {navigationItems.map(({ path, page, icon, label }) => (
-              <a
-                aria-current={activePage === page ? "page" : undefined}
-                className={`flex items-center gap-unit px-unit py-unit transition-all ${
-                  activePage === page
-                    ? "bg-primary-container font-semibold text-on-primary-container shadow-[0_0_24px_rgba(212,175,55,0.15)]"
-                    : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
-                }`}
-                href={path}
-                key={path}
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  {icon}
-                </span>
-                <span className="font-body-md text-body-md">{label}</span>
-              </a>
-            ))}
-          </nav>
-        </div>
-        <div className="flex flex-col gap-unit bg-surface-container-low p-gutter">
-          <div className="flex items-center justify-between text-on-surface-variant">
-            <span className="font-label-caps text-label-caps uppercase">
-              SYSTEM STATUS
-            </span>
-            <span className="font-label-caps text-label-caps text-primary">
-              ENCRYPTED
-            </span>
-          </div>
-          <div className="h-1 w-full rounded-full bg-surface-container-high">
-            <div className="h-1 w-full rounded-full bg-primary" />
-          </div>
-        </div>
-      </aside>
-
-      <div className="pl-72">
-        <header className="fixed left-72 right-0 top-0 z-40 h-20 bg-surface-dim/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
-          <div className="flex h-20 w-full items-center justify-between px-gutter">
-            <div className="flex items-center gap-gutter">
-              <a
-                className="flex items-center gap-1 font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant transition-colors hover:text-primary"
-                href="/"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onBack?.();
-                }}
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  arrow_back
-                </span>
-                <span>Back to Public Site</span>
-              </a>
-              <div className="h-4 w-px bg-surface-container-highest" />
-              <div className="flex items-center gap-unit text-on-surface-variant">
-                <span className="material-symbols-outlined text-[16px] text-primary">
-                  schedule
-                </span>
-                <span className="font-label-caps text-label-caps uppercase tracking-widest">
-                  {new Intl.DateTimeFormat("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                    timeZone: "Asia/Kolkata",
-                  }).format(new Date())}{" "}
-                  IST
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-gutter">
-              <div className="flex items-center gap-unit rounded-full bg-surface-container px-unit py-1">
-                <span className="h-2 w-2 rounded-full bg-primary" />
-                <span className="font-label-caps text-label-caps uppercase tracking-wider text-on-surface">
-                  SECURITY CLEARANCE: L4 ACTIVE
-                </span>
-              </div>
-              <div className="flex items-center gap-unit">
-                <div className="flex flex-col text-right">
-                  <span className="font-body-md text-body-md font-semibold leading-none text-on-surface">
-                    Commander Vance
-                  </span>
-                  <span className="mt-1 font-label-caps text-label-caps text-on-surface-variant">
-                    MASTER DISPATCH
-                  </span>
-                </div>
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                  <span className="material-symbols-outlined text-[18px] text-on-primary">
-                    person
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <main
-          className="min-h-screen w-full bg-background px-gutter pb-gutter pt-20"
-          style={{
-            background:
-              "radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.04) 0%, transparent 45%), radial-gradient(circle at 10% 70%, rgba(212, 175, 55, 0.03) 0%, transparent 50%), #0e0e0e",
-          }}
-        >
-          {activePage === "billing" ? (
+    <>
             <div className="flex w-full flex-col">
               <div className="mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
                 <div className="flex flex-col gap-1.5">
@@ -1299,18 +856,10 @@ export default function Billing({ onBack, activePage = "billing" }) {
                 </aside>
               </div>
 
-              <div
-                className="sticky bottom-0 z-30 mt-6 flex flex-col items-center justify-between gap-3 rounded-DEFAULT border border-primary/20 px-5 py-3 shadow-2xl backdrop-blur-xl sm:flex-row"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(22, 22, 22, 0.92) 0%, rgba(10, 10, 10, 0.98) 100%)",
-                  boxShadow:
-                    "0 -10px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 175, 55, 0.08)",
-                }}
-              >
-                <div className="flex items-center gap-2.5">
+              <div className="sticky bottom-0 z-30 mt-6 flex flex-col items-center justify-between gap-3 rounded-DEFAULT border border-primary/20 px-4 py-3 shadow-2xl backdrop-blur-xl sm:flex-row sm:px-5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
-                    className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3.5 py-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"
+                    className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"
                     onClick={handleReset}
                     type="button"
                   >
@@ -1320,7 +869,7 @@ export default function Billing({ onBack, activePage = "billing" }) {
                     Reset Form
                   </button>
                   <button
-                    className="flex items-center gap-1.5 rounded-DEFAULT border border-primary/20 bg-surface-container px-3.5 py-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-high"
+                    className="flex items-center gap-1.5 rounded-DEFAULT border border-primary/20 bg-surface-container px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-high"
                     onClick={handleSaveDraft}
                     type="button"
                   >
@@ -1332,15 +881,15 @@ export default function Billing({ onBack, activePage = "billing" }) {
                   {notice && (
                     <span
                       aria-live="polite"
-                      className="text-[11px] text-primary"
+                      className="text-[10px] text-primary"
                     >
                       {notice}
                     </span>
                   )}
                 </div>
-                <div className="flex w-full justify-end gap-2.5 sm:w-auto">
+                <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
                   <button
-                    className="flex items-center gap-1.5 rounded-DEFAULT border border-primary/30 bg-surface-container px-3.5 py-2 font-label-caps text-[11px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container-high"
+                    className="flex items-center gap-1.5 rounded-DEFAULT border border-primary/30 bg-surface-container px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container-high"
                     onClick={handlePrint}
                     type="button"
                   >
@@ -1350,51 +899,22 @@ export default function Billing({ onBack, activePage = "billing" }) {
                     Preview Bill
                   </button>
                   <button
-                    className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 px-5 py-2 text-[13px] font-semibold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.25)] transition-all"
+                    className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.2)] transition-all hover:bg-primary-fixed sm:px-5"
                     onClick={handleGenerateBill}
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #f0cc5b 0%, #d4af37 50%, #ba9223 100%)",
-                      color: "#1c1500",
-                    }}
                     type="button"
                   >
-                    <span className="material-symbols-outlined text-[18px]">
+                    <span className="material-symbols-outlined text-[16px]">
                       picture_as_pdf
                     </span>
-                    Create Final Bill &amp; Generate PDF
+                    Create Final Bill
                   </button>
                 </div>
               </div>
             </div>
-          ) : (
-            <div className="flex w-full flex-col gap-gutter">
-              <div className="rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm">
-                <nav className="mb-2 flex items-center gap-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">
-                  <span>Dashboard</span>
-                  <span className="text-outline">/</span>
-                  <span className="font-semibold text-primary">
-                    {adminPageDetails[activePage].title}
-                  </span>
-                </nav>
-                <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
-                  {adminPageDetails[activePage].title}
-                </h1>
-              </div>
-              <SectionCard className="gap-2">
-                <h2 className="text-[16px] font-semibold text-on-surface">
-                  {adminPageDetails[activePage].title}
-                </h2>
-                <p className="text-[13px] text-on-surface-variant">
-                  {adminPageDetails[activePage].description}
-                </p>
-              </SectionCard>
-            </div>
-          )}
-        </main>
-      </div>
-      {isBillPreviewOpen && (
-        <div className="billing-invoice-overlay">
+      {isBillPreviewOpen &&
+        portalRoot &&
+        createPortal(
+          <div className="billing-invoice-overlay">
           <div
             aria-labelledby="billing-invoice-title"
             aria-modal="true"
@@ -1741,8 +1261,9 @@ export default function Billing({ onBack, activePage = "billing" }) {
               </footer>
             </article>
           </div>
-        </div>
-      )}
-    </div>
+        </div>,
+          portalRoot,
+        )}
+    </>
   );
 }

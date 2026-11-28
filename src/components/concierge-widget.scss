@@ -504,10 +504,10 @@ body
 
 .rr-concierge-widget__launcher {
   display: flex;
-  min-height: 56px;
+  min-height: 48px;
   align-items: center;
-  gap: 12px;
-  padding: 8px 18px;
+  gap: 10px;
+  padding: 7px 15px;
   border: 1px solid rgba(212, 175, 55, 0.4);
   border-radius: 999px;
   background: linear-gradient(
@@ -545,7 +545,7 @@ body
   }
 
   &--active {
-    min-width: 242px;
+    min-width: 206px;
     justify-content: flex-start;
     border-color: transparent;
     background: #d4af37;
@@ -563,9 +563,9 @@ body
 .rr-concierge-widget__phone-orb {
   position: relative;
   display: flex;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
@@ -574,8 +574,8 @@ body
   color: #080808;
 
   > svg {
-    width: 17px;
-    height: 17px;
+    width: 14px;
+    height: 14px;
   }
 }
 
@@ -584,8 +584,8 @@ body
   top: -2px;
   right: -2px;
   display: flex;
-  width: 13px;
-  height: 13px;
+  width: 11px;
+  height: 11px;
   align-items: center;
   justify-content: center;
   border: 1px solid #131313;
@@ -625,7 +625,7 @@ body
   white-space: nowrap;
 
   > span:first-child {
-    font-size: 11px;
+    font-size: 9px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -641,7 +641,7 @@ body
 
 .rr-concierge-widget__live {
   color: #d4af37;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -649,24 +649,24 @@ body
 
 .rr-concierge-widget__launcher-caption {
   color: #9ca3af;
-  font-size: 10px;
+  font-size: 8px;
   font-weight: 500;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .rr-concierge-widget__launcher-arrow {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   margin-left: 1px;
   color: rgba(212, 175, 55, 0.8);
 }
 
 .rr-concierge-widget__launcher-icon {
   display: flex;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
@@ -674,13 +674,13 @@ body
   color: #d4af37;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 }
 
 .rr-concierge-widget__active-label {
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -746,19 +746,62 @@ body
   }
 
   .rr-concierge-widget__launcher {
-    min-height: 52px;
-    gap: 10px;
-    padding: 6px 14px;
+    min-height: 42px;
+    gap: 9px;
+    padding: 5px 11px;
 
     &--active {
-      min-width: 220px;
+      min-width: 182px;
     }
   }
 
   .rr-concierge-widget__phone-orb {
-    width: 36px;
-    height: 36px;
-    flex-basis: 36px;
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+
+    > svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+
+  .rr-concierge-widget__pulse {
+    width: 10px;
+    height: 10px;
+  }
+
+  .rr-concierge-widget__launcher-heading > span:first-child {
+    font-size: 8px;
+  }
+
+  .rr-concierge-widget__launcher-caption {
+    font-size: 8px;
+  }
+
+  .rr-concierge-widget__separator,
+  .rr-concierge-widget__live {
+    display: none;
+  }
+
+  .rr-concierge-widget__launcher-arrow {
+    width: 11px;
+    height: 11px;
+  }
+
+  .rr-concierge-widget__active-label {
+    font-size: 8px;
+  }
+
+  .rr-concierge-widget__launcher-icon {
+    width: 21px;
+    height: 21px;
+    flex-basis: 21px;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
   }
 
   body .rr-concierge-widget__calendar-popover {

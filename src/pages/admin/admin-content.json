@@ -1,0 +1,32 @@
+{
+  "navigationItems": [
+    {
+      "path": "/admin/reservations",
+      "page": "reservations",
+      "icon": "calendar_today",
+      "label": "Reservations"
+    },
+    {
+      "path": "/admin/billing",
+      "page": "billing",
+      "icon": "receipt_long",
+      "label": "Billing & Invoices"
+    },
+    {
+      "path": "/admin/setting",
+      "page": "settings",
+      "icon": "tune",
+      "label": "Settings"
+    }
+  ],
+  "adminPageDetails": {
+    "reservations": {
+      "title": "Reservations",
+      "description": "Create and manage vehicle reservations."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Admin settings will appear here."
+    }
+  }
+}
