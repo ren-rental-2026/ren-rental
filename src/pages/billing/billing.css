@@ -216,6 +216,7 @@
   transition:
     background-color 160ms ease,
     color 160ms ease;
+  width: 100% !important;
 }
 
 .billing-datetime-trigger:hover,
@@ -385,9 +386,15 @@
     box-shadow 140ms ease;
 }
 
-.billing-calendar-day:hover {
+.billing-calendar-day:not(:disabled):hover {
   background: rgba(242, 202, 80, 0.12);
   color: #f2ca50;
+}
+
+.billing-calendar-day:disabled,
+.billing-calendar-footer .billing-picker-text-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
 }
 
 .billing-calendar-day.is-outside-month {
@@ -480,14 +487,13 @@
 }
 
 .billing-time-column[aria-label="Minute"] .billing-time-options {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 
 .billing-time-periods {
   display: flex;
   min-height: 176px;
   flex-direction: column;
-  justify-content: center;
   gap: 4px;
 }
 
@@ -1016,6 +1022,140 @@
 
   .billing-invoice-social-links {
     justify-content: flex-start;
+  }
+}
+
+.admin-menu-toggle,
+.admin-menu-backdrop {
+  display: none;
+}
+
+@media screen and (max-width: 576px) {
+  .reservation-actions,
+  .billing-actions {
+    position: static;
+    width: 100%;
+    padding: 12px;
+    gap: 10px;
+    background: #1c1b1b;
+  }
+
+  .reservation-actions > div,
+  .billing-actions > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 10px;
+  }
+
+  .reservation-actions > div:last-child,
+  .billing-actions > div:last-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reservation-actions button,
+  .billing-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding: 10px 8px;
+    border-radius: 12px;
+  }
+
+  .reservation-actions [role="status"],
+  .billing-actions [aria-live] {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-menu-toggle {
+    display: flex;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 70;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f2ca50;
+    color: #241a00;
+    box-shadow: 0 4px 16px #0006;
+  }
+
+  .admin-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: #0009;
+  }
+
+  .admin-sidebar {
+    width: min(288px, 85vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    overflow-y: auto;
+  }
+
+  .admin-sidebar--open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .admin-sidebar > div:first-child > div:first-child {
+    padding-left: 64px;
+  }
+
+  .admin-content {
+    padding-left: 0;
+    min-width: 0;
+  }
+
+  .admin-header {
+    left: 0;
+    height: 68px;
+  }
+
+  .admin-header > div {
+    height: 68px;
+    padding: 0 12px 0 68px;
+  }
+
+  .admin-header > div > div:first-child > :not(a),
+  .admin-header > div > div:last-child {
+    display: none;
+  }
+
+  .admin-content > main {
+    padding: 80px 12px 24px;
+    min-width: 0;
+  }
+
+  .billing-form-layout,
+  .billing-form-layout .grid > *,
+  .billing-form-layout input,
+  .billing-form-layout select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .billing-form-layout .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .billing-form-layout .grid > * {
+    grid-column: auto;
+  }
+
+  .billing-form-layout section {
+    padding: 16px;
+  }
+
+  .billing-form-layout .sticky {
+    position: static;
   }
 }
 

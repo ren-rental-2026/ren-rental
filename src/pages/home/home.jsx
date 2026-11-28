@@ -20,7 +20,7 @@ export default function Home({ onAdminOpen }) {
   const [activeLink, setActiveLink] = useState("Fleet");
   const [scrolled, setScrolled] = useState(false);
   const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
-  const logoHoldRef = useRef({ start: 0, timer: null });
+  const logoTapsRef = useRef({ start: 0, count: 0 });
 
   // Create refs for each section
   const heroRef = useRef(null);
@@ -78,35 +78,20 @@ export default function Home({ onAdminOpen }) {
     setShowEnquiryPopup(false);
   };
 
-  const handleLogoPointerDown = () => {
-    logoHoldRef.current.start = Date.now();
-    logoHoldRef.current.timer = window.setTimeout(() => {
-      logoHoldRef.current.timer = null;
-    }, 5000);
-  };
-
-  const handleLogoPointerUp = () => {
-    const { start, timer } = logoHoldRef.current;
-    if (timer) {
-      window.clearTimeout(timer);
+  const handleLogoClick = () => {
+    const now = performance.now();
+    const taps = logoTapsRef.current;
+    if (taps.count === 0 || now - taps.start > 10000) {
+      taps.start = now;
+      taps.count = 0;
     }
 
-    logoHoldRef.current.timer = null;
-    const holdDuration = Date.now() - start;
-    logoHoldRef.current.start = 0;
-
-    if (holdDuration >= 3000 && holdDuration <= 5000) {
+    taps.count += 1;
+    if (taps.count === 5) {
+      logoTapsRef.current = { start: 0, count: 0 };
       sessionStorage.setItem("adminmodeenable", "true");
       onAdminOpen?.();
     }
-  };
-
-  const handleLogoPointerCancel = () => {
-    const { timer } = logoHoldRef.current;
-    if (timer) {
-      window.clearTimeout(timer);
-    }
-    logoHoldRef.current = { start: 0, timer: null };
   };
 
   const PHONE_NUMBER = "9498059432";
@@ -209,11 +194,12 @@ export default function Home({ onAdminOpen }) {
       <nav className={`ed-navbar${scrolled ? " ed-navbar--scrolled" : ""}`}>
         <div
           className="ed-logo"
-          onPointerCancel={handleLogoPointerCancel}
-          onPointerDown={handleLogoPointerDown}
-          onPointerLeave={handleLogoPointerCancel}
-          onPointerUp={handleLogoPointerUp}
-          style={{ cursor: "pointer", userSelect: "none" }}
+          onClick={handleLogoClick}
+          style={{
+            cursor: "pointer",
+            userSelect: "none",
+            touchAction: "manipulation",
+          }}
         >
           Ren Rental
         </div>

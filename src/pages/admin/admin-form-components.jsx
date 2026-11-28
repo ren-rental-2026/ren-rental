@@ -66,10 +66,12 @@ export function Field({
       <input
         className={`billing-input w-full bg-surface-container-lowest text-on-surface px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary ${inputClassName}`}
         max={max}
+        maxLength={name === "customerPhone" ? 10 : undefined}
+        pattern={name === "customerPhone" ? "[0-9]{10}" : undefined}
         min={min}
         name={name}
         onChange={onChange}
-        inputMode={inputMode}
+        inputMode={name === "customerPhone" ? "numeric" : inputMode}
         placeholder={placeholder}
         required={required}
         step={step}
@@ -104,7 +106,7 @@ export function MoneyField({
 }
 
 const HOURS = Array.from({ length: 12 }, (_, index) => index + 1);
-const MINUTES = Array.from({ length: 60 }, (_, index) => index);
+const MINUTES = [0, 15, 30, 45];
 
 export function DateTimeField({
   label,
@@ -144,7 +146,8 @@ export function DateTimeField({
       return;
     }
 
-    setDraftTime(toTimeParts(time || "00:00"));
+    const parts = toTimeParts(time || "00:00");
+    setDraftTime({ ...parts, minute: Math.floor(parts.minute / 15) * 15 });
     setActivePicker("time");
   };
 
