@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import ReservationGreeting from './ReservationGreeting';
+import ReservationGreeting from "./ReservationGreeting";
 import billingContent from "../billing/billing-content.json";
 import reservationContent from "./reservation-content.json";
 import { formatSelectedDate } from "../../components/calendarDateUtils";
@@ -33,7 +33,11 @@ const {
 } = reservationContent;
 
 function createReservationId() {
-  const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  const suffix = crypto
+    .randomUUID()
+    .replace(/-/g, "")
+    .slice(0, 8)
+    .toUpperCase();
   return `${reservationIdPrefix}-${new Date().getFullYear()}-${suffix}`;
 }
 
@@ -180,7 +184,11 @@ export default function Reservations() {
   const updateDate = (field, value) => {
     setForm((current) => {
       const next = { ...current, [field]: value };
-      if (field === "pickupDate" && next.returnDate && next.returnDate < value) {
+      if (
+        field === "pickupDate" &&
+        next.returnDate &&
+        next.returnDate < value
+      ) {
         next.returnDate = "";
       }
       return next;
@@ -362,7 +370,7 @@ export default function Reservations() {
                     <input
                       className="billing-input w-full cursor-not-allowed rounded-[5px] bg-surface-container-lowest px-3 py-2 pr-14 text-[13px] font-bold text-primary"
                       readOnly
-                      value=                      {form.reservationId || "GENERATED AUTOMATICALLY"}
+                      value={form.reservationId || "GENERATED AUTOMATICALLY"}
                     />
                     <span className="absolute right-3 top-2.5 rounded bg-black/60 px-1.5 py-0.5 font-label-caps text-[9px] uppercase text-on-surface-variant">
                       Auto
@@ -420,7 +428,9 @@ export default function Reservations() {
                       : "Select pickup and return"}
                   </span>
                   <span className="rounded-full bg-primary px-2.5 py-1 font-label-caps text-[9px] font-bold uppercase tracking-wider text-on-primary">
-                    {duration.valid ? `${duration.totalHours} Hours` : "Pending"}
+                    {duration.valid
+                      ? `${duration.totalHours} Hours`
+                      : "Pending"}
                   </span>
                 </div>
                 {!duration.valid && form.pickupDate && form.returnDate && (
@@ -666,7 +676,10 @@ export default function Reservations() {
                   placeholder="Enter refundable deposit"
                   value={form.securityDeposit}
                 />
-                <div className="relative flex min-w-0 flex-col gap-1" ref={paymentMenuRef}>
+                <div
+                  className="relative flex min-w-0 flex-col gap-1"
+                  ref={paymentMenuRef}
+                >
                   <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
                     Transaction Gateway / Mode
                   </span>
@@ -676,10 +689,18 @@ export default function Reservations() {
                     onClick={() => setPaymentMenuOpen((open) => !open)}
                     type="button"
                   >
-                    <span className={form.paymentMode ? "text-on-surface" : "text-on-surface-variant"}>
+                    <span
+                      className={
+                        form.paymentMode
+                          ? "text-on-surface"
+                          : "text-on-surface-variant"
+                      }
+                    >
                       {form.paymentMode || "Select payment method"}
                     </span>
-                    <span className={`material-symbols-outlined text-[18px] transition-transform ${paymentMenuOpen ? "rotate-180" : ""}`}>
+                    <span
+                      className={`material-symbols-outlined text-[18px] transition-transform ${paymentMenuOpen ? "rotate-180" : ""}`}
+                    >
                       expand_more
                     </span>
                   </button>
@@ -688,7 +709,10 @@ export default function Reservations() {
                       <button
                         className="w-full rounded-[3px] px-3 py-2 text-left text-[13px] text-on-surface-variant hover:bg-primary/10 hover:text-primary"
                         onClick={() => {
-                          setForm((current) => ({ ...current, paymentMode: "" }));
+                          setForm((current) => ({
+                            ...current,
+                            paymentMode: "",
+                          }));
                           setPaymentMenuOpen(false);
                         }}
                         type="button"
@@ -700,7 +724,10 @@ export default function Reservations() {
                           className={`w-full rounded-[3px] px-3 py-2 text-left text-[13px] transition-colors hover:bg-primary/10 hover:text-primary ${form.paymentMode === mode ? "bg-primary/15 text-primary" : "text-on-surface"}`}
                           key={mode}
                           onClick={() => {
-                            setForm((current) => ({ ...current, paymentMode: mode }));
+                            setForm((current) => ({
+                              ...current,
+                              paymentMode: mode,
+                            }));
                             setPaymentMenuOpen(false);
                           }}
                           type="button"
@@ -717,10 +744,7 @@ export default function Reservations() {
 
           <aside className="sticky top-24 flex flex-col gap-gutter lg:col-span-4">
             <SectionCard>
-              <SectionHeader
-                icon="calculate"
-                title="Reservation Estimate"
-              />
+              <SectionHeader icon="calculate" title="Reservation Estimate" />
               <div className="flex flex-col gap-2 border-b border-surface-container-high py-3 text-[12px] text-on-surface-variant">
                 <SummaryRow
                   amount={formatMoney(totals.baseRental)}
@@ -820,7 +844,9 @@ export default function Reservations() {
               onClick={saveDraft}
               type="button"
             >
-              <span className="material-symbols-outlined text-[15px]">save</span>
+              <span className="material-symbols-outlined text-[15px]">
+                save
+              </span>
               Save Draft
             </button>
             {notice && (
@@ -860,207 +886,247 @@ export default function Reservations() {
       {isPreviewOpen &&
         createPortal(
           <div className="billing-page billing-invoice-overlay">
-          <div
-            aria-labelledby="reservation-preview-title"
-            aria-modal="true"
-            className="billing-invoice-dialog"
-            role="dialog"
-          >
-            <div className="billing-invoice-toolbar">
-              <div>
-                <span className="billing-invoice-toolbar-eyebrow">
-                  REN RENTAL · RESERVATIONS
-                </span>
-                <h1 id="reservation-preview-title">Trip Pass Preview</h1>
-                <p>This trip sheet is read-only.</p>
-              </div>
-              <div className="billing-invoice-toolbar-actions">
-                <button
-                  className="billing-invoice-close"
-                  onClick={closePreview}
-                  type="button"
-                >
-                  Close
-                </button>
-                <button
-                  className="billing-invoice-print"
-                  onClick={printPreview}
-                  type="button"
-                >
-                  <span className="material-symbols-outlined">
-                    picture_as_pdf
+            <div
+              aria-labelledby="reservation-preview-title"
+              aria-modal="true"
+              className="billing-invoice-dialog"
+              role="dialog"
+            >
+              <div className="billing-invoice-toolbar">
+                <div>
+                  <span className="billing-invoice-toolbar-eyebrow">
+                    REN RENTAL · RESERVATIONS
                   </span>
-                  Print / Save PDF
-                </button>
-              </div>
-            </div>
-
-            <article className="billing-invoice-sheet">
-              <header className="billing-invoice-header">
-                <div className="billing-invoice-brand">
-                  <span className="material-symbols-outlined">
-                    directions_car
-                  </span>
-                  <div className="billing-invoice-brand-copy">
-                    <strong>Ren Rental</strong>
-                    <span className="billing-invoice-brand-divider">|</span>
-                    <span className="billing-invoice-tagline">
-                      PREMIUM SELF-DRIVE RENTALS
+                  <h1 id="reservation-preview-title">Trip Pass Preview</h1>
+                  <p>This trip sheet is read-only.</p>
+                </div>
+                <div className="billing-invoice-toolbar-actions">
+                  <button
+                    className="billing-invoice-close"
+                    onClick={closePreview}
+                    type="button"
+                  >
+                    Close
+                  </button>
+                  <button
+                    className="billing-invoice-print"
+                    onClick={printPreview}
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined">
+                      picture_as_pdf
                     </span>
+                    Print / Save PDF
+                  </button>
+                </div>
+              </div>
+
+              <article className="billing-invoice-sheet">
+                <header className="billing-invoice-header">
+                  <div className="billing-invoice-brand">
+                    <span className="material-symbols-outlined">
+                      directions_car
+                    </span>
+                    <div className="billing-invoice-brand-copy">
+                      <strong>Ren Rental</strong>
+                      <span className="billing-invoice-brand-divider">|</span>
+                      <span className="billing-invoice-tagline">
+                        PREMIUM SELF-DRIVE RENTALS
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <div className="billing-invoice-meta">
-                  <span>RESERVATION DISPATCH PASS</span>
-                  <strong>{form.reservationId}</strong>
-                  <small>
-                    {new Intl.DateTimeFormat("en-IN", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    }).format(new Date())}
-                  </small>
-                </div>
-              </header>
-              <ReservationGreeting form={form} confirmed={confirmedSnapshot === JSON.stringify(form)} pdfMode={pdfMode || printAfterPreview} />
-              <div className="billing-invoice-layout">
-                <div className="billing-invoice-main-column">
-                  <InvoiceCard>
-                    <InvoiceSectionTitle
-                      icon="badge"
-                      title="Guest & Contact Information"
-                    />
-                    <div className="billing-invoice-fields">
-                      <InvoiceField label="Customer Name" value={form.customerName} />
-                      <InvoiceField label="Customer Phone" value={form.customerPhone} />
-                      <InvoiceField label="Government ID / DL" value={form.governmentId} />
-                      <InvoiceField label="Email Address" value={form.customerEmail} />
-                      <InvoiceField label="Reservation ID" value={form.reservationId} />
-                    </div>
-                  </InvoiceCard>
-                  <InvoiceCard>
-                    <InvoiceSectionTitle
-                      icon="route"
-                      title="Rental Duration & Itinerary"
-                    />
-                    <div className="billing-invoice-fields">
-                      <InvoiceField
-                        label="Pickup / Dispatch"
-                        value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : "—"} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : "—"}`}
+                  <div className="billing-invoice-meta">
+                    <span>RESERVATION DISPATCH PASS</span>
+                    <strong>{form.reservationId}</strong>
+                    <small>
+                      {new Intl.DateTimeFormat("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      }).format(new Date())}
+                    </small>
+                  </div>
+                </header>
+                <ReservationGreeting
+                  form={form}
+                  confirmed={confirmedSnapshot === JSON.stringify(form)}
+                  pdfMode={pdfMode || printAfterPreview}
+                />
+                <div className="billing-invoice-layout">
+                  <div className="billing-invoice-main-column">
+                    <InvoiceCard>
+                      <InvoiceSectionTitle
+                        icon="badge"
+                        title="Guest & Contact Information"
                       />
-                      <InvoiceField
-                        label="Inspection / Return"
-                        value={`${form.returnDate ? formatSelectedDate(form.returnDate) : "—"} · ${form.returnTime ? formatSelectedTime(form.returnTime) : "—"}`}
+                      <div className="billing-invoice-fields">
+                        <InvoiceField
+                          label="Customer Name"
+                          value={form.customerName}
+                        />
+                        <InvoiceField
+                          label="Customer Phone"
+                          value={form.customerPhone}
+                        />
+                        <InvoiceField
+                          label="Government ID / DL"
+                          value={form.governmentId}
+                        />
+                        <InvoiceField
+                          label="Email Address"
+                          value={form.customerEmail}
+                        />
+                        <InvoiceField
+                          label="Reservation ID"
+                          value={form.reservationId}
+                        />
+                      </div>
+                    </InvoiceCard>
+                    <InvoiceCard>
+                      <InvoiceSectionTitle
+                        icon="route"
+                        title="Rental Duration & Itinerary"
                       />
-                      <InvoiceField
-                        label="Computed Duration"
-                        value={
-                          duration.valid
-                            ? `${duration.days} days, ${duration.extraHours} hours (${duration.totalHours} hours total)`
-                            : "Not calculated"
-                        }
-                      />
-                      <InvoiceField label="Pickup Location" value={form.pickupLocation} />
-                      <InvoiceField label="Destination / Route" value={form.destination} />
-                    </div>
-                  </InvoiceCard>
-                  <InvoiceCard>
-                    <InvoiceSectionTitle
-                      icon="directions_car"
-                      title="Vehicle & Trip Profile"
-                    />
-                    <div className="billing-invoice-fields">
-                      <InvoiceField label="Allocated Vehicle" value={form.vehicleName} />
-                      <InvoiceField label="Registration" value={form.vehicleRegistration} />
-                      <InvoiceField label="Billing Scheme" value={billingSchemeLabel} />
-                      <InvoiceField label="Terrain Profile" value={selectedTerrain?.name} />
-                    </div>
-                  </InvoiceCard>
-                  <InvoiceCard>
-                    <InvoiceSectionTitle
-                      icon="payments"
-                      title="Deposit & Advance Payment"
-                    />
-                    <div className="billing-invoice-fields">
-                      <InvoiceField
-                        label="Advance Paid"
-                        value={formatMoney(totals.advancePaid)}
-                      />
-                      <InvoiceField
-                        label="Refundable Security Deposit"
-                        value={formatMoney(totals.securityDeposit)}
-                      />
-                      <InvoiceField label="Payment Method" value={form.paymentMode} />
-                    </div>
-                  </InvoiceCard>
-                </div>
-                <aside className="billing-invoice-side-column">
-                  <InvoiceCard>
-                    <InvoiceSectionTitle
-                      icon="calculate"
-                      title="Reservation Estimate"
-                    />
-                    <div className="billing-invoice-lines">
-                      <InvoiceRow
-                        label="Base Rental"
-                        value={formatMoney(totals.baseRental)}
-                      />
-                      <InvoiceRow
-                        label="Terrain Surcharge"
-                        value={formatMoney(totals.terrainSurcharge)}
-                      />
-                      <InvoiceRow
-                        label="Refundable Security Deposit"
-                        value={formatMoney(totals.securityDeposit)}
-                      />
-                      <InvoiceRow
-                        label="Subtotal"
-                        value={formatMoney(totals.subtotal)}
-                        emphasis
-                      />
-                      <InvoiceRow
-                        label="Gross Reservation Total"
-                        value={formatMoney(totals.grossTotal)}
-                        emphasis
-                      />
-                    </div>
-                    <div className="billing-invoice-payment-summary">
-                      <span>PAYMENT ALLOCATION</span>
-                      <InvoiceRow
-                        label="Advance Paid Now"
-                        value={`-${formatMoney(totals.advancePaid)}`}
-                      />
-                      <InvoiceRow
-                        label="Balance Due at Dispatch"
-                        value={formatMoney(totals.balanceDue)}
-                        emphasis
-                      />
-                    </div>
-                  </InvoiceCard>
-                  <InvoiceCard>
-                    <InvoiceSectionTitle
-                      icon="fact_check"
-                      title="Dispatch Pass Verification"
-                    />
-                    <div className="billing-invoice-lines">
-                      {reservationDispatchChecks.map((check) => (
-                        <InvoiceRow
-                          key={check}
-                          label={check}
+                      <div className="billing-invoice-fields">
+                        <InvoiceField
+                          label="Pickup / Dispatch"
+                          value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : "—"} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : "—"}`}
+                        />
+                        <InvoiceField
+                          label="Inspection / Return"
+                          value={`${form.returnDate ? formatSelectedDate(form.returnDate) : "—"} · ${form.returnTime ? formatSelectedTime(form.returnTime) : "—"}`}
+                        />
+                        <InvoiceField
+                          label="Computed Duration"
                           value={
-                            dispatchChecks.includes(check)
-                              ? "Verified"
-                              : "Pending"
+                            duration.valid
+                              ? `${duration.days} days, ${duration.extraHours} hours (${duration.totalHours} hours total)`
+                              : "Not calculated"
                           }
                         />
-                      ))}
-                    </div>
-                  </InvoiceCard>
-                </aside>
-              </div>
-              <footer className="billing-invoice-footer">
-                <span>REN RENTAL · Have a safe and enjoyable journey.</span>
-              </footer>
-            </article>
-          </div>
+                        <InvoiceField
+                          label="Pickup Location"
+                          value={form.pickupLocation}
+                        />
+                        <InvoiceField
+                          label="Destination / Route"
+                          value={form.destination}
+                        />
+                      </div>
+                    </InvoiceCard>
+                    <InvoiceCard>
+                      <InvoiceSectionTitle
+                        icon="directions_car"
+                        title="Vehicle & Trip Profile"
+                      />
+                      <div className="billing-invoice-fields">
+                        <InvoiceField
+                          label="Allocated Vehicle"
+                          value={form.vehicleName}
+                        />
+                        <InvoiceField
+                          label="Registration"
+                          value={form.vehicleRegistration}
+                        />
+                        <InvoiceField
+                          label="Billing Scheme"
+                          value={billingSchemeLabel}
+                        />
+                        <InvoiceField
+                          label="Terrain Profile"
+                          value={selectedTerrain?.name}
+                        />
+                      </div>
+                    </InvoiceCard>
+                    <InvoiceCard>
+                      <InvoiceSectionTitle
+                        icon="payments"
+                        title="Deposit & Advance Payment"
+                      />
+                      <div className="billing-invoice-fields">
+                        <InvoiceField
+                          label="Advance Paid"
+                          value={formatMoney(totals.advancePaid)}
+                        />
+                        <InvoiceField
+                          label="Refundable Security Deposit"
+                          value={formatMoney(totals.securityDeposit)}
+                        />
+                        <InvoiceField
+                          label="Payment Method"
+                          value={form.paymentMode}
+                        />
+                      </div>
+                    </InvoiceCard>
+                  </div>
+                  <aside className="billing-invoice-side-column">
+                    <InvoiceCard>
+                      <InvoiceSectionTitle
+                        icon="calculate"
+                        title="Reservation Estimate"
+                      />
+                      <div className="billing-invoice-lines">
+                        <InvoiceRow
+                          label="Base Rental"
+                          value={formatMoney(totals.baseRental)}
+                        />
+                        <InvoiceRow
+                          label="Terrain Surcharge"
+                          value={formatMoney(totals.terrainSurcharge)}
+                        />
+                        <InvoiceRow
+                          label="Refundable Security Deposit"
+                          value={formatMoney(totals.securityDeposit)}
+                        />
+                        <InvoiceRow
+                          label="Subtotal"
+                          value={formatMoney(totals.subtotal)}
+                          emphasis
+                        />
+                        <InvoiceRow
+                          label="Gross Reservation Total"
+                          value={formatMoney(totals.grossTotal)}
+                          emphasis
+                        />
+                      </div>
+                      <div className="billing-invoice-payment-summary">
+                        <span>PAYMENT ALLOCATION</span>
+                        <InvoiceRow
+                          label="Advance Paid Now"
+                          value={`-${formatMoney(totals.advancePaid)}`}
+                        />
+                        <InvoiceRow
+                          label="Balance Due at Dispatch"
+                          value={formatMoney(totals.balanceDue)}
+                          emphasis
+                        />
+                      </div>
+                    </InvoiceCard>
+                    <InvoiceCard>
+                      <InvoiceSectionTitle
+                        icon="fact_check"
+                        title="Dispatch Pass Verification"
+                      />
+                      <div className="billing-invoice-lines">
+                        {reservationDispatchChecks.map((check) => (
+                          <InvoiceRow
+                            key={check}
+                            label={check}
+                            value={
+                              dispatchChecks.includes(check)
+                                ? "Verified"
+                                : "Pending"
+                            }
+                          />
+                        ))}
+                      </div>
+                    </InvoiceCard>
+                  </aside>
+                </div>
+                <footer className="billing-invoice-footer">
+                  <span>REN RENTAL · Have a safe and enjoyable journey.</span>
+                </footer>
+              </article>
+            </div>
           </div>,
           document.body,
         )}

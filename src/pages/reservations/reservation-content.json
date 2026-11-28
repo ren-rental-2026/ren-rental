@@ -62,8 +62,5 @@
     "Direct Bank NEFT / RTGS",
     "Cash Vault Handover"
   ],
-  "dispatchChecks": [
-    "Driving License KYC Uploaded",
-    "Advance Deposit Secured"
-  ]
+  "dispatchChecks": ["Driving License KYC Uploaded", "Advance Deposit Secured"]
 }

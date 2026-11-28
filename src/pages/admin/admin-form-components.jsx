@@ -170,9 +170,7 @@ export function DateTimeField({
           isOpen={activePicker === "date"}
           label={label}
           onDateChange={onDateChange}
-          onOpenChange={(isOpen) =>
-            setActivePicker(isOpen ? "date" : null)
-          }
+          onOpenChange={(isOpen) => setActivePicker(isOpen ? "date" : null)}
           minDate={minDate}
         />
         <span className="billing-datetime-divider" aria-hidden="true" />
@@ -295,7 +293,12 @@ export function DateTimeField({
   );
 }
 
-export function SummaryRow({ label, amount, className = "", amountClass = "" }) {
+export function SummaryRow({
+  label,
+  amount,
+  className = "",
+  amountClass = "",
+}) {
   return (
     <div className={`flex items-center justify-between gap-3 ${className}`}>
       <span>{label}</span>
