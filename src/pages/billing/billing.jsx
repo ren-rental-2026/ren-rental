@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import usePdfTitle from "../admin/usePdfTitle";
 import billingContent from "./billing-content.json";
 import reservationContent from "../reservations/reservation-content.json";
 import { formatSelectedDate } from "../../components/calendarDateUtils";
@@ -68,6 +69,7 @@ export default function Billing({ portalRoot }) {
   const [notice, setNotice] = useState("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
+  usePdfTitle(isBillPreviewOpen, "Bill-Invoice", form.pickupDate);
 
   useEffect(() => {
     if (!isBillPreviewOpen) return undefined;
@@ -93,7 +95,9 @@ export default function Billing({ portalRoot }) {
 
   const updateField = (event) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const nextValue =
+      name === "customerPhone" ? value.replace(/\D/g, "").slice(0, 10) : value;
+    setForm((current) => ({ ...current, [name]: nextValue }));
     setNotice("");
   };
 
@@ -237,7 +241,7 @@ export default function Billing({ portalRoot }) {
 
   return (
     <>
-      <div className="flex w-full flex-col">
+      <div className="billing-form-layout flex w-full flex-col">
         <div className="mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
           <div className="flex flex-col gap-1.5">
             <nav className="flex items-center gap-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">
@@ -850,7 +854,7 @@ export default function Billing({ portalRoot }) {
           </aside>
         </div>
 
-        <div className="sticky bottom-0 z-30 mt-6 flex flex-col items-center justify-between gap-3 rounded-DEFAULT border border-primary/20 px-4 py-3 shadow-2xl backdrop-blur-xl sm:flex-row sm:px-5">
+        <div className="billing-actions sticky bottom-0 z-30 mt-6 flex flex-col items-center justify-between gap-3 rounded-DEFAULT border border-primary/20 px-4 py-3 shadow-2xl backdrop-blur-xl sm:flex-row sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
             <button
               className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"

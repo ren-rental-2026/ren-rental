@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import adminContent from "./admin-content.json";
 import "../billing/billing.css";
-import Billing from "../billing/billing";
-import Reservations from "../reservations/reservations";
+import LoadingScreen from "../../components/LoadingScreen";
 import { SectionCard } from "./admin-form-components";
 
 const { navigationItems, adminPageDetails } = adminContent;
+const Billing = lazy(() => import("../billing/billing"));
+const Reservations = lazy(() => import("../reservations/reservations"));
 
-export default function AdminDashboard({ activePage, onBack }) {
+export default function AdminDashboard({ activePage, onBack, onNavigate }) {
   const [portalRoot, setPortalRoot] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const page =
     activePage === "billing" ? (
       <Billing portalRoot={portalRoot} />
@@ -43,8 +45,34 @@ export default function AdminDashboard({ activePage, onBack }) {
     <div
       className="billing-page bg-background font-body-md text-body-md text-on-surface"
       ref={setPortalRoot}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setMenuOpen(false);
+      }}
     >
-      <aside className="fixed left-0 top-0 z-50 flex h-full w-72 flex-col justify-between bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+      <button
+        type="button"
+        className="admin-menu-toggle"
+        aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={menuOpen}
+        aria-controls="admin-sidebar"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span className="material-symbols-outlined" aria-hidden="true">
+          {menuOpen ? "close" : "menu"}
+        </span>
+      </button>
+      {menuOpen && (
+        <button
+          type="button"
+          className="admin-menu-backdrop"
+          aria-label="Close navigation"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+      <aside
+        id="admin-sidebar"
+        className={`admin-sidebar ${menuOpen ? "admin-sidebar--open" : ""} fixed left-0 top-0 z-50 flex h-full w-72 flex-col justify-between bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]`}
+      >
         <div className="flex flex-col">
           <div className="flex h-20 items-center gap-unit bg-surface-container-lowest px-gutter">
             <span className="material-symbols-outlined text-[28px] text-primary">
@@ -67,6 +95,19 @@ export default function AdminDashboard({ activePage, onBack }) {
                     : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
                 }`}
                 href={path}
+                onClick={(event) => {
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  setMenuOpen(false);
+                  onNavigate(path);
+                }}
                 key={path}
               >
                 <span className="material-symbols-outlined text-[20px]">
@@ -92,8 +133,8 @@ export default function AdminDashboard({ activePage, onBack }) {
         </div>
       </aside>
 
-      <div className="pl-72">
-        <header className="fixed left-72 right-0 top-0 z-40 h-20 bg-surface-dim/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+      <div className="admin-content pl-72">
+        <header className="admin-header fixed left-72 right-0 top-0 z-40 h-20 bg-surface-dim/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
           <div className="flex h-20 w-full items-center justify-between px-gutter">
             <div className="flex items-center gap-gutter">
               <a
@@ -157,7 +198,7 @@ export default function AdminDashboard({ activePage, onBack }) {
               "radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.04) 0%, transparent 45%), radial-gradient(circle at 10% 70%, rgba(212, 175, 55, 0.03) 0%, transparent 50%), #0e0e0e",
           }}
         >
-          {page}
+          <Suspense fallback={<LoadingScreen />}>{page}</Suspense>
         </main>
       </div>
     </div>

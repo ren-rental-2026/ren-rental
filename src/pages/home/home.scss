@@ -215,6 +215,7 @@
   padding: 6px 14px;
   border-radius: 9999px;
   margin-bottom: 24px;
+  width: fit-content !important;
 
   span {
     font-size: 10px;
@@ -1015,34 +1016,90 @@
 
 @media (max-width: 576px) {
   .ed-hero {
-    padding: 15px !important;
+    height: 75vh;
+    min-height: 540px;
+    padding: 11.25px !important;
   }
 
   .ed-hero-content {
-    max-width: 85% !important;
+    max-width: 63.75% !important;
+  }
+
+  .ed-hero .ed-badge {
+    padding: 4.5px 10.5px;
+    margin-bottom: 18px;
+    line-height: 1.125;
+    width: 100% !important;
+
+    span {
+      font-size: 7.5px;
+    }
+  }
+
+  .ed-hero-title {
+    font-size: 26px;
+    margin-bottom: 18px;
+  }
+
+  .ed-hero-desc {
+    font-size: 10.5px;
+    max-width: 375px;
+    margin-bottom: 30px;
+  }
+
+  .ed-hero-btns {
+    gap: 18px;
+
+    .ed-btn-primary {
+      padding: 9px 30px;
+      font-size: 9px;
+      width: fit-content !important;
+    }
+
+    .ed-btn-outline {
+      padding: 10px 30px;
+      font-size: 9px;
+      width: fit-content !important;
+    }
   }
 
   .ed-hero-stats {
     position: absolute;
-    bottom: 10px;
+    bottom: 7.5px;
+    gap: 24px;
+    margin-top: 45px;
   }
 
-  .ed-stat-value {
-    font-size: 16px;
+  .ed-hero .ed-stat-label {
+    font-size: 9px;
   }
 
-  .ed-logo {
-    font-size: 18px;
+  .ed-hero .ed-stat-value {
+    font-size: 12px;
+  }
+
+  .ed-hero .ed-stat-divider {
+    height: 36px;
+  }
+
+  .ed-navbar .ed-logo {
+    font-size: 13.5px;
   }
 
   .ed-navbar {
-    padding: 16px 30px !important;
+    box-sizing: border-box;
+    padding: 12px 22.5px !important;
     justify-content: space-between;
   }
 
   .ed-nav-actions {
-    position: absolute;
-    right: 65px;
+    position: static;
+    gap: 18px;
+  }
+
+  .ed-navbar .ed-btn-enquiry {
+    font-size: 9px;
+    padding: 7.5px 21px;
   }
 
   .ed-section-header h2 {

@@ -1,0 +1,240 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap");
+
+/* Technical Grid Matrix Background */
+.route-loading-screen .bg-carbon-grid {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 55, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.035) 1px, transparent 1px);
+}
+
+/* Laser Silhouette Stroke Animations */
+@keyframes car-trace {
+  0% {
+    stroke-dashoffset: 1300;
+    opacity: 0.15;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  80% {
+    stroke-dashoffset: -1300;
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -1300;
+    opacity: 0.1;
+  }
+}
+
+@keyframes laser-glow-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgba(242, 202, 80, 0.4))
+      drop-shadow(0 0 25px rgba(212, 175, 55, 0.2));
+    opacity: 0.85;
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 224, 136, 0.85))
+      drop-shadow(0 0 45px rgba(212, 175, 55, 0.5));
+    opacity: 1;
+  }
+}
+
+@keyframes ground-reflection-sweep {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scaleX(0.85);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scaleX(1.1);
+  }
+}
+
+@keyframes telemetry-cycle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(242, 202, 80, 0.9);
+  }
+}
+
+@keyframes ambient-breathing-core {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.65;
+  }
+}
+
+@keyframes scanner-sweep {
+  0% {
+    transform: translateX(-150%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.route-loading-screen .car-silhouette-laser {
+  stroke-dasharray: 650 650;
+  animation: car-trace 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.route-loading-screen .laser-glow {
+  animation: laser-glow-pulse 3.8s ease-in-out infinite;
+}
+
+.route-loading-screen .ground-glow {
+  animation: ground-reflection-sweep 3.8s ease-in-out infinite;
+}
+
+.route-loading-screen .ambient-nebula {
+  animation: ambient-breathing-core 6s ease-in-out infinite;
+}
+
+.route-loading-screen .scanner-beam {
+  animation: scanner-sweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Tachometer Sequenced Bars */
+.route-loading-screen .tach-bar {
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+.route-loading-screen .tach-bar:nth-child(1) {
+  animation: tach-pulse 2.2s infinite 0.05s;
+}
+.route-loading-screen .tach-bar:nth-child(2) {
+  animation: tach-pulse 2.2s infinite 0.12s;
+}
+.route-loading-screen .tach-bar:nth-child(3) {
+  animation: tach-pulse 2.2s infinite 0.19s;
+}
+.route-loading-screen .tach-bar:nth-child(4) {
+  animation: tach-pulse 2.2s infinite 0.26s;
+}
+.route-loading-screen .tach-bar:nth-child(5) {
+  animation: tach-pulse 2.2s infinite 0.33s;
+}
+.route-loading-screen .tach-bar:nth-child(6) {
+  animation: tach-pulse 2.2s infinite 0.4s;
+}
+.route-loading-screen .tach-bar:nth-child(7) {
+  animation: tach-pulse 2.2s infinite 0.47s;
+}
+.route-loading-screen .tach-bar:nth-child(8) {
+  animation: tach-pulse 2.2s infinite 0.54s;
+}
+.route-loading-screen .tach-bar:nth-child(9) {
+  animation: tach-pulse 2.2s infinite 0.61s;
+}
+.route-loading-screen .tach-bar:nth-child(10) {
+  animation: tach-pulse 2.2s infinite 0.68s;
+}
+.route-loading-screen .tach-bar:nth-child(11) {
+  animation: tach-pulse 2.2s infinite 0.75s;
+}
+.route-loading-screen .tach-bar:nth-child(12) {
+  animation: tach-pulse 2.2s infinite 0.82s;
+}
+.route-loading-screen .tach-bar:nth-child(13) {
+  animation: tach-pulse 2.2s infinite 0.89s;
+}
+.route-loading-screen .tach-bar:nth-child(14) {
+  animation: tach-pulse 2.2s infinite 0.96s;
+}
+
+@keyframes tach-pulse {
+  0%,
+  15% {
+    background-color: rgba(77, 70, 53, 0.4);
+    transform: scaleY(0.7);
+    box-shadow: none;
+  }
+  35%,
+  65% {
+    background-color: #f2ca50;
+    transform: scaleY(1.3);
+    box-shadow: 0 0 10px rgba(242, 202, 80, 0.85);
+  }
+  85%,
+  100% {
+    background-color: rgba(77, 70, 53, 0.4);
+    transform: scaleY(0.7);
+    box-shadow: none;
+  }
+}
+
+.route-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  isolation: isolate;
+  background: #080808;
+  color: #e5e5e5;
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Montserrat, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.route-loading-screen[hidden] {
+  display: none;
+}
+.route-loading-screen *,
+.route-loading-screen *::before,
+.route-loading-screen *::after {
+  box-sizing: border-box;
+}
+.route-loading-screen main {
+  max-width: 576px;
+}
+.route-loading-screen h1 {
+  margin: 0;
+  font-family: Sora, sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  background-image: linear-gradient(to bottom, #fff9e6, #f2ca50, #99791d);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.route-loading-screen p {
+  margin: 4px 0 0;
+  font-family: Montserrat, sans-serif;
+  font-size: 10px;
+  color: rgb(245 220 155 / 60%);
+}
+.route-loading-screen .scanner-beam {
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    #ffe088,
+    transparent
+  );
+}
+@media (min-width: 640px) {
+  .route-loading-screen h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+}

@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import usePdfTitle from "../admin/usePdfTitle";
 import ReservationGreeting from "./ReservationGreeting";
 import billingContent from "../billing/billing-content.json";
 import reservationContent from "./reservation-content.json";
-import { formatSelectedDate } from "../../components/calendarDateUtils";
+import {
+  formatSelectedDate,
+  toDateString,
+} from "../../components/calendarDateUtils";
 import {
   DateTimeField,
   Field,
@@ -76,6 +80,8 @@ export default function Reservations() {
   const [confirmedSnapshot, setConfirmedSnapshot] = useState(null);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   const [pdfMode, setPdfMode] = useState(false);
+  usePdfTitle(isPreviewOpen, "Rental Booking Confirmation", form.pickupDate);
+  const today = toDateString(new Date());
   const [notice, setNotice] = useState("");
   const [vehicleEditOpen, setVehicleEditOpen] = useState(false);
   const [paymentMenuOpen, setPaymentMenuOpen] = useState(false);
@@ -177,11 +183,17 @@ export default function Reservations() {
 
   const updateField = (event) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const nextValue =
+      name === "customerPhone" ? value.replace(/\D/g, "").slice(0, 10) : value;
+    setForm((current) => ({ ...current, [name]: nextValue }));
     setNotice("");
   };
 
   const updateDate = (field, value) => {
+    if (value && value < toDateString(new Date())) {
+      setNotice("Reservations must use today or a future date.");
+      return;
+    }
     setForm((current) => {
       const next = { ...current, [field]: value };
       if (
@@ -243,6 +255,12 @@ export default function Reservations() {
 
   const createReservation = (event) => {
     event.preventDefault();
+    if (form.pickupDate && form.pickupDate < toDateString(new Date())) {
+      setNotice(
+        "Pickup date cannot be in the past. Choose today or a future date.",
+      );
+      return;
+    }
     if (!duration.valid) {
       setNotice("Choose a valid pickup and return date and time first.");
       return;
@@ -404,6 +422,7 @@ export default function Reservations() {
                 <DateTimeField
                   date={form.pickupDate}
                   label="Pickup / Dispatch"
+                  minDate={today}
                   onDateChange={(value) => updateDate("pickupDate", value)}
                   onTimeChange={(value) => updateTime("pickupTime", value)}
                   time={form.pickupTime}
@@ -411,7 +430,7 @@ export default function Reservations() {
                 <DateTimeField
                   date={form.returnDate}
                   label="Inspection / Return"
-                  minDate={form.pickupDate}
+                  minDate={form.pickupDate > today ? form.pickupDate : today}
                   onDateChange={(value) => updateDate("returnDate", value)}
                   onTimeChange={(value) => updateTime("returnTime", value)}
                   time={form.returnTime}
@@ -827,7 +846,7 @@ export default function Reservations() {
           </aside>
         </div>
 
-        <div className="sticky bottom-0 z-30 mt-6 flex flex-col items-center justify-between gap-3 rounded-DEFAULT border border-primary/20 px-4 py-3 shadow-2xl backdrop-blur-xl sm:flex-row sm:px-5">
+        <div className="reservation-actions sticky bottom-0 z-30 mt-6 flex flex-col items-center justify-between gap-3 rounded-DEFAULT border border-primary/20 px-4 py-3 shadow-2xl backdrop-blur-xl sm:flex-row sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
             <button
               className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"
