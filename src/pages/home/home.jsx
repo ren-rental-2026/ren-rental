@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import "./home.scss";
-import car_full_image from "../../../public/images/car_full_image.png";
-import front_view_tribber from "../../../public/images/front-view-tribber.jpg";
 import Founders from "./founders";
 import homeContent from "./home-content.json";
 import ConciergeWidget from "../../components/ConciergeWidget";
@@ -228,7 +226,7 @@ export default function Home({ onAdminOpen }) {
       {/* HERO */}
       <section className="ed-hero" ref={heroRef}>
         <div className="ed-hero-bg">
-          <img src={car_full_image} alt="Renault Triber 2026 Gold" />
+          <img src="/images/car_full_image.png" alt="Renault Triber 2026 Gold" />
           <div className="ed-hero-overlay" />
         </div>
         <div className="ed-hero-content">
@@ -382,7 +380,7 @@ export default function Home({ onAdminOpen }) {
       <section className="ed-concierge-section" ref={conciergeRef}>
         <div className="ed-concierge-card ed-glass-panel">
           <div className="ed-concierge-img">
-            <img src={front_view_tribber} alt="Elite Concierge" />
+            <img src="/images/front-view-tribber.jpg" alt="Elite Concierge" />
           </div>
           <div className="ed-concierge-info">
             <span className="ed-bento-tag">24/7 DEDICATED SUPPORT</span>
