@@ -242,7 +242,7 @@ export default function Billing({ portalRoot }) {
   return (
     <>
       <div className="billing-form-layout flex w-full flex-col">
-        <div className="mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
+        <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
           <div className="flex flex-col gap-1.5">
             <nav className="flex items-center gap-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">
               <span>Dashboard</span>
@@ -251,7 +251,7 @@ export default function Billing({ portalRoot }) {
               <span className="text-outline">/</span>
               <span className="font-semibold text-primary">Generate Bill</span>
             </nav>
-            <div className="mt-0.5 flex items-center gap-2.5">
+            <div className="admin-page-title-row mt-0.5 flex items-center gap-2.5">
               <div className="h-5 w-1.5 rounded-full bg-primary" />
               <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
                 Generate Final Bill
@@ -262,7 +262,7 @@ export default function Billing({ portalRoot }) {
               invoice.
             </p>
           </div>
-          <div className="flex items-center gap-3 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 shadow-sm md:self-auto">
+          <div className="admin-page-status flex items-center gap-3 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 shadow-sm md:self-auto">
             <span className="material-symbols-outlined text-primary">
               verified
             </span>

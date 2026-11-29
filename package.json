@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "format": "prettier --write \"**/*.{js,jsx,json,css,scss,html,md}\""
+    "format": "prettier --write \"**/*.{js,jsx,json,css,scss,html,md}\"",
+    "check": "node scripts/check-dependencies.js",
+    "ready": "npm run lint && npm run build && npm run format && git diff --check"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",
