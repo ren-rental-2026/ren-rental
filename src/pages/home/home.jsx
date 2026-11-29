@@ -226,7 +226,10 @@ export default function Home({ onAdminOpen }) {
       {/* HERO */}
       <section className="ed-hero" ref={heroRef}>
         <div className="ed-hero-bg">
-          <img src="/images/car_full_image.png" alt="Renault Triber 2026 Gold" />
+          <img
+            src="/images/car_full_image.png"
+            alt="Renault Triber 2026 Gold"
+          />
           <div className="ed-hero-overlay" />
         </div>
         <div className="ed-hero-content">
