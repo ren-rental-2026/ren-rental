@@ -30,9 +30,9 @@ export default function ReservationGreeting({
     value ? formatSelectedDate(value) : copy.pendingDate;
   const time = (value) => (value ? formatSelectedTime(value) : "—");
   return (
-    <section className="mb-4 p-6 rounded-md bg-gradient-to-r from-[#171510] via-[#141414] to-[#121212] border border-[#f5c542]/30 shadow-lg relative overflow-hidden backdrop-blur-md">
+    <section className="reservation-greeting mb-4 p-6 rounded-md bg-gradient-to-r from-[#171510] via-[#141414] to-[#121212] border border-[#f5c542]/30 shadow-lg relative overflow-hidden backdrop-blur-md">
       <div className="absolute -right-12 -top-12 w-48 h-48 bg-[#f5c542]/5 rounded-full blur-2xl pointer-events-none" />
-      <div className="flex flex-row items-center justify-between gap-3 pb-4 border-b border-[#282727] relative z-10">
+      <div className="reservation-greeting-heading flex flex-row items-center justify-between gap-3 pb-4 border-b border-[#282727] relative z-10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 shrink-0 rounded-lg bg-[#f5c542]/10 border border-[#f5c542]/40 flex items-center justify-center text-[#f5c542] shadow-sm">
             <Shield />

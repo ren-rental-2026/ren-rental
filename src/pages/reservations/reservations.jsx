@@ -312,7 +312,7 @@ export default function Reservations() {
   return (
     <>
       <form className="flex w-full flex-col" onSubmit={createReservation}>
-        <div className="mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
+        <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
           <div className="flex flex-col gap-1.5">
             <nav className="flex items-center gap-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">
               <span>Dashboard</span>
@@ -323,7 +323,7 @@ export default function Reservations() {
                 New Reservation
               </span>
             </nav>
-            <div className="mt-0.5 flex items-center gap-2.5">
+            <div className="admin-page-title-row mt-0.5 flex items-center gap-2.5">
               <div className="h-5 w-1.5 rounded-full bg-primary" />
               <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
                 Create Reservation
@@ -334,11 +334,11 @@ export default function Reservations() {
               this reservation.
             </p>
           </div>
-          <span className="flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary md:self-auto">
+          <span className="admin-page-status flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary md:self-auto">
             <span className="material-symbols-outlined text-[18px]">
               verified_user
             </span>
-            Secure reservation
+            <span className="reservation-status-label">Secure reservation</span>
           </span>
         </div>
 
@@ -350,7 +350,13 @@ export default function Reservations() {
                 number="01"
                 title="Guest & Contact Information"
                 trailing={
-                  <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] text-primary">
+                  <span className="reservation-required-hint rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] text-primary">
+                    <span
+                      className="material-symbols-outlined reservation-required-icon"
+                      aria-hidden="true"
+                    >
+                      checklist
+                    </span>
                     Complete required fields
                   </span>
                 }
