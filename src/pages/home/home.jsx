@@ -87,7 +87,6 @@ export default function Home({ onAdminOpen }) {
     taps.count += 1;
     if (taps.count === 5) {
       logoTapsRef.current = { start: 0, count: 0 };
-      sessionStorage.setItem("adminmodeenable", "true");
       onAdminOpen?.();
     }
   };
