@@ -86,6 +86,17 @@ export default function Reservations() {
   const [vehicleEditOpen, setVehicleEditOpen] = useState(false);
   const [paymentMenuOpen, setPaymentMenuOpen] = useState(false);
   const paymentMenuRef = useRef(null);
+  const requiredFields = [
+    form.customerName.trim(),
+    /^\d{10}$/.test(form.customerPhone),
+    form.pickupLocation.trim(),
+    form.destination.trim(),
+    form.pickupDate,
+    form.pickupTime,
+    form.returnDate,
+    form.returnTime,
+  ];
+  const missingRequiredFields = requiredFields.filter((value) => !value).length;
 
   useEffect(() => {
     if (!paymentMenuOpen) return undefined;
@@ -235,11 +246,17 @@ export default function Reservations() {
       ? form
       : { ...form, reservationId: createReservationId() };
     if (updatedForm !== form) setForm(updatedForm);
-    window.localStorage.setItem(
-      "ren-rental-reservation-draft",
-      JSON.stringify({ form: updatedForm, dispatchChecks }),
-    );
-    setNotice("Reservation draft saved on this device.");
+    try {
+      window.localStorage.setItem(
+        "ren-rental-reservation-draft",
+        JSON.stringify({ form: updatedForm, dispatchChecks }),
+      );
+      setNotice("Reservation draft saved on this device.");
+    } catch {
+      setNotice(
+        "Could not save the draft in this browser. Check available storage.",
+      );
+    }
   };
 
   const openPreview = () => {
@@ -271,21 +288,40 @@ export default function Reservations() {
       : { ...form, reservationId: createReservationId() };
     if (reservationForm !== form) setForm(reservationForm);
 
-    const storedReservations = JSON.parse(
-      window.localStorage.getItem("ren-rental-reservations") || "[]",
-    );
-    window.localStorage.setItem(
-      "ren-rental-reservations",
-      JSON.stringify([
-        ...storedReservations,
-        {
-          ...reservationForm,
-          dispatchChecks,
-          totals,
-          createdAt: new Date().toISOString(),
-        },
-      ]),
-    );
+    let storedReservations;
+    try {
+      storedReservations = JSON.parse(
+        window.localStorage.getItem("ren-rental-reservations") || "[]",
+      );
+      if (!Array.isArray(storedReservations)) storedReservations = [];
+      const existingIndex = storedReservations.findIndex(
+        (reservation) =>
+          reservation.reservationId === reservationForm.reservationId,
+      );
+      const savedReservation = {
+        ...reservationForm,
+        dispatchChecks,
+        totals,
+        createdAt:
+          existingIndex >= 0
+            ? storedReservations[existingIndex].createdAt
+            : new Date().toISOString(),
+      };
+      if (existingIndex >= 0) {
+        storedReservations[existingIndex] = savedReservation;
+      } else {
+        storedReservations.push(savedReservation);
+      }
+      window.localStorage.setItem(
+        "ren-rental-reservations",
+        JSON.stringify(storedReservations),
+      );
+    } catch {
+      setNotice(
+        "Could not save this reservation in the browser. Check available storage.",
+      );
+      return;
+    }
     setNotice("Reservation saved on this device. The trip pass is ready.");
     setConfirmedSnapshot(JSON.stringify(reservationForm));
     setPrintAfterPreview(true);
@@ -357,7 +393,9 @@ export default function Reservations() {
                     >
                       checklist
                     </span>
-                    Complete required fields
+                    {missingRequiredFields === 0
+                      ? "All required fields complete"
+                      : `${missingRequiredFields} required ${missingRequiredFields === 1 ? "field" : "fields"} remaining`}
                   </span>
                 }
               />
