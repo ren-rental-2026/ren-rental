@@ -198,11 +198,17 @@ export default function Billing({ portalRoot }) {
   };
 
   const handleSaveDraft = () => {
-    window.localStorage.setItem(
-      "ren-rental-billing-draft",
-      JSON.stringify({ form, customCharges, dispatchChecks }),
-    );
-    setNotice("Draft saved on this device.");
+    try {
+      window.localStorage.setItem(
+        "ren-rental-billing-draft",
+        JSON.stringify({ form, customCharges, dispatchChecks }),
+      );
+      setNotice("Draft saved on this device.");
+    } catch {
+      setNotice(
+        "Could not save the draft in this browser. Check available storage.",
+      );
+    }
   };
 
   const handlePrint = () => {

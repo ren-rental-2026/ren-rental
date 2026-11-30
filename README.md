@@ -9,9 +9,12 @@ Production site: <https://ren-rental.pages.dev/>
 - Presents the Ren Rental fleet, rental experience, self-drive packages, and contact/enquiry information.
 - Lets visitors enquire or reserve through WhatsApp and reach the team through the configured social and email links.
 - Provides an admin login flow and a billing workspace for recording rental, customer, vehicle, payment, and dispatch details.
+- Provides a reservation form with date and time selection, duration and estimate calculations, a trip pass preview, and a printable reservation confirmation.
 - Calculates rental duration, charges, discounts, tax, paid amounts, and balance due from the billing form.
-- Shows a read-only bill preview and opens the browser print dialog to print or save the bill as a PDF.
-- Saves a billing draft to the current browser's local storage when **Save Draft** is used.
+- Shows read-only bill and reservation previews and opens the browser print dialog to print or save them as PDFs.
+- Saves the latest billing and reservation drafts in the current browser's local storage. Saving again replaces the previous draft for that form.
+- Saves created reservation records in the current browser's local storage. There is not yet a reservation list or edit/cancel workflow.
+- Provides a mobile navigation drawer for the admin workspace. The Settings route is currently a placeholder.
 
 ## Tech stack
 
@@ -41,13 +44,19 @@ Vite prints the local URL in the terminal (usually <http://localhost:5173/>). Op
 ### Other project commands
 
 ```powershell
+npm run check
+npm run ready
 npm run lint
 npm run build
+npm run format
 npm run preview
 ```
 
+- `npm run check` runs `npm audit` and `npm outdated`. Audit findings fail the command; outdated-package output is informational.
+- `npm run ready` formats project files, runs ESLint, builds the production site, then checks the Git diff for whitespace errors.
 - `npm run lint` checks the project with ESLint.
 - `npm run build` creates the production site in `dist/`.
+- `npm run format` formats matching JavaScript, JSX, JSON, CSS, SCSS, HTML, and Markdown files in place.
 - `npm run preview` serves the production build locally; run it after `npm run build`.
 
 ## Callback email setup
@@ -68,19 +77,21 @@ Submitting starts the email request and opens WhatsApp with the same request det
 ## Main routes and source folders
 
 - `/` - public rental landing page.
-- `/admin/login` - admin login screen, opened by pressing and holding the landing-page logo for 3-5 seconds.
-- `/admin/reservations` - Reservations workspace.
+- `/admin/login` - admin login screen, opened by tapping the landing-page logo five times within ten seconds.
+- `/admin/reservations` - reservation creation, draft saving, trip pass preview, and local record storage.
 - `/admin/billing` - Billing & Invoices workspace, opened after successful admin login.
-- `/admin/setting` - Settings workspace.
+- `/admin/setting` - Settings placeholder.
 - `src/pages/home/` - public landing page and its styles.
 - `src/pages/home/home-content.json` - Home page feature cards, plans, and policy notes.
 - `src/pages/admin/` - admin login and its styles.
+- `src/pages/reservations/` - reservation form, preview, and reservation content.
 - `src/pages/billing/` - billing form, bill preview, and print styles.
 - `src/pages/billing/billing-content.json` - Billing navigation, charge types, dispatch checks, billing schemes, and invoice links.
 - `public/` - static assets copied into the production build.
 
-The admin access state is currently held in browser `sessionStorage`; there is no custom server-side authentication or backend. Callback email delivery uses the EmailJS third-party API from the browser. Billing drafts are saved only in the current browser and are not synced to a server or automatically restored into the form.
-Reservations and Settings currently display introductory placeholder text; the billing route contains the working invoice workflow.
+Admin access is currently controlled in the browser using `sessionStorage`; there is no server-side authentication, authorization, or application backend. Do not treat the current admin screen as protection for sensitive data. Callback email delivery uses the EmailJS third-party API from the browser.
+
+Billing drafts, reservation drafts, and created reservation records are stored only in the current browser. They do not sync across devices. Drafts replace the previous draft when saved again, but saved drafts are not automatically restored when opening the form. Reservations can be created and stored locally, but there is no screen yet to list, search, edit, or cancel saved reservations. Settings is also a placeholder.
 
 ## Brochure asset
 
