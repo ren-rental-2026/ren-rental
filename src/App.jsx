@@ -1,7 +1,6 @@
 import "./App.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Home from "./pages/home/home";
-import AdminLogin from "./pages/admin/admin-login";
 import AdminDashboard from "./pages/admin/admin-dashboard";
 import LoadingScreen from "./components/LoadingScreen";
 
@@ -40,13 +39,10 @@ function App() {
     window.history.pushState({}, "", path);
     showNavigation(path);
   };
-  const isAdminLoginRoute = currentPath === "/admin/login";
   const adminPage = ADMIN_PAGE_BY_PATH[currentPath];
-  const isAdminModeEnabled =
-    sessionStorage.getItem("adminmodeenable") === "true";
 
   let page;
-  if (adminPage && isAdminModeEnabled) {
+  if (adminPage) {
     page = (
       <AdminDashboard
         activePage={adminPage}
@@ -54,18 +50,15 @@ function App() {
         onBack={() => navigate("/")}
       />
     );
-  } else if (isAdminLoginRoute && isAdminModeEnabled) {
-    page = (
-      <AdminLogin
-        onBack={() => window.history.back()}
-        onAuthenticated={() => navigate("/admin/billing")}
-      />
-    );
   } else {
-    if (adminPage || isAdminLoginRoute) {
+    if (currentPath.startsWith("/admin/")) {
       window.history.replaceState({}, "", "/");
     }
-    page = <Home onAdminOpen={() => navigate("/admin/login")} />;
+    page = (
+      <Home
+        onAdminOpen={() => window.location.assign("/admin/billing")}
+      />
+    );
   }
 
   return (
