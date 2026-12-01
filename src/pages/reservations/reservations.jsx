@@ -2,11 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
 import ReservationGreeting from "./ReservationGreeting";
-import billingContent from "../billing/billing-content.json";
-import reservationContent from "./reservation-content.json";
+import billingContent from "../../data/billing-content.json";
+import reservationContent from "../../data/reservation-content.json";
+import allReservationData from "../../data/all-reservation-data.json";
+import entities from "../../data/entities.json";
 import {
   formatSelectedDate,
   toDateString,
+  toIndiaFormDateTime,
+  toIndiaTimestamp,
 } from "../../components/calendarDateUtils";
 import {
   DateTimeField,
@@ -26,15 +30,23 @@ import {
   toAmount,
 } from "../admin/admin-form-utils";
 
-const { billingSchemes } = billingContent;
+const { content: billingConfig } = billingContent;
+const { billingSchemes } = billingConfig;
 const {
   vehicle: defaultVehicle,
-  reservationIdPrefix,
-  defaultRates,
+  reservation: reservationConfig,
+  pricing: defaultRates,
   terrainProfiles,
   paymentModes,
   dispatchChecks: reservationDispatchChecks,
-} = reservationContent;
+} = reservationContent.content;
+const reservationIdPrefix = reservationConfig.referencePrefix;
+const customersById = new Map(
+  entities.customers.map((customer) => [customer.customerId, customer]),
+);
+const vehiclesById = new Map(
+  entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
+);
 
 function createReservationId() {
   const suffix = crypto
@@ -58,12 +70,12 @@ const INITIAL_RESERVATION_FORM = {
   destination: "",
   terrain: "highway",
   vehicleName: defaultVehicle.name,
-  vehicleRegistration: defaultVehicle.registration,
+  vehicleRegistration: defaultVehicle.registrationNumber,
   billingScheme: "day",
-  dailyRate: defaultRates.dailyRate,
-  extraHourRate: defaultRates.extraHourRate,
+  dailyRate: defaultRates.dailyRate ?? "",
+  extraHourRate: defaultRates.extraHourRate ?? "",
   plannedDistance: "",
-  perKmRate: defaultRates.perKmRate,
+  perKmRate: defaultRates.perKmRate ?? "",
   packageAmount: "",
   advancePaid: "",
   securityDeposit: "",
@@ -71,10 +83,87 @@ const INITIAL_RESERVATION_FORM = {
   reservationId: "",
 };
 
-export default function Reservations() {
-  const [form, setForm] = useState(() => ({
+function toRupeeInput(amountInPaise) {
+  return amountInPaise == null ? "" : String(amountInPaise / 100);
+}
+
+function displayVehicleName(vehicle) {
+  return [
+    vehicle.make,
+    vehicle.model,
+    vehicle.variant,
+    `(${vehicle.modelYear})`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function reservationToForm(reservation) {
+  const customer = customersById.get(reservation.customerId);
+  const vehicle = vehiclesById.get(reservation.vehicleId);
+  const pickup = toIndiaFormDateTime(reservation.pickupAt);
+  const returnTrip = toIndiaFormDateTime(reservation.returnAt);
+
+  return {
     ...INITIAL_RESERVATION_FORM,
-  }));
+    customerName: customer?.fullName || "",
+    customerPhone: customer?.phoneNumber?.replace(/\D/g, "").slice(-10) || "",
+    customerEmail: customer?.email || "",
+    governmentId: reservation.driver?.governmentId || "",
+    pickupDate: pickup.date,
+    pickupTime: pickup.time,
+    returnDate: returnTrip.date,
+    returnTime: returnTrip.time,
+    pickupLocation: reservation.itinerary?.pickupLocation || "",
+    destination: reservation.itinerary?.destination || "",
+    terrain: reservation.itinerary?.terrain || "highway",
+    vehicleName: vehicle ? displayVehicleName(vehicle) : defaultVehicle.name,
+    vehicleRegistration:
+      vehicle?.registrationNumber || defaultVehicle.registrationNumber,
+    billingScheme: reservation.pricing?.billingScheme || "day",
+    perKmRate: toRupeeInput(reservation.pricing?.perKmRateInPaise),
+    plannedDistance: String(reservation.itinerary?.plannedDistanceKm || ""),
+    packageAmount: toRupeeInput(reservation.pricing?.packageAmountInPaise),
+    advancePaid: toRupeeInput(reservation.payment?.advancePaidInPaise),
+    securityDeposit: toRupeeInput(reservation.payment?.securityDepositInPaise),
+    paymentMode: reservation.payment?.mode || "",
+    reservationId: reservation.reservationId,
+  };
+}
+
+function getSavedReservation(reservationId) {
+  try {
+    const saved = JSON.parse(
+      window.localStorage.getItem("ren-rental-reservations") || "[]",
+    );
+    return Array.isArray(saved)
+      ? saved.find((item) => item.reservationId === reservationId)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function getInitialReservationForm(reservationId) {
+  if (!reservationId) return { ...INITIAL_RESERVATION_FORM };
+
+  const savedReservation = getSavedReservation(reservationId);
+  if (savedReservation)
+    return { ...INITIAL_RESERVATION_FORM, ...savedReservation };
+
+  const reservation = allReservationData.reservations.find(
+    (item) => item.reservationId === reservationId,
+  );
+  return reservation
+    ? reservationToForm(reservation)
+    : { ...INITIAL_RESERVATION_FORM };
+}
+
+export default function Reservations({ onNavigate, reservationId }) {
+  const isEditMode = Boolean(reservationId);
+  const [form, setForm] = useState(() =>
+    getInitialReservationForm(reservationId),
+  );
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [confirmedSnapshot, setConfirmedSnapshot] = useState(null);
@@ -86,6 +175,7 @@ export default function Reservations() {
   const [vehicleEditOpen, setVehicleEditOpen] = useState(false);
   const [paymentMenuOpen, setPaymentMenuOpen] = useState(false);
   const paymentMenuRef = useRef(null);
+
   const requiredFields = [
     form.customerName.trim(),
     /^\d{10}$/.test(form.customerPhone),
@@ -121,8 +211,8 @@ export default function Reservations() {
       return { totalHours: 0, days: 0, extraHours: 0, valid: false };
     }
 
-    const start = new Date(`${form.pickupDate}T${form.pickupTime}`);
-    const end = new Date(`${form.returnDate}T${form.returnTime}`);
+    const start = new Date(toIndiaTimestamp(form.pickupDate, form.pickupTime));
+    const end = new Date(toIndiaTimestamp(form.returnDate, form.returnTime));
     const hours = (end.getTime() - start.getTime()) / 3_600_000;
 
     if (!Number.isFinite(hours) || hours <= 0) {
@@ -149,7 +239,7 @@ export default function Reservations() {
     const terrain = terrainProfiles.find(
       (profile) => profile.id === form.terrain,
     );
-    const terrainSurcharge = terrain?.surcharge ?? 0;
+    const terrainSurcharge = terrain?.surchargeAmount ?? 0;
     const securityDeposit = toAmount(form.securityDeposit);
     const subtotal = baseRental + terrainSurcharge + securityDeposit;
     const grossTotal = subtotal;
@@ -300,6 +390,14 @@ export default function Reservations() {
       );
       const savedReservation = {
         ...reservationForm,
+        pickupAt: toIndiaTimestamp(
+          reservationForm.pickupDate,
+          reservationForm.pickupTime,
+        ),
+        returnAt: toIndiaTimestamp(
+          reservationForm.returnDate,
+          reservationForm.returnTime,
+        ),
         dispatchChecks,
         totals,
         createdAt:
@@ -322,6 +420,11 @@ export default function Reservations() {
       );
       return;
     }
+    if (isEditMode) {
+      onNavigate?.("/admin/all-reservations");
+      return;
+    }
+
     setNotice("Reservation saved on this device. The trip pass is ready.");
     setConfirmedSnapshot(JSON.stringify(reservationForm));
     setPrintAfterPreview(true);
@@ -356,13 +459,13 @@ export default function Reservations() {
               <span>Reservations</span>
               <span className="text-outline">/</span>
               <span className="font-semibold text-primary">
-                New Reservation
+                {isEditMode ? "Edit Reservation" : "New Reservation"}
               </span>
             </nav>
             <div className="admin-page-title-row mt-0.5 flex items-center gap-2.5">
               <div className="h-5 w-1.5 rounded-full bg-primary" />
               <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
-                Create Reservation
+                {isEditMode ? "Edit Reservation" : "Create Reservation"}
               </h1>
             </div>
             <p className="max-w-2xl text-[13px] text-on-surface-variant">
@@ -374,7 +477,9 @@ export default function Reservations() {
             <span className="material-symbols-outlined text-[18px]">
               verified_user
             </span>
-            <span className="reservation-status-label">Secure reservation</span>
+            <span className="reservation-status-label">
+              {isEditMode ? "Edit reservation" : "Secure reservation"}
+            </span>
           </span>
         </div>
 
@@ -465,7 +570,7 @@ export default function Reservations() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <DateTimeField
                   date={form.pickupDate}
-                  label="Pickup / Dispatch"
+                  label="Pickup Details"
                   minDate={today}
                   onDateChange={(value) => updateDate("pickupDate", value)}
                   onTimeChange={(value) => updateTime("pickupTime", value)}
@@ -784,18 +889,18 @@ export default function Reservations() {
                       </button>
                       {paymentModes.map((mode) => (
                         <button
-                          className={`w-full rounded-[3px] px-3 py-2 text-left text-[13px] transition-colors hover:bg-primary/10 hover:text-primary ${form.paymentMode === mode ? "bg-primary/15 text-primary" : "text-on-surface"}`}
-                          key={mode}
+                          className={`w-full rounded-[3px] px-3 py-2 text-left text-[13px] transition-colors hover:bg-primary/10 hover:text-primary ${form.paymentMode === mode.id ? "bg-primary/15 text-primary" : "text-on-surface"}`}
+                          key={mode.id}
                           onClick={() => {
                             setForm((current) => ({
                               ...current,
-                              paymentMode: mode,
+                              paymentMode: mode.id,
                             }));
                             setPaymentMenuOpen(false);
                           }}
                           type="button"
                         >
-                          {mode}
+                          {mode.label}
                         </button>
                       ))}
                     </div>
@@ -822,7 +927,7 @@ export default function Reservations() {
                 {totals.terrainSurcharge > 0 && (
                   <SummaryRow
                     amount={formatMoney(totals.terrainSurcharge)}
-                    label={`${selectedTerrain?.name} Surcharge`}
+                    label={`${selectedTerrain?.name} Road Fee`}
                   />
                 )}
                 <SummaryRow
@@ -853,12 +958,12 @@ export default function Reservations() {
                 <SummaryRow
                   amount={formatMoney(totals.balanceDue)}
                   className="font-semibold text-primary"
-                  label="Balance Due at Dispatch"
+                  label="Balance Due at Pickup"
                 />
               </div>
               <div className="flex flex-col gap-1 rounded-DEFAULT bg-primary p-4 text-on-primary shadow-lg">
                 <span className="font-label-caps text-[10px] font-bold uppercase tracking-widest">
-                  Balance at Dispatch
+                  Balance at Pickup
                 </span>
                 <strong className="text-[28px] font-bold tracking-tight">
                   {formatMoney(totals.balanceDue)}
@@ -868,19 +973,19 @@ export default function Reservations() {
 
             <SectionCard>
               <span className="border-b border-surface-container-high pb-3 font-label-caps text-[11px] font-bold uppercase tracking-wider text-on-surface">
-                Dispatch Pass Verification
+                Pickup Checklist
               </span>
               <div className="flex flex-col gap-3 pt-1">
                 {reservationDispatchChecks.map((check) => (
                   <label
                     className="flex cursor-pointer items-center justify-between gap-3 text-[11px] text-on-surface-variant"
-                    key={check}
+                    key={check.id}
                   >
-                    <span>{check}</span>
+                    <span>{check.label}</span>
                     <input
-                      checked={dispatchChecks.includes(check)}
+                      checked={dispatchChecks.includes(check.id)}
                       className="h-4 w-4 accent-[#f2ca50]"
-                      onChange={() => toggleDispatchCheck(check)}
+                      onChange={() => toggleDispatchCheck(check.id)}
                       type="checkbox"
                     />
                   </label>
@@ -892,6 +997,18 @@ export default function Reservations() {
 
         <div className="reservation-actions sticky bottom-0 z-30 mt-6 flex flex-col items-center justify-between gap-3 rounded-DEFAULT border border-primary/20 px-4 py-3 shadow-2xl backdrop-blur-xl sm:flex-row sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
+            {isEditMode && (
+              <button
+                className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"
+                onClick={() => onNavigate?.("/admin/all-reservations")}
+                type="button"
+              >
+                <span className="material-symbols-outlined text-[15px]">
+                  arrow_back
+                </span>
+                Back to Reservations
+              </button>
+            )}
             <button
               className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"
               onClick={resetForm}
@@ -940,7 +1057,7 @@ export default function Reservations() {
               <span className="material-symbols-outlined text-[16px]">
                 description
               </span>
-              Create Reservation
+              {isEditMode ? "Save Changes" : "Create Reservation"}
             </button>
           </div>
         </div>
@@ -1051,7 +1168,7 @@ export default function Reservations() {
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Pickup / Dispatch"
+                          label="Pickup Details"
                           value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : "—"} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : "—"}`}
                         />
                         <InvoiceField
@@ -1133,7 +1250,7 @@ export default function Reservations() {
                           value={formatMoney(totals.baseRental)}
                         />
                         <InvoiceRow
-                          label="Terrain Surcharge"
+                          label="Road Condition Fee"
                           value={formatMoney(totals.terrainSurcharge)}
                         />
                         <InvoiceRow
@@ -1158,7 +1275,7 @@ export default function Reservations() {
                           value={`-${formatMoney(totals.advancePaid)}`}
                         />
                         <InvoiceRow
-                          label="Balance Due at Dispatch"
+                          label="Balance Due at Pickup"
                           value={formatMoney(totals.balanceDue)}
                           emphasis
                         />
@@ -1167,15 +1284,15 @@ export default function Reservations() {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="fact_check"
-                        title="Dispatch Pass Verification"
+                        title="Pickup Checklist"
                       />
                       <div className="billing-invoice-lines">
                         {reservationDispatchChecks.map((check) => (
                           <InvoiceRow
-                            key={check}
-                            label={check}
+                            key={check.id}
+                            label={check.label}
                             value={
-                              dispatchChecks.includes(check)
+                              dispatchChecks.includes(check.id)
                                 ? "Verified"
                                 : "Pending"
                             }

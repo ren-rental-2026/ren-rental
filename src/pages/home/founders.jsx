@@ -3,7 +3,8 @@ import foundersData from "../../data/founders.json";
 import { InstagramIcon } from "../../components/Icons";
 
 export default function Founders() {
-  const { subtitle, founders } = foundersData;
+  const { title, subtitle } = foundersData.content;
+  const { founders } = foundersData;
 
   const handleCallDesk = (phone) => {
     const telLink = document.createElement("a");
@@ -34,9 +35,7 @@ export default function Founders() {
           <span className="material-symbols-outlined">workspace_premium</span>
           <span>EXECUTIVE BOARD & FOUNDING GOVERNANCE</span>
         </div>
-        <h2 className="ed-founders-title">
-          Architects of <span className="ed-text-gradient">Exclusivity.</span>
-        </h2>
+        <h2 className="ed-founders-title">{title}</h2>
         <p className="ed-founders-subtitle">{subtitle}</p>
       </div>
 
@@ -62,8 +61,8 @@ export default function Founders() {
             {/* FOUNDER INFO */}
             <div className="ed-founder-info">
               <div className="ed-founder-avatar">
-                {founder.image ? (
-                  <img src={founder.image} alt={founder.name} />
+                {founder.imageUrl ? (
+                  <img src={founder.imageUrl} alt={founder.name} />
                 ) : (
                   <div className="ed-avatar-icon">
                     <span className="material-symbols-outlined">
@@ -88,28 +87,28 @@ export default function Founders() {
             <div className="ed-founder-actions">
               <button
                 className="ed-btn-call"
-                onClick={() => handleCallDesk(founder.phone)}
+                onClick={() => handleCallDesk(founder.contact.phone)}
               >
                 <span className="material-symbols-outlined">call</span>
                 <span className="ed-btn-label">CALL</span>
               </button>
               <button
                 className="ed-btn-social ed-btn-whatsapp"
-                onClick={() => handleWhatsApp(founder.whatsapp)}
+                onClick={() => handleWhatsApp(founder.contact.whatsapp)}
               >
                 <span className="material-symbols-outlined">chat</span>
                 <span className="ed-btn-label">WhatsApp</span>
               </button>
               <button
                 className="ed-btn-social ed-btn-instagram"
-                onClick={() => handleInstagram(founder.instagram)}
+                onClick={() => handleInstagram(founder.contact.instagram)}
                 title="Instagram"
               >
                 <InstagramIcon size={18} className="ed-instagram-icon" />
               </button>
               <button
                 className="ed-btn-social ed-btn-instagram"
-                onClick={() => handleEmail(founder.email)}
+                onClick={() => handleEmail(founder.contact.email)}
                 title="Email"
               >
                 <span className="material-symbols-outlined">mail</span>

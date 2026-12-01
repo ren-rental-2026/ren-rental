@@ -82,12 +82,18 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/billing` - Billing & Invoices workspace, opened after successful admin login.
 - `/admin/setting` - Settings placeholder.
 - `src/pages/home/` - public landing page and its styles.
-- `src/pages/home/home-content.json` - Home page feature cards, plans, and policy notes.
+- `src/data/home-content.json` - Home page feature cards, plans, and policy notes.
 - `src/pages/admin/` - admin login and its styles.
 - `src/pages/reservations/` - reservation form, preview, and reservation content.
 - `src/pages/billing/` - billing form, bill preview, and print styles.
-- `src/pages/billing/billing-content.json` - Billing navigation, charge types, dispatch checks, billing schemes, and invoice links.
+- `src/data/billing-content.json` - Billing navigation, charge types, dispatch checks, billing schemes, and invoice links.
+- `src/data/reservation-content.json` - Reservation form copy, vehicle defaults, pricing options, and dispatch checks.
+- `src/data/entities.json` - Shared customer and vehicle records referenced by reservations and invoices.
+- `src/data/all-reservation-data.json` - Reservation records using `customerId` and `vehicleId` references.
+- `src/data/billing-history-data.json` - Invoice records using `customerId` and `reservationId` references.
 - `public/` - static assets copied into the production build.
+
+Admin record data uses UTC timestamps ending in `Z`. Monetary values are stored as integer paise in fields such as `totalAmountInPaise`; 100 paise equals ₹1. The UI converts these values back to rupees only when displaying them, which prevents decimal rounding errors in future billing calculations.
 
 Admin access is currently controlled in the browser using `sessionStorage`; there is no server-side authentication, authorization, or application backend. Do not treat the current admin screen as protection for sensitive data. Callback email delivery uses the EmailJS third-party API from the browser.
 

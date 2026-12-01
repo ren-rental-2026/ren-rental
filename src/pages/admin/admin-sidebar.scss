@@ -1,0 +1,34 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap");
+
+.admin-sidebar {
+  overflow-y: auto;
+  a[aria-current="page"] {
+    background: #2a2a2a;
+    color: #f2ca50;
+    border-left: 2px solid #f2ca50;
+    font-weight: 700;
+  }
+}
+
+.admin-content:has(.admin-records-page) > main {
+  padding-left: 32px;
+  padding-right: 32px;
+  background: #131313 !important;
+}
+
+@media (max-width: 1023px) {
+  .admin-header {
+    padding: 0 12px 0 68px;
+    > div {
+      height: auto;
+      padding: 0;
+    }
+    > div:last-child {
+      display: none;
+    }
+  }
+  .admin-content:has(.admin-records-page) > main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

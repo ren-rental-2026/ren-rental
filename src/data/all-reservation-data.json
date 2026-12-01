@@ -1,0 +1,2036 @@
+{
+  "schemaVersion": 1,
+  "reservations": [
+    {
+      "reservationId": "REN-8842",
+      "customerId": "CUS-0001",
+      "vehicleId": "VEH-0001",
+      "status": "ACTIVE",
+      "pickupAt": "2026-11-01T04:30:00.000Z",
+      "returnAt": "2026-11-03T14:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 926300,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 926300,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-07-2018-0091",
+        "emergencyContact": "+91 94441 00299 (Kin)"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 40
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 231575,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 694725
+      }
+    },
+    {
+      "reservationId": "REN-8843",
+      "customerId": "CUS-0002",
+      "vehicleId": "VEH-0002",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-11-04T04:00:00.000Z",
+      "returnAt": "2026-11-06T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 750000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-38-2020-5512",
+        "emergencyContact": "+91 98840 99120 (Spouse)"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 57
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 750000
+      }
+    },
+    {
+      "reservationId": "REN-8840",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-28T01:30:00.000Z",
+      "returnAt": "2026-10-30T18:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 600000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 600000
+      }
+    },
+    {
+      "reservationId": "REN-8839",
+      "customerId": "CUS-0004",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-25T07:30:00.000Z",
+      "returnAt": "2026-10-26T15:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 420000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-22-2019-3310",
+        "emergencyContact": "+91 99620 11200"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 91
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 105000,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 315000
+      }
+    },
+    {
+      "reservationId": "REN-8835",
+      "customerId": "CUS-0005",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2026-10-20T02:30:00.000Z",
+      "returnAt": "2026-10-22T16:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 550000,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 550000,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Allocation Withdrawn",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-09-2017-4401",
+        "emergencyContact": "+91 94440 22310"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 108
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 0,
+        "balanceDueInPaise": 550000
+      }
+    },
+    {
+      "reservationId": "REN-8834",
+      "customerId": "CUS-0006",
+      "vehicleId": "VEH-0001",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-01T02:30:00.000Z",
+      "returnAt": "2026-10-02T07:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 420000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2021-1000",
+        "emergencyContact": "+91 9100015838"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 125
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 420000
+      }
+    },
+    {
+      "reservationId": "REN-8833",
+      "customerId": "CUS-0007",
+      "vehicleId": "VEH-0002",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-04T04:00:00.000Z",
+      "returnAt": "2026-10-06T11:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 481300,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-02-2021-1001",
+        "emergencyContact": "+91 9100023757"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 142
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 120325,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 360975
+      }
+    },
+    {
+      "reservationId": "REN-8832",
+      "customerId": "CUS-0008",
+      "vehicleId": "VEH-0001",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-07T04:30:00.000Z",
+      "returnAt": "2026-10-10T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 542600,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-03-2021-1002",
+        "emergencyContact": "+91 9100031676"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 159
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 542600
+      }
+    },
+    {
+      "reservationId": "REN-8831",
+      "customerId": "CUS-0009",
+      "vehicleId": "VEH-0002",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-10T07:30:00.000Z",
+      "returnAt": "2026-10-11T14:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 603900,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 603900,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-04-2021-1003",
+        "emergencyContact": "+91 9100039595"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 176
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 603900
+      }
+    },
+    {
+      "reservationId": "REN-8830",
+      "customerId": "CUS-0010",
+      "vehicleId": "VEH-0001",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-13T11:00:00.000Z",
+      "returnAt": "2026-10-15T02:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 665200,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-05-2021-1004",
+        "emergencyContact": "+91 9100047514"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 193
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 166300,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 498900
+      }
+    },
+    {
+      "reservationId": "REN-8829",
+      "customerId": "CUS-0011",
+      "vehicleId": "VEH-0002",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-16T12:30:00.000Z",
+      "returnAt": "2026-10-19T04:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 726500,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-06-2021-1005",
+        "emergencyContact": "+91 9100055433"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 210
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 726500
+      }
+    },
+    {
+      "reservationId": "REN-8828",
+      "customerId": "CUS-0012",
+      "vehicleId": "VEH-0001",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-19T14:30:00.000Z",
+      "returnAt": "2026-10-20T04:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 787800,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-07-2021-1006",
+        "emergencyContact": "+91 9100063352"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 227
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 787800
+      }
+    },
+    {
+      "reservationId": "REN-8827",
+      "customerId": "CUS-0013",
+      "vehicleId": "VEH-0002",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-22T02:30:00.000Z",
+      "returnAt": "2026-10-24T07:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 849100,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 849100,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-08-2021-1007",
+        "emergencyContact": "+91 9100071271"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 244
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 212275,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 636825
+      }
+    },
+    {
+      "reservationId": "REN-8826",
+      "customerId": "CUS-0014",
+      "vehicleId": "VEH-0001",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-25T04:00:00.000Z",
+      "returnAt": "2026-10-28T11:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 910400,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-09-2021-1008",
+        "emergencyContact": "+91 9100079190"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 261
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 910400
+      }
+    },
+    {
+      "reservationId": "REN-8825",
+      "customerId": "CUS-0015",
+      "vehicleId": "VEH-0002",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-28T04:30:00.000Z",
+      "returnAt": "2026-10-29T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 971700,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-10-2021-1009",
+        "emergencyContact": "+91 9100087109"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 278
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 971700
+      }
+    },
+    {
+      "reservationId": "REN-8824",
+      "customerId": "CUS-0016",
+      "vehicleId": "VEH-0001",
+      "status": "ACTIVE",
+      "pickupAt": "2026-10-31T07:30:00.000Z",
+      "returnAt": "2026-11-02T14:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 1033000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-11-2021-1010",
+        "emergencyContact": "+91 9100095028"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 295
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 258250,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 774750
+      }
+    },
+    {
+      "reservationId": "REN-8823",
+      "customerId": "CUS-0017",
+      "vehicleId": "VEH-0002",
+      "status": "ACTIVE",
+      "pickupAt": "2026-11-03T11:00:00.000Z",
+      "returnAt": "2026-11-06T02:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 474300,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 474300,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Keybox Bay 04",
+        "fuelLevelPercent": 100
+      },
+      "driver": {
+        "governmentId": "DL-TN-12-2021-1011",
+        "emergencyContact": "+91 9100102947"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 52
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 474300
+      }
+    },
+    {
+      "reservationId": "REN-8822",
+      "customerId": "CUS-0018",
+      "vehicleId": "VEH-0001",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-11-06T12:30:00.000Z",
+      "returnAt": "2026-11-07T04:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 535600,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-13-2021-1012",
+        "emergencyContact": "+91 9100110866"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 69
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 535600
+      }
+    },
+    {
+      "reservationId": "REN-8821",
+      "customerId": "CUS-0019",
+      "vehicleId": "VEH-0002",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-11-09T14:30:00.000Z",
+      "returnAt": "2026-11-11T04:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 596900,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-14-2021-1013",
+        "emergencyContact": "+91 9100118785"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 86
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 149225,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 447675
+      }
+    },
+    {
+      "reservationId": "REN-8820",
+      "customerId": "CUS-0020",
+      "vehicleId": "VEH-0001",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-03T02:30:00.000Z",
+      "returnAt": "2026-10-06T07:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 658200,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-15-2021-1014",
+        "emergencyContact": "+91 9100126704"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 103
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 658200
+      }
+    },
+    {
+      "reservationId": "REN-8819",
+      "customerId": "CUS-0021",
+      "vehicleId": "VEH-0002",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-06T04:00:00.000Z",
+      "returnAt": "2026-10-07T11:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 719500,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 719500,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-16-2021-1015",
+        "emergencyContact": "+91 9100134623"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 120
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 719500
+      }
+    },
+    {
+      "reservationId": "REN-8818",
+      "customerId": "CUS-0022",
+      "vehicleId": "VEH-0001",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-09T04:30:00.000Z",
+      "returnAt": "2026-10-11T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 780800,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-17-2021-1016",
+        "emergencyContact": "+91 9100142542"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 137
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 195200,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 585600
+      }
+    },
+    {
+      "reservationId": "REN-8817",
+      "customerId": "CUS-0023",
+      "vehicleId": "VEH-0002",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-12T07:30:00.000Z",
+      "returnAt": "2026-10-15T14:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 842100,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-18-2021-1017",
+        "emergencyContact": "+91 9100150461"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 154
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 842100
+      }
+    },
+    {
+      "reservationId": "REN-8816",
+      "customerId": "CUS-0024",
+      "vehicleId": "VEH-0001",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-15T11:00:00.000Z",
+      "returnAt": "2026-10-16T02:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 903400,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-19-2021-1018",
+        "emergencyContact": "+91 9100000000"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 171
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 903400
+      }
+    },
+    {
+      "reservationId": "REN-8815",
+      "customerId": "CUS-0025",
+      "vehicleId": "VEH-0002",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-18T12:30:00.000Z",
+      "returnAt": "2026-10-20T04:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 964700,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 964700,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-20-2021-1019",
+        "emergencyContact": "+91 9100007919"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 188
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 241175,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 723525
+      }
+    },
+    {
+      "reservationId": "REN-8814",
+      "customerId": "CUS-0006",
+      "vehicleId": "VEH-0001",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-21T14:30:00.000Z",
+      "returnAt": "2026-10-24T04:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 1026000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-21-2021-1020",
+        "emergencyContact": "+91 9100015838"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 205
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 1026000
+      }
+    },
+    {
+      "reservationId": "REN-8813",
+      "customerId": "CUS-0007",
+      "vehicleId": "VEH-0002",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-24T02:30:00.000Z",
+      "returnAt": "2026-10-25T07:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 467300,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-22-2021-1021",
+        "emergencyContact": "+91 9100023757"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 222
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 467300
+      }
+    },
+    {
+      "reservationId": "REN-8812",
+      "customerId": "CUS-0008",
+      "vehicleId": "VEH-0001",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-27T04:00:00.000Z",
+      "returnAt": "2026-10-29T11:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 528600,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-23-2021-1022",
+        "emergencyContact": "+91 9100031676"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 239
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 132150,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 396450
+      }
+    },
+    {
+      "reservationId": "REN-8811",
+      "customerId": "CUS-0009",
+      "vehicleId": "VEH-0002",
+      "status": "CONFIRMED",
+      "pickupAt": "2026-10-30T04:30:00.000Z",
+      "returnAt": "2026-11-02T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 589900,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 589900,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Bay 02 • Valet Prep Complete",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-24-2021-1023",
+        "emergencyContact": "+91 9100039595"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 256
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 589900
+      }
+    },
+    {
+      "reservationId": "REN-8810",
+      "customerId": "CUS-0010",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-11-02T07:30:00.000Z",
+      "returnAt": "2026-11-03T14:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 651200,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-25-2021-1024",
+        "emergencyContact": "+91 9100047514"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 273
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 651200
+      }
+    },
+    {
+      "reservationId": "REN-8809",
+      "customerId": "CUS-0011",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-11-05T11:00:00.000Z",
+      "returnAt": "2026-11-07T02:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 712500,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-26-2021-1025",
+        "emergencyContact": "+91 9100055433"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 290
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 178125,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 534375
+      }
+    },
+    {
+      "reservationId": "REN-8808",
+      "customerId": "CUS-0012",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-11-08T12:30:00.000Z",
+      "returnAt": "2026-11-11T04:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 773800,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-27-2021-1026",
+        "emergencyContact": "+91 9100063352"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 47
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 773800
+      }
+    },
+    {
+      "reservationId": "REN-8807",
+      "customerId": "CUS-0013",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-02T14:30:00.000Z",
+      "returnAt": "2026-10-03T04:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 835100,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 835100,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-28-2021-1027",
+        "emergencyContact": "+91 9100071271"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 64
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 835100
+      }
+    },
+    {
+      "reservationId": "REN-8806",
+      "customerId": "CUS-0014",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-05T02:30:00.000Z",
+      "returnAt": "2026-10-07T07:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 896400,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-29-2021-1028",
+        "emergencyContact": "+91 9100079190"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 81
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 224100,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 672300
+      }
+    },
+    {
+      "reservationId": "REN-8805",
+      "customerId": "CUS-0015",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-08T04:00:00.000Z",
+      "returnAt": "2026-10-11T11:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 957700,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-30-2021-1029",
+        "emergencyContact": "+91 9100087109"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 98
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 957700
+      }
+    },
+    {
+      "reservationId": "REN-8804",
+      "customerId": "CUS-0016",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-11T04:30:00.000Z",
+      "returnAt": "2026-10-12T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 1019000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-31-2021-1030",
+        "emergencyContact": "+91 9100095028"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 115
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 1019000
+      }
+    },
+    {
+      "reservationId": "REN-8803",
+      "customerId": "CUS-0017",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-14T07:30:00.000Z",
+      "returnAt": "2026-10-16T14:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 460300,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 460300,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-32-2021-1031",
+        "emergencyContact": "+91 9100102947"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 132
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 115075,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 345225
+      }
+    },
+    {
+      "reservationId": "REN-8802",
+      "customerId": "CUS-0018",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-17T11:00:00.000Z",
+      "returnAt": "2026-10-20T02:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 521600,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-33-2021-1032",
+        "emergencyContact": "+91 9100110866"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 149
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 521600
+      }
+    },
+    {
+      "reservationId": "REN-8801",
+      "customerId": "CUS-0019",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-20T12:30:00.000Z",
+      "returnAt": "2026-10-21T04:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 582900,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-34-2021-1033",
+        "emergencyContact": "+91 9100118785"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 166
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 582900
+      }
+    },
+    {
+      "reservationId": "REN-8800",
+      "customerId": "CUS-0020",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-23T14:30:00.000Z",
+      "returnAt": "2026-10-25T04:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 644200,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-35-2021-1034",
+        "emergencyContact": "+91 9100126704"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 183
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 161050,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 483150
+      }
+    },
+    {
+      "reservationId": "REN-8799",
+      "customerId": "CUS-0021",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-26T02:30:00.000Z",
+      "returnAt": "2026-10-29T07:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 705500,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 705500,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-36-2021-1035",
+        "emergencyContact": "+91 9100134623"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 200
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 705500
+      }
+    },
+    {
+      "reservationId": "REN-8798",
+      "customerId": "CUS-0022",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-29T04:00:00.000Z",
+      "returnAt": "2026-10-30T11:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 766800,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-37-2021-1036",
+        "emergencyContact": "+91 9100142542"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 217
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 766800
+      }
+    },
+    {
+      "reservationId": "REN-8797",
+      "customerId": "CUS-0023",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-11-01T04:30:00.000Z",
+      "returnAt": "2026-11-03T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 828100,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-38-2021-1037",
+        "emergencyContact": "+91 9100150461"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 234
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 207025,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 621075
+      }
+    },
+    {
+      "reservationId": "REN-8796",
+      "customerId": "CUS-0024",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-11-04T07:30:00.000Z",
+      "returnAt": "2026-11-07T14:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 889400,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2021-1038",
+        "emergencyContact": "+91 9100000000"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 251
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 889400
+      }
+    },
+    {
+      "reservationId": "REN-8795",
+      "customerId": "CUS-0025",
+      "vehicleId": "VEH-0002",
+      "status": "COMPLETED",
+      "pickupAt": "2026-11-07T11:00:00.000Z",
+      "returnAt": "2026-11-08T02:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 950700,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 950700,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-02-2021-1039",
+        "emergencyContact": "+91 9100007919"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 268
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 500000,
+        "balanceDueInPaise": 950700
+      }
+    },
+    {
+      "reservationId": "REN-8794",
+      "customerId": "CUS-0006",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2026-10-01T12:30:00.000Z",
+      "returnAt": "2026-10-03T04:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 1012000,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-03-2021-1040",
+        "emergencyContact": "+91 9100015838"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Chennai Airport",
+        "terrain": "highway",
+        "plannedDistanceKm": 285
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 253000,
+        "securityDepositInPaise": 0,
+        "balanceDueInPaise": 759000
+      }
+    },
+    {
+      "reservationId": "REN-8793",
+      "customerId": "CUS-0007",
+      "vehicleId": "VEH-0002",
+      "status": "CANCELLED",
+      "pickupAt": "2026-10-04T14:30:00.000Z",
+      "returnAt": "2026-10-07T04:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 453300,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-04-2021-1041",
+        "emergencyContact": "+91 9100023757"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "Mahabalipuram",
+        "terrain": "urban",
+        "plannedDistanceKm": 42
+      },
+      "payment": {
+        "mode": "direct-bank-neft-rtgs",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 0,
+        "balanceDueInPaise": 453300
+      }
+    },
+    {
+      "reservationId": "REN-8792",
+      "customerId": "CUS-0008",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2026-10-07T02:30:00.000Z",
+      "returnAt": "2026-10-08T07:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 514600,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-05-2021-1042",
+        "emergencyContact": "+91 9100031676"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 59
+      },
+      "payment": {
+        "mode": "cash-vault-handover",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 0,
+        "balanceDueInPaise": 514600
+      }
+    },
+    {
+      "reservationId": "REN-8791",
+      "customerId": "CUS-0009",
+      "vehicleId": "VEH-0002",
+      "status": "CANCELLED",
+      "pickupAt": "2026-10-10T04:00:00.000Z",
+      "returnAt": "2026-10-12T11:00:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 575900,
+        "currency": "INR",
+        "billingScheme": "package",
+        "packageAmountInPaise": 575900,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 0
+      },
+      "operations": {
+        "depotName": "Guindy Transit Hub",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-06-2021-1043",
+        "emergencyContact": "+91 9100039595"
+      },
+      "itinerary": {
+        "pickupLocation": "Guindy Transit Hub",
+        "destination": "East Coast Road",
+        "terrain": "highway",
+        "plannedDistanceKm": 76
+      },
+      "payment": {
+        "mode": "upi-google-pay",
+        "advancePaidInPaise": 143975,
+        "securityDepositInPaise": 0,
+        "balanceDueInPaise": 431925
+      }
+    },
+    {
+      "reservationId": "REN-8790",
+      "customerId": "CUS-0010",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2026-10-13T04:30:00.000Z",
+      "returnAt": "2026-10-16T12:30:00.000Z",
+      "pricing": {
+        "totalAmountInPaise": 637200,
+        "currency": "INR",
+        "billingScheme": "day",
+        "packageAmountInPaise": 0,
+        "perKmRateInPaise": 1100,
+        "terrainSurchargeInPaise": 50000
+      },
+      "operations": {
+        "depotName": "Anna Nagar Central Depot",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-07-2021-1044",
+        "emergencyContact": "+91 9100047514"
+      },
+      "itinerary": {
+        "pickupLocation": "Anna Nagar Central Depot",
+        "destination": "Yelagiri Hills",
+        "terrain": "hills",
+        "plannedDistanceKm": 93
+      },
+      "payment": {
+        "mode": "credit-debit-card-pos",
+        "advancePaidInPaise": 0,
+        "securityDepositInPaise": 0,
+        "balanceDueInPaise": 637200
+      }
+    }
+  ],
+  "ui": {
+    "header": {
+      "breadcrumbs": ["ADMIN", "RESERVATIONS", "ALL RESERVATIONS"],
+      "title": "All Reservations",
+      "badge": "50 reservations",
+      "badgeTone": "primary",
+      "exportLabel": "Export Reservations",
+      "createLabel": "New Reservation",
+      "createIcon": "add",
+      "createPath": "/admin/reservations"
+    },
+    "search": {
+      "id": "reservationSearch",
+      "placeholder": "Filter by reservation ID, guest name, contact..."
+    },
+    "tabs": [
+      {
+        "value": "ALL",
+        "label": "All"
+      },
+      {
+        "value": "ACTIVE",
+        "label": "Active"
+      },
+      {
+        "value": "CONFIRMED",
+        "label": "Confirmed"
+      },
+      {
+        "value": "COMPLETED",
+        "label": "Completed"
+      },
+      {
+        "value": "CANCELLED",
+        "label": "Cancelled"
+      }
+    ],
+    "table": {
+      "id": "reservationTable",
+      "columns": [
+        "Reservation Ref",
+        "Guest Identity",
+        "Fleet Asset",
+        "Departure",
+        "Return",
+        "Billed Amount",
+        "Status",
+        "Actions"
+      ],
+      "caption": "Displaying reservations",
+      "defaultPageSize": 5,
+      "pageSizeOptions": [5, 10, 15, 20]
+    },
+    "exportName": "all-reservation.csv",
+    "cards": [
+      {
+        "label": "Vehicles on Rent",
+        "value": "5 Assets",
+        "icon": "commute",
+        "left": "50 reservations",
+        "right": "Currently Rented",
+        "hideIcon": true
+      },
+      {
+        "label": "Deposits Held",
+        "value": "42,500",
+        "icon": "verified",
+        "left": "Security Deposits",
+        "right": "Held",
+        "currency": "₹",
+        "hideIcon": true
+      },
+      {
+        "label": "Ready for Pickup",
+        "value": "98.2%",
+        "icon": "speed",
+        "left": "8 confirmed reservations",
+        "right": "Pickup Queue",
+        "hideIcon": true
+      },
+      {
+        "label": "Open Locations",
+        "value": "2 Chennai",
+        "icon": "pin_drop",
+        "left": "Chennai",
+        "right": "Locations",
+        "hideIcon": true
+      }
+    ],
+    "sortOptions": [
+      {
+        "value": "recent",
+        "label": "Recent First"
+      },
+      {
+        "value": "departureEarliest",
+        "label": "Departure (Earliest)"
+      },
+      {
+        "value": "amountHighToLow",
+        "label": "Amount (High to Low)"
+      }
+    ],
+    "actions": [
+      {
+        "id": "details",
+        "title": "View reservation",
+        "icon": "visibility",
+        "ariaLabel": "View reservation"
+      },
+      {
+        "id": "edit",
+        "title": "Edit reservation",
+        "icon": "edit",
+        "ariaLabel": "Edit reservation",
+        "statuses": ["ACTIVE", "CONFIRMED"]
+      },
+      {
+        "id": "receipt",
+        "slot": 1,
+        "title": "View receipt details",
+        "icon": "receipt_long",
+        "ariaLabel": "View receipt details for",
+        "statuses": ["COMPLETED"]
+      },
+      {
+        "id": "cancel",
+        "slot": 2,
+        "title": "Cancel reservation",
+        "icon": "delete",
+        "ariaLabel": "Cancel reservation",
+        "statuses": ["ACTIVE", "CONFIRMED"]
+      }
+    ],
+    "copy": {
+      "cancellationTitle": "Cancel Reservation",
+      "cancellationPrompt": "Are you sure you want to cancel reservation #",
+      "cancellationConsequences": "? The deposit will be released and the refund process will start.",
+      "keepActive": "Keep Reservation",
+      "confirmCancellation": "Confirm Cancellation",
+      "initiateNewDispatch": "Create New Reservation",
+      "guestFullName": "Customer Name",
+      "guestNamePlaceholder": "e.g. Aditi Sharma",
+      "contactPhone": "Phone Number",
+      "contactPhonePlaceholder": "+91 90000 00000",
+      "assignedVehicle": "Vehicle",
+      "dispatchVehicleOne": "Renault Triber (TN 01 EL 0007)",
+      "dispatchVehicleTwo": "Renault Triber (TN 38 BX 4410)",
+      "dispatchDate": "Pickup Date",
+      "estimatedReturn": "Return Date",
+      "cancel": "Cancel",
+      "confirmDispatchOrder": "Create Reservation",
+      "closeDetails": "Close",
+      "previewTitle": "Reservation Details",
+      "printReservation": "Print reservation",
+      "downloadReservation": "Download reservation",
+      "previewStatus": "Status",
+      "previewPickup": "Pickup",
+      "previewReturn": "Return",
+      "previewTotal": "Total",
+      "itineraryDetails": "Rental Details",
+      "pickupDetails": "Pickup",
+      "returnDetails": "Return",
+      "pickupLocation": "Pickup Location",
+      "destination": "Destination / Route",
+      "terrainProfile": "Terrain Profile",
+      "plannedDistance": "Planned Distance",
+      "billingScheme": "Billing Scheme",
+      "paymentMode": "Payment Mode",
+      "advancePaid": "Advance Paid",
+      "customerEmail": "Email Address",
+      "assetDossier": "Reservation Details • #",
+      "vehicleImageDescription": "A sleek, modern metallic Renault Triber car parked inside a pristine dark luxury showroom, illuminated by subtle soft ambient golden studio lights, reflective dark floor, hyper-realistic automotive aesthetic.",
+      "vehicleClass": "7-seat car",
+      "guestVerification": "Customer Verification",
+      "verifiedKyc": "ID Verified",
+      "emergencyHotline": "Emergency Contact",
+      "depositProtocol": "Security Deposit",
+      "manifestPdf": "Reservation PDF"
+    }
+  }
+}

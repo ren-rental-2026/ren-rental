@@ -56,8 +56,6 @@ export default function CalendarDatePicker({
     const positionPopover = () => {
       const trigger = pickerRef.current?.querySelector("button");
       const popover = popoverRef.current;
-      if (!trigger || !popover) return;
-
       const triggerRect = trigger.getBoundingClientRect();
       const popoverRect = popover.getBoundingClientRect();
       const bottomClearance = 16;
