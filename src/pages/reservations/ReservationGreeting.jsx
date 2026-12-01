@@ -1,4 +1,4 @@
-import content from "./reservation-content.json";
+import content from "../../data/reservation-content.json";
 import { formatSelectedDate } from "../../components/calendarDateUtils";
 import { formatSelectedTime } from "../admin/admin-form-utils";
 
@@ -25,7 +25,7 @@ export default function ReservationGreeting({
   confirmed,
   pdfMode = false,
 }) {
-  const copy = content.greeting;
+  const copy = content.content.greeting;
   const date = (value) =>
     value ? formatSelectedDate(value) : copy.pendingDate;
   const time = (value) => (value ? formatSelectedTime(value) : "—");

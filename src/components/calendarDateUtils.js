@@ -13,6 +13,39 @@ export function toDateString(date) {
   return `${year}-${month}-${day}`;
 }
 
+export function toIndiaTimestamp(dateString, timeString) {
+  if (!dateString || !timeString) return null;
+  const normalizedTime =
+    timeString.length === 5 ? `${timeString}:00` : timeString;
+  const date = new Date(`${dateString}T${normalizedTime}+05:30`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+export function toIndiaFormDateTime(timestamp) {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return { date: "", time: "" };
+
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    dateParts.map((part) => [part.type, part.value]),
+  );
+
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    time: new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      hour12: false,
+      minute: "2-digit",
+      timeZone: "Asia/Kolkata",
+    }).format(date),
+  };
+}
+
 export function formatSelectedDate(dateString) {
   const date = toLocalDate(dateString);
   return date

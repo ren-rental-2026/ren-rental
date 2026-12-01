@@ -1,0 +1,58 @@
+import { useEffect, useState } from "react";
+
+export default function useAdminRecordsData(url, validate) {
+  const [result, setResult] = useState({ content: null, error: null });
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function load() {
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok)
+          throw new Error(
+            `Admin records data request failed (${response.status})`,
+          );
+        const content = await response.json();
+        validate?.(content);
+        if (!controller.signal.aborted) setResult({ content, error: null });
+      } catch (error) {
+        if (!controller.signal.aborted) setResult({ content: null, error });
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [url, validate]);
+
+  return result;
+}
+
+export function useAdminRecordsPagination(
+  rows,
+  pageSizeOptions,
+  defaultPageSize,
+) {
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, rows.length);
+
+  return {
+    pageSize,
+    pageSizeOptions,
+    setPageSize(value) {
+      setPageSize(Number(value));
+      setPage(1);
+    },
+    currentPage,
+    pageCount,
+    setPage,
+    pageRows: rows.slice(startIndex, endIndex),
+    rangeStart: rows.length ? startIndex + 1 : 0,
+    rangeEnd: endIndex,
+    total: rows.length,
+  };
+}
