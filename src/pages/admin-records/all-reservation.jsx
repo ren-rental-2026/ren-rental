@@ -338,11 +338,10 @@ function AllReservationsContent({ content, onNavigate }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
-  const [sort, setSort] = useState(sortOptions[0]?.value || "recent");
+  const [sort, setSort] = useState(sortOptions[0].value);
   const [selected, setSelected] = useState(null);
   const [cancelId, setCancelId] = useState(null);
   const [cancelled, setCancelled] = useState([]);
-  const [newBooking, setNewBooking] = useState(false);
   const selectedReservation = reservations.find(
     (reservation) => reservation.reservationId === selected,
   );
@@ -429,7 +428,6 @@ function AllReservationsContent({ content, onNavigate }) {
         if (event.key === "Escape") {
           setSelected(null);
           setCancelId(null);
-          setNewBooking(false);
         }
       }}
     >
@@ -540,115 +538,6 @@ function AllReservationsContent({ content, onNavigate }) {
                 type="button"
               >
                 {copy.confirmCancellation}
-              </button>
-            </div>
-          </div>
-        </div>
-        {/* New Reservation Quick Slide-Over / Dialog */}
-        <div
-          className={
-            "fixed inset-0 z-50 flex items-center justify-center bg-surface-container-lowest/80 backdrop-blur-md  p-4" +
-            (!newBooking ? " hidden" : "")
-          }
-          id="new-booking-modal"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-lg bg-surface-container-low rounded-DEFAULT p-6 shadow-2xl flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-3 border-b border-surface-container-high/30">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[20px]">
-                  add_circle
-                </span>
-                <span className="font-headline-md text-[16px] text-on-surface font-semibold">
-                  {copy.initiateNewDispatch}
-                </span>
-              </div>
-              <button
-                className="w-7 h-7 rounded hover:bg-surface-container text-outline hover:text-on-surface flex items-center justify-center"
-                onClick={() => {
-                  setNewBooking(false);
-                }}
-                type="button"
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  close
-                </span>
-              </button>
-            </div>
-            <div className="flex flex-col gap-3 text-xs">
-              <div>
-                <label className="block text-outline font-label-caps text-[10px] mb-1">
-                  {copy.guestFullName}
-                </label>
-                <input
-                  className="w-full px-3 py-2 rounded-DEFAULT bg-surface-container text-on-surface placeholder:text-outline focus:outline-none"
-                  placeholder={copy.guestNamePlaceholder}
-                  type="text"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-outline font-label-caps text-[10px] mb-1">
-                    {copy.contactPhone}
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 rounded-DEFAULT bg-surface-container text-on-surface placeholder:text-outline focus:outline-none"
-                    placeholder={copy.contactPhonePlaceholder}
-                    type="text"
-                  />
-                </div>
-                <div>
-                  <label className="block text-outline font-label-caps text-[10px] mb-1">
-                    {copy.assignedVehicle}
-                  </label>
-                  <select className="w-full px-3 py-2 rounded-DEFAULT bg-surface-container text-on-surface focus:outline-none">
-                    <option>{copy.dispatchVehicleOne}</option>
-                    <option>{copy.dispatchVehicleTwo}</option>
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-outline font-label-caps text-[10px] mb-1">
-                    {copy.dispatchDate}
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 rounded-DEFAULT bg-surface-container text-on-surface focus:outline-none"
-                    type="date"
-                    value="2026-11-05"
-                  />
-                </div>
-                <div>
-                  <label className="block text-outline font-label-caps text-[10px] mb-1">
-                    {copy.estimatedReturn}
-                  </label>
-                  <input
-                    className="w-full px-3 py-2 rounded-DEFAULT bg-surface-container text-on-surface focus:outline-none"
-                    type="date"
-                    value="2026-11-08"
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container-high/30">
-              <button
-                className="px-4 py-2 rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium"
-                onClick={() => {
-                  setNewBooking(false);
-                }}
-                type="button"
-              >
-                {copy.cancel}
-              </button>
-              <button
-                className="px-4 py-2 rounded-DEFAULT bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold shadow-sm"
-                onClick={() => {
-                  setNewBooking(false);
-                }}
-                type="button"
-              >
-                {copy.confirmDispatchOrder}
               </button>
             </div>
           </div>

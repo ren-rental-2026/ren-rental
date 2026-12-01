@@ -686,6 +686,17 @@ export default function Billing({ portalRoot }) {
                   placeholder="Enter discount amount"
                   value={form.discount}
                 />
+                <Field
+                  label="GST rate (%)"
+                  name="gstRate"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  onChange={updateField}
+                  placeholder="Enter GST rate"
+                  value={form.gstRate}
+                />
               </div>
             </SectionCard>
           </div>

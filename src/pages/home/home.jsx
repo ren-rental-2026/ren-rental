@@ -39,12 +39,10 @@ export default function Home({ onAdminOpen }) {
       ];
 
       for (const section of sections) {
-        if (section.ref.current) {
-          const rect = section.ref.current.getBoundingClientRect();
-          if (rect.top <= 150 && rect.bottom > 150) {
-            setActiveLink(section.name);
-            break;
-          }
+        const rect = section.ref.current.getBoundingClientRect();
+        if (rect.top <= 150 && rect.bottom > 150) {
+          setActiveLink(section.name);
+          break;
         }
       }
     };
@@ -62,10 +60,8 @@ export default function Home({ onAdminOpen }) {
     };
 
     const ref = sectionMap[sectionName];
-    if (ref.current) {
-      ref.current.scrollIntoView({ behavior: "smooth" });
-      setActiveLink(sectionName);
-    }
+    ref.current.scrollIntoView({ behavior: "smooth" });
+    setActiveLink(sectionName);
   };
 
   const handleEnquireClick = () => {

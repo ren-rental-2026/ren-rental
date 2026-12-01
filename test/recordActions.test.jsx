@@ -1,0 +1,259 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import AllReservations from "../src/pages/admin-records/all-reservation";
+import BillingHistory from "../src/pages/admin-records/billing-history";
+import reservations from "../src/data/all-reservation-data.json";
+import billing from "../src/data/billing-history-data.json";
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => ({
+      ok: true,
+      json: async () =>
+        String(url).includes("billing-history") ? billing : reservations,
+    })),
+  );
+  vi.spyOn(window, "print").mockImplementation(() => {});
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  URL.createObjectURL = vi.fn(() => "blob:export");
+  URL.revokeObjectURL = vi.fn();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  localStorage.clear();
+});
+const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
+const search = (value) =>
+  fireEvent.change(screen.getByPlaceholderText(/Filter by/), {
+    target: { value },
+  });
+
+it("filters reservations, sorts across pages, exports the filtered list and cancels a reservation", async () => {
+  const navigate = vi.fn();
+  render(<AllReservations onNavigate={navigate} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  click(/Completed \(/);
+  expect(document.querySelectorAll("tbody tr").length).toBe(5);
+  const receipt = screen.getAllByRole("button", { name: /receipt/i })[0];
+  fireEvent.click(receipt);
+  expect(navigate).toHaveBeenCalledWith(
+    expect.stringContaining("/admin/billing-history/reservation/"),
+  );
+  click(/All \(/);
+  click(/Sort reservations/);
+  fireEvent.click(screen.getByRole("option", { name: /Departure/ }));
+  const firstDate = document.querySelector(
+    "tbody tr td[data-label='Departure']",
+  ).textContent;
+  expect(firstDate).toMatch(/2026/);
+  click(/Sort reservations/);
+  fireEvent.click(screen.getByRole("option", { name: /Amount/ }));
+  const amounts = [
+    ...document.querySelectorAll("tbody tr td[data-label='Billed Amount']"),
+  ].map((td) => Number(td.textContent.replace(/[^0-9.]/g, "")));
+  expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
+  click(/Choose reservation period/);
+  fireEvent.click(screen.getByRole("option", { name: "October 2026" }));
+  expect(
+    [...document.querySelectorAll("tbody tr td[data-label='Departure']")].every(
+      (td) => td.textContent.includes("Oct"),
+    ),
+  ).toBe(true);
+  click(/Choose reservation period/);
+  click("All Months");
+  search("REN-8842");
+  vi.useFakeTimers();
+  click(/Export/);
+  expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
+  expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
+  vi.runAllTimers();
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
+  vi.useRealTimers();
+  click(/Cancel reservation REN-8842/);
+  const modal = within(document.getElementById("cancel-confirm-modal"));
+  fireEvent.click(modal.getByText(reservations.ui.copy.keepActive));
+  expect(document.getElementById("cancel-confirm-modal")).toHaveClass("hidden");
+  click(/Cancel reservation REN-8842/);
+  fireEvent.click(modal.getByText(reservations.ui.copy.confirmCancellation));
+  expect(document.querySelector("tbody")).not.toHaveTextContent("REN-8842");
+  fireEvent.keyDown(document.querySelector(".all-reservation"), {
+    key: "Escape",
+  });
+});
+
+it.each([
+  {},
+  {
+    customerName: "Edited Guest",
+    customerPhone: "9999999999",
+    customerEmail: "edit@example.com",
+    vehicleName: "Edited Triber",
+    vehicleRegistration: "TN01EDIT",
+    pickupAt: "2035-01-01T03:30:00Z",
+    returnAt: "2035-01-02T03:30:00Z",
+    governmentId: "DL-EDIT",
+    pickupLocation: "Airport",
+    destination: "Beach",
+    terrain: "highway",
+    plannedDistance: "100",
+    billingScheme: "package",
+    perKmRate: "15",
+    packageAmount: "3000",
+    totals: { grossTotal: 3000 },
+    paymentMode: "cash",
+    advancePaid: "500",
+    securityDeposit: "1000",
+  },
+])(
+  "previews persisted overrides and prints the current reservation (%j)",
+  async (override) => {
+    localStorage.setItem(
+      "ren-rental-reservations",
+      JSON.stringify([{ reservationId: "REN-8842", ...override }]),
+    );
+    render(<AllReservations />);
+    await screen.findByRole("heading", { name: "All Reservations" });
+    search("REN-8842");
+    click(/View reservation REN-8842/);
+    expect(screen.getByText("Reservation Details")).toBeInTheDocument();
+    if (override.customerName)
+      expect(screen.getAllByText("Edited Guest").length).toBeGreaterThan(0);
+    click(reservations.ui.copy.printReservation);
+    click(reservations.ui.copy.downloadReservation);
+    expect(window.print).toHaveBeenCalledTimes(2);
+    click(reservations.ui.copy.closeDetails);
+    expect(screen.queryByText("Reservation Details")).not.toBeInTheDocument();
+  },
+);
+
+it.each(["{", "{}"])(
+  "handles invalid saved reservation storage %s",
+  async (value) => {
+    localStorage.setItem("ren-rental-reservations", value);
+    render(<AllReservations />);
+    await screen.findByRole("heading", { name: "All Reservations" });
+    expect(document.querySelectorAll("tbody tr")).toHaveLength(5);
+  },
+);
+
+it("closes reservation and invoice previews with Escape", async () => {
+  const first = render(<AllReservations />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  fireEvent.keyDown(document.querySelector(".all-reservation"), {
+    key: "Escape",
+  });
+  expect(screen.queryByText("Reservation Details")).not.toBeInTheDocument();
+  first.unmount();
+  render(<BillingHistory initialReservationId="REN-8842" />);
+  await screen.findByRole("heading", { name: "Billing History" });
+  fireEvent.keyDown(document.querySelector(".billing-history"), {
+    key: "Escape",
+  });
+  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
+});
+
+it("keeps original guest contact and registration when an override changes names only", async () => {
+  localStorage.setItem(
+    "ren-rental-reservations",
+    JSON.stringify([
+      {
+        reservationId: "REN-8842",
+        customerName: "Changed Name",
+        vehicleName: "Changed Car",
+      },
+    ]),
+  );
+  render(<AllReservations />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  expect(screen.getAllByText("Changed Name").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Changed Car").length).toBeGreaterThan(0);
+  expect(
+    screen.getByRole("dialog", { name: /Reservation Details/i }),
+  ).toHaveTextContent("TN 01 EL 0007");
+  fireEvent.keyDown(document.querySelector(".all-reservation"), { key: "Tab" });
+  expect(screen.getByText("Reservation Details")).toBeInTheDocument();
+});
+
+it("opens billing history without a preselected invoice and ignores unrelated keys", async () => {
+  render(<BillingHistory />);
+  await screen.findByRole("heading", { name: "Billing History" });
+  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
+  fireEvent.keyDown(document.querySelector(".billing-history"), { key: "Tab" });
+  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
+});
+
+it("filters invoices, exports and prints receipts from each action, and closes on overlay/Escape", async () => {
+  render(
+    <BillingHistory initialReservationId="UNKNOWN" onNavigate={vi.fn()} />,
+  );
+  await screen.findByRole("heading", { name: "Billing History" });
+  click(/Paid \(/);
+  expect(document.querySelector("tbody")).toHaveTextContent("PAID");
+  click(/All \(/);
+  click(/Choose billing period/);
+  fireEvent.click(screen.getByRole("option", { name: "October 2026" }));
+  expect(
+    [
+      ...document.querySelectorAll("tbody tr td[data-label='Issued Date']"),
+    ].every((td) => td.textContent.includes("Oct")),
+  ).toBe(true);
+  click(/Choose billing period/);
+  click("All Months");
+  search("INV-ED-2026-1049");
+  vi.useFakeTimers();
+  click(/Export/);
+  vi.runAllTimers();
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
+  fireEvent.click(screen.getAllByTitle("Print Invoice")[0]);
+  vi.runAllTimers();
+  expect(window.print).toHaveBeenCalledOnce();
+  fireEvent.click(document.getElementById("modalCard"));
+  expect(document.getElementById("invoiceModal")).not.toHaveClass("hidden");
+  fireEvent.click(document.getElementById("invoiceModal"));
+  fireEvent.click(screen.getAllByTitle("Download PDF")[0]);
+  vi.runAllTimers();
+  fireEvent.click(
+    within(document.getElementById("modalCard")).getByTitle(
+      billing.ui.copy.printInvoice,
+    ),
+  );
+  vi.runAllTimers();
+  fireEvent.click(
+    within(document.getElementById("modalCard")).getByTitle(
+      billing.ui.copy.downloadDocument,
+    ),
+  );
+  vi.runAllTimers();
+  expect(window.print).toHaveBeenCalledTimes(4);
+  fireEvent.keyDown(document.querySelector(".billing-history"), {
+    key: "Escape",
+  });
+  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
+});
+
+it.each([AllReservations, BillingHistory])(
+  "shows an error instead of malformed records",
+  async (Component) => {
+    fetch.mockRejectedValue(Error("offline"));
+    render(<Component />);
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Could not load admin records data",
+      ),
+    );
+  },
+);
