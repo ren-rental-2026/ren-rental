@@ -88,7 +88,12 @@ function toRupeeInput(amountInPaise) {
 }
 
 function displayVehicleName(vehicle) {
-  return [vehicle.make, vehicle.model, vehicle.variant, `(${vehicle.modelYear})`]
+  return [
+    vehicle.make,
+    vehicle.model,
+    vehicle.variant,
+    `(${vehicle.modelYear})`,
+  ]
     .filter(Boolean)
     .join(" ");
 }
@@ -120,9 +125,7 @@ function reservationToForm(reservation) {
     plannedDistance: String(reservation.itinerary?.plannedDistanceKm || ""),
     packageAmount: toRupeeInput(reservation.pricing?.packageAmountInPaise),
     advancePaid: toRupeeInput(reservation.payment?.advancePaidInPaise),
-    securityDeposit: toRupeeInput(
-      reservation.payment?.securityDepositInPaise,
-    ),
+    securityDeposit: toRupeeInput(reservation.payment?.securityDepositInPaise),
     paymentMode: reservation.payment?.mode || "",
     reservationId: reservation.reservationId,
   };
@@ -145,7 +148,8 @@ function getInitialReservationForm(reservationId) {
   if (!reservationId) return { ...INITIAL_RESERVATION_FORM };
 
   const savedReservation = getSavedReservation(reservationId);
-  if (savedReservation) return { ...INITIAL_RESERVATION_FORM, ...savedReservation };
+  if (savedReservation)
+    return { ...INITIAL_RESERVATION_FORM, ...savedReservation };
 
   const reservation = allReservationData.reservations.find(
     (item) => item.reservationId === reservationId,
@@ -157,7 +161,9 @@ function getInitialReservationForm(reservationId) {
 
 export default function Reservations({ onNavigate, reservationId }) {
   const isEditMode = Boolean(reservationId);
-  const [form, setForm] = useState(() => getInitialReservationForm(reservationId));
+  const [form, setForm] = useState(() =>
+    getInitialReservationForm(reservationId),
+  );
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [confirmedSnapshot, setConfirmedSnapshot] = useState(null);

@@ -43,7 +43,9 @@ const terrainLabels = new Map(
 );
 
 function reservationCustomer(reservation) {
-  return reservation.customerSnapshot || customersById.get(reservation.customerId);
+  return (
+    reservation.customerSnapshot || customersById.get(reservation.customerId)
+  );
 }
 
 function reservationVehicle(reservation) {
@@ -87,7 +89,9 @@ function mergeReservationOverride(reservation, override) {
     ? {
         ...reservationCustomer(reservation),
         fullName: override.customerName,
-        phoneNumber: override.customerPhone || reservationCustomer(reservation).phoneNumber,
+        phoneNumber:
+          override.customerPhone ||
+          reservationCustomer(reservation).phoneNumber,
         email: override.customerEmail || reservationCustomer(reservation).email,
       }
     : undefined;
@@ -96,7 +100,8 @@ function mergeReservationOverride(reservation, override) {
         ...reservationVehicle(reservation),
         name: override.vehicleName,
         registrationNumber:
-          override.vehicleRegistration || reservationVehicle(reservation).registrationNumber,
+          override.vehicleRegistration ||
+          reservationVehicle(reservation).registrationNumber,
       }
     : undefined;
 
@@ -117,11 +122,13 @@ function mergeReservationOverride(reservation, override) {
       destination: override.destination || reservation.itinerary.destination,
       terrain: override.terrain || reservation.itinerary.terrain,
       plannedDistanceKm:
-        Number(override.plannedDistance) || reservation.itinerary.plannedDistanceKm,
+        Number(override.plannedDistance) ||
+        reservation.itinerary.plannedDistanceKm,
     },
     pricing: {
       ...reservation.pricing,
-      billingScheme: override.billingScheme || reservation.pricing.billingScheme,
+      billingScheme:
+        override.billingScheme || reservation.pricing.billingScheme,
       perKmRateInPaise: toPaise(
         override.perKmRate,
         reservation.pricing.perKmRateInPaise,

@@ -146,11 +146,7 @@ export default function BillingHistory({ initialReservationId, onNavigate }) {
     />
   ) : null;
 }
-function BillingHistoryContent({
-  content,
-  initialReservationId,
-  onNavigate,
-}) {
+function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
   const { invoices, ui } = content;
   const { cards, copy, header, search: searchConfig, table } = ui;
   const [search, setSearch] = useState("");

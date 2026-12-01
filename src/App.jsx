@@ -60,8 +60,11 @@ function App() {
     window.history.pushState({}, "", path);
     showNavigation(path);
   };
-  const { page: adminPage, reservationId, invoiceReservationId } =
-    getAdminRoute(currentPath);
+  const {
+    page: adminPage,
+    reservationId,
+    invoiceReservationId,
+  } = getAdminRoute(currentPath);
 
   let page;
   if (adminPage) {
