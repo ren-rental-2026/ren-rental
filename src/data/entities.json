@@ -168,16 +168,6 @@
       "registrationNumber": "TN 01 EL 0007",
       "seatingCapacity": 7,
       "status": "ACTIVE"
-    },
-    {
-      "vehicleId": "VEH-0002",
-      "make": "Renault",
-      "model": "Triber",
-      "variant": "Luxe",
-      "modelYear": 2026,
-      "registrationNumber": "TN 38 BX 4410",
-      "seatingCapacity": 7,
-      "status": "ACTIVE"
     }
   ]
 }

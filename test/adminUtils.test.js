@@ -24,7 +24,7 @@ describe("admin form utilities", () => {
   });
 
   it("formats money and time values", () => {
-    expect(formatMoney(1250)).toContain("1,250.00");
+    expect(formatMoney(1250)).toContain("1,250");
     expect(toTimeParts("00:05")).toEqual({ hour: 12, minute: 5, period: "AM" });
     expect(toTimeParts("12:30")).toEqual({
       hour: 12,
@@ -69,6 +69,6 @@ describe("admin record utilities", () => {
     expect(formatRecordTime("2026-12-01T15:00:00.000Z")).toContain(
       "08:30 pm IST",
     );
-    expect(formatRecordCurrency(926300)).toContain("9,263");
+    expect(formatRecordCurrency(9263)).toContain("9,263");
   });
 });

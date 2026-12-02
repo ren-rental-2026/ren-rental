@@ -17,13 +17,24 @@ import {
 } from "./admin-records-utils";
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import contentUrl from "../../data/billing-history-data.json?url&no-inline";
+import billingUi from "../../data/billing-history-ui.json";
 import entities from "../../data/entities.json";
+import reservationsData from "../../data/all-reservation-data.json";
 import { validateBillingPayload } from "../../data/data-validation";
 import { useState } from "react";
 import "./billing-history.scss";
 
 const customersById = new Map(
   entities.customers.map((customer) => [customer.customerId, customer]),
+);
+const reservationsById = new Map(
+  reservationsData.reservations.map((reservation) => [
+    reservation.reservationId,
+    reservation,
+  ]),
+);
+const vehiclesById = new Map(
+  entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
 );
 
 function invoiceCustomer(invoice) {
@@ -57,7 +68,7 @@ function invoiceSearchText(invoice) {
     invoice.reservationId,
     invoice.issuedAt,
     invoice.dueAt,
-    invoice.totalAmountInPaise,
+    invoice.totalAmountInRupees,
   ]
     .join(" ")
     .toLowerCase();
@@ -109,7 +120,7 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
         data-label="Net Total"
         className="py-3.5 px-4 text-right font-body-md font-medium text-on-surface text-[12px]"
       >
-        {formatRecordCurrency(row.totalAmountInPaise, row.currency)}
+        {formatRecordCurrency(row.totalAmountInRupees, row.currency)}
       </td>
       <td data-label="Payment Status" className="py-3.5 px-4 text-center">
         <AdminRecordStatus
@@ -133,9 +144,8 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
   );
 }
 export default function BillingHistory({ initialReservationId, onNavigate }) {
-  const { content, error } = useAdminRecordsData(
-    contentUrl,
-    validateBillingPayload,
+  const { content, error } = useAdminRecordsData(contentUrl, (payload) =>
+    validateBillingPayload(payload, reservationsData),
   );
   if (error) return <p role="alert">Could not load admin records data.</p>;
   return content ? (
@@ -147,7 +157,8 @@ export default function BillingHistory({ initialReservationId, onNavigate }) {
   ) : null;
 }
 function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
-  const { invoices, ui } = content;
+  const { invoices } = content;
+  const { ui } = billingUi;
   const { cards, copy, header, search: searchConfig, table } = ui;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
@@ -161,6 +172,9 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
   });
 
   const data = invoices.find((invoice) => invoice.invoiceId === selected);
+  const linkedReservation = data && reservationsById.get(data.reservationId);
+  const linkedVehicle =
+    linkedReservation && vehiclesById.get(linkedReservation.vehicleId);
   const monthOptions = getMonthOptions(
     invoices.map((invoice) => invoice.issuedAt),
   );
@@ -198,7 +212,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
           row.reservationId,
           row.issuedAt,
           row.dueAt,
-          row.totalAmountInPaise / 100,
+          row.totalAmountInRupees,
         ]
           .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
           .join(","),
@@ -385,7 +399,9 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     {copy.corporateAccount}
                   </span>
                   <span className="text-[11px] text-outline font-body-md">
-                    {copy.linkedReservation}
+                    {data
+                      ? `${copy.reservationLabel || "Reservation"} #${data.reservationId}`
+                      : ""}
                   </span>
                 </div>
               </div>
@@ -396,7 +412,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     {copy.invoiceDate}
                   </span>
                   <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {copy.previewDate}
+                    {data ? formatRecordDate(data.issuedAt) : ""}
                   </span>
                 </div>
                 <div>
@@ -404,7 +420,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     {copy.paymentMode}
                   </span>
                   <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {copy.previewPaymentMode}
+                    {linkedReservation?.payment?.method || "Not available"}
                   </span>
                 </div>
                 <div>
@@ -412,7 +428,9 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     {copy.fleetCategory}
                   </span>
                   <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {copy.previewFleetCategory}
+                    {linkedVehicle
+                      ? `${linkedVehicle.make} ${linkedVehicle.model} ${linkedVehicle.variant}`
+                      : "Not available"}
                   </span>
                 </div>
                 <div>
@@ -420,7 +438,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     {copy.status}
                   </span>
                   <span className="font-medium text-emerald-400 text-[11px] mt-0.5 block">
-                    {copy.previewStatus}
+                    {data?.status || ""}
                   </span>
                 </div>
               </div>
@@ -444,114 +462,68 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant/10 font-body-md text-on-surface text-[11px]">
-                    <tr>
-                      <td className="py-2.5">
-                        <div className="font-medium">
-                          {copy.vehicleServiceName}
-                        </div>
-                        <div className="text-[10px] text-outline">
-                          {copy.vehicleServiceDescription}
-                        </div>
-                      </td>
-                      <td className="py-2.5 text-center font-body-md text-outline">
-                        {copy.vehicleServiceCode}
-                      </td>
-                      <td className="py-2.5 text-right font-body-md text-outline">
-                        {copy.vehicleServiceUnits}
-                      </td>
-                      <td className="py-2.5 text-right font-body-md font-medium">
-                        {copy.vehicleServiceAmount}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5">
-                        <div className="font-medium">
-                          {copy.conciergeServiceName}
-                        </div>
-                        <div className="text-[10px] text-outline">
-                          {copy.conciergeServiceDescription}
-                        </div>
-                      </td>
-                      <td className="py-2.5 text-center font-body-md text-outline">
-                        {copy.conciergeServiceCode}
-                      </td>
-                      <td className="py-2.5 text-right font-body-md text-outline">
-                        {copy.conciergeServiceUnits}
-                      </td>
-                      <td className="py-2.5 text-right font-body-md font-medium">
-                        {copy.conciergeServiceAmount}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5">
-                        <div className="font-medium">{copy.discountName}</div>
-                        <div className="text-[10px] text-emerald-400">
-                          {copy.discountDescription}
-                        </div>
-                      </td>
-                      <td className="py-2.5 text-center font-body-md text-outline">
-                        {copy.discountCode}
-                      </td>
-                      <td className="py-2.5 text-right font-body-md text-outline">
-                        {copy.discountUnits}
-                      </td>
-                      <td className="py-2.5 text-right font-body-md font-medium text-emerald-400">
-                        {copy.discountAmount}
-                      </td>
-                    </tr>
+                    {data?.lineItems.map((item, index) => (
+                      <tr key={`${data.invoiceId}-${index}`}>
+                        <td className="py-2.5">
+                          <div className="font-medium">{item.description}</div>
+                        </td>
+                        <td className="py-2.5 text-center font-body-md text-outline">
+                          —
+                        </td>
+                        <td className="py-2.5 text-right font-body-md text-outline">
+                          {item.quantity}
+                        </td>
+                        <td className="py-2.5 text-right font-body-md font-medium">
+                          {formatRecordCurrency(
+                            item.amountInRupees,
+                            data.currency,
+                          )}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
-              {/* Calculations & Tax Summary */}
+              {/* Invoice total */}
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pt-4 border-t border-outline-variant/15">
-                {/* Digital Seal & Sign */}
-                <div className="flex items-center gap-3 p-3 rounded bg-surface-container-low/60 w-full sm:w-auto">
-                  <div className="w-10 h-10 rounded-full border border-primary/40 flex items-center justify-center text-primary">
-                    <span className="material-symbols-outlined text-[20px]">
-                      fingerprint
-                    </span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-label-caps text-[9px] uppercase tracking-wider text-outline">
-                      {copy.cryptographicStamp}
-                    </span>
-                    <span className="font-body-md text-[9px] text-on-surface-variant">
-                      {copy.documentHash}
-                    </span>
-                    <span className="text-[9px] text-emerald-400 font-medium">
-                      {copy.invoiceReferenceNumber}
-                    </span>
-                  </div>
-                </div>
                 {/* Total Calculation */}
                 <div className="w-full sm:w-60 flex flex-col gap-1.5 text-xs">
                   <div className="flex justify-between text-outline text-[11px]">
-                    <span>{copy.taxableSubtotal}</span>
-                    <span className="font-body-md text-on-surface">
-                      {copy.subtotalAmount}
+                    <span>Subtotal</span>
+                    <span>
+                      {data &&
+                        formatRecordCurrency(
+                          data.subtotalInRupees,
+                          data.currency,
+                        )}
                     </span>
                   </div>
-                  <div className="flex justify-between text-outline text-[11px]">
-                    <span>{copy.cgst90}</span>
-                    <span className="font-body-md text-on-surface">
-                      {copy.taxAmount}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-outline text-[11px]">
-                    <span>{copy.sgst90}</span>
-                    <span className="font-body-md text-on-surface">
-                      {copy.taxAmount}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-outline text-[11px]">
-                    <span>{copy.roundOff}</span>
-                    <span className="font-body-md text-on-surface">
-                      {copy.roundOffAmount}
-                    </span>
-                  </div>
+                  {data?.taxAmountInRupees > 0 && (
+                    <div className="flex justify-between text-outline text-[11px]">
+                      <span>Tax</span>
+                      <span>
+                        {formatRecordCurrency(
+                          data.taxAmountInRupees,
+                          data.currency,
+                        )}
+                      </span>
+                    </div>
+                  )}
+                  {data?.discountAmountInRupees > 0 && (
+                    <div className="flex justify-between text-outline text-[11px]">
+                      <span>Discount</span>
+                      <span>
+                        -
+                        {formatRecordCurrency(
+                          data.discountAmountInRupees,
+                          data.currency,
+                        )}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between items-center pt-2 border-t border-outline-variant/20 mt-1">
                     <span className="font-semibold text-on-surface uppercase tracking-wider font-label-caps text-[11px]">
-                      {copy.totalSettled}
+                      {data?.status === "PAID" ? "Total Paid" : "Invoice Total"}
                     </span>
                     <span
                       className="font-body-md text-base font-bold text-primary"
@@ -559,7 +531,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     >
                       {data &&
                         formatRecordCurrency(
-                          data.totalAmountInPaise,
+                          data.totalAmountInRupees,
                           data.currency,
                         )}
                     </span>

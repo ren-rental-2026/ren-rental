@@ -10,6 +10,8 @@ import AllReservations from "../src/pages/admin-records/all-reservation";
 import BillingHistory from "../src/pages/admin-records/billing-history";
 import reservations from "../src/data/all-reservation-data.json";
 import billing from "../src/data/billing-history-data.json";
+import reservationUi from "../src/data/all-reservation-ui.json";
+import billingUi from "../src/data/billing-history-ui.json";
 
 beforeEach(() => {
   localStorage.clear();
@@ -55,7 +57,7 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   const firstDate = document.querySelector(
     "tbody tr td[data-label='Departure']",
   ).textContent;
-  expect(firstDate).toMatch(/2026/);
+  expect(firstDate).toMatch(/2025/);
   click(/Sort reservations/);
   fireEvent.click(screen.getByRole("option", { name: /Amount/ }));
   const amounts = [
@@ -63,6 +65,7 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   ].map((td) => Number(td.textContent.replace(/[^0-9.]/g, "")));
   expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
   click(/Choose reservation period/);
+  fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
   fireEvent.click(screen.getByRole("option", { name: "October 2026" }));
   expect(
     [...document.querySelectorAll("tbody tr td[data-label='Departure']")].every(
@@ -81,10 +84,10 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   vi.useRealTimers();
   click(/Cancel reservation REN-8842/);
   const modal = within(document.getElementById("cancel-confirm-modal"));
-  fireEvent.click(modal.getByText(reservations.ui.copy.keepActive));
+  fireEvent.click(modal.getByText(reservationUi.ui.copy.keepActive));
   expect(document.getElementById("cancel-confirm-modal")).toHaveClass("hidden");
   click(/Cancel reservation REN-8842/);
-  fireEvent.click(modal.getByText(reservations.ui.copy.confirmCancellation));
+  fireEvent.click(modal.getByText(reservationUi.ui.copy.confirmCancellation));
   expect(document.querySelector("tbody")).not.toHaveTextContent("REN-8842");
   fireEvent.keyDown(document.querySelector(".all-reservation"), {
     key: "Escape",
@@ -121,17 +124,17 @@ it.each([
       "ren-rental-reservations",
       JSON.stringify([{ reservationId: "REN-8842", ...override }]),
     );
-    render(<AllReservations />);
+    render(<AllReservations onNavigate={vi.fn()} />);
     await screen.findByRole("heading", { name: "All Reservations" });
     search("REN-8842");
     click(/View reservation REN-8842/);
     expect(screen.getByText("Reservation Details")).toBeInTheDocument();
     if (override.customerName)
       expect(screen.getAllByText("Edited Guest").length).toBeGreaterThan(0);
-    click(reservations.ui.copy.printReservation);
-    click(reservations.ui.copy.downloadReservation);
+    click(reservationUi.ui.copy.printReservation);
+    click(reservationUi.ui.copy.downloadReservation);
     expect(window.print).toHaveBeenCalledTimes(2);
-    click(reservations.ui.copy.closeDetails);
+    click(reservationUi.ui.copy.closeDetails);
     expect(screen.queryByText("Reservation Details")).not.toBeInTheDocument();
   },
 );
@@ -140,14 +143,14 @@ it.each(["{", "{}"])(
   "handles invalid saved reservation storage %s",
   async (value) => {
     localStorage.setItem("ren-rental-reservations", value);
-    render(<AllReservations />);
+    render(<AllReservations onNavigate={vi.fn()} />);
     await screen.findByRole("heading", { name: "All Reservations" });
     expect(document.querySelectorAll("tbody tr")).toHaveLength(5);
   },
 );
 
 it("closes reservation and invoice previews with Escape", async () => {
-  const first = render(<AllReservations />);
+  const first = render(<AllReservations onNavigate={vi.fn()} />);
   await screen.findByRole("heading", { name: "All Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
@@ -175,7 +178,7 @@ it("keeps original guest contact and registration when an override changes names
       },
     ]),
   );
-  render(<AllReservations />);
+  render(<AllReservations onNavigate={vi.fn()} />);
   await screen.findByRole("heading", { name: "All Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
@@ -228,13 +231,13 @@ it("filters invoices, exports and prints receipts from each action, and closes o
   vi.runAllTimers();
   fireEvent.click(
     within(document.getElementById("modalCard")).getByTitle(
-      billing.ui.copy.printInvoice,
+      billingUi.ui.copy.printInvoice,
     ),
   );
   vi.runAllTimers();
   fireEvent.click(
     within(document.getElementById("modalCard")).getByTitle(
-      billing.ui.copy.downloadDocument,
+      billingUi.ui.copy.downloadDocument,
     ),
   );
   vi.runAllTimers();
@@ -243,6 +246,27 @@ it("filters invoices, exports and prints receipts from each action, and closes o
     key: "Escape",
   });
   expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
+});
+
+it("shows recorded tax and discount in the selected invoice preview", async () => {
+  const withAdjustments = structuredClone(billing);
+  const invoice = withAdjustments.invoices[0];
+  invoice.taxAmountInRupees = 100;
+  invoice.discountAmountInRupees = 50;
+  invoice.totalAmountInRupees = invoice.subtotalInRupees + 50;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, json: async () => withAdjustments })),
+  );
+  render(
+    <BillingHistory
+      initialReservationId={invoice.reservationId}
+      onNavigate={vi.fn()}
+    />,
+  );
+  const modal = await screen.findByRole("dialog");
+  expect(within(modal).getByText("Tax")).toBeInTheDocument();
+  expect(within(modal).getByText("Discount")).toBeInTheDocument();
 });
 
 it.each([AllReservations, BillingHistory])(

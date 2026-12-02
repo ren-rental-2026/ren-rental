@@ -8,8 +8,19 @@
       "status": "PAID",
       "issuedAt": "2026-11-02T18:30:00.000Z",
       "dueAt": "2026-11-02T18:30:00.000Z",
-      "totalAmountInPaise": 926300,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 9263,
+          "amountInRupees": 9263
+        }
+      ],
+      "totalAmountInRupees": 9263,
+      "subtotalInRupees": 9263,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1048",
@@ -18,8 +29,19 @@
       "status": "PENDING",
       "issuedAt": "2026-11-05T18:30:00.000Z",
       "dueAt": "2026-11-07T18:30:00.000Z",
-      "totalAmountInPaise": 750000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 7500,
+          "amountInRupees": 7500
+        }
+      ],
+      "totalAmountInRupees": 7500,
+      "subtotalInRupees": 7500,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1047",
@@ -28,8 +50,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-29T18:30:00.000Z",
       "dueAt": "2026-10-29T18:30:00.000Z",
-      "totalAmountInPaise": 600000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1046",
@@ -38,8 +71,19 @@
       "status": "OVERDUE",
       "issuedAt": "2026-10-23T18:30:00.000Z",
       "dueAt": "2026-10-25T18:30:00.000Z",
-      "totalAmountInPaise": 650000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6500,
+          "amountInRupees": 6500
+        }
+      ],
+      "totalAmountInRupees": 6500,
+      "subtotalInRupees": 6500,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1045",
@@ -48,8 +92,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-25T18:30:00.000Z",
       "dueAt": "2026-10-25T18:30:00.000Z",
-      "totalAmountInPaise": 420000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 4200,
+          "amountInRupees": 4200
+        }
+      ],
+      "totalAmountInRupees": 4200,
+      "subtotalInRupees": 4200,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1050",
@@ -58,8 +113,19 @@
       "status": "PAID",
       "issuedAt": "2026-09-30T18:30:00.000Z",
       "dueAt": "2026-09-30T18:30:00.000Z",
-      "totalAmountInPaise": 380000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 3800,
+          "amountInRupees": 3800
+        }
+      ],
+      "totalAmountInRupees": 3800,
+      "subtotalInRupees": 3800,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1051",
@@ -68,8 +134,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-02T18:30:00.000Z",
       "dueAt": "2026-10-02T18:30:00.000Z",
-      "totalAmountInPaise": 462700,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 4627,
+          "amountInRupees": 4627
+        }
+      ],
+      "totalAmountInRupees": 4627,
+      "subtotalInRupees": 4627,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1052",
@@ -78,8 +155,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-04T18:30:00.000Z",
       "dueAt": "2026-10-04T18:30:00.000Z",
-      "totalAmountInPaise": 545400,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 5454,
+          "amountInRupees": 5454
+        }
+      ],
+      "totalAmountInRupees": 5454,
+      "subtotalInRupees": 5454,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1053",
@@ -88,8 +176,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-06T18:30:00.000Z",
       "dueAt": "2026-10-06T18:30:00.000Z",
-      "totalAmountInPaise": 628100,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6281,
+          "amountInRupees": 6281
+        }
+      ],
+      "totalAmountInRupees": 6281,
+      "subtotalInRupees": 6281,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1054",
@@ -98,8 +197,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-08T18:30:00.000Z",
       "dueAt": "2026-10-08T18:30:00.000Z",
-      "totalAmountInPaise": 710800,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 7108,
+          "amountInRupees": 7108
+        }
+      ],
+      "totalAmountInRupees": 7108,
+      "subtotalInRupees": 7108,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1055",
@@ -108,8 +218,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-10T18:30:00.000Z",
       "dueAt": "2026-10-10T18:30:00.000Z",
-      "totalAmountInPaise": 793500,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 7935,
+          "amountInRupees": 7935
+        }
+      ],
+      "totalAmountInRupees": 7935,
+      "subtotalInRupees": 7935,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1056",
@@ -118,8 +239,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-12T18:30:00.000Z",
       "dueAt": "2026-10-12T18:30:00.000Z",
-      "totalAmountInPaise": 876200,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 8762,
+          "amountInRupees": 8762
+        }
+      ],
+      "totalAmountInRupees": 8762,
+      "subtotalInRupees": 8762,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1057",
@@ -128,8 +260,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-14T18:30:00.000Z",
       "dueAt": "2026-10-14T18:30:00.000Z",
-      "totalAmountInPaise": 958900,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 9589,
+          "amountInRupees": 9589
+        }
+      ],
+      "totalAmountInRupees": 9589,
+      "subtotalInRupees": 9589,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1058",
@@ -138,8 +281,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-16T18:30:00.000Z",
       "dueAt": "2026-10-16T18:30:00.000Z",
-      "totalAmountInPaise": 1041600,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 10416,
+          "amountInRupees": 10416
+        }
+      ],
+      "totalAmountInRupees": 10416,
+      "subtotalInRupees": 10416,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1059",
@@ -148,8 +302,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-18T18:30:00.000Z",
       "dueAt": "2026-10-18T18:30:00.000Z",
-      "totalAmountInPaise": 1124300,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 11243,
+          "amountInRupees": 11243
+        }
+      ],
+      "totalAmountInRupees": 11243,
+      "subtotalInRupees": 11243,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1060",
@@ -158,8 +323,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-20T18:30:00.000Z",
       "dueAt": "2026-10-20T18:30:00.000Z",
-      "totalAmountInPaise": 1207000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 12070,
+          "amountInRupees": 12070
+        }
+      ],
+      "totalAmountInRupees": 12070,
+      "subtotalInRupees": 12070,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1061",
@@ -168,8 +344,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-22T18:30:00.000Z",
       "dueAt": "2026-10-22T18:30:00.000Z",
-      "totalAmountInPaise": 1289700,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 12897,
+          "amountInRupees": 12897
+        }
+      ],
+      "totalAmountInRupees": 12897,
+      "subtotalInRupees": 12897,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1062",
@@ -178,8 +365,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-24T18:30:00.000Z",
       "dueAt": "2026-10-24T18:30:00.000Z",
-      "totalAmountInPaise": 1372400,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 13724,
+          "amountInRupees": 13724
+        }
+      ],
+      "totalAmountInRupees": 13724,
+      "subtotalInRupees": 13724,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1063",
@@ -188,8 +386,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-26T18:30:00.000Z",
       "dueAt": "2026-10-26T18:30:00.000Z",
-      "totalAmountInPaise": 1455100,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 14551,
+          "amountInRupees": 14551
+        }
+      ],
+      "totalAmountInRupees": 14551,
+      "subtotalInRupees": 14551,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1064",
@@ -198,8 +407,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-28T18:30:00.000Z",
       "dueAt": "2026-10-28T18:30:00.000Z",
-      "totalAmountInPaise": 1537800,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 15378,
+          "amountInRupees": 15378
+        }
+      ],
+      "totalAmountInRupees": 15378,
+      "subtotalInRupees": 15378,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1065",
@@ -208,8 +428,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-30T18:30:00.000Z",
       "dueAt": "2026-10-30T18:30:00.000Z",
-      "totalAmountInPaise": 1620500,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 16205,
+          "amountInRupees": 16205
+        }
+      ],
+      "totalAmountInRupees": 16205,
+      "subtotalInRupees": 16205,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1066",
@@ -218,8 +449,19 @@
       "status": "PAID",
       "issuedAt": "2026-11-01T18:30:00.000Z",
       "dueAt": "2026-11-01T18:30:00.000Z",
-      "totalAmountInPaise": 1703200,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 17032,
+          "amountInRupees": 17032
+        }
+      ],
+      "totalAmountInRupees": 17032,
+      "subtotalInRupees": 17032,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1067",
@@ -228,8 +470,19 @@
       "status": "PAID",
       "issuedAt": "2026-11-03T18:30:00.000Z",
       "dueAt": "2026-11-03T18:30:00.000Z",
-      "totalAmountInPaise": 1785900,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 17859,
+          "amountInRupees": 17859
+        }
+      ],
+      "totalAmountInRupees": 17859,
+      "subtotalInRupees": 17859,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1068",
@@ -238,8 +491,19 @@
       "status": "PAID",
       "issuedAt": "2026-11-05T18:30:00.000Z",
       "dueAt": "2026-11-05T18:30:00.000Z",
-      "totalAmountInPaise": 418600,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 4186,
+          "amountInRupees": 4186
+        }
+      ],
+      "totalAmountInRupees": 4186,
+      "subtotalInRupees": 4186,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1069",
@@ -248,8 +512,19 @@
       "status": "PAID",
       "issuedAt": "2026-11-07T18:30:00.000Z",
       "dueAt": "2026-11-07T18:30:00.000Z",
-      "totalAmountInPaise": 501300,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 5013,
+          "amountInRupees": 5013
+        }
+      ],
+      "totalAmountInRupees": 5013,
+      "subtotalInRupees": 5013,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1070",
@@ -258,8 +533,19 @@
       "status": "PAID",
       "issuedAt": "2026-09-30T18:30:00.000Z",
       "dueAt": "2026-09-30T18:30:00.000Z",
-      "totalAmountInPaise": 584000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 5840,
+          "amountInRupees": 5840
+        }
+      ],
+      "totalAmountInRupees": 5840,
+      "subtotalInRupees": 5840,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1071",
@@ -268,8 +554,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-02T18:30:00.000Z",
       "dueAt": "2026-10-02T18:30:00.000Z",
-      "totalAmountInPaise": 666700,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6667,
+          "amountInRupees": 6667
+        }
+      ],
+      "totalAmountInRupees": 6667,
+      "subtotalInRupees": 6667,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1072",
@@ -278,8 +575,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-04T18:30:00.000Z",
       "dueAt": "2026-10-04T18:30:00.000Z",
-      "totalAmountInPaise": 749400,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 7494,
+          "amountInRupees": 7494
+        }
+      ],
+      "totalAmountInRupees": 7494,
+      "subtotalInRupees": 7494,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1073",
@@ -288,8 +596,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-06T18:30:00.000Z",
       "dueAt": "2026-10-06T18:30:00.000Z",
-      "totalAmountInPaise": 832100,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 8321,
+          "amountInRupees": 8321
+        }
+      ],
+      "totalAmountInRupees": 8321,
+      "subtotalInRupees": 8321,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1074",
@@ -298,8 +617,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-08T18:30:00.000Z",
       "dueAt": "2026-10-08T18:30:00.000Z",
-      "totalAmountInPaise": 914800,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 9148,
+          "amountInRupees": 9148
+        }
+      ],
+      "totalAmountInRupees": 9148,
+      "subtotalInRupees": 9148,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1075",
@@ -308,8 +638,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-10T18:30:00.000Z",
       "dueAt": "2026-10-10T18:30:00.000Z",
-      "totalAmountInPaise": 997500,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 9975,
+          "amountInRupees": 9975
+        }
+      ],
+      "totalAmountInRupees": 9975,
+      "subtotalInRupees": 9975,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1076",
@@ -318,8 +659,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-12T18:30:00.000Z",
       "dueAt": "2026-10-12T18:30:00.000Z",
-      "totalAmountInPaise": 1080200,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 10802,
+          "amountInRupees": 10802
+        }
+      ],
+      "totalAmountInRupees": 10802,
+      "subtotalInRupees": 10802,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1077",
@@ -328,8 +680,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-14T18:30:00.000Z",
       "dueAt": "2026-10-14T18:30:00.000Z",
-      "totalAmountInPaise": 1162900,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 11629,
+          "amountInRupees": 11629
+        }
+      ],
+      "totalAmountInRupees": 11629,
+      "subtotalInRupees": 11629,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1078",
@@ -338,8 +701,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-16T18:30:00.000Z",
       "dueAt": "2026-10-16T18:30:00.000Z",
-      "totalAmountInPaise": 1245600,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 12456,
+          "amountInRupees": 12456
+        }
+      ],
+      "totalAmountInRupees": 12456,
+      "subtotalInRupees": 12456,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1079",
@@ -348,8 +722,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-18T18:30:00.000Z",
       "dueAt": "2026-10-18T18:30:00.000Z",
-      "totalAmountInPaise": 1328300,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 13283,
+          "amountInRupees": 13283
+        }
+      ],
+      "totalAmountInRupees": 13283,
+      "subtotalInRupees": 13283,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1080",
@@ -358,8 +743,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-20T18:30:00.000Z",
       "dueAt": "2026-10-20T18:30:00.000Z",
-      "totalAmountInPaise": 1411000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 14110,
+          "amountInRupees": 14110
+        }
+      ],
+      "totalAmountInRupees": 14110,
+      "subtotalInRupees": 14110,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1081",
@@ -368,8 +764,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-22T18:30:00.000Z",
       "dueAt": "2026-10-22T18:30:00.000Z",
-      "totalAmountInPaise": 1493700,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 14937,
+          "amountInRupees": 14937
+        }
+      ],
+      "totalAmountInRupees": 14937,
+      "subtotalInRupees": 14937,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1082",
@@ -378,8 +785,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-24T18:30:00.000Z",
       "dueAt": "2026-10-24T18:30:00.000Z",
-      "totalAmountInPaise": 1576400,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 15764,
+          "amountInRupees": 15764
+        }
+      ],
+      "totalAmountInRupees": 15764,
+      "subtotalInRupees": 15764,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1083",
@@ -388,8 +806,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-26T18:30:00.000Z",
       "dueAt": "2026-10-26T18:30:00.000Z",
-      "totalAmountInPaise": 1659100,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 16591,
+          "amountInRupees": 16591
+        }
+      ],
+      "totalAmountInRupees": 16591,
+      "subtotalInRupees": 16591,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1084",
@@ -398,8 +827,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-28T18:30:00.000Z",
       "dueAt": "2026-10-28T18:30:00.000Z",
-      "totalAmountInPaise": 1741800,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 17418,
+          "amountInRupees": 17418
+        }
+      ],
+      "totalAmountInRupees": 17418,
+      "subtotalInRupees": 17418,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1085",
@@ -408,8 +848,19 @@
       "status": "PAID",
       "issuedAt": "2026-10-30T18:30:00.000Z",
       "dueAt": "2026-10-30T18:30:00.000Z",
-      "totalAmountInPaise": 1824500,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 18245,
+          "amountInRupees": 18245
+        }
+      ],
+      "totalAmountInRupees": 18245,
+      "subtotalInRupees": 18245,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1086",
@@ -418,8 +869,19 @@
       "status": "PAID",
       "issuedAt": "2026-11-01T18:30:00.000Z",
       "dueAt": "2026-11-01T18:30:00.000Z",
-      "totalAmountInPaise": 457200,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 4572,
+          "amountInRupees": 4572
+        }
+      ],
+      "totalAmountInRupees": 4572,
+      "subtotalInRupees": 4572,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1087",
@@ -428,8 +890,19 @@
       "status": "PENDING",
       "issuedAt": "2026-11-03T18:30:00.000Z",
       "dueAt": "2026-11-06T18:30:00.000Z",
-      "totalAmountInPaise": 539900,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 5399,
+          "amountInRupees": 5399
+        }
+      ],
+      "totalAmountInRupees": 5399,
+      "subtotalInRupees": 5399,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1088",
@@ -438,8 +911,19 @@
       "status": "PENDING",
       "issuedAt": "2026-11-05T18:30:00.000Z",
       "dueAt": "2026-11-08T18:30:00.000Z",
-      "totalAmountInPaise": 622600,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6226,
+          "amountInRupees": 6226
+        }
+      ],
+      "totalAmountInRupees": 6226,
+      "subtotalInRupees": 6226,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1089",
@@ -448,8 +932,19 @@
       "status": "PENDING",
       "issuedAt": "2026-11-07T18:30:00.000Z",
       "dueAt": "2026-11-10T18:30:00.000Z",
-      "totalAmountInPaise": 705300,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 7053,
+          "amountInRupees": 7053
+        }
+      ],
+      "totalAmountInRupees": 7053,
+      "subtotalInRupees": 7053,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1090",
@@ -458,8 +953,19 @@
       "status": "PENDING",
       "issuedAt": "2026-09-30T18:30:00.000Z",
       "dueAt": "2026-10-03T18:30:00.000Z",
-      "totalAmountInPaise": 788000,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 7880,
+          "amountInRupees": 7880
+        }
+      ],
+      "totalAmountInRupees": 7880,
+      "subtotalInRupees": 7880,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1091",
@@ -468,8 +974,19 @@
       "status": "PENDING",
       "issuedAt": "2026-10-02T18:30:00.000Z",
       "dueAt": "2026-10-05T18:30:00.000Z",
-      "totalAmountInPaise": 870700,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 8707,
+          "amountInRupees": 8707
+        }
+      ],
+      "totalAmountInRupees": 8707,
+      "subtotalInRupees": 8707,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1092",
@@ -478,8 +995,19 @@
       "status": "OVERDUE",
       "issuedAt": "2026-10-04T18:30:00.000Z",
       "dueAt": "2026-10-07T18:30:00.000Z",
-      "totalAmountInPaise": 953400,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 9534,
+          "amountInRupees": 9534
+        }
+      ],
+      "totalAmountInRupees": 9534,
+      "subtotalInRupees": 9534,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1093",
@@ -488,8 +1016,19 @@
       "status": "OVERDUE",
       "issuedAt": "2026-10-06T18:30:00.000Z",
       "dueAt": "2026-10-09T18:30:00.000Z",
-      "totalAmountInPaise": 1036100,
-      "currency": "INR"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 10361,
+          "amountInRupees": 10361
+        }
+      ],
+      "totalAmountInRupees": 10361,
+      "subtotalInRupees": 10361,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
     {
       "invoiceId": "INV-ED-2026-1094",
@@ -498,171 +1037,355 @@
       "status": "OVERDUE",
       "issuedAt": "2026-10-08T18:30:00.000Z",
       "dueAt": "2026-10-11T18:30:00.000Z",
-      "totalAmountInPaise": 1118800,
-      "currency": "INR"
-    }
-  ],
-  "ui": {
-    "header": {
-      "breadcrumbs": ["ADMIN", "BILLING", "BILLING HISTORY"],
-      "title": "Billing History",
-      "badge": "Billing History",
-      "badgeTone": "emerald",
-      "exportLabel": "Export Invoices",
-      "createLabel": "Create Invoice",
-      "createIcon": "receipt_long",
-      "createPath": "/admin/billing"
-    },
-    "search": {
-      "id": "invoiceSearch",
-      "placeholder": "Filter by invoice ID, client name, contact..."
-    },
-    "tabs": [
-      {
-        "value": "ALL",
-        "label": "All"
-      },
-      {
-        "value": "PAID",
-        "label": "Paid"
-      },
-      {
-        "value": "PENDING",
-        "label": "Pending"
-      },
-      {
-        "value": "OVERDUE",
-        "label": "Overdue"
-      }
-    ],
-    "table": {
-      "id": "ledgerTable",
-      "columns": [
-        "Invoice Ref",
-        "Client Identity",
-        "Reservation Ref",
-        "Issued Date",
-        "Due Date",
-        "Net Total",
-        "Payment Status",
-        "Actions"
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 11188,
+          "amountInRupees": 11188
+        }
       ],
-      "caption": "Displaying ledger entries",
-      "defaultPageSize": 5,
-      "pageSizeOptions": [5, 10, 15, 20]
+      "totalAmountInRupees": 11188,
+      "subtotalInRupees": 11188,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     },
-    "exportName": "billing-history.csv",
-    "cards": [
-      {
-        "label": "Total Invoiced",
-        "value": "1,84,500",
-        "icon": "account_balance_wallet",
-        "left": "50 Total Invoices",
-        "right": "18 customers",
-        "currency": "₹"
-      },
-      {
-        "label": "Paid",
-        "value": "1,56,200",
-        "icon": "check_circle",
-        "left": "84.6% paid",
-        "right": "Payment methods",
-        "tone": "emerald",
-        "dot": true,
-        "currency": "₹"
-      },
-      {
-        "label": "Pending Payment",
-        "value": "21,800",
-        "icon": "hourglass_top",
-        "left": "6 Invoices Pending",
-        "right": "3-day grace period",
-        "tone": "amber",
-        "currency": "₹"
-      },
-      {
-        "label": "Overdue",
-        "value": "6,500",
-        "icon": "warning",
-        "left": "4 overdue invoices",
-        "right": "Follow-up required",
-        "tone": "rose",
-        "currency": "₹"
-      }
-    ],
-    "actions": [
-      {
-        "id": "details",
-        "title": "View Invoice",
-        "icon": "visibility",
-        "iconSize": true
-      },
-      {
-        "id": "print",
-        "title": "Print Invoice",
-        "icon": "print",
-        "iconSize": true
-      },
-      {
-        "id": "download",
-        "title": "Download PDF",
-        "icon": "download",
-        "iconSize": true
-      }
-    ],
-    "copy": {
-      "fiscalReceiptTaxInvoice": "Invoice",
-      "printInvoice": "Print Invoice",
-      "downloadDocument": "Download PDF",
-      "closePreview": "Close Preview",
-      "companyBrand": "REN RENTAL FLEET",
-      "companyName": "Elite Drive Prestige Automotives Ltd.",
-      "companyRegistration": "CIN: U50100TN2022PTC149811",
-      "companyGstin": "GSTIN: 33AAACE2938L1ZV",
-      "companyAddress": "HQ: Express Avenue Tech Park, Chennai 600002",
-      "billedToClientEntity": "Billed To",
-      "corporateAccount": "Customer Account",
-      "linkedReservation": "Reservation: #REN-8842",
-      "invoiceDate": "Invoice Date",
-      "previewDate": "03 Nov 2026",
-      "paymentMode": "Payment Mode",
-      "previewPaymentMode": "HDFC Corporate UPI",
-      "fleetCategory": "Vehicle Type",
-      "previewFleetCategory": "Super Luxury Sedan",
-      "status": "Status",
-      "previewStatus": "Paid",
-      "serviceDescription": "Service Description",
-      "hsnSac": "HSN/SAC",
-      "unitsDistance": "Units / Distance",
-      "amount": "Amount (₹)",
-      "vehicleServiceName": "Renault Triber rental",
-      "vehicleServiceDescription": "Vehicle rental charges",
-      "vehicleServiceCode": "996601",
-      "vehicleServiceUnits": "1 Slot (250 KM)",
-      "vehicleServiceAmount": "7,200.00",
-      "conciergeServiceName": "Additional service and toll charges",
-      "conciergeServiceDescription": "Tolls and other approved charges",
-      "conciergeServiceCode": "996719",
-      "conciergeServiceUnits": "Express Tollway",
-      "conciergeServiceAmount": "650.00",
-      "discountName": "Discount",
-      "discountDescription": "Discount applied to this invoice",
-      "discountCode": "DISC-09",
-      "discountUnits": "Special Promo",
-      "discountAmount": "- 400.00",
-      "cryptographicStamp": "Digital Verification",
-      "documentHash": "SHA256: 8a4c9b2...e301",
-      "invoiceReferenceNumber": "IRN: 49b7-90fa-2984-cde1",
-      "taxableSubtotal": "Taxable Subtotal:",
-      "subtotalAmount": "₹7,450.00",
-      "cgst90": "CGST (9.0%):",
-      "taxAmount": "₹670.50",
-      "sgst90": "SGST (9.0%):",
-      "roundOff": "Round-off:",
-      "roundOffAmount": "- ₹0.00",
-      "totalSettled": "Total Settled:",
-      "invoiceTerms": "This invoice was generated electronically. No signature is required.",
-      "ledgerStatementSuccessfullyExported": "Invoice list exported successfully"
+    {
+      "invoiceId": "INV-SAMPLE-2025-02",
+      "reservationId": "REN-HIST-2025-02",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-04-14T04:30:00.000Z",
+      "dueAt": "2025-04-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2025-03",
+      "reservationId": "REN-HIST-2025-03",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-05-14T04:30:00.000Z",
+      "dueAt": "2025-05-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2025-04",
+      "reservationId": "REN-HIST-2025-04",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-06-14T04:30:00.000Z",
+      "dueAt": "2025-06-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2025-05",
+      "reservationId": "REN-HIST-2025-05",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-07-14T04:30:00.000Z",
+      "dueAt": "2025-07-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2025-07",
+      "reservationId": "REN-HIST-2025-07",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-09-14T04:30:00.000Z",
+      "dueAt": "2025-09-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2025-08",
+      "reservationId": "REN-HIST-2025-08",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-10-14T04:30:00.000Z",
+      "dueAt": "2025-10-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2025-09",
+      "reservationId": "REN-HIST-2025-09",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-11-14T04:30:00.000Z",
+      "dueAt": "2025-11-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2025-10",
+      "reservationId": "REN-HIST-2025-10",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2025-12-14T04:30:00.000Z",
+      "dueAt": "2025-12-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-12",
+      "reservationId": "REN-HIST-2026-12",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-02-14T04:30:00.000Z",
+      "dueAt": "2026-02-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-13",
+      "reservationId": "REN-HIST-2026-13",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-03-14T04:30:00.000Z",
+      "dueAt": "2026-03-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-14",
+      "reservationId": "REN-HIST-2026-14",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-04-14T04:30:00.000Z",
+      "dueAt": "2026-04-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-15",
+      "reservationId": "REN-HIST-2026-15",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-05-14T04:30:00.000Z",
+      "dueAt": "2026-05-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-17",
+      "reservationId": "REN-HIST-2026-17",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-07-14T04:30:00.000Z",
+      "dueAt": "2026-07-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-18",
+      "reservationId": "REN-HIST-2026-18",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-08-14T04:30:00.000Z",
+      "dueAt": "2026-08-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-19",
+      "reservationId": "REN-HIST-2026-19",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-09-14T04:30:00.000Z",
+      "dueAt": "2026-09-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
+    },
+    {
+      "invoiceId": "INV-SAMPLE-2026-20",
+      "reservationId": "REN-HIST-2026-20",
+      "customerId": "CUS-0003",
+      "status": "PAID",
+      "issuedAt": "2026-10-14T04:30:00.000Z",
+      "dueAt": "2026-10-14T04:30:00.000Z",
+      "currency": "INR",
+      "lineItems": [
+        {
+          "description": "Vehicle rental",
+          "quantity": 1,
+          "unitAmountInRupees": 6000,
+          "amountInRupees": 6000
+        }
+      ],
+      "totalAmountInRupees": 6000,
+      "subtotalInRupees": 6000,
+      "taxAmountInRupees": 0,
+      "discountAmountInRupees": 0
     }
-  }
+  ]
 }
