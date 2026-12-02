@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./test/setup.js"],
+    maxWorkers: 4,
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "json-summary", "json"],

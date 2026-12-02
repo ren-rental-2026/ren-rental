@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "ui": {
+    "header": {
+      "breadcrumbs": ["ADMIN", "BILLING", "BILLING HISTORY"],
+      "title": "Billing History",
+      "badge": "Billing History",
+      "badgeTone": "emerald",
+      "exportLabel": "Export Invoices",
+      "createLabel": "Create Invoice",
+      "createIcon": "receipt_long",
+      "createPath": "/admin/billing"
+    },
+    "search": {
+      "id": "invoiceSearch",
+      "placeholder": "Filter by invoice ID, client name, contact..."
+    },
+    "tabs": [
+      {
+        "value": "ALL",
+        "label": "All"
+      },
+      {
+        "value": "PAID",
+        "label": "Paid"
+      },
+      {
+        "value": "PENDING",
+        "label": "Pending"
+      },
+      {
+        "value": "OVERDUE",
+        "label": "Overdue"
+      }
+    ],
+    "table": {
+      "id": "ledgerTable",
+      "columns": [
+        "Invoice Ref",
+        "Client Identity",
+        "Reservation Ref",
+        "Issued Date",
+        "Due Date",
+        "Net Total",
+        "Payment Status",
+        "Actions"
+      ],
+      "caption": "Displaying ledger entries",
+      "defaultPageSize": 5,
+      "pageSizeOptions": [5, 10, 15, 20]
+    },
+    "exportName": "billing-history.csv",
+    "cards": [
+      {
+        "label": "Total Invoiced",
+        "value": "1,84,500",
+        "icon": "account_balance_wallet",
+        "left": "50 Total Invoices",
+        "right": "18 customers",
+        "currency": "₹"
+      },
+      {
+        "label": "Paid",
+        "value": "1,56,200",
+        "icon": "check_circle",
+        "left": "84.6% paid",
+        "right": "Payment methods",
+        "tone": "emerald",
+        "dot": true,
+        "currency": "₹"
+      },
+      {
+        "label": "Pending Payment",
+        "value": "21,800",
+        "icon": "hourglass_top",
+        "left": "6 Invoices Pending",
+        "right": "3-day grace period",
+        "tone": "amber",
+        "currency": "₹"
+      },
+      {
+        "label": "Overdue",
+        "value": "6,500",
+        "icon": "warning",
+        "left": "4 overdue invoices",
+        "right": "Follow-up required",
+        "tone": "rose",
+        "currency": "₹"
+      }
+    ],
+    "actions": [
+      {
+        "id": "details",
+        "title": "View Invoice",
+        "icon": "visibility",
+        "iconSize": true
+      },
+      {
+        "id": "print",
+        "title": "Print Invoice",
+        "icon": "print",
+        "iconSize": true
+      },
+      {
+        "id": "download",
+        "title": "Download PDF",
+        "icon": "download",
+        "iconSize": true
+      }
+    ],
+    "copy": {
+      "fiscalReceiptTaxInvoice": "Invoice",
+      "printInvoice": "Print Invoice",
+      "downloadDocument": "Download PDF",
+      "closePreview": "Close Preview",
+      "companyBrand": "REN RENTAL FLEET",
+      "companyName": "Elite Drive Prestige Automotives Ltd.",
+      "companyRegistration": "CIN: U50100TN2022PTC149811",
+      "companyGstin": "GSTIN: 33AAACE2938L1ZV",
+      "companyAddress": "HQ: Express Avenue Tech Park, Chennai 600002",
+      "billedToClientEntity": "Billed To",
+      "corporateAccount": "Customer Account",
+      "linkedReservation": "Reservation: #REN-8842",
+      "invoiceDate": "Invoice Date",
+      "previewDate": "03 Nov 2026",
+      "paymentMode": "Payment Mode",
+      "previewPaymentMode": "HDFC Corporate UPI",
+      "fleetCategory": "Vehicle Type",
+      "previewFleetCategory": "Super Luxury Sedan",
+      "status": "Status",
+      "previewStatus": "Paid",
+      "serviceDescription": "Service Description",
+      "hsnSac": "HSN/SAC",
+      "unitsDistance": "Units / Distance",
+      "amount": "Amount (₹)",
+      "vehicleServiceName": "Renault Triber rental",
+      "vehicleServiceDescription": "Vehicle rental charges",
+      "vehicleServiceCode": "996601",
+      "vehicleServiceUnits": "1 Slot (250 KM)",
+      "vehicleServiceAmount": "7,200.00",
+      "conciergeServiceName": "Additional service and toll charges",
+      "conciergeServiceDescription": "Tolls and other approved charges",
+      "conciergeServiceCode": "996719",
+      "conciergeServiceUnits": "Express Tollway",
+      "conciergeServiceAmount": "650.00",
+      "discountName": "Discount",
+      "discountDescription": "Discount applied to this invoice",
+      "discountCode": "DISC-09",
+      "discountUnits": "Special Promo",
+      "discountAmount": "- 400.00",
+      "cryptographicStamp": "Digital Verification",
+      "documentHash": "SHA256: 8a4c9b2...e301",
+      "invoiceReferenceNumber": "IRN: 49b7-90fa-2984-cde1",
+      "taxableSubtotal": "Taxable Subtotal:",
+      "subtotalAmount": "₹7,450.00",
+      "cgst90": "CGST (9.0%):",
+      "taxAmount": "₹670.50",
+      "sgst90": "SGST (9.0%):",
+      "roundOff": "Round-off:",
+      "roundOffAmount": "- ₹0.00",
+      "totalSettled": "Total Settled:",
+      "invoiceTerms": "This invoice was generated electronically. No signature is required.",
+      "ledgerStatementSuccessfullyExported": "Invoice list exported successfully"
+    }
+  }
+}

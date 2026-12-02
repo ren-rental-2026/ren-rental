@@ -91,10 +91,10 @@ export function formatRecordTime(value) {
   }).format(new Date(value))} IST`;
 }
 
-export function formatRecordCurrency(amountInMinorUnits, currency = "INR") {
+export function formatRecordCurrency(amountInRupees, currency = "INR") {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
-  }).format(amountInMinorUnits / 100);
+  }).format(amountInRupees);
 }

@@ -103,7 +103,7 @@ export default function AdminRecordsMonthPicker({
               <span className="admin-records-month-picker-eyebrow">
                 SELECT MONTH
               </span>
-              <h3>{selectedOption?.label || visibleYear}</h3>
+              <h3 aria-live="polite">{visibleYear}</h3>
             </div>
             <div className="admin-records-month-picker-navigation">
               <button

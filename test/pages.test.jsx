@@ -16,6 +16,8 @@ import AdminDashboard from "../src/pages/admin/admin-dashboard";
 import ConciergeWidget from "../src/components/ConciergeWidget";
 import reservationData from "../src/data/all-reservation-data.json";
 import billingData from "../src/data/billing-history-data.json";
+import reservationDataJson from "../src/data/all-reservation-data.json";
+import reservationUi from "../src/data/all-reservation-ui.json";
 
 function mockDataFetch() {
   vi.stubGlobal(
@@ -42,6 +44,10 @@ describe("admin and public page flows", () => {
     expect(
       await screen.findByRole("heading", { name: "All Reservations" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("1 Vehicle")).toBeInTheDocument();
+    expect(screen.getByText("13")).toBeInTheDocument();
+    expect(screen.getByText("Komarapalayam")).toBeInTheDocument();
+    expect(screen.getByText("Currently held")).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText(/Filter by reservation/i), {
       target: { value: "REN-8842" },
     });
@@ -58,6 +64,30 @@ describe("admin and public page flows", () => {
     expect(onNavigate).toHaveBeenCalledWith(
       "/admin/reservations/edit/REN-8842",
     );
+  });
+
+  it("keeps unknown summary card configuration unchanged", async () => {
+    mockDataFetch();
+    const custom = structuredClone(reservationDataJson);
+    custom.reservations.forEach((row) => {
+      row.status = "COMPLETED";
+    });
+    reservationUi.ui.cards.push({
+      key: "futureCard",
+      label: "Other",
+      value: "Example",
+      icon: "info",
+      left: "Note",
+      right: "Detail",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve({ ok: true, json: async () => custom })),
+    );
+    render(<AllReservations onNavigate={vi.fn()} />);
+    expect(await screen.findByText("Other")).toBeInTheDocument();
+    expect(screen.getByText("Example")).toBeInTheDocument();
+    reservationUi.ui.cards.pop();
   });
 
   it("loads billing history, opens a receipt, and supports initial reservation selection", async () => {

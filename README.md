@@ -13,7 +13,7 @@ Production site: <https://ren-rental.pages.dev/>
 - Calculates rental duration, charges, discounts, tax, paid amounts, and balance due from the billing form.
 - Shows read-only bill and reservation previews and opens the browser print dialog to print or save them as PDFs.
 - Saves the latest billing and reservation drafts in the current browser's local storage. Saving again replaces the previous draft for that form.
-- Saves created reservation records in the current browser's local storage. There is not yet a reservation list or edit/cancel workflow.
+- Saves created reservation records in the current browser's local storage. The admin reservation list supports previews, editing, and cancellation in that browser.
 - Provides a mobile navigation drawer for the admin workspace. The Settings route is currently a placeholder.
 
 ## Tech stack
@@ -80,6 +80,8 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/login` - admin login screen, opened by tapping the landing-page logo five times within ten seconds.
 - `/admin/reservations` - reservation creation, draft saving, trip pass preview, and local record storage.
 - `/admin/billing` - Billing & Invoices workspace, opened after successful admin login.
+- `/admin/all-reservations` - Search, filter, preview, edit, and cancel reservation records.
+- `/admin/billing-history` - Search, filter, and preview invoice records.
 - `/admin/setting` - Settings placeholder.
 - `src/pages/home/` - public landing page and its styles.
 - `src/data/home-content.json` - Home page feature cards, plans, and policy notes.
@@ -90,14 +92,21 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `src/data/reservation-content.json` - Reservation form copy, vehicle defaults, pricing options, and dispatch checks.
 - `src/data/entities.json` - Shared customer and vehicle records referenced by reservations and invoices.
 - `src/data/all-reservation-data.json` - Reservation records using `customerId` and `vehicleId` references.
-- `src/data/billing-history-data.json` - Invoice records using `customerId` and `reservationId` references.
+- `src/data/all-reservation-ui.json` - Reservation list labels, actions, and layout settings.
+- `src/data/billing-history-data.json` - Invoice records using `customerId` and `reservationId` references, itemized charges, subtotal, tax, discount, and total.
+- `src/data/billing-history-ui.json` - Billing list labels, actions, and layout settings.
+- The JSON `content` and `ui` sections hold labels, form choices, and screen configuration. The `reservations`, `invoices`, `customers`, and `vehicles` arrays hold sample records. Sample records cover each month from March 2025 through November 2026 and are not operational history.
 - `public/` - static assets copied into the production build.
 
-Admin record data uses UTC timestamps ending in `Z`. Monetary values are stored as integer paise in fields such as `totalAmountInPaise`; 100 paise equals ₹1. The UI converts these values back to rupees only when displaying them, which prevents decimal rounding errors in future billing calculations.
+Admin record data uses UTC timestamps ending in `Z`. Monetary values are stored as whole integer rupees in fields such as `totalAmountInRupees`. Invoice totals reconcile as subtotal plus tax minus discount. `securityDepositInRupees` is the refundable amount collected as security; the currently held dashboard amount includes active and confirmed reservations. It is separate from rental revenue.
+
+Staff enter monetary amounts as whole rupees in the reservation and billing forms. The billing form rounds calculated GST to the nearest rupee before adding it to the total; records and displays use rupees throughout.
+
+Reservation records use `payment.method` for the selected payment method and `operations.pickupBranchName` for the rental branch. `itinerary.pickupLocation` records the customer's specific pickup location, which may differ from the branch. `driver.governmentId` remains broad because the form accepts a driving licence or another government ID.
 
 Admin access is currently controlled in the browser using `sessionStorage`; there is no server-side authentication, authorization, or application backend. Do not treat the current admin screen as protection for sensitive data. Callback email delivery uses the EmailJS third-party API from the browser.
 
-Billing drafts, reservation drafts, and created reservation records are stored only in the current browser. They do not sync across devices. Drafts replace the previous draft when saved again, but saved drafts are not automatically restored when opening the form. Reservations can be created and stored locally, but there is no screen yet to list, search, edit, or cancel saved reservations. Settings is also a placeholder.
+Billing drafts, reservation drafts, and created reservation records are stored only in the current browser. They do not sync across devices. Drafts replace the previous draft when saved again. The admin reservation list supports editing and cancellation in the current browser. Settings is a placeholder.
 
 ## Brochure asset
 

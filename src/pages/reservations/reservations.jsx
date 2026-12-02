@@ -83,8 +83,8 @@ const INITIAL_RESERVATION_FORM = {
   reservationId: "",
 };
 
-function toRupeeInput(amountInPaise) {
-  return amountInPaise == null ? "" : String(amountInPaise / 100);
+function toRupeeInput(amountInRupees) {
+  return amountInRupees == null ? "" : String(amountInRupees);
 }
 
 function displayVehicleName(vehicle) {
@@ -121,12 +121,12 @@ function reservationToForm(reservation) {
     vehicleRegistration:
       vehicle?.registrationNumber || defaultVehicle.registrationNumber,
     billingScheme: reservation.pricing?.billingScheme || "day",
-    perKmRate: toRupeeInput(reservation.pricing?.perKmRateInPaise),
+    perKmRate: toRupeeInput(reservation.pricing?.perKmRateInRupees),
     plannedDistance: String(reservation.itinerary?.plannedDistanceKm || ""),
-    packageAmount: toRupeeInput(reservation.pricing?.packageAmountInPaise),
-    advancePaid: toRupeeInput(reservation.payment?.advancePaidInPaise),
-    securityDeposit: toRupeeInput(reservation.payment?.securityDepositInPaise),
-    paymentMode: reservation.payment?.mode || "",
+    packageAmount: toRupeeInput(reservation.pricing?.packageAmountInRupees),
+    advancePaid: toRupeeInput(reservation.payment?.advancePaidInRupees),
+    securityDeposit: toRupeeInput(reservation.payment?.securityDepositInRupees),
+    paymentMode: reservation.payment?.method || "",
     reservationId: reservation.reservationId,
   };
 }

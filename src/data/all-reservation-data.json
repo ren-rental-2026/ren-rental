@@ -6,18 +6,18 @@
       "customerId": "CUS-0001",
       "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-11-01T04:30:00.000Z",
-      "returnAt": "2026-11-03T14:30:00.000Z",
+      "pickupAt": "2027-01-16T04:30:00.000Z",
+      "returnAt": "2027-01-18T14:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 926300,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 926300,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 9263,
+        "packageAmountInRupees": 9263,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -26,35 +26,35 @@
         "emergencyContact": "+91 94441 00299 (Kin)"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 40
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 231575,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 694725
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 2316,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6947
       }
     },
     {
       "reservationId": "REN-8843",
       "customerId": "CUS-0002",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-11-04T04:00:00.000Z",
-      "returnAt": "2026-11-06T12:30:00.000Z",
+      "pickupAt": "2027-01-17T04:30:00.000Z",
+      "returnAt": "2027-01-19T13:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 750000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7500,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -63,16 +63,16 @@
         "emergencyContact": "+91 98840 99120 (Spouse)"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 57
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 750000
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7500
       }
     },
     {
@@ -83,15 +83,15 @@
       "pickupAt": "2026-10-28T01:30:00.000Z",
       "returnAt": "2026-10-30T18:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 600000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -100,35 +100,35 @@
         "emergencyContact": "+91 98410 77112"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 74
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 600000
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
       }
     },
     {
       "reservationId": "REN-8839",
       "customerId": "CUS-0004",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-10-25T07:30:00.000Z",
       "returnAt": "2026-10-26T15:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 420000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 4200,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -137,16 +137,16 @@
         "emergencyContact": "+91 99620 11200"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 91
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 105000,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 315000
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 1050,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 3150
       }
     },
     {
@@ -157,15 +157,15 @@
       "pickupAt": "2026-10-20T02:30:00.000Z",
       "returnAt": "2026-10-22T16:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 550000,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 550000,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 5500,
+        "packageAmountInRupees": 5500,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Allocation Withdrawn",
         "fuelLevelPercent": 0
       },
@@ -174,16 +174,16 @@
         "emergencyContact": "+91 94440 22310"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 108
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 0,
-        "balanceDueInPaise": 550000
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 0,
+        "balanceDueInRupees": 5500
       }
     },
     {
@@ -191,18 +191,18 @@
       "customerId": "CUS-0006",
       "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-01T02:30:00.000Z",
-      "returnAt": "2026-10-02T07:30:00.000Z",
+      "pickupAt": "2027-01-08T04:30:00.000Z",
+      "returnAt": "2027-01-09T09:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 420000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 4200,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -211,35 +211,35 @@
         "emergencyContact": "+91 9100015838"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 125
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 420000
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 4200
       }
     },
     {
       "reservationId": "REN-8833",
       "customerId": "CUS-0007",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-04T04:00:00.000Z",
-      "returnAt": "2026-10-06T11:00:00.000Z",
+      "pickupAt": "2027-01-07T04:30:00.000Z",
+      "returnAt": "2027-01-09T11:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 481300,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 4813,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -248,16 +248,16 @@
         "emergencyContact": "+91 9100023757"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 142
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 120325,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 360975
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 1203,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 3610
       }
     },
     {
@@ -265,18 +265,18 @@
       "customerId": "CUS-0008",
       "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-07T04:30:00.000Z",
-      "returnAt": "2026-10-10T12:30:00.000Z",
+      "pickupAt": "2027-01-06T04:30:00.000Z",
+      "returnAt": "2027-01-09T12:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 542600,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 5426,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -285,35 +285,35 @@
         "emergencyContact": "+91 9100031676"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 159
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 542600
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 5426
       }
     },
     {
       "reservationId": "REN-8831",
       "customerId": "CUS-0009",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-10T07:30:00.000Z",
-      "returnAt": "2026-10-11T14:30:00.000Z",
+      "pickupAt": "2027-01-05T04:30:00.000Z",
+      "returnAt": "2027-01-06T11:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 603900,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 603900,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 6039,
+        "packageAmountInRupees": 6039,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -322,16 +322,16 @@
         "emergencyContact": "+91 9100039595"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 176
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 603900
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6039
       }
     },
     {
@@ -339,18 +339,18 @@
       "customerId": "CUS-0010",
       "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-13T11:00:00.000Z",
-      "returnAt": "2026-10-15T02:30:00.000Z",
+      "pickupAt": "2027-01-04T04:30:00.000Z",
+      "returnAt": "2027-01-05T20:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 665200,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 6652,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -359,35 +359,35 @@
         "emergencyContact": "+91 9100047514"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 193
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 166300,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 498900
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 1663,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 4989
       }
     },
     {
       "reservationId": "REN-8829",
       "customerId": "CUS-0011",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-16T12:30:00.000Z",
-      "returnAt": "2026-10-19T04:00:00.000Z",
+      "pickupAt": "2027-01-03T04:30:00.000Z",
+      "returnAt": "2027-01-05T20:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 726500,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7265,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -396,16 +396,16 @@
         "emergencyContact": "+91 9100055433"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 210
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 726500
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7265
       }
     },
     {
@@ -413,18 +413,18 @@
       "customerId": "CUS-0012",
       "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-19T14:30:00.000Z",
-      "returnAt": "2026-10-20T04:30:00.000Z",
+      "pickupAt": "2027-01-02T04:30:00.000Z",
+      "returnAt": "2027-01-02T18:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 787800,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7878,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -433,35 +433,35 @@
         "emergencyContact": "+91 9100063352"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 227
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 787800
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7878
       }
     },
     {
       "reservationId": "REN-8827",
       "customerId": "CUS-0013",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-22T02:30:00.000Z",
-      "returnAt": "2026-10-24T07:30:00.000Z",
+      "pickupAt": "2027-01-01T04:30:00.000Z",
+      "returnAt": "2027-01-03T09:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 849100,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 849100,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 8491,
+        "packageAmountInRupees": 8491,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -470,16 +470,16 @@
         "emergencyContact": "+91 9100071271"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 244
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 212275,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 636825
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 2123,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6368
       }
     },
     {
@@ -487,18 +487,18 @@
       "customerId": "CUS-0014",
       "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-25T04:00:00.000Z",
-      "returnAt": "2026-10-28T11:00:00.000Z",
+      "pickupAt": "2026-12-31T04:30:00.000Z",
+      "returnAt": "2027-01-03T11:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 910400,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 9104,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -507,35 +507,35 @@
         "emergencyContact": "+91 9100079190"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 261
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 910400
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 9104
       }
     },
     {
       "reservationId": "REN-8825",
       "customerId": "CUS-0015",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-28T04:30:00.000Z",
-      "returnAt": "2026-10-29T12:30:00.000Z",
+      "pickupAt": "2026-12-30T04:30:00.000Z",
+      "returnAt": "2026-12-31T12:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 971700,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 9717,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -544,16 +544,16 @@
         "emergencyContact": "+91 9100087109"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 278
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 971700
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 9717
       }
     },
     {
@@ -561,18 +561,18 @@
       "customerId": "CUS-0016",
       "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-10-31T07:30:00.000Z",
-      "returnAt": "2026-11-02T14:30:00.000Z",
+      "pickupAt": "2026-12-29T04:30:00.000Z",
+      "returnAt": "2026-12-31T11:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 1033000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 10330,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -581,35 +581,35 @@
         "emergencyContact": "+91 9100095028"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 295
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 258250,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 774750
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 2583,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7747
       }
     },
     {
       "reservationId": "REN-8823",
       "customerId": "CUS-0017",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "ACTIVE",
-      "pickupAt": "2026-11-03T11:00:00.000Z",
-      "returnAt": "2026-11-06T02:30:00.000Z",
+      "pickupAt": "2026-12-28T04:30:00.000Z",
+      "returnAt": "2026-12-30T20:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 474300,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 474300,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 4743,
+        "packageAmountInRupees": 4743,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Keybox Bay 04",
         "fuelLevelPercent": 100
       },
@@ -618,16 +618,16 @@
         "emergencyContact": "+91 9100102947"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 52
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 474300
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 4743
       }
     },
     {
@@ -635,18 +635,18 @@
       "customerId": "CUS-0018",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-11-06T12:30:00.000Z",
-      "returnAt": "2026-11-07T04:00:00.000Z",
+      "pickupAt": "2026-12-27T04:30:00.000Z",
+      "returnAt": "2026-12-27T20:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 535600,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 5356,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -655,35 +655,35 @@
         "emergencyContact": "+91 9100110866"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 69
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 535600
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 5356
       }
     },
     {
       "reservationId": "REN-8821",
       "customerId": "CUS-0019",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-11-09T14:30:00.000Z",
-      "returnAt": "2026-11-11T04:30:00.000Z",
+      "pickupAt": "2026-12-26T04:30:00.000Z",
+      "returnAt": "2026-12-27T18:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 596900,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 5969,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -692,16 +692,16 @@
         "emergencyContact": "+91 9100118785"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 86
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 149225,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 447675
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 1492,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 4477
       }
     },
     {
@@ -709,18 +709,18 @@
       "customerId": "CUS-0020",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-03T02:30:00.000Z",
-      "returnAt": "2026-10-06T07:30:00.000Z",
+      "pickupAt": "2026-12-25T04:30:00.000Z",
+      "returnAt": "2026-12-28T09:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 658200,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 6582,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -729,35 +729,35 @@
         "emergencyContact": "+91 9100126704"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 103
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 658200
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6582
       }
     },
     {
       "reservationId": "REN-8819",
       "customerId": "CUS-0021",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-06T04:00:00.000Z",
-      "returnAt": "2026-10-07T11:00:00.000Z",
+      "pickupAt": "2026-12-24T04:30:00.000Z",
+      "returnAt": "2026-12-25T11:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 719500,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 719500,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7195,
+        "packageAmountInRupees": 7195,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -766,16 +766,16 @@
         "emergencyContact": "+91 9100134623"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 120
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 719500
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7195
       }
     },
     {
@@ -783,18 +783,18 @@
       "customerId": "CUS-0022",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-09T04:30:00.000Z",
-      "returnAt": "2026-10-11T12:30:00.000Z",
+      "pickupAt": "2026-12-23T04:30:00.000Z",
+      "returnAt": "2026-12-25T12:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 780800,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7808,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -803,35 +803,35 @@
         "emergencyContact": "+91 9100142542"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 137
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 195200,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 585600
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 1952,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 5856
       }
     },
     {
       "reservationId": "REN-8817",
       "customerId": "CUS-0023",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-12T07:30:00.000Z",
-      "returnAt": "2026-10-15T14:30:00.000Z",
+      "pickupAt": "2026-12-22T04:30:00.000Z",
+      "returnAt": "2026-12-25T11:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 842100,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 8421,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -840,16 +840,16 @@
         "emergencyContact": "+91 9100150461"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 154
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 842100
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 8421
       }
     },
     {
@@ -857,18 +857,18 @@
       "customerId": "CUS-0024",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-15T11:00:00.000Z",
-      "returnAt": "2026-10-16T02:30:00.000Z",
+      "pickupAt": "2026-12-21T04:30:00.000Z",
+      "returnAt": "2026-12-21T20:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 903400,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 9034,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -877,35 +877,35 @@
         "emergencyContact": "+91 9100000000"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 171
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 903400
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 9034
       }
     },
     {
       "reservationId": "REN-8815",
       "customerId": "CUS-0025",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-18T12:30:00.000Z",
-      "returnAt": "2026-10-20T04:00:00.000Z",
+      "pickupAt": "2026-12-20T04:30:00.000Z",
+      "returnAt": "2026-12-21T20:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 964700,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 964700,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 9647,
+        "packageAmountInRupees": 9647,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -914,16 +914,16 @@
         "emergencyContact": "+91 9100007919"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 188
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 241175,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 723525
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 2412,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7235
       }
     },
     {
@@ -931,18 +931,18 @@
       "customerId": "CUS-0006",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-21T14:30:00.000Z",
-      "returnAt": "2026-10-24T04:30:00.000Z",
+      "pickupAt": "2026-12-19T04:30:00.000Z",
+      "returnAt": "2026-12-21T18:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 1026000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 10260,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -951,35 +951,35 @@
         "emergencyContact": "+91 9100015838"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 205
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 1026000
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 10260
       }
     },
     {
       "reservationId": "REN-8813",
       "customerId": "CUS-0007",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-24T02:30:00.000Z",
-      "returnAt": "2026-10-25T07:30:00.000Z",
+      "pickupAt": "2026-12-18T04:30:00.000Z",
+      "returnAt": "2026-12-19T09:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 467300,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 4673,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -988,16 +988,16 @@
         "emergencyContact": "+91 9100023757"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 222
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 467300
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 4673
       }
     },
     {
@@ -1005,18 +1005,18 @@
       "customerId": "CUS-0008",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-27T04:00:00.000Z",
-      "returnAt": "2026-10-29T11:00:00.000Z",
+      "pickupAt": "2026-12-17T04:30:00.000Z",
+      "returnAt": "2026-12-19T11:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 528600,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 5286,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -1025,35 +1025,35 @@
         "emergencyContact": "+91 9100031676"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 239
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 132150,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 396450
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 1322,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 3964
       }
     },
     {
       "reservationId": "REN-8811",
       "customerId": "CUS-0009",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
-      "pickupAt": "2026-10-30T04:30:00.000Z",
-      "returnAt": "2026-11-02T12:30:00.000Z",
+      "pickupAt": "2026-12-16T04:30:00.000Z",
+      "returnAt": "2026-12-19T12:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 589900,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 589900,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 5899,
+        "packageAmountInRupees": 5899,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Bay 02 • Valet Prep Complete",
         "fuelLevelPercent": 0
       },
@@ -1062,16 +1062,16 @@
         "emergencyContact": "+91 9100039595"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 256
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 589900
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 5899
       }
     },
     {
@@ -1082,15 +1082,15 @@
       "pickupAt": "2026-11-02T07:30:00.000Z",
       "returnAt": "2026-11-03T14:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 651200,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 6512,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1099,35 +1099,35 @@
         "emergencyContact": "+91 9100047514"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 273
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 651200
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6512
       }
     },
     {
       "reservationId": "REN-8809",
       "customerId": "CUS-0011",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-11-05T11:00:00.000Z",
       "returnAt": "2026-11-07T02:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 712500,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7125,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1136,16 +1136,16 @@
         "emergencyContact": "+91 9100055433"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 290
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 178125,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 534375
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 1781,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 5344
       }
     },
     {
@@ -1156,15 +1156,15 @@
       "pickupAt": "2026-11-08T12:30:00.000Z",
       "returnAt": "2026-11-11T04:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 773800,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7738,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1173,35 +1173,35 @@
         "emergencyContact": "+91 9100063352"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 47
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 773800
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7738
       }
     },
     {
       "reservationId": "REN-8807",
       "customerId": "CUS-0013",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-10-02T14:30:00.000Z",
       "returnAt": "2026-10-03T04:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 835100,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 835100,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 8351,
+        "packageAmountInRupees": 8351,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1210,16 +1210,16 @@
         "emergencyContact": "+91 9100071271"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 64
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 835100
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 8351
       }
     },
     {
@@ -1230,15 +1230,15 @@
       "pickupAt": "2026-10-05T02:30:00.000Z",
       "returnAt": "2026-10-07T07:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 896400,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 8964,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1247,35 +1247,35 @@
         "emergencyContact": "+91 9100079190"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 81
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 224100,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 672300
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 2241,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6723
       }
     },
     {
       "reservationId": "REN-8805",
       "customerId": "CUS-0015",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-10-08T04:00:00.000Z",
       "returnAt": "2026-10-11T11:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 957700,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 9577,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1284,16 +1284,16 @@
         "emergencyContact": "+91 9100087109"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 98
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 957700
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 9577
       }
     },
     {
@@ -1304,15 +1304,15 @@
       "pickupAt": "2026-10-11T04:30:00.000Z",
       "returnAt": "2026-10-12T12:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 1019000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 10190,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1321,35 +1321,35 @@
         "emergencyContact": "+91 9100095028"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 115
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 1019000
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 10190
       }
     },
     {
       "reservationId": "REN-8803",
       "customerId": "CUS-0017",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-10-14T07:30:00.000Z",
       "returnAt": "2026-10-16T14:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 460300,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 460300,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 4603,
+        "packageAmountInRupees": 4603,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1358,16 +1358,16 @@
         "emergencyContact": "+91 9100102947"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 132
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 115075,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 345225
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 1151,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 3452
       }
     },
     {
@@ -1378,15 +1378,15 @@
       "pickupAt": "2026-10-17T11:00:00.000Z",
       "returnAt": "2026-10-20T02:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 521600,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 5216,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1395,35 +1395,35 @@
         "emergencyContact": "+91 9100110866"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 149
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 521600
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 5216
       }
     },
     {
       "reservationId": "REN-8801",
       "customerId": "CUS-0019",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-10-20T12:30:00.000Z",
       "returnAt": "2026-10-21T04:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 582900,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 5829,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1432,16 +1432,16 @@
         "emergencyContact": "+91 9100118785"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 166
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 582900
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 5829
       }
     },
     {
@@ -1452,15 +1452,15 @@
       "pickupAt": "2026-10-23T14:30:00.000Z",
       "returnAt": "2026-10-25T04:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 644200,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 6442,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1469,35 +1469,35 @@
         "emergencyContact": "+91 9100126704"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 183
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 161050,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 483150
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 1611,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 4831
       }
     },
     {
       "reservationId": "REN-8799",
       "customerId": "CUS-0021",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-10-26T02:30:00.000Z",
       "returnAt": "2026-10-29T07:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 705500,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 705500,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7055,
+        "packageAmountInRupees": 7055,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1506,16 +1506,16 @@
         "emergencyContact": "+91 9100134623"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 200
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 705500
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7055
       }
     },
     {
@@ -1526,15 +1526,15 @@
       "pickupAt": "2026-10-29T04:00:00.000Z",
       "returnAt": "2026-10-30T11:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 766800,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 7668,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1543,35 +1543,35 @@
         "emergencyContact": "+91 9100142542"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 217
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 766800
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 7668
       }
     },
     {
       "reservationId": "REN-8797",
       "customerId": "CUS-0023",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-11-01T04:30:00.000Z",
       "returnAt": "2026-11-03T12:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 828100,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 8281,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1580,16 +1580,16 @@
         "emergencyContact": "+91 9100150461"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 234
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 207025,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 621075
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 2070,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6211
       }
     },
     {
@@ -1600,15 +1600,15 @@
       "pickupAt": "2026-11-04T07:30:00.000Z",
       "returnAt": "2026-11-07T14:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 889400,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 8894,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1617,35 +1617,35 @@
         "emergencyContact": "+91 9100000000"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 251
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 889400
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 8894
       }
     },
     {
       "reservationId": "REN-8795",
       "customerId": "CUS-0025",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "COMPLETED",
       "pickupAt": "2026-11-07T11:00:00.000Z",
       "returnAt": "2026-11-08T02:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 950700,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 950700,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 9507,
+        "packageAmountInRupees": 9507,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1654,16 +1654,16 @@
         "emergencyContact": "+91 9100007919"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 268
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 500000,
-        "balanceDueInPaise": 950700
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 9507
       }
     },
     {
@@ -1674,15 +1674,15 @@
       "pickupAt": "2026-10-01T12:30:00.000Z",
       "returnAt": "2026-10-03T04:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 1012000,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 10120,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1691,35 +1691,35 @@
         "emergencyContact": "+91 9100015838"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Chennai Airport",
         "terrain": "highway",
         "plannedDistanceKm": 285
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 253000,
-        "securityDepositInPaise": 0,
-        "balanceDueInPaise": 759000
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 2530,
+        "securityDepositInRupees": 0,
+        "balanceDueInRupees": 7590
       }
     },
     {
       "reservationId": "REN-8793",
       "customerId": "CUS-0007",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CANCELLED",
       "pickupAt": "2026-10-04T14:30:00.000Z",
       "returnAt": "2026-10-07T04:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 453300,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 4533,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1728,16 +1728,16 @@
         "emergencyContact": "+91 9100023757"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "Mahabalipuram",
         "terrain": "urban",
         "plannedDistanceKm": 42
       },
       "payment": {
-        "mode": "direct-bank-neft-rtgs",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 0,
-        "balanceDueInPaise": 453300
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 0,
+        "balanceDueInRupees": 4533
       }
     },
     {
@@ -1748,15 +1748,15 @@
       "pickupAt": "2026-10-07T02:30:00.000Z",
       "returnAt": "2026-10-08T07:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 514600,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 5146,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1765,35 +1765,35 @@
         "emergencyContact": "+91 9100031676"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Pondicherry",
         "terrain": "rural",
         "plannedDistanceKm": 59
       },
       "payment": {
-        "mode": "cash-vault-handover",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 0,
-        "balanceDueInPaise": 514600
+        "method": "cash-vault-handover",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 0,
+        "balanceDueInRupees": 5146
       }
     },
     {
       "reservationId": "REN-8791",
       "customerId": "CUS-0009",
-      "vehicleId": "VEH-0002",
+      "vehicleId": "VEH-0001",
       "status": "CANCELLED",
       "pickupAt": "2026-10-10T04:00:00.000Z",
       "returnAt": "2026-10-12T11:00:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 575900,
         "currency": "INR",
         "billingScheme": "package",
-        "packageAmountInPaise": 575900,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 0
+        "totalAmountInRupees": 5759,
+        "packageAmountInRupees": 5759,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 0
       },
       "operations": {
-        "depotName": "Guindy Transit Hub",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1802,16 +1802,16 @@
         "emergencyContact": "+91 9100039595"
       },
       "itinerary": {
-        "pickupLocation": "Guindy Transit Hub",
+        "pickupLocation": "Komarapalayam",
         "destination": "East Coast Road",
         "terrain": "highway",
         "plannedDistanceKm": 76
       },
       "payment": {
-        "mode": "upi-google-pay",
-        "advancePaidInPaise": 143975,
-        "securityDepositInPaise": 0,
-        "balanceDueInPaise": 431925
+        "method": "upi-google-pay",
+        "advancePaidInRupees": 1440,
+        "securityDepositInRupees": 0,
+        "balanceDueInRupees": 4319
       }
     },
     {
@@ -1822,15 +1822,15 @@
       "pickupAt": "2026-10-13T04:30:00.000Z",
       "returnAt": "2026-10-16T12:30:00.000Z",
       "pricing": {
-        "totalAmountInPaise": 637200,
         "currency": "INR",
         "billingScheme": "day",
-        "packageAmountInPaise": 0,
-        "perKmRateInPaise": 1100,
-        "terrainSurchargeInPaise": 50000
+        "totalAmountInRupees": 6372,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
       },
       "operations": {
-        "depotName": "Anna Nagar Central Depot",
+        "pickupBranchName": "Komarapalayam",
         "parkingBay": "Turn-in Inspection Passed",
         "fuelLevelPercent": 0
       },
@@ -1839,198 +1839,831 @@
         "emergencyContact": "+91 9100047514"
       },
       "itinerary": {
-        "pickupLocation": "Anna Nagar Central Depot",
+        "pickupLocation": "Komarapalayam",
         "destination": "Yelagiri Hills",
         "terrain": "hills",
         "plannedDistanceKm": 93
       },
       "payment": {
-        "mode": "credit-debit-card-pos",
-        "advancePaidInPaise": 0,
-        "securityDepositInPaise": 0,
-        "balanceDueInPaise": 637200
+        "method": "credit-debit-card-pos",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 0,
+        "balanceDueInRupees": 6372
+      }
+    },
+    {
+      "reservationId": "REN-8837",
+      "customerId": "CUS-0026",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-21T04:30:00.000Z",
+      "returnAt": "2026-10-23T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6500,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6500
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-01",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2025-03-12T04:30:00.000Z",
+      "returnAt": "2025-03-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-02",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-04-12T04:30:00.000Z",
+      "returnAt": "2025-04-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-03",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-05-12T04:30:00.000Z",
+      "returnAt": "2025-05-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-04",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-06-12T04:30:00.000Z",
+      "returnAt": "2025-06-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-05",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-07-12T04:30:00.000Z",
+      "returnAt": "2025-07-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-06",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2025-08-12T04:30:00.000Z",
+      "returnAt": "2025-08-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-07",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-09-12T04:30:00.000Z",
+      "returnAt": "2025-09-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-08",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-10-12T04:30:00.000Z",
+      "returnAt": "2025-10-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-09",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-11-12T04:30:00.000Z",
+      "returnAt": "2025-11-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2025-10",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2025-12-12T04:30:00.000Z",
+      "returnAt": "2025-12-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-11",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2026-01-12T04:30:00.000Z",
+      "returnAt": "2026-01-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-12",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-02-12T04:30:00.000Z",
+      "returnAt": "2026-02-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-13",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-03-12T04:30:00.000Z",
+      "returnAt": "2026-03-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-14",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-04-12T04:30:00.000Z",
+      "returnAt": "2026-04-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-15",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-05-12T04:30:00.000Z",
+      "returnAt": "2026-05-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-16",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2026-06-12T04:30:00.000Z",
+      "returnAt": "2026-06-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-17",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-07-12T04:30:00.000Z",
+      "returnAt": "2026-07-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-18",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-08-12T04:30:00.000Z",
+      "returnAt": "2026-08-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-19",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-09-12T04:30:00.000Z",
+      "returnAt": "2026-09-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-20",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "COMPLETED",
+      "pickupAt": "2026-10-12T04:30:00.000Z",
+      "returnAt": "2026-10-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
+      }
+    },
+    {
+      "reservationId": "REN-HIST-2026-21",
+      "customerId": "CUS-0003",
+      "vehicleId": "VEH-0001",
+      "status": "CANCELLED",
+      "pickupAt": "2026-11-12T04:30:00.000Z",
+      "returnAt": "2026-11-14T04:30:00.000Z",
+      "pricing": {
+        "currency": "INR",
+        "billingScheme": "day",
+        "totalAmountInRupees": 6000,
+        "packageAmountInRupees": 0,
+        "perKmRateInRupees": 11,
+        "terrainSurchargeInRupees": 500
+      },
+      "operations": {
+        "pickupBranchName": "Komarapalayam",
+        "parkingBay": "Turn-in Inspection Passed",
+        "fuelLevelPercent": 0
+      },
+      "driver": {
+        "governmentId": "DL-TN-01-2015-8821",
+        "emergencyContact": "+91 98410 77112"
+      },
+      "itinerary": {
+        "pickupLocation": "Komarapalayam",
+        "destination": "Pondicherry",
+        "terrain": "rural",
+        "plannedDistanceKm": 74
+      },
+      "payment": {
+        "method": "direct-bank-neft-rtgs",
+        "advancePaidInRupees": 0,
+        "securityDepositInRupees": 5000,
+        "balanceDueInRupees": 6000
       }
     }
-  ],
-  "ui": {
-    "header": {
-      "breadcrumbs": ["ADMIN", "RESERVATIONS", "ALL RESERVATIONS"],
-      "title": "All Reservations",
-      "badge": "50 reservations",
-      "badgeTone": "primary",
-      "exportLabel": "Export Reservations",
-      "createLabel": "New Reservation",
-      "createIcon": "add",
-      "createPath": "/admin/reservations"
-    },
-    "search": {
-      "id": "reservationSearch",
-      "placeholder": "Filter by reservation ID, guest name, contact..."
-    },
-    "tabs": [
-      {
-        "value": "ALL",
-        "label": "All"
-      },
-      {
-        "value": "ACTIVE",
-        "label": "Active"
-      },
-      {
-        "value": "CONFIRMED",
-        "label": "Confirmed"
-      },
-      {
-        "value": "COMPLETED",
-        "label": "Completed"
-      },
-      {
-        "value": "CANCELLED",
-        "label": "Cancelled"
-      }
-    ],
-    "table": {
-      "id": "reservationTable",
-      "columns": [
-        "Reservation Ref",
-        "Guest Identity",
-        "Fleet Asset",
-        "Departure",
-        "Return",
-        "Billed Amount",
-        "Status",
-        "Actions"
-      ],
-      "caption": "Displaying reservations",
-      "defaultPageSize": 5,
-      "pageSizeOptions": [5, 10, 15, 20]
-    },
-    "exportName": "all-reservation.csv",
-    "cards": [
-      {
-        "label": "Vehicles on Rent",
-        "value": "5 Assets",
-        "icon": "commute",
-        "left": "50 reservations",
-        "right": "Currently Rented",
-        "hideIcon": true
-      },
-      {
-        "label": "Deposits Held",
-        "value": "42,500",
-        "icon": "verified",
-        "left": "Security Deposits",
-        "right": "Held",
-        "currency": "₹",
-        "hideIcon": true
-      },
-      {
-        "label": "Ready for Pickup",
-        "value": "98.2%",
-        "icon": "speed",
-        "left": "8 confirmed reservations",
-        "right": "Pickup Queue",
-        "hideIcon": true
-      },
-      {
-        "label": "Open Locations",
-        "value": "2 Chennai",
-        "icon": "pin_drop",
-        "left": "Chennai",
-        "right": "Locations",
-        "hideIcon": true
-      }
-    ],
-    "sortOptions": [
-      {
-        "value": "recent",
-        "label": "Recent First"
-      },
-      {
-        "value": "departureEarliest",
-        "label": "Departure (Earliest)"
-      },
-      {
-        "value": "amountHighToLow",
-        "label": "Amount (High to Low)"
-      }
-    ],
-    "actions": [
-      {
-        "id": "details",
-        "title": "View reservation",
-        "icon": "visibility",
-        "ariaLabel": "View reservation"
-      },
-      {
-        "id": "edit",
-        "title": "Edit reservation",
-        "icon": "edit",
-        "ariaLabel": "Edit reservation",
-        "statuses": ["ACTIVE", "CONFIRMED"]
-      },
-      {
-        "id": "receipt",
-        "slot": 1,
-        "title": "View receipt details",
-        "icon": "receipt_long",
-        "ariaLabel": "View receipt details for",
-        "statuses": ["COMPLETED"]
-      },
-      {
-        "id": "cancel",
-        "slot": 2,
-        "title": "Cancel reservation",
-        "icon": "delete",
-        "ariaLabel": "Cancel reservation",
-        "statuses": ["ACTIVE", "CONFIRMED"]
-      }
-    ],
-    "copy": {
-      "cancellationTitle": "Cancel Reservation",
-      "cancellationPrompt": "Are you sure you want to cancel reservation #",
-      "cancellationConsequences": "? The deposit will be released and the refund process will start.",
-      "keepActive": "Keep Reservation",
-      "confirmCancellation": "Confirm Cancellation",
-      "initiateNewDispatch": "Create New Reservation",
-      "guestFullName": "Customer Name",
-      "guestNamePlaceholder": "e.g. Aditi Sharma",
-      "contactPhone": "Phone Number",
-      "contactPhonePlaceholder": "+91 90000 00000",
-      "assignedVehicle": "Vehicle",
-      "dispatchVehicleOne": "Renault Triber (TN 01 EL 0007)",
-      "dispatchVehicleTwo": "Renault Triber (TN 38 BX 4410)",
-      "dispatchDate": "Pickup Date",
-      "estimatedReturn": "Return Date",
-      "cancel": "Cancel",
-      "confirmDispatchOrder": "Create Reservation",
-      "closeDetails": "Close",
-      "previewTitle": "Reservation Details",
-      "printReservation": "Print reservation",
-      "downloadReservation": "Download reservation",
-      "previewStatus": "Status",
-      "previewPickup": "Pickup",
-      "previewReturn": "Return",
-      "previewTotal": "Total",
-      "itineraryDetails": "Rental Details",
-      "pickupDetails": "Pickup",
-      "returnDetails": "Return",
-      "pickupLocation": "Pickup Location",
-      "destination": "Destination / Route",
-      "terrainProfile": "Terrain Profile",
-      "plannedDistance": "Planned Distance",
-      "billingScheme": "Billing Scheme",
-      "paymentMode": "Payment Mode",
-      "advancePaid": "Advance Paid",
-      "customerEmail": "Email Address",
-      "assetDossier": "Reservation Details • #",
-      "vehicleImageDescription": "A sleek, modern metallic Renault Triber car parked inside a pristine dark luxury showroom, illuminated by subtle soft ambient golden studio lights, reflective dark floor, hyper-realistic automotive aesthetic.",
-      "vehicleClass": "7-seat car",
-      "guestVerification": "Customer Verification",
-      "verifiedKyc": "ID Verified",
-      "emergencyHotline": "Emergency Contact",
-      "depositProtocol": "Security Deposit",
-      "manifestPdf": "Reservation PDF"
-    }
-  }
+  ]
 }

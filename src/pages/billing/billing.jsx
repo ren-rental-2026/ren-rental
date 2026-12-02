@@ -165,7 +165,7 @@ export default function Billing({ portalRoot }) {
     const subtotal = baseAmount + additionalCharges;
     const discount = Math.min(toAmount(form.discount), subtotal);
     const taxableBase = subtotal - discount;
-    const gst = taxableBase * (toAmount(form.gstRate) / 100);
+    const gst = Math.round(taxableBase * (toAmount(form.gstRate) / 100));
     const grossTotal = taxableBase + gst;
     const advancePaid = toAmount(form.advancePaid);
     const returnPaid = toAmount(form.returnPaid);
@@ -577,10 +577,16 @@ export default function Billing({ portalRoot }) {
                       <input
                         aria-label={`${label} amount`}
                         className="billing-input w-20 bg-surface-container px-2 py-2 text-[13px] text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                        inputMode="decimal"
+                        inputMode="numeric"
                         name={amountField}
-                        onChange={updateField}
-                        placeholder="₹ 0.00"
+                        onChange={(event) => {
+                          event.target.value = event.target.value.replace(
+                            /\D/g,
+                            "",
+                          );
+                          updateField(event);
+                        }}
+                        placeholder="₹ 0"
                         type="text"
                         value={form[amountField]}
                         style={{ borderRadius: "5px" }}

@@ -206,7 +206,7 @@ it.each(["bad json", "{}", "[]"])(
   "loads a mock reservation despite storage containing %s",
   (stored) => {
     localStorage.setItem("ren-rental-reservations", stored);
-    render(<Reservations reservationId="REN-8842" />);
+    render(<Reservations reservationId="REN-8840" />);
     expect(document.querySelector('[name="customerName"]')).not.toHaveValue("");
     fireEvent.submit(document.querySelector("form"));
     expect(screen.getByRole("status")).toHaveTextContent(

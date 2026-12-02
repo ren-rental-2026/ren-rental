@@ -20,6 +20,7 @@ import {
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import AdminRecordsSortPicker from "./AdminRecordsSortPicker";
 import contentUrl from "../../data/all-reservation-data.json?url&no-inline";
+import reservationUi from "../../data/all-reservation-ui.json";
 import entities from "../../data/entities.json";
 import { validateReservationsPayload } from "../../data/data-validation";
 import reservationContent from "../../data/reservation-content.json";
@@ -83,8 +84,8 @@ function mergeReservationOverride(reservation, override) {
   if (!override) return reservation;
 
   const totals = override.totals || {};
-  const toPaise = (value, fallback) =>
-    value === "" || value == null ? fallback : Math.round(Number(value) * 100);
+  const toRupees = (value, fallback) =>
+    value === "" || value == null ? fallback : Math.round(Number(value));
   const customerSnapshot = override.customerName
     ? {
         ...reservationCustomer(reservation),
@@ -129,29 +130,29 @@ function mergeReservationOverride(reservation, override) {
       ...reservation.pricing,
       billingScheme:
         override.billingScheme || reservation.pricing.billingScheme,
-      perKmRateInPaise: toPaise(
+      perKmRateInRupees: toRupees(
         override.perKmRate,
-        reservation.pricing.perKmRateInPaise,
+        reservation.pricing.perKmRateInRupees,
       ),
-      packageAmountInPaise: toPaise(
+      packageAmountInRupees: toRupees(
         override.packageAmount,
-        reservation.pricing.packageAmountInPaise,
+        reservation.pricing.packageAmountInRupees,
       ),
-      totalAmountInPaise:
+      totalAmountInRupees:
         totals.grossTotal == null
-          ? reservation.pricing.totalAmountInPaise
-          : Math.round(Number(totals.grossTotal) * 100),
+          ? reservation.pricing.totalAmountInRupees
+          : Math.round(Number(totals.grossTotal)),
     },
     payment: {
       ...reservation.payment,
-      mode: override.paymentMode || reservation.payment.mode,
-      advancePaidInPaise: toPaise(
+      method: override.paymentMode || reservation.payment.method,
+      advancePaidInRupees: toRupees(
         override.advancePaid,
-        reservation.payment.advancePaidInPaise,
+        reservation.payment.advancePaidInRupees,
       ),
-      securityDepositInPaise: toPaise(
+      securityDepositInRupees: toRupees(
         override.securityDeposit,
-        reservation.payment.securityDepositInPaise,
+        reservation.payment.securityDepositInRupees,
       ),
     },
   };
@@ -178,7 +179,7 @@ function reservationSearchText(reservation) {
     vehicle?.registrationNumber,
     reservation.pickupAt,
     reservation.returnAt,
-    reservation.pricing.totalAmountInPaise,
+    reservation.pricing.totalAmountInRupees,
   ]
     .join(" ")
     .toLowerCase();
@@ -201,7 +202,7 @@ function reservationInspectorData(reservation) {
     returnDate: formatRecordDate(reservation.returnAt),
     returnTime: formatRecordTime(reservation.returnAt),
     total: formatRecordCurrency(
-      reservation.pricing.totalAmountInPaise,
+      reservation.pricing.totalAmountInRupees,
       reservation.pricing.currency,
     ),
     pickupLocation: reservation.itinerary.pickupLocation,
@@ -210,14 +211,14 @@ function reservationInspectorData(reservation) {
     plannedDistance: `${reservation.itinerary.plannedDistanceKm.toLocaleString("en-IN")} km`,
     billingScheme: reservation.pricing.billingScheme,
     paymentMode:
-      paymentModeLabels.get(reservation.payment.mode) ||
-      reservation.payment.mode,
-    advance: formatRecordCurrency(reservation.payment.advancePaidInPaise),
+      paymentModeLabels.get(reservation.payment.method) ||
+      reservation.payment.method,
+    advance: formatRecordCurrency(reservation.payment.advancePaidInRupees),
     dl: reservation.driver.governmentId,
     emergency: reservation.driver.emergencyContact,
-    hub: operations.depotName,
+    hub: operations.pickupBranchName,
     bay: `${operations.parkingBay} • Fuel: ${operations.fuelLevelPercent}%`,
-    escrow: formatRecordCurrency(reservation.payment.securityDepositInPaise),
+    escrow: formatRecordCurrency(reservation.payment.securityDepositInRupees),
   };
 }
 
@@ -288,7 +289,7 @@ function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
         className="py-3.5 px-4 text-right font-body-md font-medium text-on-surface text-[12px]"
       >
         {formatRecordCurrency(
-          row.pricing.totalAmountInPaise,
+          row.pricing.totalAmountInRupees,
           row.pricing.currency,
         )}
       </td>
@@ -326,7 +327,8 @@ export default function AllReservations({ onNavigate }) {
   ) : null;
 }
 function AllReservationsContent({ content, onNavigate }) {
-  const { reservations: seedReservations, ui } = content;
+  const { reservations: seedReservations } = content;
+  const { ui } = reservationUi;
   const savedReservationOverrides = getSavedReservationOverrides();
   const reservations = seedReservations.map((reservation) =>
     mergeReservationOverride(
@@ -334,7 +336,65 @@ function AllReservationsContent({ content, onNavigate }) {
       savedReservationOverrides.get(reservation.reservationId),
     ),
   );
-  const { cards, copy, header, search: searchConfig, sortOptions, table } = ui;
+  const {
+    cards: cardConfig,
+    copy,
+    header,
+    search: searchConfig,
+    sortOptions,
+    table,
+  } = ui;
+  const activeReservations = reservations.filter((row) =>
+    ["ACTIVE", "CONFIRMED"].includes(row.status),
+  );
+  const pickupQueueCount = reservations.filter(
+    (row) => row.status === "CONFIRMED",
+  ).length;
+  const depositsHeldInRupees = activeReservations.reduce(
+    (sum, row) => sum + row.payment.securityDepositInRupees,
+    0,
+  );
+  const locationCount = new Set(
+    activeReservations.map((row) => row.operations.pickupBranchName),
+  ).size;
+  const vehicleCount = new Set(activeReservations.map((row) => row.vehicleId))
+    .size;
+  const cards = cardConfig.map((card) => {
+    switch (card.key) {
+      case "vehicleCount":
+        return {
+          ...card,
+          value: `${vehicleCount} ${vehicleCount === 1 ? "Vehicle" : "Vehicles"}`,
+          left: `${reservations.length} reservations`,
+        };
+      case "depositsHeld":
+        return {
+          ...card,
+          value: formatRecordCurrency(depositsHeldInRupees).replace(
+            /^₹\s*/,
+            "",
+          ),
+          left: "Refundable deposits",
+          right: "Currently held",
+        };
+      case "pickupQueue":
+        return {
+          ...card,
+          value: String(pickupQueueCount),
+          left: "Confirmed reservations",
+          right: "Awaiting pickup",
+        };
+      case "locations":
+        return {
+          ...card,
+          value: String(locationCount),
+          left: "Komarapalayam",
+          right: "Location",
+        };
+      default:
+        return card;
+    }
+  });
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
@@ -367,7 +427,7 @@ function AllReservationsContent({ content, onNavigate }) {
       }
       if (sort === "amountHighToLow") {
         return (
-          right.pricing.totalAmountInPaise - left.pricing.totalAmountInPaise
+          right.pricing.totalAmountInRupees - left.pricing.totalAmountInRupees
         );
       }
       return parseDisplayDate(right.pickupAt) - parseDisplayDate(left.pickupAt);
@@ -406,7 +466,7 @@ function AllReservationsContent({ content, onNavigate }) {
           reservationVehicle(row).registrationNumber,
           row.pickupAt,
           row.returnAt,
-          row.pricing.totalAmountInPaise / 100,
+          row.pricing.totalAmountInRupees,
         ]
           .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
           .join(","),
@@ -433,7 +493,7 @@ function AllReservationsContent({ content, onNavigate }) {
     >
       <div className="flex flex-col w-full pb-16">
         <AdminRecordsHeader
-          header={header}
+          header={{ ...header, badge: `${reservations.length} reservations` }}
           exportLedger={exportLedger}
           onNavigate={onNavigate}
         />
