@@ -24,6 +24,7 @@ import reservationUi from "../../data/all-reservation-ui.json";
 import entities from "../../data/entities.json";
 import { validateReservationsPayload } from "../../data/data-validation";
 import reservationContent from "../../data/reservation-content.json";
+import { paymentMethodLabel } from "../../data/payment-methods";
 import { useState } from "react";
 import "./all-reservation.scss";
 
@@ -32,9 +33,6 @@ const customersById = new Map(
 );
 const vehiclesById = new Map(
   entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
-);
-const paymentModeLabels = new Map(
-  reservationContent.content.paymentModes.map((mode) => [mode.id, mode.label]),
 );
 const terrainLabels = new Map(
   reservationContent.content.terrainProfiles.map((profile) => [
@@ -115,6 +113,8 @@ function mergeReservationOverride(reservation, override) {
     driver: {
       ...reservation.driver,
       governmentId: override.governmentId || reservation.driver.governmentId,
+      emergencyContact:
+        override.emergencyContact || reservation.driver.emergencyContact,
     },
     itinerary: {
       ...reservation.itinerary,
@@ -188,7 +188,6 @@ function reservationSearchText(reservation) {
 function reservationInspectorData(reservation) {
   const customer = reservationCustomer(reservation);
   const vehicle = reservationVehicle(reservation);
-  const operations = reservation.operations;
   return {
     id: reservation.reservationId,
     status: `${reservation.status} TRIP`,
@@ -210,14 +209,10 @@ function reservationInspectorData(reservation) {
     terrain: terrainLabels.get(reservation.itinerary.terrain),
     plannedDistance: `${reservation.itinerary.plannedDistanceKm.toLocaleString("en-IN")} km`,
     billingScheme: reservation.pricing.billingScheme,
-    paymentMode:
-      paymentModeLabels.get(reservation.payment.method) ||
-      reservation.payment.method,
+    paymentMode: paymentMethodLabel(reservation.payment.method),
     advance: formatRecordCurrency(reservation.payment.advancePaidInRupees),
     dl: reservation.driver.governmentId,
     emergency: reservation.driver.emergencyContact,
-    hub: operations.pickupBranchName,
-    bay: `${operations.parkingBay} • Fuel: ${operations.fuelLevelPercent}%`,
     escrow: formatRecordCurrency(reservation.payment.securityDepositInRupees),
   };
 }
@@ -611,7 +606,7 @@ function AllReservationsContent({ content, onNavigate }) {
           aria-modal="true"
           aria-labelledby="reservation-details-title"
         >
-          <div className="admin-records-inspector">
+          <div className="admin-records-inspector reservation-preview-icons-20">
             <div className="flex items-center justify-between pb-4 border-b border-outline-variant/20">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
@@ -705,7 +700,9 @@ function AllReservationsContent({ content, onNavigate }) {
                 <span className="text-[10px] uppercase font-label-caps text-outline block">
                   {copy.previewStatus}
                 </span>
-                <span className="font-medium text-primary text-[11px] mt-0.5 block">
+                <span
+                  className={`font-medium text-[11px] mt-0.5 block bg-transparent ${selectedReservation.status === "COMPLETED" ? "text-emerald-400" : selectedReservation.status === "CANCELLED" ? "text-error" : selectedReservation.status === "CONFIRMED" ? "text-amber-400" : "text-primary"}`}
+                >
                   {data.status.replace(" TRIP", "")}
                 </span>
               </div>
@@ -809,49 +806,51 @@ function AllReservationsContent({ content, onNavigate }) {
                 <span className="font-label-caps text-[10px] uppercase text-outline tracking-wider">
                   {copy.guestVerification}
                 </span>
-                <span className="flex items-center gap-1 text-[10px] font-medium text-primary">
-                  <span className="material-symbols-outlined text-[8px] leading-none">
-                    check_circle
+                <span className="text-[10px] font-medium text-primary">
+                  {copy.governmentIdLabel}
+                </span>
+              </div>
+              {data.dl && (
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-on-surface-variant font-medium">
+                    {data.name}
                   </span>
-                  {copy.verifiedKyc}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-on-surface-variant font-medium">
-                  {data.name}
-                </span>
-                <span className="text-outline font-label-caps text-[10px]">
-                  {data.dl}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-surface-container-high/20">
-                <span className="text-outline text-[11px]">
-                  {copy.customerEmail}
-                </span>
-                <span className="text-on-surface-variant text-[11px]">
-                  {data.email}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-surface-container-high/20">
-                <span className="text-outline text-[11px]">
-                  {copy.emergencyHotline}
-                </span>
-                <span className="text-on-surface-variant text-[11px]">
-                  {data.emergency}
-                </span>
-              </div>
+                  <span className="text-outline font-label-caps text-[10px]">
+                    {data.dl}
+                  </span>
+                </div>
+              )}
+              {data.email && (
+                <div className="flex items-center justify-between text-xs pt-1 border-t border-surface-container-high/20">
+                  <span className="text-outline text-[11px]">
+                    {copy.customerEmail}
+                  </span>
+                  <span className="text-on-surface-variant text-[11px]">
+                    {data.email}
+                  </span>
+                </div>
+              )}
+              {data.emergency && (
+                <div className="flex items-center justify-between text-xs pt-1 border-t border-surface-container-high/20">
+                  <span className="text-outline text-[11px]">
+                    {copy.emergencyHotline}
+                  </span>
+                  <span className="text-on-surface-variant text-[11px]">
+                    {data.emergency}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="bg-surface-container-low p-3.5 rounded-DEFAULT flex flex-col gap-2 text-xs">
               <div className="flex items-start gap-2.5">
                 <span className="material-symbols-outlined text-primary text-[16px] mt-0.5">
-                  location_on
+                  payments
                 </span>
                 <div className="flex flex-col">
                   <span className="text-on-surface font-medium">
-                    {data.hub}
+                    {copy.paymentSummary}
                   </span>
-                  <span className="text-outline text-[11px]">{data.bay}</span>
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-surface-container-high/20">

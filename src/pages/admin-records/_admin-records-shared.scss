@@ -24,7 +24,8 @@
   }
   .admin-records-sort-picker {
     position: relative;
-    min-width: 178px;
+    min-width: fit-content;
+    width: fit-content;
   }
   .admin-records-sort-picker-trigger {
     display: flex;
@@ -93,7 +94,8 @@
   }
   .admin-records-month-picker {
     position: relative;
-    min-width: 160px;
+    min-width: fit-content;
+    width: fit-content;
   }
   .admin-records-month-picker-trigger {
     display: flex;

@@ -4,6 +4,7 @@ import usePdfTitle from "../admin/usePdfTitle";
 import ReservationGreeting from "./ReservationGreeting";
 import billingContent from "../../data/billing-content.json";
 import reservationContent from "../../data/reservation-content.json";
+import { paymentMethodLabel } from "../../data/payment-methods";
 import allReservationData from "../../data/all-reservation-data.json";
 import entities from "../../data/entities.json";
 import {
@@ -61,6 +62,7 @@ const INITIAL_RESERVATION_FORM = {
   customerName: "",
   customerPhone: "",
   governmentId: "",
+  emergencyContact: "",
   customerEmail: "",
   pickupDate: "",
   pickupTime: "",
@@ -110,6 +112,7 @@ function reservationToForm(reservation) {
     customerPhone: customer?.phoneNumber?.replace(/\D/g, "").slice(-10) || "",
     customerEmail: customer?.email || "",
     governmentId: reservation.driver?.governmentId || "",
+    emergencyContact: reservation.driver?.emergencyContact || "",
     pickupDate: pickup.date,
     pickupTime: pickup.time,
     returnDate: returnTrip.date,
@@ -529,6 +532,14 @@ export default function Reservations({ onNavigate, reservationId }) {
                   placeholder="Enter DL or government ID"
                   value={form.governmentId}
                 />
+                <Field
+                  label="Emergency Contact (Optional)"
+                  name="emergencyContact"
+                  onChange={updateField}
+                  placeholder="Enter contact number and relationship"
+                  type="tel"
+                  value={form.emergencyContact}
+                />
                 <label className="flex min-w-0 flex-col gap-1">
                   <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
                     Booking ID / Rental ID
@@ -864,7 +875,9 @@ export default function Reservations({ onNavigate, reservationId }) {
                           : "text-on-surface-variant"
                       }
                     >
-                      {form.paymentMode || "Select payment method"}
+                      {form.paymentMode
+                        ? paymentMethodLabel(form.paymentMode)
+                        : "Select payment method"}
                     </span>
                     <span
                       className={`material-symbols-outlined text-[18px] transition-transform ${paymentMenuOpen ? "rotate-180" : ""}`}
@@ -1152,6 +1165,10 @@ export default function Reservations({ onNavigate, reservationId }) {
                           value={form.governmentId}
                         />
                         <InvoiceField
+                          label="Emergency Contact"
+                          value={form.emergencyContact}
+                        />
+                        <InvoiceField
                           label="Email Address"
                           value={form.customerEmail}
                         />
@@ -1233,7 +1250,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                         />
                         <InvoiceField
                           label="Payment Method"
-                          value={form.paymentMode}
+                          value={paymentMethodLabel(form.paymentMode)}
                         />
                       </div>
                     </InvoiceCard>

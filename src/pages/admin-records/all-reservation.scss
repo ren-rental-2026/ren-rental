@@ -1,12 +1,14 @@
 @use "./admin-records-shared";
+
+.reservation-preview-icons-20 .material-symbols-outlined {
+  font-size: 20px !important;
+}
+
 .all-reservation {
   > :first-child {
     margin-top: 0 !important;
   }
   > :last-child {
     margin-bottom: 0 !important;
-  }
-  ::-webkit-scrollbar {
-    display: none;
   }
 }

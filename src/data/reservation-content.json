@@ -68,20 +68,12 @@
     ],
     "paymentModes": [
       {
-        "id": "upi-google-pay",
-        "label": "UPI / Google Pay"
+        "id": "upi",
+        "label": "UPI"
       },
       {
-        "id": "credit-debit-card-pos",
-        "label": "Credit / Debit Card POS"
-      },
-      {
-        "id": "direct-bank-neft-rtgs",
-        "label": "Direct Bank NEFT / RTGS"
-      },
-      {
-        "id": "cash-vault-handover",
-        "label": "Cash payment"
+        "id": "cash",
+        "label": "Paid by cash"
       }
     ],
     "dispatchChecks": [

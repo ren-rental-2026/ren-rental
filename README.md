@@ -104,6 +104,8 @@ Staff enter monetary amounts as whole rupees in the reservation and billing form
 
 Reservation records use `payment.method` for the selected payment method and `operations.pickupBranchName` for the rental branch. `itinerary.pickupLocation` records the customer's specific pickup location, which may differ from the branch. `driver.governmentId` remains broad because the form accepts a driving licence or another government ID.
 
+The reservation form supports only `cash` and `upi` payment methods. Historical sample records use the same choices, and the invoice preview shows their readable labels. Invoice status colors match the billing history table.
+
 Admin access is currently controlled in the browser using `sessionStorage`; there is no server-side authentication, authorization, or application backend. Do not treat the current admin screen as protection for sensitive data. Callback email delivery uses the EmailJS third-party API from the browser.
 
 Billing drafts, reservation drafts, and created reservation records are stored only in the current browser. They do not sync across devices. Drafts replace the previous draft when saved again. The admin reservation list supports editing and cancellation in the current browser. Settings is a placeholder.
