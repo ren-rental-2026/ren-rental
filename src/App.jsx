@@ -1,15 +1,35 @@
 import "./App.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Home from "./pages/home/home";
-import AdminLogin from "./pages/admin/admin-login";
 import AdminDashboard from "./pages/admin/admin-dashboard";
 import LoadingScreen from "./components/LoadingScreen";
+import adminContent from "./data/admin-content.json";
 
-const ADMIN_PAGE_BY_PATH = {
-  "/admin/reservations": "reservations",
-  "/admin/billing": "billing",
-  "/admin/setting": "settings",
-};
+const ADMIN_PAGE_BY_PATH = Object.fromEntries(
+  adminContent.content.navigationItems.map((item) => [item.path, item.page]),
+);
+
+function getAdminRoute(path) {
+  const reservationEdit = path.match(/^\/admin\/reservations\/edit\/([^/]+)$/);
+  if (reservationEdit) {
+    return {
+      page: "reservations",
+      reservationId: decodeURIComponent(reservationEdit[1]),
+    };
+  }
+
+  const invoicePreview = path.match(
+    /^\/admin\/billing-history\/reservation\/([^/]+)$/,
+  );
+  if (invoicePreview) {
+    return {
+      page: "billing-history",
+      invoiceReservationId: decodeURIComponent(invoicePreview[1]),
+    };
+  }
+
+  return { page: ADMIN_PAGE_BY_PATH[path] };
+}
 
 function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
@@ -40,32 +60,30 @@ function App() {
     window.history.pushState({}, "", path);
     showNavigation(path);
   };
-  const isAdminLoginRoute = currentPath === "/admin/login";
-  const adminPage = ADMIN_PAGE_BY_PATH[currentPath];
-  const isAdminModeEnabled =
-    sessionStorage.getItem("adminmodeenable") === "true";
+  const {
+    page: adminPage,
+    reservationId,
+    invoiceReservationId,
+  } = getAdminRoute(currentPath);
 
   let page;
-  if (adminPage && isAdminModeEnabled) {
+  if (adminPage) {
     page = (
       <AdminDashboard
         activePage={adminPage}
+        invoiceReservationId={invoiceReservationId}
         onNavigate={navigate}
         onBack={() => navigate("/")}
-      />
-    );
-  } else if (isAdminLoginRoute && isAdminModeEnabled) {
-    page = (
-      <AdminLogin
-        onBack={() => window.history.back()}
-        onAuthenticated={() => navigate("/admin/billing")}
+        reservationId={reservationId}
       />
     );
   } else {
-    if (adminPage || isAdminLoginRoute) {
+    if (currentPath.startsWith("/admin/")) {
       window.history.replaceState({}, "", "/");
     }
-    page = <Home onAdminOpen={() => navigate("/admin/login")} />;
+    page = (
+      <Home onAdminOpen={() => window.location.assign("/admin/billing")} />
+    );
   }
 
   return (

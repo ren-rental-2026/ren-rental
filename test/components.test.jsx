@@ -1,0 +1,321 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import CalendarDatePicker from "../src/components/CalendarDatePicker";
+import LoadingScreen from "../src/components/LoadingScreen";
+import { InstagramIcon, WhatsAppIcon } from "../src/components/Icons";
+import AdminRecordsMonthPicker from "../src/pages/admin-records/AdminRecordsMonthPicker";
+import AdminRecordsSortPicker from "../src/pages/admin-records/AdminRecordsSortPicker";
+import AdminSidebar from "../src/pages/admin/admin-sidebar";
+import usePdfTitle from "../src/pages/admin/usePdfTitle";
+import {
+  DateTimeField,
+  Field,
+  InvoiceCard,
+  InvoiceField,
+  InvoiceRow,
+  InvoiceSectionTitle,
+  MoneyField,
+  SectionCard,
+  SectionHeader,
+  SummaryRow,
+} from "../src/pages/admin/admin-form-components";
+import ReservationGreeting from "../src/pages/reservations/ReservationGreeting";
+import {
+  AdminRecordActions,
+  AdminRecordsFilters,
+  AdminRecordsHeader,
+  AdminRecordsSummary,
+  AdminRecordsTable,
+  AdminRecordStatus,
+} from "../src/pages/admin-records/admin-records-components";
+
+function PdfTitleProbe({ open, date }) {
+  usePdfTitle(open, "Reservation", date);
+  return null;
+}
+
+describe("shared UI components", () => {
+  it("renders icons, loading states, and small form primitives", () => {
+    const { rerender } = render(
+      <>
+        <InstagramIcon size={12} className="test-icon" />
+        <WhatsAppIcon size={13} />
+        <LoadingScreen active />
+        <LoadingScreen active={false} />
+        <SectionCard>Card content</SectionCard>
+        <SectionHeader
+          icon="event"
+          number="01"
+          title="Details"
+          trailing={<span>more</span>}
+        />
+        <Field
+          label="Name"
+          name="customerName"
+          value="A"
+          onChange={() => {}}
+          placeholder="Name"
+          required
+        />
+        <MoneyField label="Amount" value="12" onChange={() => {}} />
+        <SummaryRow label="Subtotal" amount="₹12" />
+        <InvoiceCard>Invoice</InvoiceCard>
+        <InvoiceSectionTitle icon="receipt" title="Charges" />
+        <InvoiceField label="Empty" value="" />
+        <InvoiceRow label="Total" value="₹12" emphasis />
+      </>,
+    );
+    const loading = screen.getByRole("status");
+    expect(loading).toBeVisible();
+    expect(screen.getByDisplayValue("A")).toBeInTheDocument();
+    expect(screen.getByText("—")).toBeInTheDocument();
+    rerender(<LoadingScreen active={false} />);
+    expect(screen.getByRole("status", { hidden: true })).not.toBeVisible();
+  });
+
+  it("selects dates, supports month navigation, minimum dates, clear, and portal mode", () => {
+    const onDateChange = vi.fn();
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <CalendarDatePicker
+        label="Pickup"
+        date="2026-12-01"
+        isOpen
+        onDateChange={onDateChange}
+        onOpenChange={onOpenChange}
+        minDate="2026-12-01"
+        portal
+      />,
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Pickup calendar" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Friday, 1 January 2027/i }),
+    );
+    expect(onDateChange).toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    rerender(
+      <CalendarDatePicker
+        label="Pickup"
+        date="2026-12-01"
+        isOpen
+        onDateChange={onDateChange}
+        onOpenChange={onOpenChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(onDateChange).toHaveBeenCalledWith("");
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.pointerDown(document.body);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("opens and completes the custom time picker", () => {
+    const onTimeChange = vi.fn();
+    render(
+      <DateTimeField
+        label="Pickup"
+        date="2026-12-01"
+        time="09:15"
+        onDateChange={() => {}}
+        onTimeChange={onTimeChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Choose pickup time" }));
+    fireEvent.click(screen.getByRole("button", { name: "12", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "30", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "PM", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(onTimeChange).toHaveBeenCalledWith("12:30");
+    fireEvent.click(screen.getByRole("button", { name: "Choose pickup time" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.pointerDown(document.body);
+  });
+
+  it("handles sort and month picker selections and dismissal", () => {
+    const onSort = vi.fn();
+    render(
+      <AdminRecordsSortPicker
+        options={[
+          { value: "recent", label: "Recent First" },
+          { value: "amount", label: "Amount" },
+        ]}
+        value="recent"
+        onChange={onSort}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Sort reservations" }));
+    fireEvent.click(screen.getByRole("option", { name: "Amount" }));
+    expect(onSort).toHaveBeenCalledWith("amount");
+    fireEvent.click(screen.getByRole("button", { name: "Sort reservations" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    const onMonth = vi.fn();
+    render(
+      <AdminRecordsMonthPicker
+        title="Billing month"
+        value="ALL"
+        onChange={onMonth}
+        options={[
+          { value: "ALL", label: "All Months" },
+          { value: "2025-01", label: "January 2025" },
+          { value: "2026-12", label: "December 2026" },
+        ]}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Choose billing month" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Billing month month picker" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
+    fireEvent.click(screen.getByRole("option", { name: "January 2025" }));
+    expect(onMonth).toHaveBeenCalledWith("2025-01");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Choose billing month" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "All Months" }));
+    expect(onMonth).toHaveBeenCalledWith("ALL");
+  });
+
+  it("renders admin record building blocks and invokes their handlers", () => {
+    const exportLedger = vi.fn();
+    const navigate = vi.fn();
+    const setSearch = vi.fn();
+    const setStatus = vi.fn();
+    const handlers = { view: vi.fn(), cancel: vi.fn() };
+    const pagination = {
+      rangeStart: 1,
+      rangeEnd: 1,
+      total: 1,
+      pageSizeOptions: [1, 5],
+      pageSize: 1,
+      currentPage: 1,
+      pageCount: 2,
+      setPageSize: vi.fn(),
+      setPage: vi.fn(),
+    };
+    render(
+      <>
+        <AdminRecordsHeader
+          header={{
+            breadcrumbs: ["Admin", "Records", "Reservations"],
+            title: ["Reservations", "Manifests"],
+            badge: "Live",
+            badgeTone: "emerald",
+            exportLabel: "Export",
+            createLabel: "Create",
+            createIcon: "add",
+            createPath: "/new",
+          }}
+          exportLedger={exportLedger}
+          onNavigate={navigate}
+        />
+        <AdminRecordsSummary
+          cards={[
+            {
+              label: "One",
+              value: "1",
+              icon: "one",
+              left: "Left",
+              right: "Right",
+              tone: "primary",
+              currency: "₹",
+            },
+            {
+              label: "Two",
+              value: "2",
+              icon: "two",
+              left: "Left",
+              right: "Right",
+              dot: true,
+              tone: "emerald",
+            },
+          ]}
+        />
+        <AdminRecordsFilters
+          search={{ id: "search", placeholder: "Search" }}
+          query=""
+          setSearch={setSearch}
+          tabs={[{ value: "ALL", label: "All", count: 1 }]}
+          status="ALL"
+          setStatus={setStatus}
+          wrapTabs
+        >
+          <span>extra</span>
+        </AdminRecordsFilters>
+        <AdminRecordsTable
+          table={{ id: "records", columns: ["A", "B"] }}
+          visibleRows={[]}
+          renderRow={() => null}
+          pagination={pagination}
+        />
+        <AdminRecordStatus status="PAID" color="green" dot="dot" />
+        <AdminRecordActions
+          actions={[
+            {
+              id: "view",
+              icon: "visibility",
+              title: "View",
+              ariaLabel: "View",
+            },
+            null,
+            { id: "cancel", icon: "delete", title: "Cancel" },
+          ]}
+          recordId="REN-1"
+          handlers={handlers}
+        />
+      </>,
+    );
+    fireEvent.click(screen.getByText("Export").closest("button"));
+    fireEvent.click(screen.getByText("Create").closest("button"));
+    fireEvent.change(screen.getByPlaceholderText("Search"), {
+      target: { value: "x" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /All \(1\)/ }));
+    fireEvent.click(screen.getByRole("button", { name: "View REN-1" }));
+    fireEvent.click(screen.getByTitle("Cancel"));
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(exportLedger).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith("/new");
+    expect(setSearch).toHaveBeenCalled();
+    expect(setStatus).toHaveBeenCalledWith("ALL");
+    expect(handlers.view).toHaveBeenCalledWith("REN-1");
+    expect(handlers.cancel).toHaveBeenCalledWith("REN-1");
+  });
+
+  it("renders sidebar, greeting, and updates PDF title", async () => {
+    window.history.replaceState({}, "", "/admin/billing-history");
+    const onNavigate = vi.fn();
+    render(<AdminSidebar menuOpen onNavigate={onNavigate} />);
+    expect(screen.getAllByText("Ren Rental").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("link", { name: /All Reservations/i }));
+    expect(onNavigate).toHaveBeenCalledWith("/admin/all-reservations");
+    fireEvent.click(screen.getByRole("link", { name: /Billing History/i }), {
+      ctrlKey: true,
+    });
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+
+    render(
+      <ReservationGreeting
+        form={{
+          reservationId: "REN-1",
+          pickupDate: "2026-12-01",
+          returnDate: "2026-12-02",
+          pickupTime: "09:00",
+          returnTime: "18:00",
+          customerName: "A",
+          vehicleName: "Renault Triber",
+        }}
+        confirmed
+      />,
+    );
+    expect(screen.getByText(/Reservation confirmed/i)).toBeInTheDocument();
+    render(<PdfTitleProbe open date="bad" />);
+    await waitFor(() => expect(document.title).toContain("Date not selected"));
+  });
+});

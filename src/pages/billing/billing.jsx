@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
-import billingContent from "./billing-content.json";
-import reservationContent from "../reservations/reservation-content.json";
-import { formatSelectedDate } from "../../components/calendarDateUtils";
+import billingContent from "../../data/billing-content.json";
+import reservationContent from "../../data/reservation-content.json";
+import {
+  formatSelectedDate,
+  toIndiaTimestamp,
+} from "../../components/calendarDateUtils";
 import {
   DateTimeField,
   Field,
@@ -22,13 +25,14 @@ import {
   toAmount,
 } from "../admin/admin-form-utils";
 
+const { content: billingConfig } = billingContent;
 const {
   chargeTypes,
   dispatchChecks: dispatchCheckItems,
   billingSchemes,
   invoiceSocialLinks,
-} = billingContent;
-const { vehicle: defaultVehicle } = reservationContent;
+} = billingConfig;
+const { vehicle: defaultVehicle } = reservationContent.content;
 
 const INITIAL_FORM = {
   customerName: "",
@@ -119,8 +123,8 @@ export default function Billing({ portalRoot }) {
       return { totalHours: 0, days: 0, extraHours: 0, valid: false };
     }
 
-    const start = new Date(`${form.pickupDate}T${form.pickupTime}`);
-    const end = new Date(`${form.returnDate}T${form.returnTime}`);
+    const start = new Date(toIndiaTimestamp(form.pickupDate, form.pickupTime));
+    const end = new Date(toIndiaTimestamp(form.returnDate, form.returnTime));
     const totalHours = (end.getTime() - start.getTime()) / 3_600_000;
 
     if (!Number.isFinite(totalHours) || totalHours <= 0) {
@@ -154,14 +158,14 @@ export default function Billing({ portalRoot }) {
             duration.extraHours * toAmount(form.extraHourRate);
     const additionalCharges =
       chargeTypes.reduce(
-        (sum, charge) => sum + toAmount(form[charge.field]),
+        (sum, charge) => sum + toAmount(form[charge.amountField]),
         0,
       ) +
       customCharges.reduce((sum, charge) => sum + toAmount(charge.amount), 0);
     const subtotal = baseAmount + additionalCharges;
     const discount = Math.min(toAmount(form.discount), subtotal);
     const taxableBase = subtotal - discount;
-    const gst = taxableBase * (toAmount(form.gstRate) / 100);
+    const gst = Math.round(taxableBase * (toAmount(form.gstRate) / 100));
     const grossTotal = taxableBase + gst;
     const advancePaid = toAmount(form.advancePaid);
     const returnPaid = toAmount(form.returnPaid);
@@ -364,7 +368,7 @@ export default function Billing({ portalRoot }) {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <DateTimeField
                   date={form.pickupDate}
-                  label="Pickup / Dispatch"
+                  label="Pickup Details"
                   onDateChange={(value) =>
                     setForm((current) => ({
                       ...current,
@@ -553,35 +557,43 @@ export default function Billing({ portalRoot }) {
                 }
               />
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {chargeTypes.map(({ icon, label, detail, field }) => (
-                  <div
-                    className="flex items-center gap-2 bg-surface-container-lowest p-2.5"
-                    key={label}
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
-                      {icon}
-                    </span>
-                    <label className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="text-[12px] text-on-surface">
-                        {label}
+                {chargeTypes.map(
+                  ({ id, icon, label, description, amountField }) => (
+                    <div
+                      className="flex items-center gap-2 bg-surface-container-lowest p-2.5"
+                      key={id}
+                    >
+                      <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
+                        {icon}
                       </span>
-                      <span className="font-label-caps text-[9px] text-secondary">
-                        {detail}
-                      </span>
-                    </label>
-                    <input
-                      aria-label={`${label} amount`}
-                      className="billing-input w-20 bg-surface-container px-2 py-2 text-[13px] text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                      inputMode="decimal"
-                      name={field}
-                      onChange={updateField}
-                      placeholder="₹ 0.00"
-                      type="text"
-                      value={form[field]}
-                      style={{ borderRadius: "5px" }}
-                    />
-                  </div>
-                ))}
+                      <label className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="text-[12px] text-on-surface">
+                          {label}
+                        </span>
+                        <span className="font-label-caps text-[9px] text-secondary">
+                          {description}
+                        </span>
+                      </label>
+                      <input
+                        aria-label={`${label} amount`}
+                        className="billing-input w-20 bg-surface-container px-2 py-2 text-[13px] text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+                        inputMode="numeric"
+                        name={amountField}
+                        onChange={(event) => {
+                          event.target.value = event.target.value.replace(
+                            /\D/g,
+                            "",
+                          );
+                          updateField(event);
+                        }}
+                        placeholder="₹ 0"
+                        type="text"
+                        value={form[amountField]}
+                        style={{ borderRadius: "5px" }}
+                      />
+                    </div>
+                  ),
+                )}
               </div>
               <div className="flex flex-col gap-3">
                 {customCharges.map((charge) => (
@@ -636,7 +648,7 @@ export default function Billing({ portalRoot }) {
                 <span className="material-symbols-outlined text-[16px]">
                   add_circle
                 </span>
-                Add Custom Surcharge Item
+                Add Extra Charge
               </button>
             </SectionCard>
 
@@ -679,6 +691,17 @@ export default function Billing({ portalRoot }) {
                   onChange={updateField}
                   placeholder="Enter discount amount"
                   value={form.discount}
+                />
+                <Field
+                  label="GST rate (%)"
+                  name="gstRate"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  onChange={updateField}
+                  placeholder="Enter GST rate"
+                  value={form.gstRate}
                 />
               </div>
             </SectionCard>
@@ -840,18 +863,18 @@ export default function Billing({ portalRoot }) {
 
             <SectionCard>
               <span className="font-label-caps text-label-caps uppercase tracking-widest text-primary">
-                DISPATCH STATUS
+                CHECKLIST
               </span>
               {dispatchCheckItems.map((check) => (
                 <label
                   className="flex cursor-pointer items-center justify-between gap-3 text-[13px] text-on-surface"
-                  key={check}
+                  key={check.id}
                 >
-                  <span>{check}</span>
+                  <span>{check.label}</span>
                   <input
-                    checked={dispatchChecks.includes(check)}
+                    checked={dispatchChecks.includes(check.id)}
                     className="h-4 w-4 accent-[#f2ca50]"
-                    onChange={() => toggleDispatchCheck(check)}
+                    onChange={() => toggleDispatchCheck(check.id)}
                     type="checkbox"
                   />
                 </label>
@@ -1018,7 +1041,7 @@ export default function Billing({ portalRoot }) {
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Pickup / Dispatch"
+                          label="Pickup Details"
                           value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : "—"} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : "—"}`}
                         />
                         <InvoiceField
@@ -1103,11 +1126,11 @@ export default function Billing({ portalRoot }) {
                         title="Additional Itemized Charges"
                       />
                       <div className="billing-invoice-lines">
-                        {chargeTypes.map(({ field, label }) => (
+                        {chargeTypes.map(({ amountField, label, id }) => (
                           <InvoiceRow
-                            key={field}
+                            key={id}
                             label={label}
-                            value={formatMoney(toAmount(form[field]))}
+                            value={formatMoney(toAmount(form[amountField]))}
                           />
                         ))}
                         {customCharges.map((charge) => (
@@ -1220,15 +1243,15 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="fact_check"
-                        title="Dispatch Status"
+                        title="Checklist"
                       />
                       <div className="billing-invoice-lines">
                         {dispatchCheckItems.map((check) => (
                           <InvoiceRow
-                            key={check}
-                            label={check}
+                            key={check.id}
+                            label={check.label}
                             value={
-                              dispatchChecks.includes(check)
+                              dispatchChecks.includes(check.id)
                                 ? "Verified"
                                 : "Pending"
                             }
@@ -1244,14 +1267,14 @@ export default function Billing({ portalRoot }) {
                     aria-label="Ren Rental contact links"
                     className="billing-invoice-social-links"
                   >
-                    {invoiceSocialLinks.map(({ label, href, icon }) => (
+                    {invoiceSocialLinks.map(({ id, label, url, icon }) => (
                       <a
                         aria-label={label}
                         className="billing-invoice-social-link"
-                        href={href}
-                        key={label}
-                        rel={href.startsWith("http") ? "noreferrer" : undefined}
-                        target={href.startsWith("http") ? "_blank" : undefined}
+                        href={url}
+                        key={id}
+                        rel={url.startsWith("http") ? "noreferrer" : undefined}
+                        target={url.startsWith("http") ? "_blank" : undefined}
                         title={label}
                       >
                         <span className="material-symbols-outlined">

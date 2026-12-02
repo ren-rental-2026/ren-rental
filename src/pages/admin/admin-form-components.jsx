@@ -87,17 +87,20 @@ export function MoneyField({
   label,
   value,
   onChange,
-  placeholder = "0.00",
+  placeholder = "0",
   ...props
 }) {
   return (
     <Field
       label={label}
       min="0"
-      inputMode="decimal"
-      onChange={onChange}
+      inputMode="numeric"
+      onChange={(event) => {
+        event.target.value = event.target.value.replace(/\D/g, "");
+        onChange(event);
+      }}
       placeholder={placeholder}
-      step="0.01"
+      step="1"
       type="text"
       value={value}
       {...props}

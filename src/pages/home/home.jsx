@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import "./home.scss";
 import Founders from "./founders";
-import homeContent from "./home-content.json";
+import homeContent from "../../data/home-content.json";
 import ConciergeWidget from "../../components/ConciergeWidget";
 
 const NAV_LINKS = ["Fleet", "Experience", "Packages", "Enquiry"];
-const { bentoCards, plans, policyNotes } = homeContent;
+const { featureCards, plans, policyNotes } = homeContent.content;
 
 const InstagramIcon = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
@@ -39,12 +39,10 @@ export default function Home({ onAdminOpen }) {
       ];
 
       for (const section of sections) {
-        if (section.ref.current) {
-          const rect = section.ref.current.getBoundingClientRect();
-          if (rect.top <= 150 && rect.bottom > 150) {
-            setActiveLink(section.name);
-            break;
-          }
+        const rect = section.ref.current.getBoundingClientRect();
+        if (rect.top <= 150 && rect.bottom > 150) {
+          setActiveLink(section.name);
+          break;
         }
       }
     };
@@ -62,10 +60,8 @@ export default function Home({ onAdminOpen }) {
     };
 
     const ref = sectionMap[sectionName];
-    if (ref.current) {
-      ref.current.scrollIntoView({ behavior: "smooth" });
-      setActiveLink(sectionName);
-    }
+    ref.current.scrollIntoView({ behavior: "smooth" });
+    setActiveLink(sectionName);
   };
 
   const handleEnquireClick = () => {
@@ -87,7 +83,6 @@ export default function Home({ onAdminOpen }) {
     taps.count += 1;
     if (taps.count === 5) {
       logoTapsRef.current = { start: 0, count: 0 };
-      sessionStorage.setItem("adminmodeenable", "true");
       onAdminOpen?.();
     }
   };
@@ -290,14 +285,16 @@ export default function Home({ onAdminOpen }) {
           </p>
         </div>
         <div className="ed-bento-grid">
-          {bentoCards.map((card) => (
+          {featureCards.map((card) => (
             <div
-              key={card.title}
-              className={`ed-bento-card ed-bento-card--${card.size}`}
+              key={card.id}
+              className={`ed-bento-card ed-bento-card--${card.layout}`}
             >
-              <img src={card.src} alt={card.alt} />
+              <img src={card.imageUrl} alt={card.altText} />
               <div className="ed-bento-content">
-                {card.tag && <span className="ed-bento-tag">{card.tag}</span>}
+                {card.eyebrow && (
+                  <span className="ed-bento-tag">{card.eyebrow}</span>
+                )}
                 <h3 className="ed-bento-title">{card.title}</h3>
               </div>
             </div>
@@ -319,21 +316,23 @@ export default function Home({ onAdminOpen }) {
         <div className="ed-pricing-grid">
           {plans.map((plan) => (
             <div
-              key={plan.type}
-              className={`ed-pricing-card${plan.featured ? " ed-pricing-card--featured" : " ed-glass-panel"}`}
+              key={plan.id}
+              className={`ed-pricing-card${plan.isFeatured ? " ed-pricing-card--featured" : " ed-glass-panel"}`}
             >
               {plan.badge && (
                 <div className="ed-featured-badge">{plan.badge}</div>
               )}
-              <h4 className="ed-card-type">{plan.type}</h4>
+              <h4 className="ed-card-type">{plan.name}</h4>
               <p
-                className={`ed-card-subtitle${plan.featured ? " ed-card-subtitle--featured" : ""}`}
+                className={`ed-card-subtitle${plan.isFeatured ? " ed-card-subtitle--featured" : ""}`}
               >
-                {plan.subtitle}
+                {plan.description}
               </p>
               <div className="ed-price-row">
-                <span className="ed-price-val">{plan.price}</span>
-                <span className="ed-price-unit">{plan.unit}</span>
+                <span className="ed-price-val">₹{plan.pricing.amount}</span>
+                <span className="ed-price-unit">
+                  / {plan.pricing.unit.toUpperCase()}
+                </span>
               </div>
               <ul className="ed-feature-list">
                 {plan.features.map((f) => (
@@ -345,7 +344,7 @@ export default function Home({ onAdminOpen }) {
                   </li>
                 ))}
               </ul>
-              {plan.featured ? (
+              {plan.isFeatured ? (
                 <button
                   className="ed-btn-reserve ed-metallic-gradient"
                   onClick={handleWhatsAppBookingClick}
@@ -365,8 +364,8 @@ export default function Home({ onAdminOpen }) {
         </div>
 
         <div className="ed-policy-notes-container">
-          {policyNotes.map((note, index) => (
-            <div key={index} className="ed-policy-note">
+          {policyNotes.map((note) => (
+            <div key={note.id} className="ed-policy-note">
               <p className="ed-policy-note-text">
                 <span className="ed-policy-note-asterisk">*</span>
                 <span className="material-symbols-outlined ed-policy-note-icon">

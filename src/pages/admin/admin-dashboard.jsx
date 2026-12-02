@@ -1,21 +1,42 @@
+import AdminSidebar from "./admin-sidebar";
 import { lazy, Suspense, useState } from "react";
-import adminContent from "./admin-content.json";
+import adminContent from "../../data/admin-content.json";
 import "../billing/billing.css";
 import LoadingScreen from "../../components/LoadingScreen";
 import { SectionCard } from "./admin-form-components";
 
-const { navigationItems, adminPageDetails } = adminContent;
+const { pages: adminPageDetails } = adminContent.content;
+const AllReservations = lazy(() => import("../admin-records/all-reservation"));
+const BillingHistory = lazy(() => import("../admin-records/billing-history"));
 const Billing = lazy(() => import("../billing/billing"));
 const Reservations = lazy(() => import("../reservations/reservations"));
 
-export default function AdminDashboard({ activePage, onBack, onNavigate }) {
+export default function AdminDashboard({
+  activePage,
+  invoiceReservationId,
+  onBack,
+  onNavigate,
+  reservationId,
+}) {
   const [portalRoot, setPortalRoot] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const page =
-    activePage === "billing" ? (
+    activePage === "all-reservations" ? (
+      <AllReservations onNavigate={onNavigate} />
+    ) : activePage === "billing-history" ? (
+      <BillingHistory
+        key={invoiceReservationId || "billing-history"}
+        initialReservationId={invoiceReservationId}
+        onNavigate={onNavigate}
+      />
+    ) : activePage === "billing" ? (
       <Billing portalRoot={portalRoot} />
     ) : activePage === "reservations" ? (
-      <Reservations />
+      <Reservations
+        key={reservationId || "new-reservation"}
+        onNavigate={onNavigate}
+        reservationId={reservationId}
+      />
     ) : (
       <div className="flex w-full flex-col gap-gutter">
         <div className="rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm">
@@ -69,123 +90,65 @@ export default function AdminDashboard({ activePage, onBack, onNavigate }) {
           onClick={() => setMenuOpen(false)}
         />
       )}
-      <aside
-        id="admin-sidebar"
-        className={`admin-sidebar ${menuOpen ? "admin-sidebar--open" : ""} fixed left-0 top-0 z-50 flex h-full w-72 flex-col justify-between bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]`}
-      >
-        <div className="flex flex-col">
-          <div className="flex h-20 items-center gap-unit bg-surface-container-lowest px-gutter">
-            <span className="material-symbols-outlined text-[28px] text-primary">
-              speed
-            </span>
-            <span
-              className="font-headline-md text-headline-md tracking-tight text-on-surface"
-              style={{ fontSize: "24px", textTransform: "lowercase" }}
-            >
-              REN RENTAL
-            </span>
-          </div>
-          <nav className="mt-unit flex flex-col gap-1 px-unit">
-            {navigationItems.map(({ path, page: navPage, icon, label }) => (
-              <a
-                aria-current={activePage === navPage ? "page" : undefined}
-                className={`flex items-center gap-unit px-unit py-unit transition-all ${
-                  activePage === navPage
-                    ? "bg-primary-container font-semibold text-on-primary-container shadow-[0_0_24px_rgba(212,175,55,0.15)]"
-                    : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
-                }`}
-                href={path}
-                onClick={(event) => {
-                  if (
-                    event.button !== 0 ||
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  )
-                    return;
-                  event.preventDefault();
-                  setMenuOpen(false);
-                  onNavigate(path);
-                }}
-                key={path}
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  {icon}
-                </span>
-                <span className="font-body-md text-body-md">{label}</span>
-              </a>
-            ))}
-          </nav>
-        </div>
-        <div className="flex flex-col gap-unit bg-surface-container-low p-gutter">
-          <div className="flex items-center justify-between text-on-surface-variant">
-            <span className="font-label-caps text-label-caps uppercase">
-              SYSTEM STATUS
-            </span>
-            <span className="font-label-caps text-label-caps text-primary">
-              ENCRYPTED
-            </span>
-          </div>
-          <div className="h-1 w-full rounded-full bg-surface-container-high">
-            <div className="h-1 w-full rounded-full bg-primary" />
-          </div>
-        </div>
-      </aside>
+      <AdminSidebar
+        menuOpen={menuOpen}
+        onNavigate={(path) => {
+          setMenuOpen(false);
+          onNavigate(path);
+        }}
+      />
 
       <div className="admin-content pl-72">
-        <header className="admin-header fixed left-72 right-0 top-0 z-40 h-20 bg-surface-dim/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
-          <div className="flex h-20 w-full items-center justify-between px-gutter">
-            <div className="flex items-center gap-gutter">
-              <a
-                className="flex items-center gap-1 font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant transition-colors hover:text-primary"
-                href="/"
-                onClick={(event) => {
-                  event.preventDefault();
-                  onBack?.();
-                }}
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  arrow_back
-                </span>
-                <span>Back to Public Site</span>
-              </a>
-              <div className="h-4 w-px bg-surface-container-highest" />
-              <div className="flex items-center gap-unit text-on-surface-variant">
-                <span className="material-symbols-outlined text-[16px] text-primary">
-                  schedule
-                </span>
-                <span className="font-label-caps text-label-caps uppercase tracking-widest">
-                  {new Intl.DateTimeFormat("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                    timeZone: "Asia/Kolkata",
-                  }).format(new Date())}{" "}
-                  IST
-                </span>
-              </div>
+        <header className="admin-header fixed top-0 left-72 right-0 h-20 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/30 z-40 px-8 flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+          <div className="flex items-center gap-6">
+            <a
+              className="flex items-center gap-2 px-3 py-1.5 rounded border border-outline-variant/40 text-on-surface-variant hover:border-primary hover:text-primary transition-all duration-200"
+              href="/"
+              onClick={(event) => {
+                event.preventDefault();
+                onBack?.();
+              }}
+            >
+              <span className="material-symbols-outlined text-[16px]">
+                arrow_back
+              </span>
+              <span className="font-label-caps text-[11px] tracking-wider uppercase">
+                BACK TO PUBLIC SITE
+              </span>
+            </a>
+            <div className="hidden xl:flex items-center gap-2 text-outline">
+              <span className="material-symbols-outlined text-[16px]">
+                schedule
+              </span>
+              <span className="font-label-caps text-on-surface-variant text-[11px] tracking-wider">
+                {new Intl.DateTimeFormat("en-IN", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Asia/Kolkata",
+                }).format(new Date())}{" "}
+                IST
+              </span>
             </div>
-            <div className="flex items-center gap-gutter">
-              <div className="flex items-center gap-unit rounded-full bg-surface-container px-unit py-1">
-                <span className="h-2 w-2 rounded-full bg-primary" />
-                <span className="font-label-caps text-label-caps uppercase tracking-wider text-on-surface">
-                  SECURITY CLEARANCE: L4 ACTIVE
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded bg-surface-container border border-primary/30">
+              <span className="font-label-caps text-[10px] text-primary tracking-widest font-bold uppercase">
+                SECURITY CLEARANCE
+              </span>
+              <span className="material-symbols-outlined text-primary text-[14px]">
+                verified_user
+              </span>
+            </div>
+            <div className="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
+              <div className="flex flex-col text-right">
+                <span className="font-body-md text-[13px] font-semibold text-on-surface leading-tight">
+                  Ren Team
                 </span>
               </div>
-              <div className="flex items-center gap-unit">
-                <div className="flex flex-col text-right">
-                  <span className="font-body-md text-body-md font-semibold leading-none text-on-surface">
-                    Commander Vance
-                  </span>
-                  <span className="mt-1 font-label-caps text-label-caps text-on-surface-variant">
-                    MASTER DISPATCH
-                  </span>
-                </div>
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                  <span className="material-symbols-outlined text-[18px] text-on-primary">
-                    person
-                  </span>
-                </div>
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                <span className="material-symbols-outlined text-on-primary text-[18px]">
+                  person
+                </span>
               </div>
             </div>
           </div>
