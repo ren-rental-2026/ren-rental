@@ -59,6 +59,7 @@ it("uses the API Worker service binding when both upstreams are configured", asy
   expect(binding.fetch).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
       method: "GET",
+      redirect: "manual",
       url: "https://ren-rental.pages.dev/api/v1/content/home",
     }),
   );
