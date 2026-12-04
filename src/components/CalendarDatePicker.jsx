@@ -18,6 +18,7 @@ export default function CalendarDatePicker({
   id,
   describedBy,
   portal = false,
+  labels = {},
 }) {
   const pickerRef = useRef(null);
   const popoverRef = useRef(null);
@@ -107,6 +108,16 @@ export default function CalendarDatePicker({
     month: "long",
     year: "numeric",
   }).format(visibleMonth);
+  const copy = {
+    eyebrow: labels.eyebrow ?? "SELECT DATE",
+    previousMonth: labels.previousMonth ?? "Previous month",
+    nextMonth: labels.nextMonth ?? "Next month",
+    today: labels.today ?? "Today",
+    clear: labels.clear ?? "Clear",
+    chooseDatePrefix: labels.chooseDatePrefix ?? "Choose",
+    chooseDateSuffix: labels.chooseDateSuffix ?? "date",
+    dialogSuffix: labels.dialogSuffix ?? "calendar",
+  };
   const calendarStart = new Date(
     visibleMonth.getFullYear(),
     visibleMonth.getMonth(),
@@ -128,19 +139,19 @@ export default function CalendarDatePicker({
 
   const popover = (
     <div
-      aria-label={`${label} calendar`}
+      aria-label={`${label} ${copy.dialogSuffix}`}
       className={`billing-picker-popover billing-calendar-popover${portal ? " rr-concierge-widget__calendar-popover" : ""}`}
       ref={popoverRef}
       role="dialog"
     >
       <div className="billing-calendar-heading">
         <div>
-          <span className="billing-picker-eyebrow">SELECT DATE</span>
+          <span className="billing-picker-eyebrow">{copy.eyebrow}</span>
           <h3>{monthLabel}</h3>
         </div>
         <div className="billing-calendar-navigation">
           <button
-            aria-label="Previous month"
+            aria-label={copy.previousMonth}
             className="billing-calendar-nav"
             onClick={() => changeMonth(-1)}
             type="button"
@@ -148,7 +159,7 @@ export default function CalendarDatePicker({
             <span className="material-symbols-outlined">chevron_left</span>
           </button>
           <button
-            aria-label="Next month"
+            aria-label={copy.nextMonth}
             className="billing-calendar-nav"
             onClick={() => changeMonth(1)}
             type="button"
@@ -198,7 +209,7 @@ export default function CalendarDatePicker({
           onClick={() => selectDate(new Date())}
           type="button"
         >
-          Today
+          {copy.today}
         </button>
         {date && (
           <button
@@ -209,7 +220,7 @@ export default function CalendarDatePicker({
             }}
             type="button"
           >
-            Clear
+            {copy.clear}
           </button>
         )}
       </div>
@@ -221,7 +232,7 @@ export default function CalendarDatePicker({
       <button
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        aria-label={`Choose ${label.toLowerCase()} date`}
+        aria-label={`${copy.chooseDatePrefix} ${label.toLowerCase()} ${copy.chooseDateSuffix}`}
         aria-required={Boolean(minDate)}
         className={`billing-datetime-trigger billing-date-trigger${isOpen ? " is-active" : ""}`}
         id={id}

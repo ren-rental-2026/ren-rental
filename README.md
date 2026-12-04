@@ -59,6 +59,14 @@ npm run preview
 - `npm run format` formats matching JavaScript, JSX, JSON, CSS, SCSS, HTML, and Markdown files in place.
 - `npm run preview` serves the production build locally; run it after `npm run build`.
 
+## Home content API
+
+API paths are grouped under `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/apiEndpoints.js`. Locally, set `VITE_CONTENT_API_ORIGIN` in the ignored `.env.local` file to call the content Worker directly from the browser. The Worker must allow `http://localhost:5173` in its `CORS_ORIGIN` setting. In Cloudflare Pages, leave `VITE_CONTENT_API_ORIGIN` unset so the browser uses the same-origin Pages Function; set `CONTENT_API_ORIGIN` under the Pages project's Settings > Variables and Secrets for Production and Preview. That setting is required because the Pages Function has no hardcoded upstream fallback.
+
+Home loads feature cards, rental plans, policy notes, and founder profiles from one `GET /api/v1/content/home` request. Local development calls the Worker origin directly so DevTools shows the actual API host. The shared Pages route at `functions/api/v1/content/[key].js` forwards production requests and permits only endpoints listed in `PUBLIC_CONTENT_ROUTES`. API paths and timeout stay in code because they are the same across environments.
+
+The Home API file in `src/services/getHomeContent.js` defaults to `getDataFromMock = false`. Home tries the API first and uses the bundled JSON if the request fails, times out, or returns invalid content. To force the mock for Home, change the default on `getHomeContent` to `getDataFromMock = true`. For a single call, pass `getHomeContent({ getDataFromMock: true })`.
+
 ## Callback email setup
 
 The callback form sends its email through the EmailJS browser SDK. Create an EmailJS service and template. Set the template's **To Email** to the fixed Ren Rental address `ren.rental.2026@gmail.com`; do not make the recipient depend on a visitor-provided template variable. Include these template variables:
@@ -84,7 +92,8 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/billing-history` - Search, filter, and preview invoice records.
 - `/admin/setting` - Settings placeholder.
 - `src/pages/home/` - public landing page and its styles.
-- `src/data/home-content.json` - Home page feature cards, plans, and policy notes.
+- `src/services/getHomeContent.js` - Home API request, validation, retries, and mock fallback.
+- `src/data/home-content.json` - Bundled Home content fallback.
 - `src/pages/admin/` - admin login and its styles.
 - `src/pages/reservations/` - reservation form, preview, and reservation content.
 - `src/pages/billing/` - billing form, bill preview, and print styles.

@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import "./home.scss";
 import Founders from "./founders";
-import homeContent from "../../data/home-content.json";
+import { useHomeContent } from "./useHomeContent.js";
 import ConciergeWidget from "../../components/ConciergeWidget";
 
 const NAV_LINKS = ["Fleet", "Experience", "Packages", "Enquiry"];
-const { featureCards, plans, policyNotes } = homeContent.content;
 
 const InstagramIcon = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
@@ -15,6 +14,7 @@ const InstagramIcon = () => (
 );
 
 export default function Home({ onAdminOpen }) {
+  const content = useHomeContent();
   const [activeLink, setActiveLink] = useState("Fleet");
   const [scrolled, setScrolled] = useState(false);
   const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
@@ -87,23 +87,21 @@ export default function Home({ onAdminOpen }) {
     }
   };
 
-  const PHONE_NUMBER = "9498059432";
-  const DEFAULT_WHATSAPP_MESSAGE =
-    "Hi Ren Rental Team, I would like to book the Renault Triber rental. Please assist with availability and pricing.";
-
   const handleDownloadBrochure = () => {
     // Download the brochure image from public folder instead of opening it in-browser
     const link = document.createElement("a");
-    link.href = "/images/broucher.png";
-    link.download = "broucher.png";
+    link.href = content.contact.brochureUrl;
+    link.download = content.contact.brochureFileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   const handleWhatsAppBookingClick = () => {
+    if (!content) return;
+
     window.open(
-      `https://wa.me/91${PHONE_NUMBER}?text=${encodeURIComponent(DEFAULT_WHATSAPP_MESSAGE)}`,
+      `https://wa.me/${content.contact.whatsappCountryCode}${content.contact.phoneNumber}?text=${encodeURIComponent(content.contact.bookingWhatsAppMessage.replaceAll("{vehicleName}", content.hero.vehicleName))}`,
       "_blank",
     );
   };
@@ -117,17 +115,19 @@ export default function Home({ onAdminOpen }) {
       throw new Error("EMAILJS_NOT_CONFIGURED");
     }
 
+    const { contact, hero } = content;
+    const messageCopy = contact.callbackMessage;
     const message = [
-      "Hi Ren Rental Team, I would like to check availability for the Renault Triber 2026.",
-      `Preferred travel date: ${travelDate}`,
-      `Mobile: ${mobile}`,
-      name && `Name: ${name}`,
-      email && `Email: ${email}`,
+      messageCopy.introduction.replaceAll("{vehicleName}", hero.vehicleName),
+      `${messageCopy.travelDatePrefix} ${travelDate}`,
+      `${messageCopy.mobilePrefix} ${mobile}`,
+      name && `${messageCopy.namePrefix} ${name}`,
+      email && `${messageCopy.emailPrefix} ${email}`,
     ]
       .filter(Boolean)
       .join("\n");
 
-    const whatsappUrl = `https://wa.me/91${PHONE_NUMBER}?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/${contact.whatsappCountryCode}${contact.phoneNumber}?text=${encodeURIComponent(message)}`;
     let whatsappPopupOpened = false;
     try {
       const whatsappWindow = window.open(whatsappUrl, "_blank");
@@ -144,11 +144,11 @@ export default function Home({ onAdminOpen }) {
         serviceId,
         templateId,
         {
-          vehicle_name: "Renault Triber 2026",
+          vehicle_name: hero.vehicleName,
           preferred_travel_date: travelDate,
           customer_mobile: mobile,
-          customer_name: name || "Not provided",
-          customer_email: email || "Not provided",
+          customer_name: name || messageCopy.missingValue,
+          customer_email: email || messageCopy.missingValue,
           message,
         },
         {
@@ -221,71 +221,61 @@ export default function Home({ onAdminOpen }) {
       {/* HERO */}
       <section className="ed-hero" ref={heroRef}>
         <div className="ed-hero-bg">
-          <img
-            src="/images/car_full_image.png"
-            alt="Renault Triber 2026 Gold"
-          />
+          {content?.hero && (
+            <img src={content.hero.imageUrl} alt={content.hero.imageAlt} />
+          )}
           <div className="ed-hero-overlay" />
         </div>
         <div className="ed-hero-content">
           <div className="ed-badge">
-            <span>FAMILY FAVORITE. FIRST-CLASS COMFORT.</span>
+            <span>{content?.hero?.badge}</span>
           </div>
           <h1 className="ed-hero-title">
-            Drive Beyond <br />
-            <span className="ed-text-glow">Luxury.</span>
+            {content?.hero?.titleLine} <br />
+            <span className="ed-text-glow">
+              {content?.hero?.titleHighlight}
+            </span>
           </h1>
-          <p className="ed-hero-desc">
-            Experience ultimate group travel comfort. The Renault Triber
-            features a highly adaptable 7-seat layout, smart space utilization,
-            and an efficient turbo drive—perfect for city weekend getaways or
-            long family road trips.
-          </p>
+          <p className="ed-hero-desc">{content?.hero?.description}</p>
           <div className="ed-hero-btns">
-            <button
-              className="ed-btn-primary"
-              onClick={handleWhatsAppBookingClick}
-            >
-              BOOK YOUR DATES
-            </button>
-            <button
-              className="ed-btn-outline"
-              onClick={() => scrollToSection("Experience")}
-            >
-              EXPLORE SPECS
-            </button>
+            {content?.hero?.actions.map((action) => (
+              <button
+                className={
+                  action.action === "book" ? "ed-btn-primary" : "ed-btn-outline"
+                }
+                key={action.id}
+                onClick={
+                  action.action === "book"
+                    ? handleWhatsAppBookingClick
+                    : () => scrollToSection("Experience")
+                }
+              >
+                {action.label}
+              </button>
+            ))}
           </div>
         </div>
         <div className="ed-hero-stats">
-          <div className="ed-stat-item">
-            <span className="ed-stat-label">Engine</span>
-            <span className="ed-stat-value">1.0L Turbo</span>
-          </div>
-          <div className="ed-stat-divider" />
-          <div className="ed-stat-item">
-            <span className="ed-stat-label">Capacity</span>
-            <span className="ed-stat-value">7 Seats</span>
-          </div>
-          <div className="ed-stat-divider" />
-          <div className="ed-stat-item">
-            <span className="ed-stat-label">Efficiency</span>
-            <span className="ed-stat-value">15 KM/L</span>
-          </div>
+          {content?.hero?.stats.map((stat, index) => (
+            <Fragment key={stat.id}>
+              {index > 0 && <div className="ed-stat-divider" />}
+              <div className="ed-stat-item">
+                <span className="ed-stat-label">{stat.label}</span>
+                <span className="ed-stat-value">{stat.value}</span>
+              </div>
+            </Fragment>
+          ))}
         </div>
       </section>
 
       {/* BENTO EXPERIENCE */}
       <section className="ed-experience" ref={experienceRef}>
         <div className="ed-section-header">
-          <h2>The Perfect Road-Trip Companion</h2>
-          <p>
-            Engineered for flexibility, comfort, and unforgettable group
-            journeys. Discover a rental that perfectly fits your family and your
-            luggage.
-          </p>
+          <h2>{content?.experienceSection?.title}</h2>
+          <p>{content?.experienceSection?.description}</p>
         </div>
         <div className="ed-bento-grid">
-          {featureCards.map((card) => (
+          {content?.featureCards.map((card) => (
             <div
               key={card.id}
               className={`ed-bento-card ed-bento-card--${card.layout}`}
@@ -309,12 +299,12 @@ export default function Home({ onAdminOpen }) {
             className="ed-bento-tag"
             style={{ display: "block", marginBottom: 8 }}
           >
-            Reservation Plans
+            {content?.plansSection?.eyebrow}
           </span>
-          <h2>Self-Drive Packages</h2>
+          <h2>{content?.plansSection?.title}</h2>
         </div>
         <div className="ed-pricing-grid">
-          {plans.map((plan) => (
+          {content?.plans.map((plan) => (
             <div
               key={plan.id}
               className={`ed-pricing-card${plan.isFeatured ? " ed-pricing-card--featured" : " ed-glass-panel"}`}
@@ -344,27 +334,22 @@ export default function Home({ onAdminOpen }) {
                   </li>
                 ))}
               </ul>
-              {plan.isFeatured ? (
-                <button
-                  className="ed-btn-reserve ed-metallic-gradient"
-                  onClick={handleWhatsAppBookingClick}
-                >
-                  RESERVE NOW
-                </button>
-              ) : (
-                <button
-                  className="ed-btn-select"
-                  onClick={handleWhatsAppBookingClick}
-                >
-                  RESERVE NOW
-                </button>
-              )}
+              <button
+                className={
+                  plan.isFeatured
+                    ? "ed-btn-reserve ed-metallic-gradient"
+                    : "ed-btn-select"
+                }
+                onClick={handleWhatsAppBookingClick}
+              >
+                {content?.plansSection?.reserveButtonLabel}
+              </button>
             </div>
           ))}
         </div>
 
         <div className="ed-policy-notes-container">
-          {policyNotes.map((note) => (
+          {content?.policyNotes.map((note) => (
             <div key={note.id} className="ed-policy-note">
               <p className="ed-policy-note-text">
                 <span className="ed-policy-note-asterisk">*</span>
@@ -382,58 +367,67 @@ export default function Home({ onAdminOpen }) {
       <section className="ed-concierge-section" ref={conciergeRef}>
         <div className="ed-concierge-card ed-glass-panel">
           <div className="ed-concierge-img">
-            <img src="/images/front-view-tribber.jpg" alt="Elite Concierge" />
+            <img
+              src={content?.conciergeSection?.imageUrl}
+              alt={content?.conciergeSection?.imageAlt}
+            />
           </div>
           <div className="ed-concierge-info">
-            <span className="ed-bento-tag">24/7 DEDICATED SUPPORT</span>
-            <h2>Your Rental Partner</h2>
+            <span className="ed-bento-tag">
+              {content?.conciergeSection?.eyebrow}
+            </span>
+            <h2>{content?.conciergeSection?.title}</h2>
             <p className="ed-hero-desc" style={{ maxWidth: "100%" }}>
-              Whether you need help selecting the perfect package or require
-              on-road assistance, our team is available around the clock to
-              ensure a seamless, hassle-free rental experience.
+              {content?.conciergeSection?.description}
             </p>
             <div className="ed-contact-box">
-              <div className="ed-contact-item">
-                <div className="ed-icon-wrapper">
-                  <span className="material-symbols-outlined">call</span>
+              {content?.conciergeSection?.contacts.map((contactItem) => (
+                <div className="ed-contact-item" key={contactItem.id}>
+                  <div className="ed-icon-wrapper">
+                    <span className="material-symbols-outlined">
+                      {contactItem.icon}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="ed-contact-label">{contactItem.label}</p>
+                    <p
+                      className={
+                        contactItem.kind === "address"
+                          ? "ed-contact-address"
+                          : "ed-contact-value"
+                      }
+                    >
+                      {content.contact[contactItem.valueKey]}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="ed-contact-label">Mobile 24/7</p>
-                  <p className="ed-contact-value">9498059432</p>
-                </div>
-              </div>
-              <div className="ed-contact-item">
-                <div className="ed-icon-wrapper">
-                  <span className="material-symbols-outlined">location_on</span>
-                </div>
-                <div>
-                  <p className="ed-contact-label">Office</p>
-                  <p className="ed-contact-address">
-                    Komarapalayam, TN - 638183
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
             <div className="ed-concierge-btns">
-              <button
-                className="ed-btn-primary ed-metallic-gradient"
-                onClick={handleEnquireClick}
-              >
-                ENQUIRE NOW
-              </button>
-              <button
-                className="ed-btn-outline"
-                onClick={handleDownloadBrochure}
-              >
-                BROCHURE
-              </button>
+              {content?.conciergeSection?.actions.map((action) => (
+                <button
+                  className={
+                    action.action === "enquire"
+                      ? "ed-btn-primary ed-metallic-gradient"
+                      : "ed-btn-outline"
+                  }
+                  key={action.id}
+                  onClick={
+                    action.action === "enquire"
+                      ? handleEnquireClick
+                      : handleDownloadBrochure
+                  }
+                >
+                  {action.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* FOUNDERS */}
-      <Founders />
+      <Founders content={content?.founders} />
 
       {/* FOOTER */}
       <footer className="ed-footer">
@@ -469,7 +463,7 @@ export default function Home({ onAdminOpen }) {
       </footer>
 
       {/* ENQUIRY POPUP */}
-      {showEnquiryPopup && (
+      {showEnquiryPopup && content?.enquiryPopup && (
         <div className="ed-popup-overlay" onClick={handleClosePopup}>
           <div
             className="ed-popup-content"
@@ -478,32 +472,46 @@ export default function Home({ onAdminOpen }) {
             <button className="ed-popup-close" onClick={handleClosePopup}>
               ×
             </button>
-            <h2 className="ed-popup-title">Ren Enquiry</h2>
+            <h2 className="ed-popup-title">{content.enquiryPopup.title}</h2>
             <p className="ed-popup-subtitle">
-              Get help choosing the right Renault Triber rental and confirm your
-              dates.
+              {content.enquiryPopup.description.replaceAll(
+                "{vehicleName}",
+                content.hero.vehicleName,
+              )}
             </p>
             <div className="ed-popup-buttons">
               <button
                 className="ed-popup-btn ed-popup-btn-call"
-                onClick={() => window.open("tel:+919498059432")}
+                onClick={() =>
+                  window.open(
+                    `tel:${content.contact.countryCallingCode}${content.contact.phoneNumber}`,
+                  )
+                }
               >
                 <span className="material-symbols-outlined">call</span>
-                Call 9498059432
+                {content.enquiryPopup.callButtonLabel}{" "}
+                {content.contact.phoneNumber}
               </button>
               <button
                 className="ed-popup-btn ed-popup-btn-whatsapp"
                 onClick={handleWhatsAppBookingClick}
               >
                 <span className="material-symbols-outlined">chat</span>
-                Chat on WhatsApp
+                {content.enquiryPopup.whatsappButtonLabel}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      <ConciergeWidget onSubmit={handleCallbackRequest} />
+      {content?.callbackWidget && (
+        <ConciergeWidget
+          carName={content.hero.vehicleName}
+          copy={content.callbackWidget}
+          countryCallingCode={content.contact.countryCallingCode}
+          onSubmit={handleCallbackRequest}
+        />
+      )}
     </div>
   );
 }

@@ -13,19 +13,29 @@ describe("API client", () => {
 
   it("uses the default API base and returns a successful response body", async () => {
     vi.stubEnv("VITE_API_BASE_URL", "");
+    vi.stubEnv("VITE_CONTENT_API_ORIGIN", "");
     const body = { data: { status: "ok" } };
     fetch.mockResolvedValue({
       ok: true,
       status: 200,
       json: vi.fn().mockResolvedValue(body),
     });
-    const { apiRequest } = await import("../src/lib/api.js");
+    const { apiRequest, CONTENT_API_BASE_URL } =
+      await import("../src/lib/api.js");
 
     await expect(apiRequest("/health")).resolves.toEqual(body);
+    expect(CONTENT_API_BASE_URL).toBe("/api/v1");
     expect(fetch).toHaveBeenCalledWith("/api/v1/health", {
       credentials: "include",
       headers: {},
     });
+  });
+
+  it("uses the configured content API origin and trims trailing slashes", async () => {
+    vi.stubEnv("VITE_CONTENT_API_ORIGIN", "https://content.example.test///");
+    const { CONTENT_API_BASE_URL } = await import("../src/lib/api.js");
+
+    expect(CONTENT_API_BASE_URL).toBe("https://content.example.test/api/v1");
   });
 
   it("trims a trailing slash and sends JSON headers and request options", async () => {
@@ -99,6 +109,7 @@ describe("API client", () => {
     });
     expect(fetch).toHaveBeenCalledWith("/api/v1/content/home", {
       ...options,
+      method: "GET",
       credentials: "include",
       headers: options.headers,
     });

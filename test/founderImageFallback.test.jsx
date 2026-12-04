@@ -1,21 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
-
-vi.mock("../src/data/founders.json", async (importOriginal) => {
-  const original = await importOriginal();
-  return {
-    default: {
-      ...original.default,
-      founders: original.default.founders.map((founder, index) =>
-        index === 0 ? { ...founder, imageUrl: "" } : founder,
-      ),
-    },
-  };
-});
+import { expect, it } from "vitest";
+import homeMock from "../src/data/home-content.json";
 
 it("shows a founder icon when a profile image is missing", async () => {
   const Founders = (await import("../src/pages/home/founders")).default;
-  render(<Founders />);
+  const content = structuredClone(homeMock.content.founders);
+  content.founders[0].imageUrl = "";
+  render(<Founders content={content} />);
   expect(
     screen
       .getByRole("heading", { name: "Ajith S" })

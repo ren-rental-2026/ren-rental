@@ -7,6 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ConciergeWidget from "../src/components/ConciergeWidget";
+import homeContent from "../src/data/home-content.json";
+const callbackCopy = homeContent.content.callbackWidget;
+const vehicleName = homeContent.content.hero.vehicleName;
+const countryCallingCode = homeContent.content.contact.countryCallingCode;
 vi.mock("../src/components/CalendarDatePicker", () => ({
   default: ({ date, onDateChange, onOpenChange }) => (
     <>
@@ -21,7 +25,14 @@ vi.mock("../src/components/CalendarDatePicker", () => ({
 }));
 afterEach(() => vi.restoreAllMocks());
 function fill(onSubmit) {
-  render(<ConciergeWidget onSubmit={onSubmit} />);
+  render(
+    <ConciergeWidget
+      carName={vehicleName}
+      copy={callbackCopy}
+      countryCallingCode={countryCallingCode}
+      onSubmit={onSubmit}
+    />,
+  );
   fireEvent.click(screen.getByRole("button", { name: "Request a callback" }));
   fireEvent.change(screen.getByLabelText("Travel date"), {
     target: { value: "2035-01-01" },
