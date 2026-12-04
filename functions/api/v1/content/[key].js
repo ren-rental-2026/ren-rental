@@ -21,7 +21,8 @@ export async function onRequestGet({ params, request, env = {} }) {
       const url = new URL(PUBLIC_CONTENT_ROUTES[params.key], origin);
       const options = {
         signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
-        redirect: "error",
+        // Pages runtimes without fetch_redirect_error reject "error" immediately.
+        redirect: "manual",
       };
       // A service binding dispatches to the API Worker regardless of the URL host.
       const response = binding
