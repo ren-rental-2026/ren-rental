@@ -62,7 +62,9 @@ function CloseIcon({ className }) {
 }
 
 export default function ConciergeWidget({
-  carName = "Renault Triber 2026",
+  carName,
+  copy,
+  countryCallingCode,
   onSubmit,
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -123,17 +125,16 @@ export default function ConciergeWidget({
     const nextErrors = {};
 
     if (!MOBILE_PATTERN.test(mobile)) {
-      nextErrors.mobile = "Enter a valid 10-digit Indian mobile number.";
+      nextErrors.mobile = copy.fields.mobileValidationError;
     }
     if (trimmedName && !NAME_PATTERN.test(trimmedName)) {
-      nextErrors.name =
-        "Use up to 80 letters, numbers, spaces, apostrophes, or hyphens.";
+      nextErrors.name = copy.fields.nameValidationError;
     }
     if (
       trimmedEmail &&
       (trimmedEmail.length > 254 || !EMAIL_PATTERN.test(trimmedEmail))
     ) {
-      nextErrors.email = "Enter a valid email address.";
+      nextErrors.email = copy.fields.emailValidationError;
     }
 
     setErrors(nextErrors);
@@ -149,7 +150,7 @@ export default function ConciergeWidget({
     }
 
     setIsSubmitting(true);
-    setSubmitFeedback({ type: "sending", message: "Sending your request..." });
+    setSubmitFeedback({ type: "sending", message: copy.messages.sending });
 
     let request;
     try {
@@ -165,15 +166,16 @@ export default function ConciergeWidget({
 
     Promise.resolve(request)
       .then((result) => {
+        const message = result?.emailSent
+          ? result.whatsappPopupOpened
+            ? copy.messages.emailSentWhatsAppOpened
+            : copy.messages.emailSentWhatsAppNotOpened
+          : result?.whatsappPopupOpened
+            ? copy.messages.emailFailedWhatsAppOpened
+            : copy.messages.emailFailedWhatsAppNotOpened;
         setSubmitFeedback({
           type: result?.emailSent ? "success" : "error",
-          message: result?.emailSent
-            ? result.whatsappPopupOpened
-              ? "Your request email was sent. WhatsApp should be open; press Send there too. Use the link below if it did not open."
-              : "Your request email was sent. Use the WhatsApp link below if you want to send a message too."
-            : result?.whatsappPopupOpened
-              ? "Your email was not sent. WhatsApp may be open, but no email was delivered. Please retry the email."
-              : "Your email was not sent. Please retry or call Ren Rental; you can also open WhatsApp below.",
+          message,
           whatsappUrl: result?.whatsappUrl,
         });
       })
@@ -183,8 +185,8 @@ export default function ConciergeWidget({
           type: "error",
           message:
             error?.message === "EMAILJS_NOT_CONFIGURED"
-              ? "Email delivery is not configured yet. Please call Ren Rental."
-              : "We couldn't process your request. Please try again or call Ren Rental.",
+              ? copy.messages.emailNotConfigured
+              : copy.messages.requestFailed,
         });
       })
       .finally(() => setIsSubmitting(false));
@@ -206,10 +208,10 @@ export default function ConciergeWidget({
         <div aria-hidden="true" className="rr-concierge-widget__backdrop" />
       )}
 
-      <aside aria-label="Callback request form" className="rr-concierge-widget">
+      <aside aria-label={copy.aria.form} className="rr-concierge-widget">
         {isOpen && (
           <section
-            aria-label="Check availability and request a callback"
+            aria-label={copy.aria.card}
             className="rr-concierge-widget__card"
             id="concierge-callback-card"
           >
@@ -220,20 +222,15 @@ export default function ConciergeWidget({
                     {carName}
                   </span>
                   <span
-                    aria-label="Concierge online"
+                    aria-label={copy.aria.online}
                     className="rr-concierge-widget__online-dot"
                   />
                 </div>
-                <h2 className="rr-concierge-widget__title">
-                  Check availability &amp; request a callback
-                </h2>
-                <p className="rr-concierge-widget__subtitle">
-                  Submitting sends your request details by email and pre-fills
-                  WhatsApp. Press Send there to share them.
-                </p>
+                <h2 className="rr-concierge-widget__title">{copy.title}</h2>
+                <p className="rr-concierge-widget__subtitle">{copy.subtitle}</p>
               </div>
               <button
-                aria-label="Close callback form"
+                aria-label={copy.aria.close}
                 className="rr-concierge-widget__close"
                 disabled={isSubmitting}
                 onClick={closeWidget}
@@ -250,7 +247,7 @@ export default function ConciergeWidget({
             >
               <div className="rr-concierge-widget__field">
                 <label htmlFor="concierge-travel-date">
-                  Preferred travel date
+                  {copy.fields.travelDate}
                 </label>
                 <div className="rr-concierge-widget__calendar">
                   <CalendarDatePicker
@@ -260,7 +257,8 @@ export default function ConciergeWidget({
                     }
                     id="concierge-travel-date"
                     isOpen={isCalendarOpen}
-                    label="preferred travel"
+                    label={copy.calendar.label}
+                    labels={copy.calendar}
                     minDate={getToday()}
                     onDateChange={(date) => {
                       setTravelDate(date);
@@ -277,19 +275,19 @@ export default function ConciergeWidget({
                     id="concierge-travel-date-error"
                     role="alert"
                   >
-                    Please select a travel date.
+                    {copy.fields.dateError}
                   </p>
                 )}
               </div>
 
               <div className="rr-concierge-widget__field">
                 <label htmlFor="concierge-mobile">
-                  Mobile number <span>*</span>
+                  {copy.fields.mobile} <span>*</span>
                 </label>
                 <div className="rr-concierge-widget__phone-input">
                   <span className="rr-concierge-widget__country-code">
-                    <span>IN</span>
-                    +91
+                    <span>{copy.fields.countryRegion}</span>
+                    {countryCallingCode}
                   </span>
                   <input
                     aria-describedby={
@@ -309,12 +307,12 @@ export default function ConciergeWidget({
                       } else {
                         setErrors((current) => ({
                           ...current,
-                          mobile: "Only 10 digits are allowed.",
+                          mobile: copy.fields.mobileTypingError,
                         }));
                       }
                     }}
                     pattern="[6-9][0-9]{9}"
-                    placeholder="Mobile Number"
+                    placeholder={copy.fields.mobilePlaceholder}
                     required
                     type="tel"
                     value={mobile}
@@ -333,7 +331,7 @@ export default function ConciergeWidget({
 
               <details className="rr-concierge-widget__additional">
                 <summary>
-                  <span>Additional contact details (optional)</span>
+                  <span>{copy.fields.additionalDetails}</span>
                   <span
                     aria-hidden="true"
                     className="rr-concierge-widget__caret"
@@ -355,7 +353,7 @@ export default function ConciergeWidget({
                       setErrors((current) => ({ ...current, name: "" }));
                       setSubmitFeedback(null);
                     }}
-                    placeholder="Full name (optional)"
+                    placeholder={copy.fields.namePlaceholder}
                     type="text"
                     value={name}
                   />
@@ -381,7 +379,7 @@ export default function ConciergeWidget({
                       setErrors((current) => ({ ...current, email: "" }));
                       setSubmitFeedback(null);
                     }}
-                    placeholder="Email address (optional)"
+                    placeholder={copy.fields.emailPlaceholder}
                     type="email"
                     value={email}
                   />
@@ -404,10 +402,10 @@ export default function ConciergeWidget({
               >
                 <span>
                   {isSubmitting
-                    ? "Sending request..."
+                    ? copy.buttons.submitting
                     : submitFeedback?.type === "success"
-                      ? "Request sent"
-                      : "Request callback now"}
+                      ? copy.buttons.sent
+                      : copy.buttons.submit}
                 </span>
                 <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
                   <path
@@ -421,8 +419,7 @@ export default function ConciergeWidget({
               </button>
 
               <p className="rr-concierge-widget__trust-note">
-                Your contact details are included in the email and pre-filled in
-                WhatsApp. Press Send in WhatsApp to share them.
+                {copy.messages.trustNote}
               </p>
               {submitFeedback && (
                 <p
@@ -440,7 +437,7 @@ export default function ConciergeWidget({
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  Open WhatsApp
+                  {copy.buttons.openWhatsApp}
                 </a>
               )}
             </form>
@@ -450,7 +447,7 @@ export default function ConciergeWidget({
         <button
           aria-controls="concierge-callback-card"
           aria-expanded={isOpen}
-          aria-label={isOpen ? "Close callback form" : "Request a callback"}
+          aria-label={isOpen ? copy.aria.close : copy.aria.request}
           className={`rr-concierge-widget__launcher${isOpen ? " rr-concierge-widget__launcher--active" : ""}`}
           disabled={isSubmitting}
           onClick={toggleWidget}
@@ -462,7 +459,7 @@ export default function ConciergeWidget({
                 <CloseIcon />
               </span>
               <span className="rr-concierge-widget__active-label">
-                Callback form open
+                {copy.aria.open}
               </span>
             </>
           ) : (
@@ -475,12 +472,14 @@ export default function ConciergeWidget({
               </span>
               <span className="rr-concierge-widget__launcher-copy">
                 <span className="rr-concierge-widget__launcher-heading">
-                  <span>Request callback</span>
+                  <span>{copy.buttons.launcherRequest}</span>
                   <span className="rr-concierge-widget__separator" />
-                  <span className="rr-concierge-widget__live">Live</span>
+                  <span className="rr-concierge-widget__live">
+                    {copy.buttons.launcherLive}
+                  </span>
                 </span>
                 <span className="rr-concierge-widget__launcher-caption">
-                  Check dates &amp; availability
+                  {copy.buttons.launcherCaption}
                 </span>
               </span>
               <svg

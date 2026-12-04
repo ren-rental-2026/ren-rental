@@ -18,6 +18,7 @@ import reservationData from "../src/data/all-reservation-data.json";
 import billingData from "../src/data/billing-history-data.json";
 import reservationDataJson from "../src/data/all-reservation-data.json";
 import reservationUi from "../src/data/all-reservation-ui.json";
+import homeContent from "../src/data/home-content.json";
 
 function mockDataFetch() {
   vi.stubGlobal(
@@ -136,14 +137,19 @@ describe("admin and public page flows", () => {
     expect(await screen.findByText(/Billing/i)).toBeInTheDocument();
   });
 
-  it("renders the public pages and concierge entry points", () => {
+  it("renders the public pages and concierge entry points", async () => {
     const onAdminOpen = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json({ data: homeContent })),
+    );
     render(<Home onAdminOpen={onAdminOpen} />);
+    expect(await screen.findByText("Spacious 7 Seater")).toBeInTheDocument();
     expect(screen.getAllByText("Ren Rental").length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole("button", { name: /Enquire/i })[0]);
     expect(screen.getByText("Ren Enquiry")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "×" }));
-    render(<Founders />);
+    render(<Founders content={homeContent.content.founders} />);
     expect(screen.getAllByText(/EXECUTIVE BOARD/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByTitle("Email")[0]);
   });
@@ -181,7 +187,14 @@ describe("admin and public page flows", () => {
       whatsappPopupOpened: false,
       whatsappUrl: "https://wa.me/919876543210",
     });
-    render(<ConciergeWidget carName="Renault Triber" onSubmit={onSubmit} />);
+    render(
+      <ConciergeWidget
+        carName={homeContent.content.hero.vehicleName}
+        copy={homeContent.content.callbackWidget}
+        countryCallingCode={homeContent.content.contact.countryCallingCode}
+        onSubmit={onSubmit}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Request a callback" }));
     fireEvent.click(
       screen.getByRole("button", { name: /Request callback now/i }),

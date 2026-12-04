@@ -255,7 +255,7 @@ it("supports vehicle editing, all pricing schemes, terrains, payment selection a
   }
   click(/Select payment method/);
   click(reservationContent.content.paymentModes[0].label);
-  click(new RegExp(reservationContent.content.paymentModes[0].id));
+  click(new RegExp(reservationContent.content.paymentModes[0].id, "i"));
   click("Select payment method");
   click(/Select payment method/);
   fireEvent.mouseDown(document.body);

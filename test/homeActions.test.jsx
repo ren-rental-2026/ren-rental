@@ -1,6 +1,13 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Home from "../src/pages/home/home";
+import homeContent from "../src/data/home-content.json";
 import emailjs from "@emailjs/browser";
 
 vi.mock("@emailjs/browser", () => ({ default: { send: vi.fn() } }));
@@ -29,6 +36,10 @@ vi.mock("../src/components/ConciergeWidget", () => ({
   ),
 }));
 beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ data: homeContent })),
+  );
   vi.spyOn(window, "open").mockReturnValue({ opener: "parent" });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   Element.prototype.scrollIntoView = vi.fn();
@@ -40,9 +51,28 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it("navigates sections, opens contacts, downloads the brochure and handles the admin gesture", () => {
+it("waits for Home API content before opening the booking message", async () => {
+  let resolveResponse;
+  fetch.mockImplementation(
+    () => new Promise((resolve) => (resolveResponse = resolve)),
+  );
+  render(<Home />);
+  fireEvent.click(document.querySelectorAll(".ed-social-btn")[1]);
+  expect(window.open).not.toHaveBeenCalled();
+
+  await act(async () => resolveResponse(Response.json({ data: homeContent })));
+  await screen.findByText("Spacious 7 Seater");
+  fireEvent.click(document.querySelectorAll(".ed-social-btn")[1]);
+  expect(window.open).toHaveBeenCalledWith(
+    expect.stringContaining("https://wa.me/919498059432?text="),
+    "_blank",
+  );
+});
+
+it("navigates sections, opens contacts, downloads the brochure and handles the admin gesture", async () => {
   const admin = vi.fn();
   render(<Home onAdminOpen={admin} />);
+  expect(await screen.findByText("Spacious 7 Seater")).toBeInTheDocument();
   for (const link of document.querySelectorAll(".ed-nav-link")) {
     fireEvent.click(link);
     expect(link).toHaveClass("ed-nav-link--active");
@@ -118,6 +148,7 @@ it.each(["unconfigured", "success", "blocked", "popup throws", "email fails"])(
         <output />
       </>,
     );
+    await screen.findByText("Spacious 7 Seater");
     fireEvent.click(screen.getByText("Send test request"));
     await waitFor(() =>
       expect(document.querySelector("output").textContent).not.toBe(""),
@@ -151,6 +182,7 @@ it("omits optional contact details from an email request", async () => {
       <output data-name="" data-email="" />
     </>,
   );
+  await screen.findByText("Spacious 7 Seater");
   fireEvent.click(screen.getByText("Send test request"));
   await waitFor(() => expect(emailjs.send).toHaveBeenCalled());
   expect(emailjs.send.mock.calls[0][2]).toMatchObject({

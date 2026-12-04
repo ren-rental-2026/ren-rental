@@ -20,6 +20,7 @@ import contentUrl from "../../data/billing-history-data.json?url&no-inline";
 import billingUi from "../../data/billing-history-ui.json";
 import entities from "../../data/entities.json";
 import reservationsData from "../../data/all-reservation-data.json";
+import { paymentMethodLabel } from "../../data/payment-methods";
 import { validateBillingPayload } from "../../data/data-validation";
 import { useState } from "react";
 import "./billing-history.scss";
@@ -45,16 +46,19 @@ const invoiceStyles = {
   PAID: {
     due: "py-3.5 px-4 text-on-surface-variant text-[11px]",
     color: "bg-emerald-500/10 text-emerald-400",
+    textColor: "text-emerald-400",
     dot: "bg-emerald-400",
   },
   PENDING: {
     due: "py-3.5 px-4 text-amber-400/90 text-[11px] font-medium",
     color: "bg-amber-500/10 text-amber-400",
+    textColor: "text-amber-400",
     dot: "bg-amber-400",
   },
   OVERDUE: {
     due: "py-3.5 px-4 text-rose-400 font-medium text-[11px]",
     color: "bg-rose-500/10 text-rose-400",
+    textColor: "text-rose-400",
     dot: "bg-rose-400",
   },
 };
@@ -288,7 +292,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
         {/* Interactive Tax Invoice Modal */}
         <div
           className={
-            "fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md   transition-opacity duration-300 p-4 overflow-y-auto" +
+            "fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md transition-opacity duration-300 p-4 overflow-y-auto overscroll-contain" +
             (!selected ? " hidden" : "")
           }
           id="invoiceModal"
@@ -299,7 +303,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
           aria-modal="true"
         >
           <div
-            className="relative w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-2xl p-6 sm:p-8 transform scale-95 transition-transform duration-300 max-h-[921px] overflow-y-auto"
+            className="modal-scroll-content relative w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-2xl p-6 sm:p-8 transform scale-95 transition-transform duration-300 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
             id="modalCard"
           >
             {/* Top Modal Header Tools */}
@@ -395,9 +399,6 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                   >
                     {data && invoiceCustomer(data)?.phoneNumber}
                   </span>
-                  <span className="text-[11px] text-outline">
-                    {copy.corporateAccount}
-                  </span>
                   <span className="text-[11px] text-outline font-body-md">
                     {data
                       ? `${copy.reservationLabel || "Reservation"} #${data.reservationId}`
@@ -420,7 +421,9 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     {copy.paymentMode}
                   </span>
                   <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {linkedReservation?.payment?.method || "Not available"}
+                    {linkedReservation?.payment?.method
+                      ? paymentMethodLabel(linkedReservation.payment.method)
+                      : "Not available"}
                   </span>
                 </div>
                 <div>
@@ -437,7 +440,9 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                   <span className="text-[10px] uppercase font-label-caps text-outline block">
                     {copy.status}
                   </span>
-                  <span className="font-medium text-emerald-400 text-[11px] mt-0.5 block">
+                  <span
+                    className={`font-medium text-[11px] mt-0.5 block bg-transparent ${invoiceStyles[data?.status]?.textColor || ""}`}
+                  >
                     {data?.status || ""}
                   </span>
                 </div>
@@ -449,9 +454,6 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                     <tr className="border-b border-outline-variant/20 text-outline uppercase font-label-caps text-[9px] tracking-wider">
                       <th className="py-2.5 font-semibold">
                         {copy.serviceDescription}
-                      </th>
-                      <th className="py-2.5 font-semibold text-center">
-                        {copy.hsnSac}
                       </th>
                       <th className="py-2.5 font-semibold text-right">
                         {copy.unitsDistance}
@@ -466,9 +468,6 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                       <tr key={`${data.invoiceId}-${index}`}>
                         <td className="py-2.5">
                           <div className="font-medium">{item.description}</div>
-                        </td>
-                        <td className="py-2.5 text-center font-body-md text-outline">
-                          —
                         </td>
                         <td className="py-2.5 text-right font-body-md text-outline">
                           {item.quantity}
@@ -487,7 +486,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
               {/* Invoice total */}
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pt-4 border-t border-outline-variant/15">
                 {/* Total Calculation */}
-                <div className="w-full sm:w-60 flex flex-col gap-1.5 text-xs">
+                <div className="w-full flex flex-col gap-1.5 text-xs">
                   <div className="flex justify-between text-outline text-[11px]">
                     <span>Subtotal</span>
                     <span>

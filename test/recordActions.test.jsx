@@ -95,6 +95,25 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
 });
 
 it.each([
+  ["COMPLETED", "text-emerald-400"],
+  ["CANCELLED", "text-error"],
+  ["CONFIRMED", "text-amber-400"],
+  ["ACTIVE", "text-primary"],
+])("uses the correct preview status color for %s", async (status, color) => {
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  fireEvent.click(
+    screen.getByRole("button", { name: new RegExp(status, "i") }),
+  );
+  fireEvent.click(
+    screen.getAllByRole("button", { name: /View reservation/i })[0],
+  );
+  const dialog = screen.getByRole("dialog", { name: /reservation details/i });
+  const statusValue = within(dialog).getByText(status);
+  expect(statusValue).toHaveClass(color);
+});
+
+it.each([
   {},
   {
     customerName: "Edited Guest",

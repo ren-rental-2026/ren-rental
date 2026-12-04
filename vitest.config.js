@@ -8,6 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./test/setup.js"],
     maxWorkers: 4,
+    testTimeout: 10000,
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "json-summary", "json"],

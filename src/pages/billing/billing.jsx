@@ -1017,6 +1017,10 @@ export default function Billing({ portalRoot }) {
                           value={form.customerPhone}
                         />
                         <InvoiceField
+                          label="Customer Email"
+                          value={form.customerEmail}
+                        />
+                        <InvoiceField
                           label="Booking ID / Rental ID"
                           value={form.bookingId}
                         />

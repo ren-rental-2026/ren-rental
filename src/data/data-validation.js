@@ -142,7 +142,7 @@ function validateReservation(reservation, index, customerIds, vehicleIds) {
   stringValue(driver.emergencyContact, `${path}.driver.emergencyContact`);
 
   const payment = objectValue(reservation.payment, `${path}.payment`);
-  stringValue(payment.method, `${path}.payment.method`);
+  enumValue(payment.method, new Set(["cash", "upi"]), `${path}.payment.method`);
   validateMoney(
     payment.advancePaidInRupees,
     pricing.currency,

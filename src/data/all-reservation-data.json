@@ -32,7 +32,7 @@
         "plannedDistanceKm": 40
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 2316,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6947
@@ -69,7 +69,7 @@
         "plannedDistanceKm": 57
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7500
@@ -106,7 +106,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -143,7 +143,7 @@
         "plannedDistanceKm": 91
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 1050,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 3150
@@ -180,7 +180,7 @@
         "plannedDistanceKm": 108
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
         "balanceDueInRupees": 5500
@@ -217,7 +217,7 @@
         "plannedDistanceKm": 125
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 4200
@@ -254,7 +254,7 @@
         "plannedDistanceKm": 142
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 1203,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 3610
@@ -291,7 +291,7 @@
         "plannedDistanceKm": 159
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 5426
@@ -328,7 +328,7 @@
         "plannedDistanceKm": 176
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6039
@@ -365,7 +365,7 @@
         "plannedDistanceKm": 193
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 1663,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 4989
@@ -402,7 +402,7 @@
         "plannedDistanceKm": 210
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7265
@@ -439,7 +439,7 @@
         "plannedDistanceKm": 227
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7878
@@ -476,7 +476,7 @@
         "plannedDistanceKm": 244
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 2123,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6368
@@ -513,7 +513,7 @@
         "plannedDistanceKm": 261
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 9104
@@ -550,7 +550,7 @@
         "plannedDistanceKm": 278
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 9717
@@ -587,7 +587,7 @@
         "plannedDistanceKm": 295
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 2583,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7747
@@ -624,7 +624,7 @@
         "plannedDistanceKm": 52
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 4743
@@ -661,7 +661,7 @@
         "plannedDistanceKm": 69
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 5356
@@ -698,7 +698,7 @@
         "plannedDistanceKm": 86
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 1492,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 4477
@@ -735,7 +735,7 @@
         "plannedDistanceKm": 103
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6582
@@ -772,7 +772,7 @@
         "plannedDistanceKm": 120
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7195
@@ -809,7 +809,7 @@
         "plannedDistanceKm": 137
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 1952,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 5856
@@ -846,7 +846,7 @@
         "plannedDistanceKm": 154
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 8421
@@ -883,7 +883,7 @@
         "plannedDistanceKm": 171
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 9034
@@ -920,7 +920,7 @@
         "plannedDistanceKm": 188
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 2412,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7235
@@ -957,7 +957,7 @@
         "plannedDistanceKm": 205
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 10260
@@ -994,7 +994,7 @@
         "plannedDistanceKm": 222
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 4673
@@ -1031,7 +1031,7 @@
         "plannedDistanceKm": 239
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 1322,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 3964
@@ -1068,7 +1068,7 @@
         "plannedDistanceKm": 256
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 5899
@@ -1105,7 +1105,7 @@
         "plannedDistanceKm": 273
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6512
@@ -1142,7 +1142,7 @@
         "plannedDistanceKm": 290
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 1781,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 5344
@@ -1179,7 +1179,7 @@
         "plannedDistanceKm": 47
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7738
@@ -1216,7 +1216,7 @@
         "plannedDistanceKm": 64
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 8351
@@ -1253,7 +1253,7 @@
         "plannedDistanceKm": 81
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 2241,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6723
@@ -1290,7 +1290,7 @@
         "plannedDistanceKm": 98
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 9577
@@ -1327,7 +1327,7 @@
         "plannedDistanceKm": 115
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 10190
@@ -1364,7 +1364,7 @@
         "plannedDistanceKm": 132
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 1151,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 3452
@@ -1401,7 +1401,7 @@
         "plannedDistanceKm": 149
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 5216
@@ -1438,7 +1438,7 @@
         "plannedDistanceKm": 166
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 5829
@@ -1475,7 +1475,7 @@
         "plannedDistanceKm": 183
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 1611,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 4831
@@ -1512,7 +1512,7 @@
         "plannedDistanceKm": 200
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7055
@@ -1549,7 +1549,7 @@
         "plannedDistanceKm": 217
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 7668
@@ -1586,7 +1586,7 @@
         "plannedDistanceKm": 234
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 2070,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6211
@@ -1623,7 +1623,7 @@
         "plannedDistanceKm": 251
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 8894
@@ -1660,7 +1660,7 @@
         "plannedDistanceKm": 268
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 9507
@@ -1697,7 +1697,7 @@
         "plannedDistanceKm": 285
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 2530,
         "securityDepositInRupees": 0,
         "balanceDueInRupees": 7590
@@ -1734,7 +1734,7 @@
         "plannedDistanceKm": 42
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
         "balanceDueInRupees": 4533
@@ -1771,7 +1771,7 @@
         "plannedDistanceKm": 59
       },
       "payment": {
-        "method": "cash-vault-handover",
+        "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
         "balanceDueInRupees": 5146
@@ -1808,7 +1808,7 @@
         "plannedDistanceKm": 76
       },
       "payment": {
-        "method": "upi-google-pay",
+        "method": "upi",
         "advancePaidInRupees": 1440,
         "securityDepositInRupees": 0,
         "balanceDueInRupees": 4319
@@ -1845,7 +1845,7 @@
         "plannedDistanceKm": 93
       },
       "payment": {
-        "method": "credit-debit-card-pos",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
         "balanceDueInRupees": 6372
@@ -1882,7 +1882,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6500
@@ -1919,7 +1919,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -1956,7 +1956,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -1993,7 +1993,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2030,7 +2030,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2067,7 +2067,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2104,7 +2104,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2141,7 +2141,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2178,7 +2178,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2215,7 +2215,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2252,7 +2252,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2289,7 +2289,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2326,7 +2326,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2363,7 +2363,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2400,7 +2400,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2437,7 +2437,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2474,7 +2474,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2511,7 +2511,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2548,7 +2548,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2585,7 +2585,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2622,7 +2622,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
@@ -2659,7 +2659,7 @@
         "plannedDistanceKm": 74
       },
       "payment": {
-        "method": "direct-bank-neft-rtgs",
+        "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
         "balanceDueInRupees": 6000
