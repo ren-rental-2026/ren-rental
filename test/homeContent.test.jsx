@@ -44,6 +44,28 @@ it("uses the Pages environment API origin when configured", async () => {
   );
 });
 
+it("uses the API Worker service binding when both upstreams are configured", async () => {
+  const binding = {
+    fetch: vi.fn().mockResolvedValue(Response.json({ data: fallback })),
+  };
+  const response = await onRequestGet({
+    params: { key: "home" },
+    request: new Request("https://ren-rental.pages.dev/api/v1/content/home"),
+    env: {
+      CONTENT_API: binding,
+      CONTENT_API_ORIGIN: "https://api.example.test",
+    },
+  });
+  expect(binding.fetch).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      method: "GET",
+      url: "https://ren-rental.pages.dev/api/v1/content/home",
+    }),
+  );
+  expect(fetch).not.toHaveBeenCalled();
+  expect(await response.json()).toEqual({ data: fallback });
+});
+
 it("renders live content only after the API response arrives", async () => {
   const document = structuredClone(fallback);
   document.content.plans[0].name = "Live API package";

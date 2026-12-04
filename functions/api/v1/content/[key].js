@@ -3,7 +3,7 @@ import {
   PUBLIC_CONTENT_ROUTES,
 } from "../../../../config/apiEndpoints.js";
 
-export async function onRequestGet({ params, env = {} }) {
+export async function onRequestGet({ params, request, env = {} }) {
   if (!Object.hasOwn(PUBLIC_CONTENT_ROUTES, params.key)) {
     return Response.json(
       { error: { message: "Content not found." } },
@@ -11,29 +11,40 @@ export async function onRequestGet({ params, env = {} }) {
     );
   }
 
-  try {
-    const apiOrigin = env.CONTENT_API_ORIGIN;
-    if (!apiOrigin) throw new Error("CONTENT_API_ORIGIN is not configured");
+  const binding = env.CONTENT_API;
+  const origin = binding ? request.url : env.CONTENT_API_ORIGIN;
+  const transport = binding ? "service binding" : "public URL";
+  let failure = "missing CONTENT_API binding and CONTENT_API_ORIGIN";
 
-    const response = await fetch(
-      new URL(PUBLIC_CONTENT_ROUTES[params.key], apiOrigin),
-      {
+  if (origin) {
+    try {
+      const url = new URL(PUBLIC_CONTENT_ROUTES[params.key], origin);
+      const options = {
         signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
         redirect: "error",
-      },
-    );
-    if (!response.ok) throw new Error("Content API request failed");
+      };
+      // A service binding dispatches to the API Worker regardless of the URL host.
+      const response = binding
+        ? await binding.fetch(new Request(url, options))
+        : await fetch(url, options);
 
-    return new Response(response.body, {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=300",
-      },
-    });
-  } catch {
-    return Response.json(
-      { error: { message: "Content is temporarily unavailable." } },
-      { status: 502, headers: { "Cache-Control": "no-store" } },
-    );
+      if (response.ok) {
+        return new Response(response.body, {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "public, max-age=300",
+          },
+        });
+      }
+      failure = `upstream HTTP ${response.status}`;
+    } catch (error) {
+      failure = error?.name ?? "request failed";
+    }
   }
+
+  console.error("Home content proxy failed", { transport, failure });
+  return Response.json(
+    { error: { message: "Content is temporarily unavailable." } },
+    { status: 502, headers: { "Cache-Control": "no-store" } },
+  );
 }
