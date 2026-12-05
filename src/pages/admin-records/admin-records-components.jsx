@@ -4,6 +4,24 @@
  */
 import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
 
+export function AdminRecordsCreateButton({ label, icon, onClick }) {
+  return (
+    <button
+      type="button"
+      className="flex items-center gap-2 rounded bg-gradient-to-r from-primary via-primary-container to-primary-fixed-dim px-4 py-2.5 text-xs font-semibold tracking-wide text-on-primary shadow-sm transition-all duration-200 hover:shadow-[0_0_20px_rgba(242,202,80,0.3)]"
+      onClick={onClick}
+    >
+      <span
+        className="material-symbols-outlined text-[16px]"
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+      <span>{label}</span>
+    </button>
+  );
+}
+
 export function AdminRecordsHeader({
   header,
   breadcrumbTrail,
@@ -78,17 +96,11 @@ export function AdminRecordsHeader({
             </span>
             <span>{exportLabel}</span>
           </button>
-          <button
-            className="flex items-center gap-2 px-4 py-2.5 rounded bg-gradient-to-r from-primary via-primary-container to-primary-fixed-dim text-on-primary text-xs font-semibold tracking-wide hover:shadow-[0_0_20px_rgba(242,202,80,0.3)] transition-all duration-200"
-            onClick={() => {
-              onNavigate(createPath);
-            }}
-          >
-            <span className="material-symbols-outlined text-[16px]">
-              {createIcon}
-            </span>
-            <span>{createLabel}</span>
-          </button>
+          <AdminRecordsCreateButton
+            label={createLabel}
+            icon={createIcon}
+            onClick={() => onNavigate(createPath)}
+          />
         </div>
       </div>
     </>
@@ -196,6 +208,7 @@ export function AdminRecordsFilters({
           <input
             className="w-full bg-surface-container-lowest text-on-surface text-xs rounded pl-9 pr-3 py-2 outline-none focus:ring-1 focus:ring-primary/40 placeholder:text-outline/60 transition-all font-body-md"
             id={search.id}
+            aria-label={search.placeholder}
             value={query}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={search.placeholder}

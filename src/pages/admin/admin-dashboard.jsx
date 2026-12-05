@@ -16,6 +16,7 @@ const AllReservations = lazy(() => import("../admin-records/all-reservation"));
 const BillingHistory = lazy(() => import("../admin-records/billing-history"));
 const Billing = lazy(() => import("../billing/billing"));
 const Reservations = lazy(() => import("../reservations/reservations"));
+const Vehicles = lazy(() => import("../vehicles/vehicles"));
 
 export default function AdminDashboard({
   activePage,
@@ -50,6 +51,8 @@ export default function AdminDashboard({
     </div>
   ) : activePage === "all-reservations" ? (
     <AllReservations onNavigate={onNavigate} />
+  ) : activePage === "vehicles" ? (
+    <Vehicles />
   ) : activePage === "billing-history" ? (
     <BillingHistory
       key={invoiceReservationId || "billing-history"}

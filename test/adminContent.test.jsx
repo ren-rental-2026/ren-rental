@@ -10,9 +10,13 @@ import { CONTENT_API_BASE_URL } from "../src/lib/api.js";
 import AdminDashboard from "../src/pages/admin/admin-dashboard.jsx";
 import { getAdminContent } from "../src/services/getAdminContent.js";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 it("loads admin text on Dashboard only and reuses it on the other screens", async () => {
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
   const data = structuredClone(localAdminContent);
   data.content.pages.dashboard.title = "Live Admin Dashboard";
   data.content.navigationItems.find(({ id }) => id === "dashboard").label =
@@ -21,7 +25,14 @@ it("loads admin text on Dashboard only and reuses it on the other screens", asyn
     "Live reservation";
   data.content.screens.reservation.pricing.dailyRate = 4500;
   data.content.screens.billing.displayText.page.title = "Live bill";
-  const fetch = vi.fn().mockResolvedValue(Response.json({ data }));
+  data.content.screens.vehicles.heading = "Live vehicle fleet";
+  const fetch = vi
+    .fn()
+    .mockImplementation(async (url) =>
+      url.endsWith("/content/admin")
+        ? Response.json({ data })
+        : Response.json({ data: [], pagination: { totalPages: 0 } }),
+    );
   vi.stubGlobal("fetch", fetch);
 
   const { rerender } = render(<AdminDashboard activePage="billing" />);
@@ -62,6 +73,13 @@ it("loads admin text on Dashboard only and reuses it on the other screens", asyn
     `${CONTENT_API_BASE_URL}/content/admin`,
     expect.objectContaining({ method: "GET", credentials: "same-origin" }),
   );
+
+  await import("../src/pages/vehicles/vehicles");
+  rerender(<AdminDashboard activePage="vehicles" />);
+  expect(
+    await screen.findByRole("heading", { name: "Live vehicle fleet" }),
+  ).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it.each([

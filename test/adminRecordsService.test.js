@@ -142,7 +142,7 @@ describe("admin record API adapters", () => {
               customerId: "customer-db-id",
               paymentMethod: "UPI",
               customer: null,
-              vehicle: null,
+              vehicle: { make: "Updated", model: "Fleet Model" },
             },
             customerSnapshot: { id: "customer-db-id", fullName: "API Guest" },
             vehicleSnapshot: { make: "Renault", model: "Triber" },

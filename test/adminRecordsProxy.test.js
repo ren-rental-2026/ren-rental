@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { onRequestGet as onGetInvoices } from "../functions/api/v1/invoices.js";
 import { onRequestGet as onGetReservations } from "../functions/api/v1/reservations.js";
+import { onRequestGet as onGetVehicles } from "../functions/api/v1/vehicles.js";
 
 function request(path, withAccess = true) {
   return new Request(`https://ren-rental.pages.dev/api/v1/${path}`, {
@@ -18,6 +19,7 @@ describe("admin record Pages proxies", () => {
   it.each([
     ["reservations?page=2&pageSize=100", onGetReservations],
     ["invoices?page=1&pageSize=100", onGetInvoices],
+    ["vehicles?page=1&pageSize=100", onGetVehicles],
   ])(
     "forwards authenticated %s requests to the API binding",
     async (path, handler) => {

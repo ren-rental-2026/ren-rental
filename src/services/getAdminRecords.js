@@ -94,7 +94,7 @@ function mapReservation(record) {
 function mapInvoice(record) {
   const reservation = record.reservation || {};
   const customer = reservation.customer || record.customerSnapshot || {};
-  const vehicle = reservation.vehicle || record.vehicleSnapshot || {};
+  const vehicle = record.vehicleSnapshot || reservation.vehicle || {};
 
   return {
     apiId: record.id,
@@ -127,7 +127,7 @@ function mapInvoice(record) {
   };
 }
 
-async function getRecords(collection, mapRecord, signal) {
+async function getRecords(collection, signal, mapRecord) {
   if (
     import.meta.env.DEV &&
     import.meta.env.VITE_USE_MOCK_ADMIN_RECORDS === "true" &&
@@ -142,13 +142,17 @@ async function getRecords(collection, mapRecord, signal) {
     collection,
     signal,
   );
-  return records.map(mapRecord);
+  return mapRecord ? records.map(mapRecord) : records;
 }
 
 export function getAdminReservations(signal) {
-  return getRecords("reservations", mapReservation, signal);
+  return getRecords("reservations", signal, mapReservation);
 }
 
 export function getAdminInvoices(signal) {
-  return getRecords("invoices", mapInvoice, signal);
+  return getRecords("invoices", signal, mapInvoice);
+}
+
+export function getAdminVehicles(signal) {
+  return getRecords("vehicles", signal);
 }

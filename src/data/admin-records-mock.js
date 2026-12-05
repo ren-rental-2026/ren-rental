@@ -35,4 +35,23 @@ export const localAdminRecords = {
           invoice.status === "PAID" ? invoice.totalAmountInRupees : 0,
       };
     }),
+  vehicles: () => {
+    const availabilityByVehicleId = new Map(
+      vehicles.map(({ vehicleId }) => [vehicleId, "AVAILABLE"]),
+    );
+    for (const { vehicleId, status } of reservations) {
+      if (status === "ACTIVE")
+        availabilityByVehicleId.set(vehicleId, "ON_RENT");
+    }
+
+    return vehicles
+      .filter(({ status }) => status === "ACTIVE")
+      .map(({ vehicleId, seatingCapacity, ...vehicle }) => ({
+        ...vehicle,
+        id: vehicleId,
+        active: true,
+        seatCount: seatingCapacity,
+        availability: availabilityByVehicleId.get(vehicleId),
+      }));
+  },
 };
