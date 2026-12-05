@@ -45,7 +45,7 @@ describe("admin record API adapters", () => {
     },
   );
 
-  it("loads every reservation page and maps API fields for the history screen", async () => {
+  it("loads all reservations in one request and maps API fields for the history screen", async () => {
     stubApiPages([
       {
         data: [
@@ -77,11 +77,6 @@ describe("admin record API adapters", () => {
             securityDepositRupees: 1000,
             perKmRateRupees: 15,
           },
-        ],
-        pagination: { totalPages: 2 },
-      },
-      {
-        data: [
           {
             id: "reservation-db-id-2",
             customerId: "customer-db-id-2",
@@ -91,14 +86,12 @@ describe("admin record API adapters", () => {
             returnAt: "2026-12-04T04:00:00.000Z",
           },
         ],
-        pagination: { totalPages: 2 },
       },
     ]);
 
     const reservations = await getAdminReservations();
-    expect(fetch).toHaveBeenCalledTimes(2);
-    expect(String(fetch.mock.calls[0][0])).toContain("page=1&pageSize=100");
-    expect(String(fetch.mock.calls[1][0])).toContain("page=2&pageSize=100");
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(String(fetch.mock.calls[0][0])).not.toContain("?");
     expect(reservations[0]).toMatchObject({
       reservationId: "REN-100",
       customerSnapshot: { fullName: "API Guest" },
@@ -194,15 +187,13 @@ describe("admin record API adapters", () => {
     });
   });
 
-  it("rejects malformed collection responses and pagination metadata", async () => {
+  it("rejects malformed collection responses without requiring pagination metadata", async () => {
     stubApiPages([{ data: null, pagination: { totalPages: 1 } }]);
     await expect(getAdminReservations()).rejects.toThrow(
       "reservations API returned an invalid response",
     );
 
-    stubApiPages([{ data: [], pagination: { totalPages: "invalid" } }]);
-    await expect(getAdminInvoices()).rejects.toThrow(
-      "invoices API returned invalid pagination",
-    );
+    stubApiPages([{ data: [] }]);
+    await expect(getAdminInvoices()).resolves.toEqual([]);
   });
 });
