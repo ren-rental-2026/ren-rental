@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { expect, it } from "vitest";
 import { paymentMethodLabel } from "../src/data/payment-methods";
 

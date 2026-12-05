@@ -1,4 +1,8 @@
-import content from "../../data/reservation-content.json";
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import { useAdminContent } from "../admin/admin-content-context.js";
 import { formatSelectedDate } from "../../components/calendarDateUtils";
 import { formatSelectedTime } from "../admin/admin-form-utils";
 
@@ -25,10 +29,11 @@ export default function ReservationGreeting({
   confirmed,
   pdfMode = false,
 }) {
-  const copy = content.content.greeting;
+  const { greeting: copy, displayText } = useAdminContent().screens.reservation;
   const date = (value) =>
     value ? formatSelectedDate(value) : copy.pendingDate;
-  const time = (value) => (value ? formatSelectedTime(value) : "—");
+  const time = (value) =>
+    formatSelectedTime(value, displayText.preview.emptyValue);
   return (
     <section className="reservation-greeting mb-4 p-6 rounded-md bg-gradient-to-r from-[#171510] via-[#141414] to-[#121212] border border-[#f5c542]/30 shadow-lg relative overflow-hidden backdrop-blur-md">
       <div className="absolute -right-12 -top-12 w-48 h-48 bg-[#f5c542]/5 rounded-full blur-2xl pointer-events-none" />

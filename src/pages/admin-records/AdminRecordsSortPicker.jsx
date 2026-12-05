@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useEffect, useRef, useState } from "react";
 
 export default function AdminRecordsSortPicker({ options, value, onChange }) {

@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import {
   act,
   fireEvent,
@@ -7,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Home from "../src/pages/home/home";
-import homeContent from "../src/data/home-content.json";
+import homeContent from "../src/data/home-content/home-content-bundle.js";
 import emailjs from "@emailjs/browser";
 
 vi.mock("@emailjs/browser", () => ({ default: { send: vi.fn() } }));

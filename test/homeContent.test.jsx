@@ -1,7 +1,11 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../functions/api/v1/content/[key].js";
-import fallback from "../src/data/home-content.json";
+import fallback from "../src/data/home-content/home-content-bundle.js";
 import {
   getHomeContent,
   parseHomeContent,

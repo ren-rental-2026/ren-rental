@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../src/App";
@@ -70,7 +74,7 @@ it("redirects an unknown admin path to the public page", () => {
   expect(window.location.pathname).toBe("/");
 });
 
-it("routes the public admin gesture to billing", () => {
+it("invokes the public admin entry gesture", () => {
   history.replaceState({}, "", "/");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "Open admin" }));
@@ -78,3 +82,15 @@ it("routes the public admin gesture to billing", () => {
     screen.getByRole("heading", { name: "Public home" }),
   ).toBeInTheDocument();
 });
+
+it.each(["/admin", "/admin/", "/admin/dashboard"])(
+  "opens Dashboard from %s",
+  (path) => {
+    history.replaceState({}, "", path);
+    render(<App />);
+    expect(JSON.parse(document.querySelector("output").textContent)).toEqual({
+      page: "dashboard",
+    });
+    expect(window.location.pathname).toBe("/admin/dashboard");
+  },
+);

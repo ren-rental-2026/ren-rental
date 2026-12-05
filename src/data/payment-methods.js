@@ -1,9 +1,12 @@
-import reservationContent from "./reservation-content.json";
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import reservationContent from "./admin-content/reservation-content.json";
 
-const paymentMethodLabels = new Map(
-  reservationContent.content.paymentModes.map(({ id, label }) => [id, label]),
-);
-
-export function paymentMethodLabel(method) {
-  return paymentMethodLabels.get(method) || method;
+export function paymentMethodLabel(
+  method,
+  modes = reservationContent.content.paymentModes,
+) {
+  return modes.find(({ id }) => id === method)?.label || method;
 }

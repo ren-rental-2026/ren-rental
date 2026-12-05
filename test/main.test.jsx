@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ render: vi.fn(), createRoot: vi.fn() }));
 vi.mock("react-dom/client", () => ({ createRoot: mocks.createRoot }));

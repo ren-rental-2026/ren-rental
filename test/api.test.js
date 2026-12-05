@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("API client", () => {

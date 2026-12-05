@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import {
   act,
   fireEvent,
@@ -8,8 +12,8 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Reservations from "../src/pages/reservations/reservations";
 import Billing from "../src/pages/billing/billing";
-import reservationContent from "../src/data/reservation-content.json";
-import billingContent from "../src/data/billing-content.json";
+import reservationContent from "../src/data/admin-content/reservation-content.json";
+import billingContent from "../src/data/admin-content/billing-content.json";
 
 // Test the forms' date/time contract independently of the calendar, which has
 // its own interaction tests. This also allows invalid API/input values.

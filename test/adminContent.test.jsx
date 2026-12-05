@@ -1,0 +1,127 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import { render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { onRequestGet } from "../functions/api/v1/content/admin.js";
+import { localAdminContent } from "../src/data/admin-content/admin-content-bundle.js";
+import { CONTENT_API_BASE_URL } from "../src/lib/api.js";
+import AdminDashboard from "../src/pages/admin/admin-dashboard.jsx";
+import { getAdminContent } from "../src/services/getAdminContent.js";
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("loads admin text on Dashboard only and reuses it on the other screens", async () => {
+  const data = structuredClone(localAdminContent);
+  data.content.pages.dashboard.title = "Live Admin Dashboard";
+  data.content.navigationItems.find(({ id }) => id === "dashboard").label =
+    "Staff area";
+  data.content.screens.reservation.displayText.page.createTitle =
+    "Live reservation";
+  data.content.screens.reservation.pricing.dailyRate = 4500;
+  data.content.screens.billing.displayText.page.title = "Live bill";
+  const fetch = vi.fn().mockResolvedValue(Response.json({ data }));
+  vi.stubGlobal("fetch", fetch);
+
+  const { rerender } = render(<AdminDashboard activePage="billing" />);
+  expect(
+    await screen.findByRole("heading", { name: "Generate Final Bill" }),
+  ).toBeInTheDocument();
+  expect(fetch).not.toHaveBeenCalled();
+
+  rerender(<AdminDashboard activePage="dashboard" />);
+  expect(
+    await screen.findByRole("heading", { name: "Live Admin Dashboard" }),
+  ).toBeInTheDocument();
+  rerender(<AdminDashboard activePage="reservations" />);
+  expect(
+    await screen.findByRole("heading", { name: "Live reservation" }),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("Daily Rate (₹ / day)")).toHaveValue("4500");
+  expect(
+    within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText(
+      "Staff area",
+    ),
+  ).toBeInTheDocument();
+  rerender(<AdminDashboard activePage="dashboard" />);
+  expect(
+    screen.getByRole("heading", { name: "Live Admin Dashboard" }),
+  ).toBeInTheDocument();
+
+  rerender(<AdminDashboard activePage="billing" />);
+  expect(
+    await screen.findByRole("heading", { name: "Live bill" }),
+  ).toBeInTheDocument();
+  expect(
+    within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText(
+      "Staff area",
+    ),
+  ).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    `${CONTENT_API_BASE_URL}/content/admin`,
+    expect.objectContaining({ method: "GET", credentials: "omit" }),
+  );
+});
+
+it.each([
+  (document) => (document.schemaVersion = 2),
+  (document) => (document.content.shared = null),
+  (document) => (document.content.screens = []),
+  (document) => (document.content.navigationItems = {}),
+  (document) => (document.content.navigationItems = []),
+  (document) => (document.content.navigationItems[0].label = false),
+  (document) =>
+    (document.content.screens.reservation.pricing.dailyRate = "4500"),
+])(
+  "uses bundled content when the API document is incompatible",
+  async (change) => {
+    const data = structuredClone(localAdminContent);
+    change(data);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+    expect(await getAdminContent()).toBe(localAdminContent.content);
+  },
+);
+
+it("uses bundled text if the API refuses access or returns an error envelope", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({}, { status: 401 }))
+    .mockResolvedValueOnce(
+      Response.json({
+        data: localAdminContent,
+        error: { message: "Unavailable" },
+      }),
+    );
+  vi.stubGlobal("fetch", fetch);
+  expect(await getAdminContent()).toBe(localAdminContent.content);
+  expect(await getAdminContent()).toBe(localAdminContent.content);
+});
+
+it("forwards only the Access assertion to the bound Worker and marks responses no-store", async () => {
+  const binding = {
+    fetch: vi
+      .fn()
+      .mockResolvedValue(Response.json({ error: "Denied" }, { status: 403 })),
+  };
+  const url = "https://ren-rental.pages.dev/api/v1/content/admin";
+  const env = { CONTENT_API: binding };
+  const unauthenticated = await onRequestGet({
+    env,
+    request: new Request(url),
+  });
+  expect(unauthenticated.status).toBe(401);
+  expect(binding.fetch).not.toHaveBeenCalled();
+
+  const request = new Request(url, {
+    headers: { "Cf-Access-Jwt-Assertion": "assertion", Cookie: "unused=1" },
+  });
+  const response = await onRequestGet({ env, request });
+  expect(response.status).toBe(403);
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
+  const [upstream] = binding.fetch.mock.calls[0];
+  expect(upstream.url).toBe(url);
+  expect(upstream.headers.get("Cf-Access-Jwt-Assertion")).toBe("assertion");
+  expect(upstream.headers.has("Cookie")).toBe(false);
+  expect(upstream.redirect).toBe("manual");
+});

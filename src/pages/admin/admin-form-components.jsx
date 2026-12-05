@@ -1,6 +1,15 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useEffect, useRef, useState } from "react";
 import CalendarDatePicker from "../../components/CalendarDatePicker";
-import { formatSelectedTime, toTimeParts } from "./admin-form-utils";
+import { useAdminContent } from "./admin-content-context.js";
+import {
+  formatContentMessage,
+  formatSelectedTime,
+  toTimeParts,
+} from "./admin-form-utils";
 
 export function SectionCard({ children, className = "gap-4" }) {
   return (
@@ -21,6 +30,7 @@ export function SectionCard({ children, className = "gap-4" }) {
 }
 
 export function SectionHeader({ icon, number, title, trailing }) {
+  const { sectionPrefix } = useAdminContent().shared.formControls;
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
@@ -30,7 +40,7 @@ export function SectionHeader({ icon, number, title, trailing }) {
         <div className="flex flex-col">
           {number && (
             <span className="font-label-caps text-[10px] text-primary tracking-widest uppercase">
-              SECTION {number}
+              {sectionPrefix} {number}
             </span>
           )}
           <h2 className="text-[16px] font-semibold text-on-surface tracking-wide">
@@ -83,13 +93,8 @@ export function Field({
   );
 }
 
-export function MoneyField({
-  label,
-  value,
-  onChange,
-  placeholder = "0",
-  ...props
-}) {
+export function MoneyField({ label, value, onChange, placeholder, ...props }) {
+  const { moneyPlaceholder } = useAdminContent().shared.formControls;
   return (
     <Field
       label={label}
@@ -99,7 +104,7 @@ export function MoneyField({
         event.target.value = event.target.value.replace(/\D/g, "");
         onChange(event);
       }}
-      placeholder={placeholder}
+      placeholder={placeholder ?? moneyPlaceholder}
       step="1"
       type="text"
       value={value}
@@ -119,6 +124,7 @@ export function DateTimeField({
   onTimeChange,
   minDate = "",
 }) {
+  const { formControls } = useAdminContent().shared;
   const pickerRef = useRef(null);
   const [activePicker, setActivePicker] = useState(null);
   const [draftTime, setDraftTime] = useState(() =>
@@ -175,6 +181,7 @@ export function DateTimeField({
           date={date}
           isOpen={activePicker === "date"}
           label={label}
+          labels={formControls.datePicker}
           onDateChange={onDateChange}
           onOpenChange={(isOpen) => setActivePicker(isOpen ? "date" : null)}
           minDate={minDate}
@@ -183,14 +190,19 @@ export function DateTimeField({
         <button
           aria-expanded={activePicker === "time"}
           aria-haspopup="dialog"
-          aria-label={`Choose ${label.toLowerCase()} time`}
+          aria-label={formatContentMessage(
+            formControls.timePicker.triggerLabel,
+            {
+              field: label.toLowerCase(),
+            },
+          )}
           className={`billing-datetime-trigger billing-time-trigger${activePicker === "time" ? " is-active" : ""}`}
           onClick={openTimePicker}
           type="button"
         >
           <span className="material-symbols-outlined">schedule</span>
           <span className={time ? "" : "is-placeholder"}>
-            {formatSelectedTime(time)}
+            {formatSelectedTime(time, formControls.timePicker.placeholder)}
           </span>
           <span className="material-symbols-outlined billing-picker-chevron">
             expand_more
@@ -199,13 +211,20 @@ export function DateTimeField({
 
         {activePicker === "time" && (
           <div
-            aria-label={`${label} time picker`}
+            aria-label={formatContentMessage(
+              formControls.timePicker.dialogLabel,
+              {
+                field: label,
+              },
+            )}
             className="billing-picker-popover billing-time-popover"
             role="dialog"
           >
             <div className="billing-time-heading">
               <div>
-                <span className="billing-picker-eyebrow">SELECT TIME</span>
+                <span className="billing-picker-eyebrow">
+                  {formControls.timePicker.eyebrow}
+                </span>
                 <h3>
                   {formatSelectedTime(
                     `${String(
@@ -221,8 +240,13 @@ export function DateTimeField({
               <span className="material-symbols-outlined">schedule</span>
             </div>
             <div className="billing-time-columns">
-              <div aria-label="Hour" className="billing-time-column">
-                <span className="billing-time-column-label">HOUR</span>
+              <div
+                aria-label={formControls.timePicker.hourLabel}
+                className="billing-time-column"
+              >
+                <span className="billing-time-column-label">
+                  {formControls.timePicker.hourHeading}
+                </span>
                 <div className="billing-time-options">
                   {HOURS.map((hour) => (
                     <button
@@ -239,8 +263,13 @@ export function DateTimeField({
                   ))}
                 </div>
               </div>
-              <div aria-label="Minute" className="billing-time-column">
-                <span className="billing-time-column-label">MINUTE</span>
+              <div
+                aria-label={formControls.timePicker.minuteLabel}
+                className="billing-time-column"
+              >
+                <span className="billing-time-column-label">
+                  {formControls.timePicker.minuteHeading}
+                </span>
                 <div className="billing-time-options">
                   {MINUTES.map((minute) => (
                     <button
@@ -257,8 +286,13 @@ export function DateTimeField({
                   ))}
                 </div>
               </div>
-              <div aria-label="Period" className="billing-time-column">
-                <span className="billing-time-column-label">PERIOD</span>
+              <div
+                aria-label={formControls.timePicker.periodLabel}
+                className="billing-time-column"
+              >
+                <span className="billing-time-column-label">
+                  {formControls.timePicker.periodHeading}
+                </span>
                 <div className="billing-time-periods">
                   {["AM", "PM"].map((period) => (
                     <button
@@ -282,14 +316,14 @@ export function DateTimeField({
                 onClick={() => setActivePicker(null)}
                 type="button"
               >
-                Cancel
+                {formControls.timePicker.cancel}
               </button>
               <button
                 className="billing-time-done"
                 onClick={selectTime}
                 type="button"
               >
-                Done
+                {formControls.timePicker.done}
               </button>
             </div>
           </div>
@@ -331,10 +365,11 @@ export function InvoiceSectionTitle({ icon, title }) {
 }
 
 export function InvoiceField({ label, value }) {
+  const { emptyValue } = useAdminContent().shared.formControls;
   return (
     <div className="billing-invoice-field">
       <span>{label}</span>
-      <strong>{value || "—"}</strong>
+      <strong>{value || emptyValue}</strong>
     </div>
   );
 }

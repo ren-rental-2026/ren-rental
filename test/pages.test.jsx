@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import {
   cleanup,
   fireEvent,
@@ -17,8 +21,8 @@ import ConciergeWidget from "../src/components/ConciergeWidget";
 import reservationData from "../src/data/all-reservation-data.json";
 import billingData from "../src/data/billing-history-data.json";
 import reservationDataJson from "../src/data/all-reservation-data.json";
-import reservationUi from "../src/data/all-reservation-ui.json";
-import homeContent from "../src/data/home-content.json";
+import reservationUi from "../src/data/admin-content/all-reservation-ui.json";
+import homeContent from "../src/data/home-content/home-content-bundle.js";
 
 function mockDataFetch() {
   vi.stubGlobal(
@@ -65,6 +69,7 @@ describe("admin and public page flows", () => {
     expect(onNavigate).toHaveBeenCalledWith(
       "/admin/reservations/edit/REN-8842",
     );
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("keeps unknown summary card configuration unchanged", async () => {
@@ -115,6 +120,7 @@ describe("admin and public page flows", () => {
     expect(
       screen.getByRole("dialog", { name: /billing period month picker/i }),
     ).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("renders billing and reservation intake screens and exercises their primary controls", async () => {

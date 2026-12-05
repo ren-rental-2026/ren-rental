@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { CONTENT_PATH, API_BASE_PATH } from "../../config/apiEndpoints.js";
 
 const API_BASE_URL = (

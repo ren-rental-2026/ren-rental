@@ -1,6 +1,16 @@
-export function AdminRecordsHeader({ header, exportLedger, onNavigate }) {
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
+
+export function AdminRecordsHeader({
+  header,
+  breadcrumbTrail,
+  exportLedger,
+  onNavigate,
+}) {
   const {
-    breadcrumbs,
     title,
     badge,
     badgeTone,
@@ -20,19 +30,13 @@ export function AdminRecordsHeader({ header, exportLedger, onNavigate }) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 py-6 border-b border-outline-variant/20">
         <div className="flex flex-col gap-2">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2">
-            <span className="font-label-caps text-outline text-[10px] tracking-[0.2em] uppercase">
-              {breadcrumbs[0]}
-            </span>
-            <span className="text-outline-variant text-[10px]">/</span>
-            <span className="font-label-caps text-outline text-[10px] tracking-[0.2em] uppercase">
-              {breadcrumbs[1]}
-            </span>
-            <span className="text-outline-variant text-[10px]">/</span>
-            <span className="font-label-caps text-primary text-[10px] tracking-[0.2em] uppercase font-bold">
-              {breadcrumbs[2]}
-            </span>
-          </div>
+          <AdminBreadcrumbs
+            trail={breadcrumbTrail}
+            className="flex items-center gap-2"
+            itemClassName="font-label-caps text-outline text-[10px] tracking-[0.2em] uppercase"
+            separatorClassName="text-outline-variant text-[10px]"
+            currentClassName="font-label-caps text-primary text-[10px] tracking-[0.2em] uppercase font-bold"
+          />
           <div className="flex items-center gap-4 flex-wrap">
             <h1 className="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">
               {Array.isArray(title) ? (

@@ -1,9 +1,13 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
 import ReservationGreeting from "./ReservationGreeting";
-import billingContent from "../../data/billing-content.json";
-import reservationContent from "../../data/reservation-content.json";
+import { useAdminContent } from "../admin/admin-content-context.js";
+import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import allReservationData from "../../data/all-reservation-data.json";
 import entities from "../../data/entities.json";
@@ -26,22 +30,12 @@ import {
   SummaryRow,
 } from "../admin/admin-form-components";
 import {
+  formatContentMessage,
   formatMoney,
   formatSelectedTime,
   toAmount,
 } from "../admin/admin-form-utils";
 
-const { content: billingConfig } = billingContent;
-const { billingSchemes } = billingConfig;
-const {
-  vehicle: defaultVehicle,
-  reservation: reservationConfig,
-  pricing: defaultRates,
-  terrainProfiles,
-  paymentModes,
-  dispatchChecks: reservationDispatchChecks,
-} = reservationContent.content;
-const reservationIdPrefix = reservationConfig.referencePrefix;
 const customersById = new Map(
   entities.customers.map((customer) => [customer.customerId, customer]),
 );
@@ -49,7 +43,7 @@ const vehiclesById = new Map(
   entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
 );
 
-function createReservationId() {
+function createReservationId(reservationIdPrefix) {
   const suffix = crypto
     .randomUUID()
     .replace(/-/g, "")
@@ -58,32 +52,34 @@ function createReservationId() {
   return `${reservationIdPrefix}-${new Date().getFullYear()}-${suffix}`;
 }
 
-const INITIAL_RESERVATION_FORM = {
-  customerName: "",
-  customerPhone: "",
-  governmentId: "",
-  emergencyContact: "",
-  customerEmail: "",
-  pickupDate: "",
-  pickupTime: "",
-  returnDate: "",
-  returnTime: "",
-  pickupLocation: "",
-  destination: "",
-  terrain: "highway",
-  vehicleName: defaultVehicle.name,
-  vehicleRegistration: defaultVehicle.registrationNumber,
-  billingScheme: "day",
-  dailyRate: defaultRates.dailyRate ?? "",
-  extraHourRate: defaultRates.extraHourRate ?? "",
-  plannedDistance: "",
-  perKmRate: defaultRates.perKmRate ?? "",
-  packageAmount: "",
-  advancePaid: "",
-  securityDeposit: "",
-  paymentMode: "",
-  reservationId: "",
-};
+function createReservationForm(defaultVehicle, defaultRates) {
+  return {
+    customerName: "",
+    customerPhone: "",
+    governmentId: "",
+    emergencyContact: "",
+    customerEmail: "",
+    pickupDate: "",
+    pickupTime: "",
+    returnDate: "",
+    returnTime: "",
+    pickupLocation: "",
+    destination: "",
+    terrain: "highway",
+    vehicleName: defaultVehicle.name,
+    vehicleRegistration: defaultVehicle.registrationNumber,
+    billingScheme: "day",
+    dailyRate: defaultRates.dailyRate ?? "",
+    extraHourRate: defaultRates.extraHourRate ?? "",
+    plannedDistance: "",
+    perKmRate: defaultRates.perKmRate ?? "",
+    packageAmount: "",
+    advancePaid: "",
+    securityDeposit: "",
+    paymentMode: "",
+    reservationId: "",
+  };
+}
 
 function toRupeeInput(amountInRupees) {
   return amountInRupees == null ? "" : String(amountInRupees);
@@ -100,14 +96,14 @@ function displayVehicleName(vehicle) {
     .join(" ");
 }
 
-function reservationToForm(reservation) {
+function reservationToForm(reservation, initialForm) {
   const customer = customersById.get(reservation.customerId);
   const vehicle = vehiclesById.get(reservation.vehicleId);
   const pickup = toIndiaFormDateTime(reservation.pickupAt);
   const returnTrip = toIndiaFormDateTime(reservation.returnAt);
 
   return {
-    ...INITIAL_RESERVATION_FORM,
+    ...initialForm,
     customerName: customer?.fullName || "",
     customerPhone: customer?.phoneNumber?.replace(/\D/g, "").slice(-10) || "",
     customerEmail: customer?.email || "",
@@ -120,9 +116,11 @@ function reservationToForm(reservation) {
     pickupLocation: reservation.itinerary?.pickupLocation || "",
     destination: reservation.itinerary?.destination || "",
     terrain: reservation.itinerary?.terrain || "highway",
-    vehicleName: vehicle ? displayVehicleName(vehicle) : defaultVehicle.name,
+    vehicleName: vehicle
+      ? displayVehicleName(vehicle)
+      : initialForm.vehicleName,
     vehicleRegistration:
-      vehicle?.registrationNumber || defaultVehicle.registrationNumber,
+      vehicle?.registrationNumber || initialForm.vehicleRegistration,
     billingScheme: reservation.pricing?.billingScheme || "day",
     perKmRate: toRupeeInput(reservation.pricing?.perKmRateInRupees),
     plannedDistance: String(reservation.itinerary?.plannedDistanceKm || ""),
@@ -147,32 +145,43 @@ function getSavedReservation(reservationId) {
   }
 }
 
-function getInitialReservationForm(reservationId) {
-  if (!reservationId) return { ...INITIAL_RESERVATION_FORM };
+function getInitialReservationForm(reservationId, initialForm) {
+  if (!reservationId) return { ...initialForm };
 
   const savedReservation = getSavedReservation(reservationId);
-  if (savedReservation)
-    return { ...INITIAL_RESERVATION_FORM, ...savedReservation };
+  if (savedReservation) return { ...initialForm, ...savedReservation };
 
   const reservation = allReservationData.reservations.find(
     (item) => item.reservationId === reservationId,
   );
   return reservation
-    ? reservationToForm(reservation)
-    : { ...INITIAL_RESERVATION_FORM };
+    ? reservationToForm(reservation, initialForm)
+    : { ...initialForm };
 }
 
 export default function Reservations({ onNavigate, reservationId }) {
+  const { reservation, billing } = useAdminContent().screens;
+  const {
+    displayText,
+    vehicle: defaultVehicle,
+    pricing: defaultRates,
+    terrainProfiles,
+    paymentModes,
+    dispatchChecks: reservationDispatchChecks,
+  } = reservation;
+  const { billingSchemes } = billing;
+  const reservationIdPrefix = reservation.reservation.referencePrefix;
+  const initialForm = createReservationForm(defaultVehicle, defaultRates);
   const isEditMode = Boolean(reservationId);
   const [form, setForm] = useState(() =>
-    getInitialReservationForm(reservationId),
+    getInitialReservationForm(reservationId, initialForm),
   );
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [confirmedSnapshot, setConfirmedSnapshot] = useState(null);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   const [pdfMode, setPdfMode] = useState(false);
-  usePdfTitle(isPreviewOpen, "Rental Booking Confirmation", form.pickupDate);
+  usePdfTitle(isPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
   const today = toDateString(new Date());
   const [notice, setNotice] = useState("");
   const [vehicleEditOpen, setVehicleEditOpen] = useState(false);
@@ -257,7 +266,7 @@ export default function Reservations({ onNavigate, reservationId }) {
       advancePaid,
       balanceDue: Math.max(0, grossTotal - advancePaid),
     };
-  }, [duration, form]);
+  }, [duration, form, terrainProfiles]);
 
   const selectedTerrain = terrainProfiles.find(
     (profile) => profile.id === form.terrain,
@@ -295,7 +304,7 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const updateDate = (field, value) => {
     if (value && value < toDateString(new Date())) {
-      setNotice("Reservations must use today or a future date.");
+      setNotice(displayText.messages.pastDate);
       return;
     }
     setForm((current) => {
@@ -327,7 +336,7 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const resetForm = () => {
     setForm({
-      ...INITIAL_RESERVATION_FORM,
+      ...initialForm,
     });
     setDispatchChecks([]);
     setNotice("");
@@ -337,24 +346,22 @@ export default function Reservations({ onNavigate, reservationId }) {
   const saveDraft = () => {
     const updatedForm = form.reservationId
       ? form
-      : { ...form, reservationId: createReservationId() };
+      : { ...form, reservationId: createReservationId(reservationIdPrefix) };
     if (updatedForm !== form) setForm(updatedForm);
     try {
       window.localStorage.setItem(
         "ren-rental-reservation-draft",
         JSON.stringify({ form: updatedForm, dispatchChecks }),
       );
-      setNotice("Reservation draft saved on this device.");
+      setNotice(displayText.messages.draftSaved);
     } catch {
-      setNotice(
-        "Could not save the draft in this browser. Check available storage.",
-      );
+      setNotice(displayText.messages.draftSaveFailed);
     }
   };
 
   const openPreview = () => {
     if (!form.reservationId) {
-      const reservationId = createReservationId();
+      const reservationId = createReservationId(reservationIdPrefix);
       setForm((current) =>
         current.reservationId ? current : { ...current, reservationId },
       );
@@ -366,19 +373,17 @@ export default function Reservations({ onNavigate, reservationId }) {
   const createReservation = (event) => {
     event.preventDefault();
     if (form.pickupDate && form.pickupDate < toDateString(new Date())) {
-      setNotice(
-        "Pickup date cannot be in the past. Choose today or a future date.",
-      );
+      setNotice(displayText.messages.pastPickupDate);
       return;
     }
     if (!duration.valid) {
-      setNotice("Choose a valid pickup and return date and time first.");
+      setNotice(displayText.messages.invalidSchedule);
       return;
     }
 
     const reservationForm = form.reservationId
       ? form
-      : { ...form, reservationId: createReservationId() };
+      : { ...form, reservationId: createReservationId(reservationIdPrefix) };
     if (reservationForm !== form) setForm(reservationForm);
 
     let storedReservations;
@@ -418,9 +423,7 @@ export default function Reservations({ onNavigate, reservationId }) {
         JSON.stringify(storedReservations),
       );
     } catch {
-      setNotice(
-        "Could not save this reservation in the browser. Check available storage.",
-      );
+      setNotice(displayText.messages.reservationSaveFailed);
       return;
     }
     if (isEditMode) {
@@ -428,7 +431,7 @@ export default function Reservations({ onNavigate, reservationId }) {
       return;
     }
 
-    setNotice("Reservation saved on this device. The trip pass is ready.");
+    setNotice(displayText.messages.reservationSaved);
     setConfirmedSnapshot(JSON.stringify(reservationForm));
     setPrintAfterPreview(true);
     setIsPreviewOpen(true);
@@ -449,31 +452,26 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const billingSchemeLabel =
     billingSchemes.find((scheme) => scheme.id === form.billingScheme)?.label ??
-    "Day Basis";
+    displayText.preview.defaultBillingScheme;
 
   return (
     <>
       <form className="flex w-full flex-col" onSubmit={createReservation}>
         <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
           <div className="flex flex-col gap-1.5">
-            <nav className="flex items-center gap-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">
-              <span>Dashboard</span>
-              <span className="text-outline">/</span>
-              <span>Reservations</span>
-              <span className="text-outline">/</span>
-              <span className="font-semibold text-primary">
-                {isEditMode ? "Edit Reservation" : "New Reservation"}
-              </span>
-            </nav>
+            <AdminBreadcrumbs
+              trail={isEditMode ? "editReservation" : "newReservation"}
+            />
             <div className="admin-page-title-row mt-0.5 flex items-center gap-2.5">
               <div className="h-5 w-1.5 rounded-full bg-primary" />
               <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
-                {isEditMode ? "Edit Reservation" : "Create Reservation"}
+                {isEditMode
+                  ? displayText.page.editTitle
+                  : displayText.page.createTitle}
               </h1>
             </div>
             <p className="max-w-2xl text-[13px] text-on-surface-variant">
-              Enter guest, itinerary, terrain, vehicle, and payment details for
-              this reservation.
+              {displayText.page.description}
             </p>
           </div>
           <span className="admin-page-status flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary md:self-auto">
@@ -481,7 +479,9 @@ export default function Reservations({ onNavigate, reservationId }) {
               verified_user
             </span>
             <span className="reservation-status-label">
-              {isEditMode ? "Edit reservation" : "Secure reservation"}
+              {isEditMode
+                ? displayText.page.editStatus
+                : displayText.page.createStatus}
             </span>
           </span>
         </div>
@@ -492,7 +492,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               <SectionHeader
                 icon="badge"
                 number="01"
-                title="Guest & Contact Information"
+                title={displayText.sections.guestContact}
                 trailing={
                   <span className="reservation-required-hint rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] text-primary">
                     <span
@@ -502,65 +502,73 @@ export default function Reservations({ onNavigate, reservationId }) {
                       checklist
                     </span>
                     {missingRequiredFields === 0
-                      ? "All required fields complete"
-                      : `${missingRequiredFields} required ${missingRequiredFields === 1 ? "field" : "fields"} remaining`}
+                      ? displayText.messages.requiredFieldsComplete
+                      : formatContentMessage(
+                          missingRequiredFields === 1
+                            ? displayText.messages.oneRequiredFieldRemaining
+                            : displayText.messages.requiredFieldsRemaining,
+                          { count: missingRequiredFields },
+                        )}
                   </span>
                 }
               />
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field
-                  label="Customer Name"
+                  label={displayText.fields.customerName.label}
                   name="customerName"
                   onChange={updateField}
-                  placeholder="Enter guest's full name"
+                  placeholder={displayText.fields.customerName.placeholder}
                   required
                   value={form.customerName}
                 />
                 <Field
-                  label="Customer Phone"
+                  label={displayText.fields.customerPhone.label}
                   name="customerPhone"
                   onChange={updateField}
-                  placeholder="+91 Enter mobile number"
+                  placeholder={displayText.fields.customerPhone.placeholder}
                   required
                   type="tel"
                   value={form.customerPhone}
                 />
                 <Field
-                  label="Government ID / DL Number"
+                  label={displayText.fields.governmentId.label}
                   name="governmentId"
                   onChange={updateField}
-                  placeholder="Enter DL or government ID"
+                  placeholder={displayText.fields.governmentId.placeholder}
                   value={form.governmentId}
                 />
                 <Field
-                  label="Emergency Contact (Optional)"
+                  label={displayText.fields.emergencyContact.label}
                   name="emergencyContact"
                   onChange={updateField}
-                  placeholder="Enter contact number and relationship"
+                  placeholder={displayText.fields.emergencyContact.placeholder}
                   type="tel"
                   value={form.emergencyContact}
                 />
                 <label className="flex min-w-0 flex-col gap-1">
                   <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-                    Booking ID / Rental ID
+                    {displayText.fields.bookingId.label}
                   </span>
                   <div className="relative">
                     <input
                       className="billing-input w-full cursor-not-allowed rounded-[5px] bg-surface-container-lowest px-3 py-2 pr-14 text-[13px] font-bold text-primary"
                       readOnly
-                      value={form.reservationId || "GENERATED AUTOMATICALLY"}
+                      value={
+                        form.reservationId ||
+                        displayText.fields.bookingId.placeholder
+                      }
                     />
                     <span className="absolute right-3 top-2.5 rounded bg-black/60 px-1.5 py-0.5 font-label-caps text-[9px] uppercase text-on-surface-variant">
-                      Auto
+                      {displayText.fields.bookingId.badge}
                     </span>
                   </div>
                 </label>
                 <Field
                   className="md:col-span-2"
-                  label="Email Address (Optional for E-Receipt)"
+                  label={displayText.fields.customerEmail.label}
                   name="customerEmail"
                   onChange={updateField}
-                  placeholder="guest@domain.com"
+                  placeholder={displayText.fields.customerEmail.placeholder}
                   type="email"
                   value={form.customerEmail}
                 />
@@ -571,7 +579,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               <SectionHeader
                 icon="history_toggle_off"
                 number="02"
-                title="Rental Duration & Itinerary Details"
+                title={displayText.sections.itinerary}
                 trailing={
                   <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
                     timer
@@ -581,7 +589,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <DateTimeField
                   date={form.pickupDate}
-                  label="Pickup Details"
+                  label={displayText.fields.pickupDateTime.label}
                   minDate={today}
                   onDateChange={(value) => updateDate("pickupDate", value)}
                   onTimeChange={(value) => updateTime("pickupTime", value)}
@@ -589,7 +597,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                 />
                 <DateTimeField
                   date={form.returnDate}
-                  label="Inspection / Return"
+                  label={displayText.fields.returnDateTime.label}
                   minDate={form.pickupDate > today ? form.pickupDate : today}
                   onDateChange={(value) => updateDate("returnDate", value)}
                   onTimeChange={(value) => updateTime("returnTime", value)}
@@ -598,40 +606,45 @@ export default function Reservations({ onNavigate, reservationId }) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-DEFAULT bg-surface-container-lowest p-3">
                 <span className="font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant">
-                  Computed Duration
+                  {displayText.summary.computedDuration}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-surface-container-high px-3 py-1 font-label-caps text-[10px] uppercase tracking-wider text-on-surface">
                     {duration.valid
-                      ? `${duration.days} days, ${duration.extraHours} hours`
-                      : "Select pickup and return"}
+                      ? formatContentMessage(displayText.summary.duration, {
+                          days: duration.days,
+                          hours: duration.extraHours,
+                        })
+                      : displayText.messages.selectSchedule}
                   </span>
                   <span className="rounded-full bg-primary px-2.5 py-1 font-label-caps text-[9px] font-bold uppercase tracking-wider text-on-primary">
                     {duration.valid
-                      ? `${duration.totalHours} Hours`
-                      : "Pending"}
+                      ? formatContentMessage(displayText.summary.totalHours, {
+                          hours: duration.totalHours,
+                        })
+                      : displayText.status.pending}
                   </span>
                 </div>
                 {!duration.valid && form.pickupDate && form.returnDate && (
                   <span className="w-full text-[11px] text-error">
-                    Return must be after pickup.
+                    {displayText.messages.returnBeforePickup}
                   </span>
                 )}
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field
-                  label="Pickup Location Hub"
+                  label={displayText.fields.pickupLocation.label}
                   name="pickupLocation"
                   onChange={updateField}
-                  placeholder="Enter pickup location"
+                  placeholder={displayText.fields.pickupLocation.placeholder}
                   required
                   value={form.pickupLocation}
                 />
                 <Field
-                  label="Destination / Route Plan"
+                  label={displayText.fields.destination.label}
                   name="destination"
                   onChange={updateField}
-                  placeholder="Enter destination or route"
+                  placeholder={displayText.fields.destination.placeholder}
                   required
                   value={form.destination}
                 />
@@ -642,16 +655,15 @@ export default function Reservations({ onNavigate, reservationId }) {
               <SectionHeader
                 icon="terrain"
                 number="03"
-                title="Terrain & Route Profile"
+                title={displayText.sections.terrain}
                 trailing={
                   <span className="font-label-caps text-[9px] uppercase tracking-wider text-on-surface-variant">
-                    Safety protocol
+                    {displayText.terrain.safetyBadge}
                   </span>
                 }
               />
               <p className="text-[12px] text-on-surface-variant">
-                Select the primary road condition. The route advisory and
-                applicable surcharge update with your selection.
+                {displayText.terrain.instructions}
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {terrainProfiles.map((profile) => (
@@ -700,11 +712,11 @@ export default function Reservations({ onNavigate, reservationId }) {
               <SectionHeader
                 icon="directions_car"
                 number="04"
-                title="Vehicle Allocation & Scheme"
+                title={displayText.sections.vehicleAllocation}
                 trailing={
                   <span className="flex items-center gap-1.5 font-label-caps text-[9px] uppercase tracking-wider text-primary">
                     <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                    Vehicle ready
+                    {displayText.vehicle.readyBadge}
                   </span>
                 }
               />
@@ -720,7 +732,8 @@ export default function Reservations({ onNavigate, reservationId }) {
                       {form.vehicleName}
                     </strong>
                     <span className="mt-1 block text-[10px] text-on-surface-variant">
-                      REG: {form.vehicleRegistration}
+                      {displayText.vehicle.registrationPrefix}{" "}
+                      {form.vehicleRegistration}
                     </span>
                     <span className="mt-1 block text-[10px] text-secondary">
                       {defaultVehicle.specifications}
@@ -732,19 +745,21 @@ export default function Reservations({ onNavigate, reservationId }) {
                   onClick={() => setVehicleEditOpen((open) => !open)}
                   type="button"
                 >
-                  {vehicleEditOpen ? "Done" : "Change"}
+                  {vehicleEditOpen
+                    ? displayText.actions.finishVehicleEdit
+                    : displayText.actions.changeVehicle}
                 </button>
               </div>
               {vehicleEditOpen && (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <Field
-                    label="Allocated Vehicle"
+                    label={displayText.fields.vehicleName.label}
                     name="vehicleName"
                     onChange={updateField}
                     value={form.vehicleName}
                   />
                   <Field
-                    label="Registration Number"
+                    label={displayText.fields.vehicleRegistration.label}
                     name="vehicleRegistration"
                     onChange={updateField}
                     value={form.vehicleRegistration}
@@ -753,7 +768,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               )}
               <div className="flex flex-col gap-2">
                 <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-                  Contractual Billing Scheme
+                  {displayText.fields.billingScheme.label}
                 </span>
                 <div className="grid grid-cols-1 gap-2 rounded-DEFAULT bg-surface-container-lowest p-1 sm:grid-cols-3">
                   {billingSchemes.map(({ id, icon, label }) => (
@@ -784,13 +799,13 @@ export default function Reservations({ onNavigate, reservationId }) {
               {form.billingScheme === "day" && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <MoneyField
-                    label="Daily Rate (₹ / day)"
+                    label={displayText.fields.dailyRate.label}
                     name="dailyRate"
                     onChange={updateField}
                     value={form.dailyRate}
                   />
                   <MoneyField
-                    label="Extra Hour Rate (₹ / hour)"
+                    label={displayText.fields.extraHourRate.label}
                     name="extraHourRate"
                     onChange={updateField}
                     value={form.extraHourRate}
@@ -801,14 +816,14 @@ export default function Reservations({ onNavigate, reservationId }) {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field
                     inputMode="numeric"
-                    label="Planned Distance (km)"
+                    label={displayText.fields.plannedDistance.label}
                     name="plannedDistance"
                     onChange={updateField}
-                    placeholder="Enter planned distance"
+                    placeholder={displayText.fields.plannedDistance.placeholder}
                     value={form.plannedDistance}
                   />
                   <MoneyField
-                    label="Rate per Kilometer (₹ / km)"
+                    label={displayText.fields.perKmRate.label}
                     name="perKmRate"
                     onChange={updateField}
                     value={form.perKmRate}
@@ -817,10 +832,10 @@ export default function Reservations({ onNavigate, reservationId }) {
               )}
               {form.billingScheme === "package" && (
                 <MoneyField
-                  label="Complete Package Price (₹)"
+                  label={displayText.fields.packagePrice.label}
                   name="packageAmount"
                   onChange={updateField}
-                  placeholder="Enter package amount"
+                  placeholder={displayText.fields.packagePrice.placeholder}
                   value={form.packageAmount}
                 />
               )}
@@ -830,40 +845,44 @@ export default function Reservations({ onNavigate, reservationId }) {
               <SectionHeader
                 icon="payments"
                 number="05"
-                title="Deposit & Advance Payment"
+                title={displayText.sections.deposits}
                 trailing={
                   <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
                     <span className="material-symbols-outlined text-[16px]">
                       shield
                     </span>
-                    Secured escrow
+                    {displayText.deposits.escrowBadge}
                   </span>
                 }
               />
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <MoneyField
-                  label="Advance Payment Received (₹)"
+                  label={displayText.fields.advancePayment.label}
                   name="advancePaid"
                   onChange={updateField}
-                  placeholder="Enter advance received"
+                  placeholder={displayText.fields.advancePayment.placeholder}
                   value={form.advancePaid}
                 />
                 <MoneyField
-                  label="Refundable Security Deposit (₹)"
+                  label={displayText.fields.securityDeposit.label}
                   name="securityDeposit"
                   onChange={updateField}
-                  placeholder="Enter refundable deposit"
+                  placeholder={displayText.fields.securityDeposit.placeholder}
                   value={form.securityDeposit}
                 />
                 <div
                   className="relative flex min-w-0 flex-col gap-1"
                   ref={paymentMenuRef}
                 >
-                  <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-                    Transaction Gateway / Mode
+                  <span
+                    id="reservation-payment-method-label"
+                    className="font-label-caps text-[10px] uppercase text-on-surface-variant"
+                  >
+                    {displayText.fields.paymentMethod.label}
                   </span>
                   <button
                     aria-expanded={paymentMenuOpen}
+                    aria-describedby="reservation-payment-method-label"
                     className="billing-input flex w-full items-center justify-between rounded-[5px] bg-surface-container-lowest px-3 py-2 text-left text-[13px] text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     onClick={() => setPaymentMenuOpen((open) => !open)}
                     type="button"
@@ -876,11 +895,12 @@ export default function Reservations({ onNavigate, reservationId }) {
                       }
                     >
                       {form.paymentMode
-                        ? paymentMethodLabel(form.paymentMode)
-                        : "Select payment method"}
+                        ? paymentMethodLabel(form.paymentMode, paymentModes)
+                        : displayText.fields.paymentMethod.placeholder}
                     </span>
                     <span
                       className={`material-symbols-outlined text-[18px] transition-transform ${paymentMenuOpen ? "rotate-180" : ""}`}
+                      aria-hidden="true"
                     >
                       expand_more
                     </span>
@@ -898,7 +918,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                         }}
                         type="button"
                       >
-                        Select payment method
+                        {displayText.fields.paymentMethod.placeholder}
                       </button>
                       {paymentModes.map((mode) => (
                         <button
@@ -925,58 +945,74 @@ export default function Reservations({ onNavigate, reservationId }) {
 
           <aside className="sticky top-24 flex flex-col gap-gutter lg:col-span-4">
             <SectionCard>
-              <SectionHeader icon="calculate" title="Reservation Estimate" />
+              <SectionHeader
+                icon="calculate"
+                title={displayText.sections.estimate}
+              />
               <div className="flex flex-col gap-2 border-b border-surface-container-high py-3 text-[12px] text-on-surface-variant">
                 <SummaryRow
                   amount={formatMoney(totals.baseRental)}
                   label={
                     form.billingScheme === "day"
-                      ? `Base rental (${duration.days} days + ${duration.extraHours} hours)`
+                      ? formatContentMessage(displayText.summary.dayRental, {
+                          days: duration.days,
+                          hours: duration.extraHours,
+                        })
                       : form.billingScheme === "km"
-                        ? `Base rental (${toAmount(form.plannedDistance)} km)`
-                        : "Complete package"
+                        ? formatContentMessage(
+                            displayText.summary.distanceRental,
+                            {
+                              distance: toAmount(form.plannedDistance),
+                            },
+                          )
+                        : displayText.summary.packageRental
                   }
                 />
                 {totals.terrainSurcharge > 0 && (
                   <SummaryRow
                     amount={formatMoney(totals.terrainSurcharge)}
-                    label={`${selectedTerrain?.name} Road Fee`}
+                    label={formatContentMessage(
+                      displayText.summary.terrainFee,
+                      {
+                        terrain: selectedTerrain?.name,
+                      },
+                    )}
                   />
                 )}
                 <SummaryRow
                   amount={formatMoney(totals.securityDeposit)}
-                  label="Security Deposit (Refundable)"
+                  label={displayText.summary.refundableDeposit}
                 />
               </div>
               <div className="flex flex-col gap-2 border-b border-surface-container-high py-3 text-[12px] text-on-surface-variant">
                 <SummaryRow
                   amount={formatMoney(totals.subtotal)}
-                  label="Subtotal"
+                  label={displayText.summary.subtotal}
                 />
                 <SummaryRow
                   amount={formatMoney(totals.grossTotal)}
                   className="font-semibold text-on-surface"
                   amountClass="text-[16px] font-bold text-primary"
-                  label="Gross Reservation Total"
+                  label={displayText.summary.grossTotal}
                 />
               </div>
               <div className="flex flex-col gap-2 py-3 text-[12px] text-on-surface-variant">
                 <span className="font-label-caps text-[10px] uppercase tracking-wider">
-                  Payment Allocation
+                  {displayText.summary.paymentAllocation}
                 </span>
                 <SummaryRow
                   amount={`-${formatMoney(totals.advancePaid)}`}
-                  label="Advance Paid Now"
+                  label={displayText.summary.advancePaid}
                 />
                 <SummaryRow
                   amount={formatMoney(totals.balanceDue)}
                   className="font-semibold text-primary"
-                  label="Balance Due at Pickup"
+                  label={displayText.summary.balanceDueAtPickup}
                 />
               </div>
               <div className="flex flex-col gap-1 rounded-DEFAULT bg-primary p-4 text-on-primary shadow-lg">
                 <span className="font-label-caps text-[10px] font-bold uppercase tracking-widest">
-                  Balance at Pickup
+                  {displayText.summary.balanceAtPickup}
                 </span>
                 <strong className="text-[28px] font-bold tracking-tight">
                   {formatMoney(totals.balanceDue)}
@@ -986,7 +1022,7 @@ export default function Reservations({ onNavigate, reservationId }) {
 
             <SectionCard>
               <span className="border-b border-surface-container-high pb-3 font-label-caps text-[11px] font-bold uppercase tracking-wider text-on-surface">
-                Pickup Checklist
+                {displayText.sections.pickupChecklist}
               </span>
               <div className="flex flex-col gap-3 pt-1">
                 {reservationDispatchChecks.map((check) => (
@@ -1019,7 +1055,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                 <span className="material-symbols-outlined text-[15px]">
                   arrow_back
                 </span>
-                Back to Reservations
+                {displayText.actions.backToReservations}
               </button>
             )}
             <button
@@ -1030,7 +1066,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               <span className="material-symbols-outlined text-[15px]">
                 restart_alt
               </span>
-              Reset Form
+              {displayText.actions.resetForm}
             </button>
             <button
               className="flex items-center gap-1.5 rounded-DEFAULT border border-primary/20 bg-surface-container px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-high"
@@ -1040,7 +1076,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               <span className="material-symbols-outlined text-[15px]">
                 save
               </span>
-              Save Draft
+              {displayText.actions.saveDraft}
             </button>
             {notice && (
               <span
@@ -1061,7 +1097,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               <span className="material-symbols-outlined text-[15px]">
                 visibility
               </span>
-              Preview Trip Sheet
+              {displayText.actions.preview}
             </button>
             <button
               className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.2)] transition-all hover:bg-primary-fixed sm:px-5"
@@ -1070,7 +1106,9 @@ export default function Reservations({ onNavigate, reservationId }) {
               <span className="material-symbols-outlined text-[16px]">
                 description
               </span>
-              {isEditMode ? "Save Changes" : "Create Reservation"}
+              {isEditMode
+                ? displayText.actions.saveChanges
+                : displayText.page.createTitle}
             </button>
           </div>
         </div>
@@ -1088,10 +1126,12 @@ export default function Reservations({ onNavigate, reservationId }) {
               <div className="billing-invoice-toolbar">
                 <div>
                   <span className="billing-invoice-toolbar-eyebrow">
-                    REN RENTAL · RESERVATIONS
+                    {displayText.preview.eyebrow}
                   </span>
-                  <h1 id="reservation-preview-title">Trip Pass Preview</h1>
-                  <p>This trip sheet is read-only.</p>
+                  <h1 id="reservation-preview-title">
+                    {displayText.preview.title}
+                  </h1>
+                  <p>{displayText.preview.description}</p>
                 </div>
                 <div className="billing-invoice-toolbar-actions">
                   <button
@@ -1099,7 +1139,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                     onClick={closePreview}
                     type="button"
                   >
-                    Close
+                    {displayText.actions.closePreview}
                   </button>
                   <button
                     className="billing-invoice-print"
@@ -1109,7 +1149,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <span className="material-symbols-outlined">
                       picture_as_pdf
                     </span>
-                    Print / Save PDF
+                    {displayText.actions.printPdf}
                   </button>
                 </div>
               </div>
@@ -1121,15 +1161,15 @@ export default function Reservations({ onNavigate, reservationId }) {
                       directions_car
                     </span>
                     <div className="billing-invoice-brand-copy">
-                      <strong>Ren Rental</strong>
+                      <strong>{displayText.preview.brandName}</strong>
                       <span className="billing-invoice-brand-divider">|</span>
                       <span className="billing-invoice-tagline">
-                        PREMIUM SELF-DRIVE RENTALS
+                        {displayText.preview.tagline}
                       </span>
                     </div>
                   </div>
                   <div className="billing-invoice-meta">
-                    <span>RESERVATION DISPATCH PASS</span>
+                    <span>{displayText.preview.documentTitle}</span>
                     <strong>{form.reservationId}</strong>
                     <small>
                       {new Intl.DateTimeFormat("en-IN", {
@@ -1149,31 +1189,31 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="badge"
-                        title="Guest & Contact Information"
+                        title={displayText.sections.guestContact}
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Customer Name"
+                          label={displayText.fields.customerName.label}
                           value={form.customerName}
                         />
                         <InvoiceField
-                          label="Customer Phone"
+                          label={displayText.fields.customerPhone.label}
                           value={form.customerPhone}
                         />
                         <InvoiceField
-                          label="Government ID / DL"
+                          label={displayText.preview.fields.governmentId}
                           value={form.governmentId}
                         />
                         <InvoiceField
-                          label="Emergency Contact"
+                          label={displayText.preview.fields.emergencyContact}
                           value={form.emergencyContact}
                         />
                         <InvoiceField
-                          label="Email Address"
+                          label={displayText.preview.fields.customerEmail}
                           value={form.customerEmail}
                         />
                         <InvoiceField
-                          label="Reservation ID"
+                          label={displayText.preview.fields.reservationId}
                           value={form.reservationId}
                         />
                       </div>
@@ -1181,31 +1221,38 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="route"
-                        title="Rental Duration & Itinerary"
+                        title={displayText.preview.sections.itinerary}
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Pickup Details"
-                          value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : "—"} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : "—"}`}
+                          label={displayText.fields.pickupDateTime.label}
+                          value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : displayText.preview.emptyValue} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : displayText.preview.emptyValue}`}
                         />
                         <InvoiceField
-                          label="Inspection / Return"
-                          value={`${form.returnDate ? formatSelectedDate(form.returnDate) : "—"} · ${form.returnTime ? formatSelectedTime(form.returnTime) : "—"}`}
+                          label={displayText.fields.returnDateTime.label}
+                          value={`${form.returnDate ? formatSelectedDate(form.returnDate) : displayText.preview.emptyValue} · ${form.returnTime ? formatSelectedTime(form.returnTime) : displayText.preview.emptyValue}`}
                         />
                         <InvoiceField
-                          label="Computed Duration"
+                          label={displayText.summary.computedDuration}
                           value={
                             duration.valid
-                              ? `${duration.days} days, ${duration.extraHours} hours (${duration.totalHours} hours total)`
-                              : "Not calculated"
+                              ? formatContentMessage(
+                                  displayText.preview.duration,
+                                  {
+                                    days: duration.days,
+                                    hours: duration.extraHours,
+                                    totalHours: duration.totalHours,
+                                  },
+                                )
+                              : displayText.preview.durationUnavailable
                           }
                         />
                         <InvoiceField
-                          label="Pickup Location"
+                          label={displayText.preview.fields.pickupLocation}
                           value={form.pickupLocation}
                         />
                         <InvoiceField
-                          label="Destination / Route"
+                          label={displayText.preview.fields.destination}
                           value={form.destination}
                         />
                       </div>
@@ -1213,23 +1260,23 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="directions_car"
-                        title="Vehicle & Trip Profile"
+                        title={displayText.preview.sections.vehicle}
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Allocated Vehicle"
+                          label={displayText.fields.vehicleName.label}
                           value={form.vehicleName}
                         />
                         <InvoiceField
-                          label="Registration"
+                          label={displayText.preview.fields.vehicleRegistration}
                           value={form.vehicleRegistration}
                         />
                         <InvoiceField
-                          label="Billing Scheme"
+                          label={displayText.preview.fields.billingScheme}
                           value={billingSchemeLabel}
                         />
                         <InvoiceField
-                          label="Terrain Profile"
+                          label={displayText.preview.fields.terrain}
                           value={selectedTerrain?.name}
                         />
                       </div>
@@ -1237,20 +1284,23 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="payments"
-                        title="Deposit & Advance Payment"
+                        title={displayText.sections.deposits}
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Advance Paid"
+                          label={displayText.preview.fields.advancePaid}
                           value={formatMoney(totals.advancePaid)}
                         />
                         <InvoiceField
-                          label="Refundable Security Deposit"
+                          label={displayText.preview.fields.securityDeposit}
                           value={formatMoney(totals.securityDeposit)}
                         />
                         <InvoiceField
-                          label="Payment Method"
-                          value={paymentMethodLabel(form.paymentMode)}
+                          label={displayText.preview.fields.paymentMethod}
+                          value={paymentMethodLabel(
+                            form.paymentMode,
+                            paymentModes,
+                          )}
                         />
                       </div>
                     </InvoiceCard>
@@ -1259,40 +1309,42 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="calculate"
-                        title="Reservation Estimate"
+                        title={displayText.sections.estimate}
                       />
                       <div className="billing-invoice-lines">
                         <InvoiceRow
-                          label="Base Rental"
+                          label={displayText.preview.summary.baseRental}
                           value={formatMoney(totals.baseRental)}
                         />
                         <InvoiceRow
-                          label="Road Condition Fee"
+                          label={displayText.preview.summary.terrainFee}
                           value={formatMoney(totals.terrainSurcharge)}
                         />
                         <InvoiceRow
-                          label="Refundable Security Deposit"
+                          label={displayText.preview.fields.securityDeposit}
                           value={formatMoney(totals.securityDeposit)}
                         />
                         <InvoiceRow
-                          label="Subtotal"
+                          label={displayText.summary.subtotal}
                           value={formatMoney(totals.subtotal)}
                           emphasis
                         />
                         <InvoiceRow
-                          label="Gross Reservation Total"
+                          label={displayText.summary.grossTotal}
                           value={formatMoney(totals.grossTotal)}
                           emphasis
                         />
                       </div>
                       <div className="billing-invoice-payment-summary">
-                        <span>PAYMENT ALLOCATION</span>
+                        <span>
+                          {displayText.preview.summary.paymentAllocation}
+                        </span>
                         <InvoiceRow
-                          label="Advance Paid Now"
+                          label={displayText.summary.advancePaid}
                           value={`-${formatMoney(totals.advancePaid)}`}
                         />
                         <InvoiceRow
-                          label="Balance Due at Pickup"
+                          label={displayText.summary.balanceDueAtPickup}
                           value={formatMoney(totals.balanceDue)}
                           emphasis
                         />
@@ -1301,7 +1353,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="fact_check"
-                        title="Pickup Checklist"
+                        title={displayText.sections.pickupChecklist}
                       />
                       <div className="billing-invoice-lines">
                         {reservationDispatchChecks.map((check) => (
@@ -1310,8 +1362,8 @@ export default function Reservations({ onNavigate, reservationId }) {
                             label={check.label}
                             value={
                               dispatchChecks.includes(check.id)
-                                ? "Verified"
-                                : "Pending"
+                                ? displayText.status.verified
+                                : displayText.status.pending
                             }
                           />
                         ))}
@@ -1320,7 +1372,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                   </aside>
                 </div>
                 <footer className="billing-invoice-footer">
-                  <span>REN RENTAL · Have a safe and enjoyable journey.</span>
+                  <span>{displayText.preview.footer}</span>
                 </footer>
               </article>
             </div>

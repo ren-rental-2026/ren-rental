@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 export const InstagramIcon = ({ size = 18, className = "" }) => (
   <svg
     viewBox="0 0 24 24"
