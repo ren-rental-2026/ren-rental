@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -242,7 +246,7 @@ export default function CalendarDatePicker({
       >
         <span className="material-symbols-outlined">calendar_month</span>
         <span className={date ? "" : "is-placeholder"}>
-          {formatSelectedDate(date)}
+          {formatSelectedDate(date, labels.placeholder)}
         </span>
         <span className="material-symbols-outlined billing-picker-chevron">
           expand_more

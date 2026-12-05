@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { Fragment, useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import "./home.scss";

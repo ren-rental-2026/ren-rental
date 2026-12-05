@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import {
   AdminRecordActions,
   AdminRecordsFilters,
@@ -20,10 +24,9 @@ import {
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import AdminRecordsSortPicker from "./AdminRecordsSortPicker";
 import contentUrl from "../../data/all-reservation-data.json?url&no-inline";
-import reservationUi from "../../data/all-reservation-ui.json";
+import { useAdminContent } from "../admin/admin-content-context.js";
 import entities from "../../data/entities.json";
 import { validateReservationsPayload } from "../../data/data-validation";
-import reservationContent from "../../data/reservation-content.json";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import { useState } from "react";
 import "./all-reservation.scss";
@@ -33,12 +36,6 @@ const customersById = new Map(
 );
 const vehiclesById = new Map(
   entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
-);
-const terrainLabels = new Map(
-  reservationContent.content.terrainProfiles.map((profile) => [
-    profile.id,
-    profile.name,
-  ]),
 );
 
 function reservationCustomer(reservation) {
@@ -185,7 +182,10 @@ function reservationSearchText(reservation) {
     .toLowerCase();
 }
 
-function reservationInspectorData(reservation) {
+function reservationInspectorData(
+  reservation,
+  { terrainProfiles, paymentModes },
+) {
   const customer = reservationCustomer(reservation);
   const vehicle = reservationVehicle(reservation);
   return {
@@ -206,10 +206,12 @@ function reservationInspectorData(reservation) {
     ),
     pickupLocation: reservation.itinerary.pickupLocation,
     destination: reservation.itinerary.destination,
-    terrain: terrainLabels.get(reservation.itinerary.terrain),
+    terrain: terrainProfiles.find(
+      ({ id }) => id === reservation.itinerary.terrain,
+    )?.name,
     plannedDistance: `${reservation.itinerary.plannedDistanceKm.toLocaleString("en-IN")} km`,
     billingScheme: reservation.pricing.billingScheme,
-    paymentMode: paymentMethodLabel(reservation.payment.method),
+    paymentMode: paymentMethodLabel(reservation.payment.method, paymentModes),
     advance: formatRecordCurrency(reservation.payment.advancePaidInRupees),
     dl: reservation.driver.governmentId,
     emergency: reservation.driver.emergencyContact,
@@ -323,7 +325,7 @@ export default function AllReservations({ onNavigate }) {
 }
 function AllReservationsContent({ content, onNavigate }) {
   const { reservations: seedReservations } = content;
-  const { ui } = reservationUi;
+  const { reservation, reservationHistory: ui } = useAdminContent().screens;
   const savedReservationOverrides = getSavedReservationOverrides();
   const reservations = seedReservations.map((reservation) =>
     mergeReservationOverride(
@@ -401,7 +403,7 @@ function AllReservationsContent({ content, onNavigate }) {
     (reservation) => reservation.reservationId === selected,
   );
   const data = selectedReservation
-    ? reservationInspectorData(selectedReservation)
+    ? reservationInspectorData(selectedReservation, reservation)
     : null;
   const monthOptions = getMonthOptions(
     reservations.map((reservation) => reservation.pickupAt),
@@ -488,6 +490,7 @@ function AllReservationsContent({ content, onNavigate }) {
     >
       <div className="flex flex-col w-full pb-16">
         <AdminRecordsHeader
+          breadcrumbTrail="reservationHistory"
           header={{ ...header, badge: `${reservations.length} reservations` }}
           exportLedger={exportLedger}
           onNavigate={onNavigate}

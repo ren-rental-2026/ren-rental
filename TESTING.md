@@ -1,3 +1,8 @@
+<!--
+@author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+GitHub: sathiskumar-c
+-->
+
 # Testing
 
 The repository uses Vitest with Testing Library and jsdom.

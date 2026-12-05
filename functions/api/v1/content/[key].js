@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import {
   CONTENT_REQUEST_TIMEOUT_MS,
   PUBLIC_CONTENT_ROUTES,

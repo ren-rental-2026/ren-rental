@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 const moneyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -11,6 +15,10 @@ export const toAmount = (value) => {
 
 export const formatMoney = (amount) => moneyFormatter.format(amount);
 
+export function formatContentMessage(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key]));
+}
+
 export function toTimeParts(time) {
   const [hour = "0", minute = "0"] = time.split(":");
   const hour24 = Number(hour);
@@ -21,8 +29,8 @@ export function toTimeParts(time) {
   };
 }
 
-export function formatSelectedTime(time) {
-  if (!time) return "Select time";
+export function formatSelectedTime(time, placeholder = "Select time") {
+  if (!time) return placeholder;
   const { hour, minute, period } = toTimeParts(time);
   return `${hour}:${String(minute).padStart(2, "0")} ${period}`;
 }

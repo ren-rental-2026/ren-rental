@@ -1,8 +1,12 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
-import billingContent from "../../data/billing-content.json";
-import reservationContent from "../../data/reservation-content.json";
+import { useAdminContent } from "../admin/admin-content-context.js";
+import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
 import {
   formatSelectedDate,
   toIndiaTimestamp,
@@ -20,60 +24,64 @@ import {
   SummaryRow,
 } from "../admin/admin-form-components";
 import {
+  formatContentMessage,
   formatMoney,
   formatSelectedTime,
   toAmount,
 } from "../admin/admin-form-utils";
 
-const { content: billingConfig } = billingContent;
-const {
-  chargeTypes,
-  dispatchChecks: dispatchCheckItems,
-  billingSchemes,
-  invoiceSocialLinks,
-} = billingConfig;
-const { vehicle: defaultVehicle } = reservationContent.content;
-
-const INITIAL_FORM = {
-  customerName: "",
-  customerPhone: "",
-  customerEmail: "",
-  bookingId: "",
-  vehicle: defaultVehicle.name,
-  vehicleVariant: "",
-  billingScheme: "day",
-  pickupDate: "",
-  pickupTime: "",
-  returnDate: "",
-  returnTime: "",
-  dailyRate: "",
-  extraHourRate: "",
-  odometerStart: "",
-  odometerReturn: "",
-  includedDistance: "",
-  perKmRate: "",
-  packageAmount: "",
-  tollCharges: "",
-  fuelCharges: "",
-  driverCharges: "",
-  cleaningCharges: "",
-  lateReturnCharges: "",
-  damageCharges: "",
-  discount: "",
-  gstRate: "",
-  advancePaid: "",
-  returnPaid: "",
-  securityDeposit: "",
-};
+function createBillingForm(defaultVehicle) {
+  return {
+    customerName: "",
+    customerPhone: "",
+    customerEmail: "",
+    bookingId: "",
+    vehicle: defaultVehicle.name,
+    vehicleVariant: "",
+    billingScheme: "day",
+    pickupDate: "",
+    pickupTime: "",
+    returnDate: "",
+    returnTime: "",
+    dailyRate: "",
+    extraHourRate: "",
+    odometerStart: "",
+    odometerReturn: "",
+    includedDistance: "",
+    perKmRate: "",
+    packageAmount: "",
+    tollCharges: "",
+    fuelCharges: "",
+    driverCharges: "",
+    cleaningCharges: "",
+    lateReturnCharges: "",
+    damageCharges: "",
+    discount: "",
+    gstRate: "",
+    advancePaid: "",
+    returnPaid: "",
+    securityDeposit: "",
+  };
+}
 
 export default function Billing({ portalRoot }) {
-  const [form, setForm] = useState(INITIAL_FORM);
+  const { billing, reservation } = useAdminContent().screens;
+  const {
+    displayText,
+    chargeTypes,
+    dispatchChecks: dispatchCheckItems,
+    billingSchemes,
+    invoiceSocialLinks,
+  } = billing;
+  const [form, setForm] = useState(() =>
+    createBillingForm(reservation.vehicle),
+  );
   const [customCharges, setCustomCharges] = useState([]);
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [notice, setNotice] = useState("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
-  usePdfTitle(isBillPreviewOpen, "Bill-Invoice", form.pickupDate);
+  usePdfTitle(isBillPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
 
   useEffect(() => {
     if (!isBillPreviewOpen) return undefined;
@@ -186,7 +194,7 @@ export default function Billing({ portalRoot }) {
       totalPaid,
       balanceDue: Math.max(0, grossTotal - totalPaid),
     };
-  }, [customCharges, duration, form]);
+  }, [chargeTypes, customCharges, duration, form]);
   const discountPercentage =
     totals.subtotal > 0 ? (totals.discount / totals.subtotal) * 100 : 0;
 
@@ -195,7 +203,7 @@ export default function Billing({ portalRoot }) {
   };
 
   const handleReset = () => {
-    setForm(INITIAL_FORM);
+    setForm(createBillingForm(reservation.vehicle));
     setCustomCharges([]);
     setDispatchChecks([]);
     setNotice("");
@@ -207,11 +215,9 @@ export default function Billing({ portalRoot }) {
         "ren-rental-billing-draft",
         JSON.stringify({ form, customCharges, dispatchChecks }),
       );
-      setNotice("Draft saved on this device.");
+      setNotice(displayText.messages.draftSaved);
     } catch {
-      setNotice(
-        "Could not save the draft in this browser. Check available storage.",
-      );
+      setNotice(displayText.messages.draftSaveFailed);
     }
   };
 
@@ -254,22 +260,15 @@ export default function Billing({ portalRoot }) {
       <div className="billing-form-layout flex w-full flex-col">
         <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
           <div className="flex flex-col gap-1.5">
-            <nav className="flex items-center gap-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant">
-              <span>Dashboard</span>
-              <span className="text-outline">/</span>
-              <span>Rentals</span>
-              <span className="text-outline">/</span>
-              <span className="font-semibold text-primary">Generate Bill</span>
-            </nav>
+            <AdminBreadcrumbs trail="billing" />
             <div className="admin-page-title-row mt-0.5 flex items-center gap-2.5">
               <div className="h-5 w-1.5 rounded-full bg-primary" />
               <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
-                Generate Final Bill
+                {displayText.page.title}
               </h1>
             </div>
             <p className="max-w-2xl text-[13px] text-on-surface-variant">
-              Enter rental, charge, and payment details to prepare the final
-              invoice.
+              {displayText.page.description}
             </p>
           </div>
           <div className="admin-page-status flex items-center gap-3 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 shadow-sm md:self-auto">
@@ -285,50 +284,50 @@ export default function Billing({ portalRoot }) {
               <SectionHeader
                 icon="directions_car"
                 number="01"
-                title="Rental Information"
+                title={displayText.sections.rentalInformation}
                 trailing={
                   <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] text-primary">
-                    Complete all required fields
+                    {displayText.page.requiredFieldsStatus}
                   </span>
                 }
               />
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field
-                  label="Customer Name"
+                  label={displayText.fields.customerName.label}
                   name="customerName"
                   onChange={updateField}
-                  placeholder="Customer’s name"
+                  placeholder={displayText.fields.customerName.placeholder}
                   required
                   value={form.customerName}
                 />
                 <Field
-                  label="Customer Phone"
+                  label={displayText.fields.customerPhone.label}
                   name="customerPhone"
                   onChange={updateField}
-                  placeholder="Customer's Mobile"
+                  placeholder={displayText.fields.customerPhone.placeholder}
                   required
                   type="tel"
                   value={form.customerPhone}
                 />
                 <Field
-                  label="Booking ID / Rental ID"
+                  label={displayText.fields.bookingId.label}
                   name="bookingId"
                   onChange={updateField}
-                  placeholder="Booking or rental ID"
+                  placeholder={displayText.fields.bookingId.placeholder}
                   required
                   value={form.bookingId}
                 />
                 <Field
-                  label="Vehicle"
+                  label={displayText.fields.vehicle.label}
                   name="vehicle"
                   onChange={updateField}
-                  placeholder="Enter vehicle Details"
+                  placeholder={displayText.fields.vehicle.placeholder}
                   required
                   value={form.vehicle}
                 />
                 <div className="flex flex-col gap-1 md:col-span-2">
                   <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-                    Contractual Billing Scheme
+                    {displayText.fields.billingScheme.label}
                   </span>
                   <div className="grid grid-cols-1 gap-2 rounded-DEFAULT bg-surface-container-lowest p-1 sm:grid-cols-3">
                     {billingSchemes.map(({ id, icon, label }) => (
@@ -358,7 +357,7 @@ export default function Billing({ portalRoot }) {
               <SectionHeader
                 icon="history_toggle_off"
                 number="02"
-                title="Rental Duration Details"
+                title={displayText.sections.duration}
                 trailing={
                   <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
                     timer
@@ -368,7 +367,7 @@ export default function Billing({ portalRoot }) {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <DateTimeField
                   date={form.pickupDate}
-                  label="Pickup Details"
+                  label={displayText.fields.pickupDateTime.label}
                   onDateChange={(value) =>
                     setForm((current) => ({
                       ...current,
@@ -385,7 +384,7 @@ export default function Billing({ portalRoot }) {
                 />
                 <DateTimeField
                   date={form.returnDate}
-                  label="Inspection / Return"
+                  label={displayText.fields.returnDateTime.label}
                   onDateChange={(value) =>
                     setForm((current) => ({
                       ...current,
@@ -403,21 +402,26 @@ export default function Billing({ portalRoot }) {
               </div>
               <div className="flex flex-wrap items-center gap-3 rounded-DEFAULT bg-surface-container-lowest p-3">
                 <span className="font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant">
-                  Computed Duration
+                  {displayText.summary.computedDuration}
                 </span>
                 <span className="rounded-full bg-primary/10 px-3 py-1 font-label-caps text-[10px] uppercase tracking-wider text-primary">
                   {duration.valid
-                    ? `${duration.days} days ${duration.extraHours} extra hours`
-                    : "Choose pickup and return date/time"}
+                    ? formatContentMessage(displayText.summary.duration, {
+                        days: duration.days,
+                        hours: duration.extraHours,
+                      })
+                    : displayText.messages.selectSchedule}
                 </span>
                 <span className="rounded-full bg-surface-container-high px-3 py-1 font-label-caps text-[10px] uppercase tracking-wider text-on-surface">
                   {duration.valid
-                    ? `${duration.totalHours} total hours`
-                    : "Duration not calculated"}
+                    ? formatContentMessage(displayText.summary.totalHours, {
+                        hours: duration.totalHours,
+                      })
+                    : displayText.messages.durationUnavailable}
                 </span>
                 {!duration.valid && form.pickupDate && form.returnDate && (
                   <span className="text-[11px] text-error">
-                    Return must be after pickup.
+                    {displayText.messages.returnBeforePickup}
                   </span>
                 )}
               </div>
@@ -427,10 +431,10 @@ export default function Billing({ portalRoot }) {
               <SectionHeader
                 icon="account_balance_wallet"
                 number="03"
-                title="Base Rental Calculation"
+                title={displayText.sections.baseRental}
                 trailing={
                   <span className="font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant">
-                    Amounts calculate automatically
+                    {displayText.messages.automaticCalculation}
                   </span>
                 }
               />
@@ -438,18 +442,18 @@ export default function Billing({ portalRoot }) {
                 <>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <MoneyField
-                      label="Daily Rate (₹ / day)"
+                      label={displayText.fields.dailyRate.label}
                       name="dailyRate"
                       onChange={updateField}
-                      placeholder="Enter daily rate"
+                      placeholder={displayText.fields.dailyRate.placeholder}
                       required
                       value={form.dailyRate}
                     />
                     <MoneyField
-                      label="Extra Hour Rate (₹ / hour)"
+                      label={displayText.fields.extraHourRate.label}
                       name="extraHourRate"
                       onChange={updateField}
-                      placeholder="Enter hourly rate"
+                      placeholder={displayText.fields.extraHourRate.placeholder}
                       required
                       value={form.extraHourRate}
                     />
@@ -458,7 +462,13 @@ export default function Billing({ portalRoot }) {
                     <SummaryRow
                       amount={formatMoney(totals.baseAmount)}
                       className="font-semibold text-primary"
-                      label={`Base rental (${duration.days} days + ${duration.extraHours} extra hours)`}
+                      label={formatContentMessage(
+                        displayText.summary.dayRental,
+                        {
+                          days: duration.days,
+                          hours: duration.extraHours,
+                        },
+                      )}
                     />
                   </div>
                 </>
@@ -467,59 +477,75 @@ export default function Billing({ portalRoot }) {
                 <>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Field
-                      label="Odometer at Pickup (km)"
+                      label={displayText.fields.odometerStart.label}
                       name="odometerStart"
                       onChange={updateField}
-                      placeholder="Enter starting odometer"
+                      placeholder={displayText.fields.odometerStart.placeholder}
                       inputMode="numeric"
                       required
                       type="text"
                       value={form.odometerStart}
                     />
                     <Field
-                      label="Odometer at Return (km)"
+                      label={displayText.fields.odometerReturn.label}
                       name="odometerReturn"
                       onChange={updateField}
-                      placeholder="Enter return odometer"
+                      placeholder={
+                        displayText.fields.odometerReturn.placeholder
+                      }
                       inputMode="numeric"
                       required
                       type="text"
                       value={form.odometerReturn}
                     />
                     <Field
-                      label="Included Distance (km)"
+                      label={displayText.fields.includedDistance.label}
                       name="includedDistance"
                       onChange={updateField}
-                      placeholder="Enter included kilometers"
+                      placeholder={
+                        displayText.fields.includedDistance.placeholder
+                      }
                       inputMode="numeric"
                       required
                       type="text"
                       value={form.includedDistance}
                     />
                     <MoneyField
-                      label="Extra Distance Rate (₹ / km)"
+                      label={displayText.fields.extraDistanceRate.label}
                       name="perKmRate"
                       onChange={updateField}
-                      placeholder="Enter per-km rate"
+                      placeholder={
+                        displayText.fields.extraDistanceRate.placeholder
+                      }
                       required
                       value={form.perKmRate}
                     />
                   </div>
                   <div className="grid grid-cols-1 gap-3 rounded-DEFAULT bg-surface-container-lowest p-3 sm:grid-cols-3">
                     <SummaryRow
-                      amount={`${totals.distance} km`}
+                      amount={formatContentMessage(
+                        displayText.summary.distance,
+                        {
+                          distance: totals.distance,
+                        },
+                      )}
                       className="text-[12px] text-on-surface-variant"
-                      label="Total distance"
+                      label={displayText.summary.totalDistance}
                     />
                     <SummaryRow
-                      amount={`${totals.extraDistance} km`}
+                      amount={formatContentMessage(
+                        displayText.summary.distance,
+                        {
+                          distance: totals.extraDistance,
+                        },
+                      )}
                       className="text-[12px] text-on-surface-variant"
-                      label="Chargeable distance"
+                      label={displayText.summary.chargeableDistance}
                     />
                     <SummaryRow
                       amount={formatMoney(totals.baseAmount)}
                       className="font-semibold text-primary"
-                      label="Distance charge"
+                      label={displayText.summary.distanceCharge}
                     />
                   </div>
                 </>
@@ -527,10 +553,10 @@ export default function Billing({ portalRoot }) {
               {form.billingScheme === "package" && (
                 <>
                   <MoneyField
-                    label="Complete Package Price (₹)"
+                    label={displayText.fields.packagePrice.label}
                     name="packageAmount"
                     onChange={updateField}
-                    placeholder="Enter the fixed price for the full rental"
+                    placeholder={displayText.fields.packagePrice.placeholder}
                     required
                     value={form.packageAmount}
                   />
@@ -538,7 +564,7 @@ export default function Billing({ portalRoot }) {
                     <SummaryRow
                       amount={formatMoney(totals.baseAmount)}
                       className="font-semibold text-primary"
-                      label="Fixed package amount"
+                      label={displayText.summary.packageAmount}
                     />
                   </div>
                 </>
@@ -549,10 +575,11 @@ export default function Billing({ portalRoot }) {
               <SectionHeader
                 icon="receipt"
                 number="04"
-                title="Additional Itemized Charges"
+                title={displayText.sections.additionalCharges}
                 trailing={
                   <span className="rounded-full border border-primary/20 bg-surface-container-lowest px-3 py-1 font-label-caps text-[10px] uppercase tracking-wider text-primary">
-                    CHARGES: {formatMoney(totals.additionalCharges)}
+                    {displayText.charges.heading}{" "}
+                    {formatMoney(totals.additionalCharges)}
                   </span>
                 }
               />
@@ -575,7 +602,10 @@ export default function Billing({ portalRoot }) {
                         </span>
                       </label>
                       <input
-                        aria-label={`${label} amount`}
+                        aria-label={formatContentMessage(
+                          displayText.charges.amountLabel,
+                          { label },
+                        )}
                         className="billing-input w-20 bg-surface-container px-2 py-2 text-[13px] text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
                         inputMode="numeric"
                         name={amountField}
@@ -586,7 +616,7 @@ export default function Billing({ portalRoot }) {
                           );
                           updateField(event);
                         }}
-                        placeholder="₹ 0"
+                        placeholder={displayText.charges.amountPlaceholder}
                         type="text"
                         value={form[amountField]}
                         style={{ borderRadius: "5px" }}
@@ -602,7 +632,7 @@ export default function Billing({ portalRoot }) {
                     key={charge.id}
                   >
                     <Field
-                      label="Custom charge description"
+                      label={displayText.fields.customChargeDescription.label}
                       onChange={(event) =>
                         updateCustomCharge(
                           charge.id,
@@ -610,11 +640,13 @@ export default function Billing({ portalRoot }) {
                           event.target.value,
                         )
                       }
-                      placeholder="Enter charge description"
+                      placeholder={
+                        displayText.fields.customChargeDescription.placeholder
+                      }
                       value={charge.label}
                     />
                     <MoneyField
-                      label="Amount (₹)"
+                      label={displayText.fields.customChargeAmount.label}
                       onChange={(event) =>
                         updateCustomCharge(
                           charge.id,
@@ -622,11 +654,13 @@ export default function Billing({ portalRoot }) {
                           event.target.value,
                         )
                       }
-                      placeholder="Enter amount"
+                      placeholder={
+                        displayText.fields.customChargeAmount.placeholder
+                      }
                       value={charge.amount}
                     />
                     <button
-                      aria-label="Remove custom charge"
+                      aria-label={displayText.actions.removeCustomCharge}
                       className="flex h-10 items-center justify-center rounded-DEFAULT px-3 text-error hover:bg-surface-container"
                       onClick={() =>
                         setCustomCharges((current) =>
@@ -648,7 +682,7 @@ export default function Billing({ portalRoot }) {
                 <span className="material-symbols-outlined text-[16px]">
                   add_circle
                 </span>
-                Add Extra Charge
+                {displayText.actions.addCustomCharge}
               </button>
             </SectionCard>
 
@@ -656,7 +690,7 @@ export default function Billing({ portalRoot }) {
               <SectionHeader
                 icon="payments"
                 number="05"
-                title="Deposit & Discounts"
+                title={displayText.sections.depositsAndDiscounts}
                 trailing={
                   <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
                     security
@@ -665,42 +699,42 @@ export default function Billing({ portalRoot }) {
               />
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <MoneyField
-                  label="Advance Payment (₹)"
+                  label={displayText.fields.advancePayment.label}
                   name="advancePaid"
                   onChange={updateField}
-                  placeholder="Enter amount received in advance"
+                  placeholder={displayText.fields.advancePayment.placeholder}
                   value={form.advancePaid}
                 />
                 <MoneyField
-                  label="Paid at Return (₹)"
+                  label={displayText.fields.returnPayment.label}
                   name="returnPaid"
                   onChange={updateField}
-                  placeholder="Enter amount paid at return"
+                  placeholder={displayText.fields.returnPayment.placeholder}
                   value={form.returnPaid}
                 />
                 <MoneyField
-                  label="Security Deposit Collected (₹)"
+                  label={displayText.fields.securityDeposit.label}
                   name="securityDeposit"
                   onChange={updateField}
-                  placeholder="Enter security deposit"
+                  placeholder={displayText.fields.securityDeposit.placeholder}
                   value={form.securityDeposit}
                 />
                 <MoneyField
-                  label="Discount (₹)"
+                  label={displayText.fields.discount.label}
                   name="discount"
                   onChange={updateField}
-                  placeholder="Enter discount amount"
+                  placeholder={displayText.fields.discount.placeholder}
                   value={form.discount}
                 />
                 <Field
-                  label="GST rate (%)"
+                  label={displayText.fields.gstRate.label}
                   name="gstRate"
                   type="number"
                   min="0"
                   max="100"
                   step="0.01"
                   onChange={updateField}
-                  placeholder="Enter GST rate"
+                  placeholder={displayText.fields.gstRate.placeholder}
                   value={form.gstRate}
                 />
               </div>
@@ -716,7 +750,7 @@ export default function Billing({ portalRoot }) {
                   </span>
                   <div>
                     <span className="block font-label-caps text-[14px] uppercase tracking-widest text-primary">
-                      Total
+                      {displayText.sections.total}
                     </span>
                   </div>
                 </div>
@@ -724,51 +758,51 @@ export default function Billing({ portalRoot }) {
               <div className="flex flex-col gap-2 text-[13px] text-on-surface-variant">
                 <SummaryRow
                   amount={formatMoney(totals.baseAmount)}
-                  label="Base Rental Amount"
+                  label={displayText.summary.baseRental}
                 />
                 <SummaryRow
                   amount={formatMoney(totals.additionalCharges)}
-                  label="Additional Charges"
+                  label={displayText.summary.additionalCharges}
                 />
                 <div className="my-0.5 h-px w-full bg-surface-container-high" />
                 <SummaryRow
                   amount={formatMoney(totals.subtotal)}
                   className="font-semibold text-on-surface"
-                  label="Subtotal"
+                  label={displayText.summary.subtotal}
                 />
                 <SummaryRow
                   amount={`-${formatMoney(totals.discount)}`}
-                  label="Discount"
+                  label={displayText.summary.discount}
                 />
                 <div className="my-0.5 h-px w-full bg-surface-container-high" />
                 <SummaryRow
                   amount={formatMoney(totals.grossTotal)}
                   className="text-[14px] font-semibold text-on-surface"
                   amountClass="text-[18px] font-bold text-primary"
-                  label="Gross Rental Total"
+                  label={displayText.summary.grossTotal}
                 />
               </div>
               <div className="flex flex-col gap-2 rounded-DEFAULT bg-surface-container-low p-3.5 text-[12px]">
                 <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-                  Payment Summary
+                  {displayText.summary.paymentSummary}
                 </span>
                 <SummaryRow
                   amount={`-${formatMoney(totals.advancePaid)}`}
-                  label="Advance Paid"
+                  label={displayText.summary.advancePaid}
                 />
                 <SummaryRow
                   amount={`-${formatMoney(totals.returnPaid)}`}
-                  label="Paid at Return"
+                  label={displayText.summary.returnPaid}
                 />
                 <SummaryRow
                   amount={formatMoney(totals.totalPaid)}
                   className="border-t border-surface-container pt-2 font-semibold text-on-surface"
-                  label="Total Paid"
+                  label={displayText.summary.totalPaid}
                 />
                 <SummaryRow
                   amount={formatMoney(totals.balanceDue)}
                   className="font-semibold text-primary"
-                  label="Balance Due"
+                  label={displayText.summary.balanceDue}
                 />
               </div>
               <div
@@ -783,7 +817,7 @@ export default function Billing({ portalRoot }) {
                 }}
               >
                 <span className="font-label-caps text-[10px] font-bold uppercase tracking-widest">
-                  TOTAL BILL
+                  {displayText.summary.totalBill}
                 </span>
                 <span className="text-[28px] font-bold tracking-tight">
                   {formatMoney(totals.grossTotal)}
@@ -808,8 +842,8 @@ export default function Billing({ portalRoot }) {
                   </span>
                   <span className="font-label-caps text-[10px] font-bold uppercase tracking-wider">
                     {totals.discount > 0
-                      ? "DISCOUNT APPLIED"
-                      : "DISCOUNT SUMMARY"}
+                      ? displayText.discount.appliedTitle
+                      : displayText.discount.summaryTitle}
                   </span>
                   <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-primary shadow-sm">
                     <span className="material-symbols-outlined text-[14px]">
@@ -818,13 +852,14 @@ export default function Billing({ portalRoot }) {
                   </div>
                 </div>
                 <span className="rounded-full bg-primary px-2 py-0.5 font-label-caps text-[9px] font-bold uppercase tracking-wider text-on-primary shadow-sm">
-                  {discountPercentage.toFixed(1)}% SAVED
+                  {discountPercentage.toFixed(1)}
+                  {displayText.discount.savedSuffix}
                 </span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
                 <div className="flex flex-col">
                   <span className="font-label-caps text-[10px] uppercase tracking-widest text-secondary">
-                    TOTAL DISCOUNT
+                    {displayText.discount.total}
                   </span>
                   <div className="flex items-baseline gap-1.5">
                     <span
@@ -836,7 +871,9 @@ export default function Billing({ portalRoot }) {
                       {formatMoney(totals.discount)}
                     </span>
                     <span className="font-label-caps text-[11px] font-semibold text-primary">
-                      {totals.discount > 0 ? "Flat Savings" : "SAVINGS"}
+                      {totals.discount > 0
+                        ? displayText.discount.flatSavings
+                        : displayText.discount.savings}
                     </span>
                   </div>
                 </div>
@@ -849,21 +886,23 @@ export default function Billing({ portalRoot }) {
               <div className="mt-2 flex flex-col gap-0.5 border-t border-primary/20 pt-2">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="font-medium text-on-surface">
-                    {discountPercentage.toFixed(1)}% discount applied
+                    {formatContentMessage(displayText.discount.applied, {
+                      percentage: discountPercentage.toFixed(1),
+                    })}
                   </span>
                   <span className="font-semibold text-primary">
                     -{formatMoney(totals.discount)}
                   </span>
                 </div>
                 <span className="font-label-caps text-[9px] text-secondary">
-                  Percentage is calculated from the rental subtotal.
+                  {displayText.discount.explanation}
                 </span>
               </div>
             </div>
 
             <SectionCard>
               <span className="font-label-caps text-label-caps uppercase tracking-widest text-primary">
-                CHECKLIST
+                {displayText.sections.checklistHeading}
               </span>
               {dispatchCheckItems.map((check) => (
                 <label
@@ -893,7 +932,7 @@ export default function Billing({ portalRoot }) {
               <span className="material-symbols-outlined text-[16px]">
                 restart_alt
               </span>
-              Reset Form
+              {displayText.actions.resetForm}
             </button>
             <button
               className="flex items-center gap-1.5 rounded-DEFAULT border border-primary/20 bg-surface-container px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-container-high"
@@ -903,7 +942,7 @@ export default function Billing({ portalRoot }) {
               <span className="material-symbols-outlined text-[16px]">
                 save
               </span>
-              Save Draft
+              {displayText.actions.saveDraft}
             </button>
             {notice && (
               <span aria-live="polite" className="text-[10px] text-primary">
@@ -920,7 +959,7 @@ export default function Billing({ portalRoot }) {
               <span className="material-symbols-outlined text-[16px]">
                 visibility
               </span>
-              Preview Bill
+              {displayText.actions.preview}
             </button>
             <button
               className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.2)] transition-all hover:bg-primary-fixed sm:px-5"
@@ -930,7 +969,7 @@ export default function Billing({ portalRoot }) {
               <span className="material-symbols-outlined text-[16px]">
                 picture_as_pdf
               </span>
-              Create Final Bill
+              {displayText.actions.createBill}
             </button>
           </div>
         </div>
@@ -948,10 +987,12 @@ export default function Billing({ portalRoot }) {
               <div className="billing-invoice-toolbar">
                 <div>
                   <span className="billing-invoice-toolbar-eyebrow">
-                    REN RENTAL · BILLING
+                    {displayText.preview.eyebrow}
                   </span>
-                  <h1 id="billing-invoice-title">Final Bill Preview</h1>
-                  <p>This bill preview is read-only.</p>
+                  <h1 id="billing-invoice-title">
+                    {displayText.preview.title}
+                  </h1>
+                  <p>{displayText.preview.description}</p>
                 </div>
                 <div className="billing-invoice-toolbar-actions">
                   <button
@@ -959,7 +1000,7 @@ export default function Billing({ portalRoot }) {
                     onClick={closeBillPreview}
                     type="button"
                   >
-                    Close
+                    {displayText.actions.closePreview}
                   </button>
                   <button
                     className="billing-invoice-print"
@@ -969,7 +1010,7 @@ export default function Billing({ portalRoot }) {
                     <span className="material-symbols-outlined">
                       picture_as_pdf
                     </span>
-                    Print / Save PDF
+                    {displayText.actions.printPdf}
                   </button>
                 </div>
               </div>
@@ -981,16 +1022,19 @@ export default function Billing({ portalRoot }) {
                       directions_car
                     </span>
                     <div className="billing-invoice-brand-copy">
-                      <strong>Ren Rental</strong>
+                      <strong>{displayText.preview.brandName}</strong>
                       <span className="billing-invoice-brand-divider">|</span>
                       <span className="billing-invoice-tagline">
-                        PREMIUM SELF-DRIVE RENTALS
+                        {displayText.preview.tagline}
                       </span>
                     </div>
                   </div>
                   <div className="billing-invoice-meta">
-                    <span>FINAL RENTAL BILL</span>
-                    <strong>{form.bookingId || "Rental invoice"}</strong>
+                    <span>{displayText.preview.documentTitle}</span>
+                    <strong>
+                      {form.bookingId ||
+                        displayText.preview.defaultInvoiceReference}
+                    </strong>
                     <small>
                       {new Intl.DateTimeFormat("en-IN", {
                         dateStyle: "medium",
@@ -1005,34 +1049,38 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="directions_car"
-                        title="Rental Information"
+                        title={displayText.sections.rentalInformation}
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Customer Name"
+                          label={displayText.fields.customerName.label}
                           value={form.customerName}
                         />
                         <InvoiceField
-                          label="Customer Phone"
+                          label={displayText.fields.customerPhone.label}
                           value={form.customerPhone}
                         />
                         <InvoiceField
-                          label="Customer Email"
+                          label={displayText.preview.fields.customerEmail}
                           value={form.customerEmail}
                         />
                         <InvoiceField
-                          label="Booking ID / Rental ID"
+                          label={displayText.fields.bookingId.label}
                           value={form.bookingId}
                         />
-                        <InvoiceField label="Vehicle" value={form.vehicle} />
                         <InvoiceField
-                          label="Billing Scheme"
+                          label={displayText.fields.vehicle.label}
+                          value={form.vehicle}
+                        />
+                        <InvoiceField
+                          label={displayText.preview.fields.billingScheme}
                           value={
                             form.billingScheme === "day"
-                              ? "Day Basis"
+                              ? displayText.preview.billingSchemeLabels.day
                               : form.billingScheme === "km"
-                                ? "KM Basis"
-                                : "Complete Package"
+                                ? displayText.preview.billingSchemeLabels.km
+                                : displayText.preview.billingSchemeLabels
+                                    .package
                           }
                         />
                       </div>
@@ -1041,23 +1089,30 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="history_toggle_off"
-                        title="Rental Duration Details"
+                        title={displayText.sections.duration}
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Pickup Details"
-                          value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : "—"} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : "—"}`}
+                          label={displayText.fields.pickupDateTime.label}
+                          value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : displayText.preview.emptyValue} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : displayText.preview.emptyValue}`}
                         />
                         <InvoiceField
-                          label="Inspection / Return"
-                          value={`${form.returnDate ? formatSelectedDate(form.returnDate) : "—"} · ${form.returnTime ? formatSelectedTime(form.returnTime) : "—"}`}
+                          label={displayText.fields.returnDateTime.label}
+                          value={`${form.returnDate ? formatSelectedDate(form.returnDate) : displayText.preview.emptyValue} · ${form.returnTime ? formatSelectedTime(form.returnTime) : displayText.preview.emptyValue}`}
                         />
                         <InvoiceField
-                          label="Computed Duration"
+                          label={displayText.summary.computedDuration}
                           value={
                             duration.valid
-                              ? `${duration.days} days, ${duration.extraHours} extra hours (${duration.totalHours} total hours)`
-                              : "Not calculated"
+                              ? formatContentMessage(
+                                  displayText.preview.duration,
+                                  {
+                                    days: duration.days,
+                                    hours: duration.extraHours,
+                                    totalHours: duration.totalHours,
+                                  },
+                                )
+                              : displayText.preview.durationUnavailable
                           }
                         />
                       </div>
@@ -1066,21 +1121,35 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="account_balance_wallet"
-                        title="Base Rental Calculation"
+                        title={displayText.sections.baseRental}
                       />
                       <div className="billing-invoice-fields">
                         {form.billingScheme === "day" && (
                           <>
                             <InvoiceField
-                              label="Daily Rate"
-                              value={`${form.dailyRate ? formatMoney(toAmount(form.dailyRate)) : "—"} / day`}
+                              label={displayText.preview.fields.dailyRate}
+                              value={formatContentMessage(
+                                displayText.preview.dailyRate,
+                                {
+                                  amount: form.dailyRate
+                                    ? formatMoney(toAmount(form.dailyRate))
+                                    : displayText.preview.emptyValue,
+                                },
+                              )}
                             />
                             <InvoiceField
-                              label="Extra Hour Rate"
-                              value={`${form.extraHourRate ? formatMoney(toAmount(form.extraHourRate)) : "—"} / hour`}
+                              label={displayText.preview.fields.extraHourRate}
+                              value={formatContentMessage(
+                                displayText.preview.hourlyRate,
+                                {
+                                  amount: form.extraHourRate
+                                    ? formatMoney(toAmount(form.extraHourRate))
+                                    : displayText.preview.emptyValue,
+                                },
+                              )}
                             />
                             <InvoiceField
-                              label="Duration Charge"
+                              label={displayText.preview.summary.durationCharge}
                               value={formatMoney(totals.baseAmount)}
                             />
                           </>
@@ -1088,19 +1157,39 @@ export default function Billing({ portalRoot }) {
                         {form.billingScheme === "km" && (
                           <>
                             <InvoiceField
-                              label="Odometer at Pickup"
-                              value={`${form.odometerStart || "—"} km`}
+                              label={displayText.preview.fields.odometerStart}
+                              value={formatContentMessage(
+                                displayText.summary.distance,
+                                {
+                                  distance:
+                                    form.odometerStart ||
+                                    displayText.preview.emptyValue,
+                                },
+                              )}
                             />
                             <InvoiceField
-                              label="Odometer at Return"
-                              value={`${form.odometerReturn || "—"} km`}
+                              label={displayText.preview.fields.odometerReturn}
+                              value={formatContentMessage(
+                                displayText.summary.distance,
+                                {
+                                  distance:
+                                    form.odometerReturn ||
+                                    displayText.preview.emptyValue,
+                                },
+                              )}
                             />
                             <InvoiceField
-                              label="Distance / Chargeable Distance"
-                              value={`${totals.distance} km / ${totals.extraDistance} km`}
+                              label={displayText.preview.fields.distance}
+                              value={formatContentMessage(
+                                displayText.preview.distance,
+                                {
+                                  distance: totals.distance,
+                                  chargeableDistance: totals.extraDistance,
+                                },
+                              )}
                             />
                             <InvoiceField
-                              label="Distance Charge"
+                              label={displayText.preview.summary.distanceCharge}
                               value={formatMoney(totals.baseAmount)}
                             />
                           </>
@@ -1108,15 +1197,15 @@ export default function Billing({ portalRoot }) {
                         {form.billingScheme === "package" && (
                           <>
                             <InvoiceField
-                              label="Complete Package Price"
+                              label={displayText.preview.fields.packagePrice}
                               value={
                                 form.packageAmount
                                   ? formatMoney(toAmount(form.packageAmount))
-                                  : "—"
+                                  : displayText.preview.emptyValue
                               }
                             />
                             <InvoiceField
-                              label="Package Charge"
+                              label={displayText.preview.summary.packageCharge}
                               value={formatMoney(totals.baseAmount)}
                             />
                           </>
@@ -1127,7 +1216,7 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="receipt"
-                        title="Additional Itemized Charges"
+                        title={displayText.sections.additionalCharges}
                       />
                       <div className="billing-invoice-lines">
                         {chargeTypes.map(({ amountField, label, id }) => (
@@ -1140,7 +1229,10 @@ export default function Billing({ portalRoot }) {
                         {customCharges.map((charge) => (
                           <InvoiceRow
                             key={charge.id}
-                            label={charge.label || "Custom charge"}
+                            label={
+                              charge.label ||
+                              displayText.charges.defaultDescription
+                            }
                             value={formatMoney(toAmount(charge.amount))}
                           />
                         ))}
@@ -1150,19 +1242,19 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="payments"
-                        title="Deposit & Discounts"
+                        title={displayText.sections.depositsAndDiscounts}
                       />
                       <div className="billing-invoice-fields">
                         <InvoiceField
-                          label="Advance Payment"
+                          label={displayText.preview.fields.advancePayment}
                           value={formatMoney(totals.advancePaid)}
                         />
                         <InvoiceField
-                          label="Paid at Return"
+                          label={displayText.summary.returnPaid}
                           value={formatMoney(totals.returnPaid)}
                         />
                         <InvoiceField
-                          label="Security Deposit Collected"
+                          label={displayText.preview.fields.securityDeposit}
                           value={formatMoney(toAmount(form.securityDeposit))}
                         />
                       </div>
@@ -1171,60 +1263,70 @@ export default function Billing({ portalRoot }) {
 
                   <aside className="billing-invoice-side-column">
                     <InvoiceCard>
-                      <InvoiceSectionTitle icon="receipt_long" title="Total" />
+                      <InvoiceSectionTitle
+                        icon="receipt_long"
+                        title={displayText.sections.total}
+                      />
                       <div className="billing-invoice-lines">
                         <InvoiceRow
-                          label="Base Rental Amount"
+                          label={displayText.summary.baseRental}
                           value={formatMoney(totals.baseAmount)}
                         />
                         <InvoiceRow
-                          label="Additional Charges"
+                          label={displayText.summary.additionalCharges}
                           value={formatMoney(totals.additionalCharges)}
                         />
                         <InvoiceRow
-                          label="Subtotal"
+                          label={displayText.summary.subtotal}
                           value={formatMoney(totals.subtotal)}
                           emphasis
                         />
                         <InvoiceRow
-                          label="Discount"
+                          label={displayText.summary.discount}
                           value={`-${formatMoney(totals.discount)}`}
                         />
                         {toAmount(form.gstRate) > 0 && (
                           <InvoiceRow
-                            label={`GST (${toAmount(form.gstRate)}%)`}
+                            label={formatContentMessage(
+                              displayText.summary.gst,
+                              {
+                                rate: toAmount(form.gstRate),
+                              },
+                            )}
                             value={formatMoney(totals.gst)}
                           />
                         )}
                         <InvoiceRow
-                          label="Gross Rental Total"
+                          label={displayText.summary.grossTotal}
                           value={formatMoney(totals.grossTotal)}
                           emphasis
                         />
                       </div>
                       <div className="billing-invoice-payment-summary">
-                        <span>PAYMENT SUMMARY</span>
+                        <span>
+                          {displayText.preview.summary.paymentSummary}
+                        </span>
                         <InvoiceRow
-                          label="Advance Paid"
+                          label={displayText.summary.advancePaid}
                           value={`-${formatMoney(totals.advancePaid)}`}
                         />
                         <InvoiceRow
-                          label="Paid at Return"
+                          label={displayText.summary.returnPaid}
                           value={`-${formatMoney(totals.returnPaid)}`}
                         />
                         <InvoiceRow
-                          label="Total Paid"
+                          label={displayText.summary.totalPaid}
                           value={formatMoney(totals.totalPaid)}
                           emphasis
                         />
                         <InvoiceRow
-                          label="Balance Due"
+                          label={displayText.summary.balanceDue}
                           value={formatMoney(totals.balanceDue)}
                           emphasis
                         />
                       </div>
                       <div className="billing-invoice-total">
-                        <span>TOTAL BILL</span>
+                        <span>{displayText.summary.totalBill}</span>
                         <strong>{formatMoney(totals.grossTotal)}</strong>
                       </div>
                     </InvoiceCard>
@@ -1232,14 +1334,22 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard className="billing-invoice-discount-card">
                       <InvoiceSectionTitle
                         icon="military_tech"
-                        title="Discount Summary"
+                        title={displayText.preview.sections.discount}
                       />
                       <div className="billing-invoice-discount-total">
                         <strong>{formatMoney(totals.discount)}</strong>
-                        <span>{discountPercentage.toFixed(1)}% SAVED</span>
+                        <span>
+                          {discountPercentage.toFixed(1)}
+                          {displayText.discount.savedSuffix}
+                        </span>
                       </div>
                       <InvoiceRow
-                        label={`${discountPercentage.toFixed(1)}% discount applied`}
+                        label={formatContentMessage(
+                          displayText.discount.applied,
+                          {
+                            percentage: discountPercentage.toFixed(1),
+                          },
+                        )}
                         value={`-${formatMoney(totals.discount)}`}
                       />
                     </InvoiceCard>
@@ -1247,7 +1357,7 @@ export default function Billing({ portalRoot }) {
                     <InvoiceCard>
                       <InvoiceSectionTitle
                         icon="fact_check"
-                        title="Checklist"
+                        title={displayText.preview.sections.checklist}
                       />
                       <div className="billing-invoice-lines">
                         {dispatchCheckItems.map((check) => (
@@ -1256,8 +1366,8 @@ export default function Billing({ portalRoot }) {
                             label={check.label}
                             value={
                               dispatchChecks.includes(check.id)
-                                ? "Verified"
-                                : "Pending"
+                                ? displayText.status.verified
+                                : displayText.status.pending
                             }
                           />
                         ))}
@@ -1266,9 +1376,9 @@ export default function Billing({ portalRoot }) {
                   </aside>
                 </div>
                 <footer className="billing-invoice-footer">
-                  <span>REN RENTAL · Thank you for choosing us.</span>
+                  <span>{displayText.preview.footer}</span>
                   <nav
-                    aria-label="Ren Rental contact links"
+                    aria-label={displayText.preview.contactLinksLabel}
                     className="billing-invoice-social-links"
                   >
                     {invoiceSocialLinks.map(({ id, label, url, icon }) => (

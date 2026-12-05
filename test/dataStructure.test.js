@@ -1,8 +1,12 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { describe, expect, it } from "vitest";
-import admin from "../src/data/admin-content.json";
+import admin from "../src/data/admin-content/admin-content.json";
 import entities from "../src/data/entities.json";
-import home from "../src/data/home-content.json";
-import reservation from "../src/data/reservation-content.json";
+import home from "../src/data/home-content/home-content-bundle.js";
+import reservation from "../src/data/admin-content/reservation-content.json";
 import { validateContentDocument } from "../src/data/content-validation";
 
 describe("static data contracts", () => {

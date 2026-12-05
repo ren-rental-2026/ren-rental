@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import {
   fireEvent,
   render,
@@ -10,8 +14,8 @@ import AllReservations from "../src/pages/admin-records/all-reservation";
 import BillingHistory from "../src/pages/admin-records/billing-history";
 import reservations from "../src/data/all-reservation-data.json";
 import billing from "../src/data/billing-history-data.json";
-import reservationUi from "../src/data/all-reservation-ui.json";
-import billingUi from "../src/data/billing-history-ui.json";
+import reservationUi from "../src/data/admin-content/all-reservation-ui.json";
+import billingUi from "../src/data/admin-content/billing-history-ui.json";
 
 beforeEach(() => {
   localStorage.clear();

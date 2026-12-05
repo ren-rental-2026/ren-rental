@@ -1,7 +1,9 @@
-import adminContent from "../../data/admin-content.json";
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import { useAdminContent } from "./admin-content-context.js";
 import "./admin-sidebar.scss";
-
-const { brandName, navigationItems, systemStatus } = adminContent.content;
 
 function navigationGroups(items) {
   return items
@@ -23,6 +25,7 @@ function navigationGroups(items) {
 }
 
 export default function AdminSidebar({ menuOpen, onNavigate }) {
+  const { brandName, navigationItems, systemStatus } = useAdminContent();
   const currentPath = window.location.pathname;
   const groups = navigationGroups(navigationItems);
 

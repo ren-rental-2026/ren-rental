@@ -1,3 +1,8 @@
+<!--
+@author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+GitHub: sathiskumar-c
+-->
+
 # Ren Rental
 
 Ren Rental is a React web application for presenting self-drive rental options and supporting the rental team's billing workflow.
@@ -67,6 +72,12 @@ Home loads feature cards, rental plans, policy notes, and founder profiles from 
 
 The Home API file in `src/services/getHomeContent.js` defaults to `getDataFromMock = false`. Home tries the API first and uses the bundled JSON if the request fails, times out, or returns invalid content. To force the mock for Home, change the default on `getHomeContent` to `getDataFromMock = true`. For a single call, pass `getHomeContent({ getDataFromMock: true })`.
 
+## Admin content
+
+Dashboard loads one protected `GET /api/v1/content/admin` response when it opens. The API assembles the Dashboard title, shared navigation and controls from `admin-content.json` and the display text from the Reservation, Billing, and history files. Page changes within Admin reuse that response. Direct links to other admin screens use bundled JSON until Dashboard is visited. If the API is unavailable or its document is incompatible, the screens use the matching bundled JSON.
+
+For production, use the existing Pages `CONTENT_API` service binding. The Cloudflare Access application must protect the admin pages and `/api/v1/content/admin` with the audience configured on the API Worker. The Pages Function forwards the Access assertion over the binding. The API validates the assertion and staff access before returning content. Reservation and invoice records use their existing data flows.
+
 ## Callback email setup
 
 The callback form sends its email through the EmailJS browser SDK. Create an EmailJS service and template. Set the template's **To Email** to the fixed Ren Rental address `ren.rental.2026@gmail.com`; do not make the recipient depend on a visitor-provided template variable. Include these template variables:
@@ -87,7 +98,8 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/` - public rental landing page.
 - `/admin/login` - admin login screen, opened by tapping the landing-page logo five times within ten seconds.
 - `/admin/reservations` - reservation creation, draft saving, trip pass preview, and local record storage.
-- `/admin/billing` - Billing & Invoices workspace, opened after successful admin login.
+- `/admin/dashboard` - Admin landing page. `/admin` opens this page too.
+- `/admin/billing` - Billing & Invoices workspace.
 - `/admin/all-reservations` - Search, filter, preview, edit, and cancel reservation records.
 - `/admin/billing-history` - Search, filter, and preview invoice records.
 - `/admin/setting` - Settings placeholder.

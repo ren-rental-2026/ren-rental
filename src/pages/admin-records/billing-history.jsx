@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import {
   AdminRecordActions,
   AdminRecordsFilters,
@@ -17,13 +21,17 @@ import {
 } from "./admin-records-utils";
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import contentUrl from "../../data/billing-history-data.json?url&no-inline";
-import billingUi from "../../data/billing-history-ui.json";
+import { useAdminContent } from "../admin/admin-content-context.js";
 import entities from "../../data/entities.json";
 import reservationsData from "../../data/all-reservation-data.json";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import { validateBillingPayload } from "../../data/data-validation";
 import { useState } from "react";
 import "./billing-history.scss";
+
+function validateBillingHistory(payload) {
+  validateBillingPayload(payload, reservationsData);
+}
 
 const customersById = new Map(
   entities.customers.map((customer) => [customer.customerId, customer]),
@@ -148,8 +156,9 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
   );
 }
 export default function BillingHistory({ initialReservationId, onNavigate }) {
-  const { content, error } = useAdminRecordsData(contentUrl, (payload) =>
-    validateBillingPayload(payload, reservationsData),
+  const { content, error } = useAdminRecordsData(
+    contentUrl,
+    validateBillingHistory,
   );
   if (error) return <p role="alert">Could not load admin records data.</p>;
   return content ? (
@@ -162,7 +171,10 @@ export default function BillingHistory({ initialReservationId, onNavigate }) {
 }
 function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
   const { invoices } = content;
-  const { ui } = billingUi;
+  const {
+    reservation: { paymentModes },
+    billingHistory: ui,
+  } = useAdminContent().screens;
   const { cards, copy, header, search: searchConfig, table } = ui;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
@@ -242,6 +254,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
     >
       <div className="flex flex-col w-full pb-16">
         <AdminRecordsHeader
+          breadcrumbTrail="billingHistory"
           header={header}
           exportLedger={exportLedger}
           onNavigate={onNavigate}
@@ -422,7 +435,10 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
                   </span>
                   <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
                     {linkedReservation?.payment?.method
-                      ? paymentMethodLabel(linkedReservation.payment.method)
+                      ? paymentMethodLabel(
+                          linkedReservation.payment.method,
+                          paymentModes,
+                        )
                       : "Not available"}
                   </span>
                 </div>

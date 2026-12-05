@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useEffect, useState } from "react";
 
 export default function useAdminRecordsData(url, validate) {

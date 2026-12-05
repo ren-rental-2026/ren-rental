@@ -1,10 +1,22 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 const REQUIRED_FIELDS = {
-  "admin-content": ["brandName", "systemStatus", "navigationItems", "pages"],
+  "admin-content": [
+    "brandName",
+    "systemStatus",
+    "navigationItems",
+    "pages",
+    "navigation",
+    "shared",
+  ],
   "billing-content": [
     "chargeTypes",
     "dispatchChecks",
     "billingSchemes",
     "invoiceSocialLinks",
+    "displayText",
   ],
   "reservation-content": [
     "greeting",
@@ -14,6 +26,7 @@ const REQUIRED_FIELDS = {
     "terrainProfiles",
     "paymentModes",
     "dispatchChecks",
+    "displayText",
   ],
   "home-content": [
     "featureCards",

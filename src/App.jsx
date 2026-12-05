@@ -1,13 +1,18 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import "./App.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Home from "./pages/home/home";
 import AdminDashboard from "./pages/admin/admin-dashboard";
 import LoadingScreen from "./components/LoadingScreen";
-import adminContent from "./data/admin-content.json";
+import adminContent from "./data/admin-content/admin-content.json";
 
 const ADMIN_PAGE_BY_PATH = Object.fromEntries(
   adminContent.content.navigationItems.map((item) => [item.path, item.page]),
 );
+const ADMIN_ENTRY_PATH = "/admin/dashboard";
 
 function getAdminRoute(path) {
   const reservationEdit = path.match(/^\/admin\/reservations\/edit\/([^/]+)$/);
@@ -33,6 +38,10 @@ function getAdminRoute(path) {
 
 function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const activePath =
+    currentPath === "/admin" || currentPath === "/admin/"
+      ? ADMIN_ENTRY_PATH
+      : currentPath;
   const [isNavigating, setIsNavigating] = useState(false);
   const loadingTimer = useRef(null);
 
@@ -55,8 +64,14 @@ function App() {
     };
   }, [showNavigation]);
 
+  useEffect(() => {
+    if (activePath !== currentPath) {
+      window.history.replaceState({}, "", activePath);
+    }
+  }, [activePath, currentPath]);
+
   const navigate = (path) => {
-    if (path === currentPath) return;
+    if (path === activePath) return;
     window.history.pushState({}, "", path);
     showNavigation(path);
   };
@@ -64,7 +79,7 @@ function App() {
     page: adminPage,
     reservationId,
     invoiceReservationId,
-  } = getAdminRoute(currentPath);
+  } = getAdminRoute(activePath);
 
   let page;
   if (adminPage) {
@@ -82,7 +97,7 @@ function App() {
       window.history.replaceState({}, "", "/");
     }
     page = (
-      <Home onAdminOpen={() => window.location.assign("/admin/billing")} />
+      <Home onAdminOpen={() => window.location.assign(ADMIN_ENTRY_PATH)} />
     );
   }
 

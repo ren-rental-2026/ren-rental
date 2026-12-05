@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 export const API_BASE_PATH = "/api/v1";
 export const CONTENT_PATH = "/content";
 export const CONTENT_REQUEST_TIMEOUT_MS = 4000;

@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 export const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 export function toLocalDate(dateString) {
@@ -46,7 +50,7 @@ export function toIndiaFormDateTime(timestamp) {
   };
 }
 
-export function formatSelectedDate(dateString) {
+export function formatSelectedDate(dateString, placeholder = "Select date") {
   const date = toLocalDate(dateString);
   return date
     ? new Intl.DateTimeFormat("en-IN", {
@@ -54,5 +58,5 @@ export function formatSelectedDate(dateString) {
         month: "short",
         year: "numeric",
       }).format(date)
-    : "Select date";
+    : placeholder;
 }

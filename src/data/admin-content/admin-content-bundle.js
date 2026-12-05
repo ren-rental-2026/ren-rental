@@ -1,0 +1,22 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import admin from "./admin-content.json";
+import reservation from "./reservation-content.json";
+import billing from "./billing-content.json";
+import reservationHistory from "./all-reservation-ui.json";
+import billingHistory from "./billing-history-ui.json";
+
+export const localAdminContent = {
+  schemaVersion: admin.schemaVersion,
+  content: {
+    ...admin.content,
+    screens: {
+      reservation: reservation.content,
+      billing: billing.content,
+      reservationHistory: reservationHistory.ui,
+      billingHistory: billingHistory.ui,
+    },
+  },
+};

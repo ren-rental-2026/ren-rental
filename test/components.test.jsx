@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import CalendarDatePicker from "../src/components/CalendarDatePicker";
@@ -201,8 +205,8 @@ describe("shared UI components", () => {
     render(
       <>
         <AdminRecordsHeader
+          breadcrumbTrail="reservationHistory"
           header={{
-            breadcrumbs: ["Admin", "Records", "Reservations"],
             title: ["Reservations", "Manifests"],
             badge: "Live",
             badgeTone: "emerald",

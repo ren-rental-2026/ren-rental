@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useCallback, useEffect, useState } from "react";
 import CalendarDatePicker from "./CalendarDatePicker";
 import "./concierge-widget.scss";
