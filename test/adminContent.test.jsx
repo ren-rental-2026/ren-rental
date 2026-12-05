@@ -60,7 +60,7 @@ it("loads admin text on Dashboard only and reuses it on the other screens", asyn
   ).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledExactlyOnceWith(
     `${CONTENT_API_BASE_URL}/content/admin`,
-    expect.objectContaining({ method: "GET", credentials: "omit" }),
+    expect.objectContaining({ method: "GET", credentials: "same-origin" }),
   );
 });
 
