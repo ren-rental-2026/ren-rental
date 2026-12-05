@@ -38,7 +38,7 @@ export async function getAdminContent() {
     const { data, error } = await apiRequest(CONTENT_ENDPOINTS.admin, {
       method: "GET",
       baseUrl: CONTENT_API_BASE_URL,
-      credentials: "omit",
+      credentials: "same-origin",
       expectedStatus: 200,
       signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
     });
