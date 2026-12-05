@@ -8,41 +8,21 @@ import {
 } from "../../config/apiEndpoints.js";
 import { apiRequest } from "../lib/api.js";
 
-const PAGE_SIZE = 100;
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 async function getAllRecords(endpoint, collectionName, signal) {
-  const records = [];
-  let page = 1;
-  let totalPages = 1;
+  const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+  const response = await apiRequest(endpoint, {
+    method: "GET",
+    expectedStatus: 200,
+    signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
+  });
 
-  while (page <= totalPages) {
-    const query = new URLSearchParams({
-      page: String(page),
-      pageSize: String(PAGE_SIZE),
-    });
-    const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
-    const response = await apiRequest(`${endpoint}?${query}`, {
-      method: "GET",
-      expectedStatus: 200,
-      signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
-    });
-
-    if (!Array.isArray(response?.data) || !response.pagination) {
-      throw new Error(
-        `The ${collectionName} API returned an invalid response.`,
-      );
-    }
-
-    records.push(...response.data);
-    totalPages = Number(response.pagination.totalPages);
-    if (!Number.isInteger(totalPages) || totalPages < 0) {
-      throw new Error(`The ${collectionName} API returned invalid pagination.`);
-    }
-    page += 1;
+  if (!Array.isArray(response?.data)) {
+    throw new Error(`The ${collectionName} API returned an invalid response.`);
   }
 
-  return records;
+  return response.data;
 }
 
 function mapReservation(record) {

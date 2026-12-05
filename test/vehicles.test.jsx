@@ -95,25 +95,20 @@ it("loads the local vehicle fixture without requesting the API when enabled", as
   expect(fetch).not.toHaveBeenCalled();
 });
 
-it("loads paginated API vehicles and reuses admin search and status filters", async () => {
-  const fetch = vi
-    .fn()
-    .mockResolvedValueOnce(
-      page(
-        [
-          availableVehicle,
-          {
-            ...availableVehicle,
-            id: "vehicle-3",
-            registrationNumber: "TN 01 EL 0008",
-            variant: "RXZ",
-            imageUrl: undefined,
-          },
-        ],
-        2,
-      ),
-    )
-    .mockResolvedValueOnce(page([rentedVehicle], 2));
+it("loads all API vehicles once and reuses admin search and status filters", async () => {
+  const fetch = vi.fn().mockResolvedValue(
+    page([
+      availableVehicle,
+      {
+        ...availableVehicle,
+        id: "vehicle-3",
+        registrationNumber: "TN 01 EL 0008",
+        variant: "RXZ",
+        imageUrl: undefined,
+      },
+      rentedVehicle,
+    ]),
+  );
   vi.stubGlobal("fetch", fetch);
   render(<Vehicles />);
 
@@ -136,9 +131,9 @@ it("loads paginated API vehicles and reuses admin search and status filters", as
   expect(
     screen.getByRole("navigation", { name: "Breadcrumb" }),
   ).toHaveTextContent("My Vehicles");
-  expect(fetch).toHaveBeenCalledTimes(2);
-  expect(fetch.mock.calls[0][0]).toContain("/vehicles?page=1");
-  expect(fetch.mock.calls[1][0]).toContain("/vehicles?page=2");
+  expect(fetch).toHaveBeenCalledOnce();
+  expect(fetch.mock.calls[0][0]).toContain("/vehicles");
+  expect(fetch.mock.calls[0][0]).not.toContain("?");
 
   fireEvent.click(screen.getByRole("button", { name: /On Rent/ }));
   expect(screen.getAllByRole("article")).toHaveLength(1);
@@ -156,7 +151,7 @@ it("loads paginated API vehicles and reuses admin search and status filters", as
   expect(screen.getByRole("status")).toHaveTextContent(
     "No vehicles match your filters.",
   );
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch).toHaveBeenCalledOnce();
 });
 
 it("does not claim availability when the API omits the status", async () => {
