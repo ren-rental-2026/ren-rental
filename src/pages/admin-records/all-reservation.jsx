@@ -23,29 +23,18 @@ import {
 } from "./admin-records-utils";
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import AdminRecordsSortPicker from "./AdminRecordsSortPicker";
-import contentUrl from "../../data/all-reservation-data.json?url&no-inline";
 import { useAdminContent } from "../admin/admin-content-context.js";
-import entities from "../../data/entities.json";
-import { validateReservationsPayload } from "../../data/data-validation";
+import { getAdminReservations } from "../../services/getAdminRecords.js";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import { useState } from "react";
 import "./all-reservation.scss";
 
-const customersById = new Map(
-  entities.customers.map((customer) => [customer.customerId, customer]),
-);
-const vehiclesById = new Map(
-  entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
-);
-
 function reservationCustomer(reservation) {
-  return (
-    reservation.customerSnapshot || customersById.get(reservation.customerId)
-  );
+  return reservation.customerSnapshot;
 }
 
 function reservationVehicle(reservation) {
-  return reservation.vehicleSnapshot || vehiclesById.get(reservation.vehicleId);
+  return reservation.vehicleSnapshot;
 }
 
 function vehicleDisplayName(vehicle) {
@@ -58,101 +47,6 @@ function vehicleDisplayName(vehicle) {
   ]
     .filter(Boolean)
     .join(" ");
-}
-
-function getSavedReservationOverrides() {
-  try {
-    const saved = JSON.parse(
-      window.localStorage.getItem("ren-rental-reservations") || "[]",
-    );
-    return new Map(
-      Array.isArray(saved)
-        ? saved.map((reservation) => [reservation.reservationId, reservation])
-        : [],
-    );
-  } catch {
-    return new Map();
-  }
-}
-
-function mergeReservationOverride(reservation, override) {
-  if (!override) return reservation;
-
-  const totals = override.totals || {};
-  const toRupees = (value, fallback) =>
-    value === "" || value == null ? fallback : Math.round(Number(value));
-  const customerSnapshot = override.customerName
-    ? {
-        ...reservationCustomer(reservation),
-        fullName: override.customerName,
-        phoneNumber:
-          override.customerPhone ||
-          reservationCustomer(reservation).phoneNumber,
-        email: override.customerEmail || reservationCustomer(reservation).email,
-      }
-    : undefined;
-  const vehicleSnapshot = override.vehicleName
-    ? {
-        ...reservationVehicle(reservation),
-        name: override.vehicleName,
-        registrationNumber:
-          override.vehicleRegistration ||
-          reservationVehicle(reservation).registrationNumber,
-      }
-    : undefined;
-
-  return {
-    ...reservation,
-    customerSnapshot,
-    vehicleSnapshot,
-    pickupAt: override.pickupAt || reservation.pickupAt,
-    returnAt: override.returnAt || reservation.returnAt,
-    driver: {
-      ...reservation.driver,
-      governmentId: override.governmentId || reservation.driver.governmentId,
-      emergencyContact:
-        override.emergencyContact || reservation.driver.emergencyContact,
-    },
-    itinerary: {
-      ...reservation.itinerary,
-      pickupLocation:
-        override.pickupLocation || reservation.itinerary.pickupLocation,
-      destination: override.destination || reservation.itinerary.destination,
-      terrain: override.terrain || reservation.itinerary.terrain,
-      plannedDistanceKm:
-        Number(override.plannedDistance) ||
-        reservation.itinerary.plannedDistanceKm,
-    },
-    pricing: {
-      ...reservation.pricing,
-      billingScheme:
-        override.billingScheme || reservation.pricing.billingScheme,
-      perKmRateInRupees: toRupees(
-        override.perKmRate,
-        reservation.pricing.perKmRateInRupees,
-      ),
-      packageAmountInRupees: toRupees(
-        override.packageAmount,
-        reservation.pricing.packageAmountInRupees,
-      ),
-      totalAmountInRupees:
-        totals.grossTotal == null
-          ? reservation.pricing.totalAmountInRupees
-          : Math.round(Number(totals.grossTotal)),
-    },
-    payment: {
-      ...reservation.payment,
-      method: override.paymentMode || reservation.payment.method,
-      advancePaidInRupees: toRupees(
-        override.advancePaid,
-        reservation.payment.advancePaidInRupees,
-      ),
-      securityDepositInRupees: toRupees(
-        override.securityDeposit,
-        reservation.payment.securityDepositInRupees,
-      ),
-    },
-  };
 }
 
 function reservationActions(actions, status) {
@@ -223,6 +117,7 @@ function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
   const guest = reservationCustomer(row);
   const vehicle = reservationVehicle(row);
   const statusColors = {
+    PENDING: "bg-amber-500/10 text-amber-400",
     ACTIVE: "bg-primary/10 text-primary",
     CONFIRMED: "bg-amber-500/10 text-amber-400",
     COMPLETED: "bg-emerald-500/10 text-emerald-400",
@@ -314,25 +209,14 @@ function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
 }
 
 export default function AllReservations({ onNavigate }) {
-  const { content, error } = useAdminRecordsData(
-    contentUrl,
-    validateReservationsPayload,
-  );
+  const { content, error } = useAdminRecordsData(getAdminReservations);
   if (error) return <p role="alert">Could not load admin records data.</p>;
   return content ? (
-    <AllReservationsContent content={content} onNavigate={onNavigate} />
+    <AllReservationsContent reservations={content} onNavigate={onNavigate} />
   ) : null;
 }
-function AllReservationsContent({ content, onNavigate }) {
-  const { reservations: seedReservations } = content;
+function AllReservationsContent({ reservations, onNavigate }) {
   const { reservation, reservationHistory: ui } = useAdminContent().screens;
-  const savedReservationOverrides = getSavedReservationOverrides();
-  const reservations = seedReservations.map((reservation) =>
-    mergeReservationOverride(
-      reservation,
-      savedReservationOverrides.get(reservation.reservationId),
-    ),
-  );
   const {
     cards: cardConfig,
     copy,
@@ -352,18 +236,31 @@ function AllReservationsContent({ content, onNavigate }) {
     0,
   );
   const locationCount = new Set(
-    activeReservations.map((row) => row.operations.pickupBranchName),
+    activeReservations
+      .map((row) => row.itinerary.pickupLocation)
+      .filter(Boolean),
   ).size;
+  const activeLocations = [
+    ...new Set(
+      activeReservations
+        .map((row) => row.itinerary.pickupLocation)
+        .filter(Boolean),
+    ),
+  ].join(", ");
   const vehicleCount = new Set(activeReservations.map((row) => row.vehicleId))
     .size;
   const cards = cardConfig.map((card) => {
     switch (card.key) {
-      case "vehicleCount":
+      case "vehicleCount": {
+        const vehicleLabel = card.value
+          .replace(/^\s*[\d,]+\s*/, "")
+          .replace(/s$/i, "");
         return {
           ...card,
-          value: `${vehicleCount} ${vehicleCount === 1 ? "Vehicle" : "Vehicles"}`,
-          left: `${reservations.length} reservations`,
+          value: `${vehicleCount} ${vehicleLabel}${vehicleCount === 1 ? "" : "s"}`,
+          left: card.left.replace(/^\s*[\d,]+/, String(reservations.length)),
         };
+      }
       case "depositsHeld":
         return {
           ...card,
@@ -385,8 +282,8 @@ function AllReservationsContent({ content, onNavigate }) {
         return {
           ...card,
           value: String(locationCount),
-          left: "Komarapalayam",
-          right: "Location",
+          left: activeLocations,
+          right: card.right,
         };
       default:
         return card;

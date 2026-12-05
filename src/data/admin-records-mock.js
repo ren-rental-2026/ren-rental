@@ -1,0 +1,38 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import { reservations } from "./all-reservation-data.json";
+import { invoices } from "./billing-history-data.json";
+import { customers, vehicles } from "./entities.json";
+
+const customersById = new Map(
+  customers.map((customer) => [customer.customerId, customer]),
+);
+const vehiclesById = new Map(
+  vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
+);
+const reservationsById = new Map(
+  reservations.map((reservation) => [reservation.reservationId, reservation]),
+);
+
+export const localAdminRecords = {
+  reservations: () =>
+    reservations.map((reservation) => ({
+      ...reservation,
+      customerSnapshot: customersById.get(reservation.customerId),
+      vehicleSnapshot: vehiclesById.get(reservation.vehicleId),
+    })),
+  invoices: () =>
+    invoices.map((invoice) => {
+      const reservation = reservationsById.get(invoice.reservationId);
+      return {
+        ...invoice,
+        customerSnapshot: customersById.get(invoice.customerId),
+        reservationSnapshot: reservation,
+        vehicleSnapshot: vehiclesById.get(reservation.vehicleId),
+        paidAmountInRupees:
+          invoice.status === "PAID" ? invoice.totalAmountInRupees : 0,
+      };
+    }),
+};

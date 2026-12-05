@@ -5,6 +5,7 @@
 export const API_BASE_PATH = "/api/v1";
 export const CONTENT_PATH = "/content";
 export const CONTENT_REQUEST_TIMEOUT_MS = 4000;
+export const ADMIN_RECORDS_REQUEST_TIMEOUT_MS = 15000;
 
 export const CONTENT_ENDPOINTS = Object.freeze({
   home: `${CONTENT_PATH}/home`,

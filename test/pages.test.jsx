@@ -9,7 +9,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AllReservations from "../src/pages/admin-records/all-reservation";
 import BillingHistory from "../src/pages/admin-records/billing-history";
 import Billing from "../src/pages/billing/billing";
@@ -17,29 +17,43 @@ import Reservations from "../src/pages/reservations/reservations";
 import Home from "../src/pages/home/home";
 import Founders from "../src/pages/home/founders";
 import AdminDashboard from "../src/pages/admin/admin-dashboard";
+import { AdminContentContext } from "../src/pages/admin/admin-content-context.js";
 import ConciergeWidget from "../src/components/ConciergeWidget";
-import reservationData from "../src/data/all-reservation-data.json";
-import billingData from "../src/data/billing-history-data.json";
 import reservationDataJson from "../src/data/all-reservation-data.json";
 import reservationUi from "../src/data/admin-content/all-reservation-ui.json";
 import homeContent from "../src/data/home-content/home-content-bundle.js";
+import { localAdminContent } from "../src/data/admin-content/admin-content-bundle.js";
+import { createAdminRecordsResponse } from "./adminRecordsApiMock.js";
 
 function mockDataFetch() {
   vi.stubGlobal(
     "fetch",
-    vi.fn((url) => {
-      const payload = String(url).includes("billing-history")
-        ? billingData
-        : reservationData;
-      return Promise.resolve({ ok: true, json: async () => payload });
-    }),
+    vi.fn((url) => Promise.resolve(createAdminRecordsResponse(url))),
   );
 }
 
 describe("admin and public page flows", () => {
+  beforeEach(() => vi.stubEnv("DEV", false));
+
   afterEach(() => {
     cleanup();
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it("renders local reservation and invoice fixtures without making API requests", async () => {
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+    const fetchRecords = vi.fn();
+    vi.stubGlobal("fetch", fetchRecords);
+
+    const { unmount } = render(<AllReservations onNavigate={vi.fn()} />);
+    expect(await screen.findByText("REN-8842")).toBeInTheDocument();
+    unmount();
+
+    render(<BillingHistory initialReservationId="REN-8842" />);
+    expect(await screen.findAllByText("INV-ED-2026-1049")).not.toHaveLength(0);
+    expect(fetchRecords).not.toHaveBeenCalled();
   });
 
   it("loads reservations, filters, sorts, opens preview, and navigates actions", async () => {
@@ -88,12 +102,32 @@ describe("admin and public page flows", () => {
     });
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.resolve({ ok: true, json: async () => custom })),
+      vi.fn((url) =>
+        Promise.resolve(
+          createAdminRecordsResponse(url, {
+            reservations: custom.reservations,
+          }),
+        ),
+      ),
     );
     render(<AllReservations onNavigate={vi.fn()} />);
     expect(await screen.findByText("Other")).toBeInTheDocument();
     expect(screen.getByText("Example")).toBeInTheDocument();
     reservationUi.ui.cards.pop();
+  });
+
+  it("uses the API-provided vehicle display name", async () => {
+    const fetchRecords = vi.fn(async (url) => {
+      const response = createAdminRecordsResponse(url);
+      const payload = await response.json();
+      payload.data[0].vehicle.name = "API Vehicle Name";
+      return { ...response, json: async () => payload };
+    });
+    vi.stubGlobal("fetch", fetchRecords);
+
+    render(<AllReservations onNavigate={vi.fn()} />);
+
+    expect(await screen.findAllByText("API Vehicle Name")).not.toHaveLength(0);
   });
 
   it("loads billing history, opens a receipt, and supports initial reservation selection", async () => {
@@ -121,6 +155,40 @@ describe("admin and public page flows", () => {
       screen.getByRole("dialog", { name: /billing period month picker/i }),
     ).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves additional billing summary cards from admin content", async () => {
+    mockDataFetch();
+    const adminContent = structuredClone(localAdminContent.content);
+    adminContent.screens.billingHistory.cards.push({
+      label: "Future metric",
+      value: "Configured",
+      icon: "info",
+      left: "Additional detail",
+      right: "Available",
+    });
+
+    render(
+      <AdminContentContext.Provider value={adminContent}>
+        <BillingHistory onNavigate={vi.fn()} />
+      </AdminContentContext.Provider>,
+    );
+
+    expect(await screen.findByText("Future metric")).toBeInTheDocument();
+    expect(screen.getByText("Configured")).toBeInTheDocument();
+  });
+
+  it("shows a zero paid percentage when the invoice API returns no records", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url) =>
+        Promise.resolve(createAdminRecordsResponse(url, { invoices: [] })),
+      ),
+    );
+
+    render(<BillingHistory onNavigate={vi.fn()} />);
+
+    expect(await screen.findByText("0.0% paid")).toBeInTheDocument();
   });
 
   it("renders billing and reservation intake screens and exercises their primary controls", async () => {

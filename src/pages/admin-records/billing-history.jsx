@@ -20,37 +20,23 @@ import {
   getMonthOptions,
 } from "./admin-records-utils";
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
-import contentUrl from "../../data/billing-history-data.json?url&no-inline";
 import { useAdminContent } from "../admin/admin-content-context.js";
-import entities from "../../data/entities.json";
-import reservationsData from "../../data/all-reservation-data.json";
+import { getAdminInvoices } from "../../services/getAdminRecords.js";
 import { paymentMethodLabel } from "../../data/payment-methods";
-import { validateBillingPayload } from "../../data/data-validation";
 import { useState } from "react";
 import "./billing-history.scss";
 
-function validateBillingHistory(payload) {
-  validateBillingPayload(payload, reservationsData);
-}
-
-const customersById = new Map(
-  entities.customers.map((customer) => [customer.customerId, customer]),
-);
-const reservationsById = new Map(
-  reservationsData.reservations.map((reservation) => [
-    reservation.reservationId,
-    reservation,
-  ]),
-);
-const vehiclesById = new Map(
-  entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
-);
-
 function invoiceCustomer(invoice) {
-  return customersById.get(invoice.customerId);
+  return invoice.customerSnapshot;
 }
 
 const invoiceStyles = {
+  VOID: {
+    due: "py-3.5 px-4 text-outline text-[11px]",
+    color: "bg-surface-container-high text-outline",
+    textColor: "text-outline",
+    dot: "bg-outline",
+  },
   PAID: {
     due: "py-3.5 px-4 text-on-surface-variant text-[11px]",
     color: "bg-emerald-500/10 text-emerald-400",
@@ -156,26 +142,22 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
   );
 }
 export default function BillingHistory({ initialReservationId, onNavigate }) {
-  const { content, error } = useAdminRecordsData(
-    contentUrl,
-    validateBillingHistory,
-  );
+  const { content, error } = useAdminRecordsData(getAdminInvoices);
   if (error) return <p role="alert">Could not load admin records data.</p>;
   return content ? (
     <BillingHistoryContent
-      content={content}
+      invoices={content}
       initialReservationId={initialReservationId}
       onNavigate={onNavigate}
     />
   ) : null;
 }
-function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
-  const { invoices } = content;
+function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
   const {
     reservation: { paymentModes },
     billingHistory: ui,
   } = useAdminContent().screens;
-  const { cards, copy, header, search: searchConfig, table } = ui;
+  const { copy, header, search: searchConfig, table } = ui;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
@@ -188,9 +170,8 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
   });
 
   const data = invoices.find((invoice) => invoice.invoiceId === selected);
-  const linkedReservation = data && reservationsById.get(data.reservationId);
-  const linkedVehicle =
-    linkedReservation && vehiclesById.get(linkedReservation.vehicleId);
+  const linkedReservation = data?.reservationSnapshot;
+  const linkedVehicle = data?.vehicleSnapshot;
   const monthOptions = getMonthOptions(
     invoices.map((invoice) => invoice.issuedAt),
   );
@@ -214,6 +195,71 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
     table.pageSizeOptions,
     table.defaultPageSize,
   );
+  const activeInvoices = invoices.filter(
+    (invoice) => invoice.status !== "VOID",
+  );
+  const totalInvoiced = activeInvoices.reduce(
+    (sum, invoice) => sum + invoice.totalAmountInRupees,
+    0,
+  );
+  const paidTotal = activeInvoices.reduce(
+    (sum, invoice) => sum + invoice.paidAmountInRupees,
+    0,
+  );
+  const appliedPaidTotal = Math.min(paidTotal, totalInvoiced);
+  const pendingInvoices = activeInvoices.filter(
+    (invoice) => invoice.status === "PENDING",
+  );
+  const overdueInvoices = activeInvoices.filter(
+    (invoice) => invoice.status === "OVERDUE",
+  );
+  const customerCount = new Set(
+    activeInvoices.map((invoice) => invoice.customerId).filter(Boolean),
+  ).size;
+  const summaryCards = ui.cards.map((card, index) => {
+    if (index === 0) {
+      return {
+        ...card,
+        value: totalInvoiced.toLocaleString("en-IN"),
+        left: card.left.replace(
+          /^\s*[\d,]+/,
+          activeInvoices.length.toLocaleString("en-IN"),
+        ),
+        right: card.right.replace(
+          /^\s*[\d,]+/,
+          customerCount.toLocaleString("en-IN"),
+        ),
+      };
+    }
+    if (index === 1) {
+      return {
+        ...card,
+        value: appliedPaidTotal.toLocaleString("en-IN"),
+        left: card.left.replace(
+          /^\s*[\d,.]+/,
+          `${totalInvoiced ? ((appliedPaidTotal / totalInvoiced) * 100).toFixed(1) : "0.0"}`,
+        ),
+      };
+    }
+    if (index === 2 || index === 3) {
+      const rows = index === 2 ? pendingInvoices : overdueInvoices;
+      const balance = rows.reduce(
+        (sum, invoice) =>
+          sum +
+          Math.max(0, invoice.totalAmountInRupees - invoice.paidAmountInRupees),
+        0,
+      );
+      return {
+        ...card,
+        value: balance.toLocaleString("en-IN"),
+        left: card.left.replace(
+          /^\s*[\d,]+/,
+          rows.length.toLocaleString("en-IN"),
+        ),
+      };
+    }
+    return card;
+  });
   function printInvoice(id) {
     setSelected(id);
     window.setTimeout(() => window.print(), 100);
@@ -259,7 +305,7 @@ function BillingHistoryContent({ content, initialReservationId, onNavigate }) {
           exportLedger={exportLedger}
           onNavigate={onNavigate}
         />
-        <AdminRecordsSummary cards={cards} />
+        <AdminRecordsSummary cards={summaryCards} />
         <AdminRecordsFilters
           search={searchConfig}
           query={search}
