@@ -76,7 +76,9 @@ The Home API file in `src/services/getHomeContent.js` defaults to `getDataFromMo
 
 Dashboard loads one protected `GET /api/v1/content/admin` response when it opens. The API assembles the Dashboard title, shared navigation and controls from `admin-content.json` and the display text from the Reservation, Billing, and history files. Page changes within Admin reuse that response. Direct links to other admin screens use bundled JSON until Dashboard is visited. If the API is unavailable or its document is incompatible, the screens use the matching bundled JSON.
 
-For production, use the existing Pages `CONTENT_API` service binding. The Cloudflare Access application must protect the admin pages and `/api/v1/content/admin` with the audience configured on the API Worker. The Pages Function forwards the Access assertion over the binding. The API validates the assertion and staff access before returning content. Reservation and invoice records use their existing data flows.
+Set `VITE_USE_MOCK_ADMIN_RECORDS=true` in the ignored `.env.local` file and restart `npm run dev` to load All Reservations and Billing History from sample JSON on localhost. Set it to `false` or leave it unset to use the configured API locally. Deployed builds always use the API.
+
+In Cloudflare Pages, use the existing `CONTENT_API` service binding for admin content and record requests. Cloudflare Access must protect the admin pages and the admin API paths `/api/v1/content/admin`, `/api/v1/reservations`, and `/api/v1/invoices` with the audience configured on the API Worker. Pages Functions forward the Access assertion over the service binding; the API validates the assertion and staff access. The existing UI record actions and intake submissions are separate write flows.
 
 ## Callback email setup
 
@@ -97,11 +99,11 @@ Submitting starts the email request and opens WhatsApp with the same request det
 
 - `/` - public rental landing page.
 - `/admin/login` - admin login screen, opened by tapping the landing-page logo five times within ten seconds.
-- `/admin/reservations` - reservation creation, draft saving, trip pass preview, and local record storage.
+- `/admin/reservations` - reservation creation, draft saving, and trip pass preview. Intake records are still saved in the current browser.
 - `/admin/dashboard` - Admin landing page. `/admin` opens this page too.
 - `/admin/billing` - Billing & Invoices workspace.
-- `/admin/all-reservations` - Search, filter, preview, edit, and cancel reservation records.
-- `/admin/billing-history` - Search, filter, and preview invoice records.
+- `/admin/all-reservations` - Search, filter, preview, and export reservation records. The deployed endpoint is `GET /api/v1/reservations`.
+- `/admin/billing-history` - Search, filter, preview, and export invoice records. The deployed endpoint is `GET /api/v1/invoices`.
 - `/admin/setting` - Settings placeholder.
 - `src/pages/home/` - public landing page and its styles.
 - `src/services/getHomeContent.js` - Home API request, validation, retries, and mock fallback.
@@ -112,14 +114,14 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `src/data/billing-content.json` - Billing navigation, charge types, dispatch checks, billing schemes, and invoice links.
 - `src/data/reservation-content.json` - Reservation form copy, vehicle defaults, pricing options, and dispatch checks.
 - `src/data/entities.json` - Shared customer and vehicle records referenced by reservations and invoices.
-- `src/data/all-reservation-data.json` - Reservation records using `customerId` and `vehicleId` references.
+- `src/data/all-reservation-data.json` - Reservation sample data for local history, tests, and the reservation edit fallback.
 - `src/data/all-reservation-ui.json` - Reservation list labels, actions, and layout settings.
-- `src/data/billing-history-data.json` - Invoice records using `customerId` and `reservationId` references, itemized charges, subtotal, tax, discount, and total.
+- `src/data/billing-history-data.json` - Invoice sample data for local Billing History and tests.
 - `src/data/billing-history-ui.json` - Billing list labels, actions, and layout settings.
 - The JSON `content` and `ui` sections hold labels, form choices, and screen configuration. The `reservations`, `invoices`, `customers`, and `vehicles` arrays hold sample records. Sample records cover each month from March 2025 through November 2026 and are not operational history.
 - `public/` - static assets copied into the production build.
 
-Admin record data uses UTC timestamps ending in `Z`. Monetary values are stored as whole integer rupees in fields such as `totalAmountInRupees`. Invoice totals reconcile as subtotal plus tax minus discount. `securityDepositInRupees` is the refundable amount collected as security; the currently held dashboard amount includes active and confirmed reservations. It is separate from rental revenue.
+In deployed builds, the admin history screens use paginated reservation and invoice API responses. The UI requests every page to preserve its existing client-side search, filters, summaries, sorting, and export behavior. The API returns related customer and vehicle records with each history item. Monetary values are whole rupees; invoice totals reconcile as subtotal plus tax minus discount.
 
 Staff enter monetary amounts as whole rupees in the reservation and billing forms. The billing form rounds calculated GST to the nearest rupee before adding it to the total; records and displays use rupees throughout.
 
@@ -127,9 +129,9 @@ Reservation records use `payment.method` for the selected payment method and `op
 
 The reservation form supports only `cash` and `upi` payment methods. Historical sample records use the same choices, and the invoice preview shows their readable labels. Invoice status colors match the billing history table.
 
-Admin access is currently controlled in the browser using `sessionStorage`; there is no server-side authentication, authorization, or application backend. Do not treat the current admin screen as protection for sensitive data. Callback email delivery uses the EmailJS third-party API from the browser.
+The admin shell's `sessionStorage` state is only a UI convenience. Admin content and record APIs enforce Cloudflare Access authentication and staff authorization. Callback email delivery uses the EmailJS third-party API from the browser.
 
-Billing drafts, reservation drafts, and created reservation records are stored only in the current browser. They do not sync across devices. Drafts replace the previous draft when saved again. The admin reservation list supports editing and cancellation in the current browser. Settings is a placeholder.
+Billing drafts, reservation drafts, and new intake submissions are still stored only in the current browser; they do not sync across devices. Deployed history reads use the database APIs, while edit and cancellation writes remain separate API work. Settings is a placeholder.
 
 ## Brochure asset
 

@@ -12,12 +12,17 @@ export default function useAdminRecordsData(url, validate) {
 
     async function load() {
       try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok)
-          throw new Error(
-            `Admin records data request failed (${response.status})`,
-          );
-        const content = await response.json();
+        let content;
+        if (typeof url === "function") {
+          content = await url(controller.signal);
+        } else {
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok)
+            throw new Error(
+              `Admin records data request failed (${response.status})`,
+            );
+          content = await response.json();
+        }
         validate?.(content);
         if (!controller.signal.aborted) setResult({ content, error: null });
       } catch (error) {

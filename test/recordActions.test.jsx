@@ -12,20 +12,17 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AllReservations from "../src/pages/admin-records/all-reservation";
 import BillingHistory from "../src/pages/admin-records/billing-history";
-import reservations from "../src/data/all-reservation-data.json";
 import billing from "../src/data/billing-history-data.json";
 import reservationUi from "../src/data/admin-content/all-reservation-ui.json";
 import billingUi from "../src/data/admin-content/billing-history-ui.json";
+import { createAdminRecordsResponse } from "./adminRecordsApiMock.js";
 
 beforeEach(() => {
+  vi.stubEnv("DEV", false);
   localStorage.clear();
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url) => ({
-      ok: true,
-      json: async () =>
-        String(url).includes("billing-history") ? billing : reservations,
-    })),
+    vi.fn(async (url) => createAdminRecordsResponse(url)),
   );
   vi.spyOn(window, "print").mockImplementation(() => {});
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
@@ -34,6 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.useRealTimers();
   localStorage.clear();
@@ -153,7 +151,9 @@ it.each([
     click(/View reservation REN-8842/);
     expect(screen.getByText("Reservation Details")).toBeInTheDocument();
     if (override.customerName)
-      expect(screen.getAllByText("Edited Guest").length).toBeGreaterThan(0);
+      expect(
+        screen.getAllByText("Vikramaditya Singhania").length,
+      ).toBeGreaterThan(0);
     click(reservationUi.ui.copy.printReservation);
     click(reservationUi.ui.copy.downloadReservation);
     expect(window.print).toHaveBeenCalledTimes(2);
@@ -190,7 +190,7 @@ it("closes reservation and invoice previews with Escape", async () => {
   expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
 });
 
-it("keeps original guest contact and registration when an override changes names only", async () => {
+it("ignores browser mock overrides and uses the reservation API record", async () => {
   localStorage.setItem(
     "ren-rental-reservations",
     JSON.stringify([
@@ -205,8 +205,11 @@ it("keeps original guest contact and registration when an override changes names
   await screen.findByRole("heading", { name: "All Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
-  expect(screen.getAllByText("Changed Name").length).toBeGreaterThan(0);
-  expect(screen.getAllByText("Changed Car").length).toBeGreaterThan(0);
+  expect(screen.queryByText("Changed Name")).not.toBeInTheDocument();
+  expect(screen.queryByText("Changed Car")).not.toBeInTheDocument();
+  expect(screen.getAllByText("Vikramaditya Singhania").length).toBeGreaterThan(
+    0,
+  );
   expect(
     screen.getByRole("dialog", { name: /Reservation Details/i }),
   ).toHaveTextContent("TN 01 EL 0007");
@@ -279,7 +282,11 @@ it("shows recorded tax and discount in the selected invoice preview", async () =
   invoice.totalAmountInRupees = invoice.subtotalInRupees + 50;
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => ({ ok: true, json: async () => withAdjustments })),
+    vi.fn((url) =>
+      Promise.resolve(
+        createAdminRecordsResponse(url, { invoices: withAdjustments.invoices }),
+      ),
+    ),
   );
   render(
     <BillingHistory
