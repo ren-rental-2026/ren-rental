@@ -76,9 +76,11 @@ The Home API file in `src/services/getHomeContent.js` defaults to `getDataFromMo
 
 Dashboard loads one protected `GET /api/v1/content/admin` response when it opens. The API assembles the Dashboard title, shared navigation and controls from `admin-content.json` and the display text from the Reservation, Billing, and history files. Page changes within Admin reuse that response. Direct links to other admin screens use bundled JSON until Dashboard is visited. If the API is unavailable or its document is incompatible, the screens use the matching bundled JSON.
 
-Set `VITE_USE_MOCK_ADMIN_RECORDS=true` in the ignored `.env.local` file and restart `npm run dev` to load All Reservations and Billing History from sample JSON on localhost. Set it to `false` or leave it unset to use the configured API locally. Deployed builds always use the API.
+Set `VITE_USE_MOCK_ADMIN_RECORDS=true` in the ignored `.env.local` file and restart `npm run dev` to load All Reservations, Billing History, and My Vehicles from sample JSON on localhost. Set it to `false` or leave it unset to use the configured API locally. Deployed builds always use the API.
 
-In Cloudflare Pages, use the existing `CONTENT_API` service binding for admin content and record requests. Cloudflare Access must protect the admin pages and the admin API paths `/api/v1/content/admin`, `/api/v1/reservations`, and `/api/v1/invoices` with the audience configured on the API Worker. Pages Functions forward the Access assertion over the service binding; the API validates the assertion and staff access. The existing UI record actions and intake submissions are separate write flows.
+In Cloudflare Pages, use the existing `CONTENT_API` service binding for admin content and record requests. Cloudflare Access must protect the admin pages and the admin API paths `/api/v1/content/admin`, `/api/v1/reservations`, `/api/v1/invoices`, and `/api/v1/vehicles` with the audience configured on the API Worker. Pages Functions forward the Access assertion over the service binding; the API validates the assertion and staff access. The existing UI record actions and intake submissions are separate write flows.
+
+My Vehicles uses the shared admin content for labels. It reads fleet records from `GET /api/v1/vehicles` in API mode and displays them in a read-only details popup. The estimated daily cost uses the most recent recorded daily booking rate and excludes extras. Specifications absent from the vehicle record are shown as not recorded. Deploy the API update before the UI.
 
 ## Callback email setup
 
@@ -103,6 +105,7 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/dashboard` - Admin landing page. `/admin` opens this page too.
 - `/admin/billing` - Billing & Invoices workspace.
 - `/admin/all-reservations` - Search, filter, preview, and export reservation records. The deployed endpoint is `GET /api/v1/reservations`.
+- `/admin/vehicles` - Search and filter the active fleet by availability using `GET /api/v1/vehicles`.
 - `/admin/billing-history` - Search, filter, preview, and export invoice records. The deployed endpoint is `GET /api/v1/invoices`.
 - `/admin/setting` - Settings placeholder.
 - `src/pages/home/` - public landing page and its styles.

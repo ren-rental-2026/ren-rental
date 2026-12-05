@@ -7,6 +7,7 @@ import reservation from "./reservation-content.json";
 import billing from "./billing-content.json";
 import reservationHistory from "./all-reservation-ui.json";
 import billingHistory from "./billing-history-ui.json";
+import vehicles from "./vehicles-ui.json";
 
 export const localAdminContent = {
   schemaVersion: admin.schemaVersion,
@@ -17,6 +18,7 @@ export const localAdminContent = {
       billing: billing.content,
       reservationHistory: reservationHistory.ui,
       billingHistory: billingHistory.ui,
+      vehicles: vehicles.ui,
     },
   },
 };
