@@ -3,8 +3,9 @@
  * GitHub: sathiskumar-c
  */
 import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import Dashboard from "../src/pages/admin/admin-dashboard";
+import { localAdminContent } from "../src/data/admin-content/admin-content-bundle.js";
 vi.mock("../src/pages/admin-records/all-reservation", () => ({
   default: () => <p>Reservations list</p>,
 }));
@@ -21,6 +22,12 @@ vi.mock("../src/pages/billing/billing", () => ({
 vi.mock("../src/pages/reservations/reservations", () => ({
   default: ({ reservationId }) => <p>Intake {reservationId || "new"}</p>,
 }));
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+  );
+});
 it.each([
   ["all-reservations", undefined, "Reservations list"],
   ["billing-history", undefined, "Receipt list"],

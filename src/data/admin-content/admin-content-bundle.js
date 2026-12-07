@@ -9,6 +9,13 @@ import reservationHistory from "./all-reservation-ui.json";
 import billingHistory from "./billing-history-ui.json";
 import vehicles from "./vehicles-ui.json";
 
+export function getDefaultIntakeVehicle(content) {
+  const { defaultVehicleId } = content.screens.reservation;
+  return content.vehicles.find(
+    ({ vehicleId }) => vehicleId === defaultVehicleId,
+  );
+}
+
 export const localAdminContent = {
   schemaVersion: admin.schemaVersion,
   content: {

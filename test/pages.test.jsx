@@ -199,6 +199,18 @@ describe("admin and public page flows", () => {
     expect(
       await screen.findByRole("heading", { name: "Create Reservation" }),
     ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reservation Created By" }),
+    );
+    expect(
+      screen.getByRole("option", { name: "Sathis Kumar Chandran · 9432" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "Ajith S · 4648" }));
+    fireEvent.click(screen.getByRole("button", { name: "Referred By" }));
+    expect(
+      screen.getByRole("option", { name: "Booked from web" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "Pavish · 8981" }));
     const previewButton = screen
       .getByText("Preview Trip Sheet")
       .closest("button");
@@ -209,6 +221,16 @@ describe("admin and public page flows", () => {
 
     render(<Billing />);
     expect(await screen.findByText(/Billing/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Bill Created By" }));
+    expect(
+      screen.getByRole("option", { name: "Gopikannan G · 1901" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "Boopathy K · 6826" }));
+    fireEvent.click(screen.getByRole("button", { name: "Referred By" }));
+    expect(
+      screen.getByRole("option", { name: "Booked from web" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "Booked from web" }));
   });
 
   it("renders the public pages and concierge entry points", async () => {
@@ -231,6 +253,10 @@ describe("admin and public page flows", () => {
   it("renders the admin shell and menu transitions", async () => {
     const onNavigate = vi.fn();
     const onBack = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+    );
     render(
       <AdminDashboard
         activePage="settings"
@@ -238,7 +264,7 @@ describe("admin and public page flows", () => {
         onBack={onBack}
       />,
     );
-    expect(screen.getAllByText("Settings").length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Settings")).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(
       screen.getAllByRole("button", { name: "Close navigation" }).length,

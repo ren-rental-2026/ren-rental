@@ -90,8 +90,17 @@ describe("static data contracts", () => {
   });
 
   it("contains the form configuration used by the intake screen", () => {
-    expect(reservation.content.vehicle.vehicleId).toEqual(expect.any(String));
-    expect(reservation.content.vehicle.name).toContain("7 Seater");
+    const { vehicles } = admin.content;
+    const vehicle = vehicles.find(
+      ({ vehicleId }) => vehicleId === reservation.content.defaultVehicleId,
+    );
+    expect(vehicles).toHaveLength(1);
+    expect(vehicle).toMatchObject({
+      name: "Renault Triber - 2026 (7 Seater)",
+      registrationNumber: "TN34MC7845",
+      seatCount: 7,
+      transmission: "Manual",
+    });
     expect(reservation.content.terrainProfiles.length).toBeGreaterThan(0);
     expect(reservation.content.paymentModes.length).toBeGreaterThan(0);
     expect(home.content.plans.length).toBeGreaterThan(0);

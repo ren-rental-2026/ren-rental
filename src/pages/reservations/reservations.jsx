@@ -10,6 +10,7 @@ import { useAdminContent } from "../admin/admin-content-context.js";
 import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import allReservationData from "../../data/all-reservation-data.json";
+import { getDefaultIntakeVehicle } from "../../data/admin-content/admin-content-bundle.js";
 import entities from "../../data/entities.json";
 import {
   formatSelectedDate,
@@ -19,6 +20,7 @@ import {
 } from "../../components/calendarDateUtils";
 import {
   DateTimeField,
+  DropdownField,
   Field,
   InvoiceCard,
   InvoiceField,
@@ -30,11 +32,14 @@ import {
   SummaryRow,
 } from "../admin/admin-form-components";
 import {
+  displayReservationReference,
   formatContentMessage,
   formatMoney,
   formatSelectedTime,
   toAmount,
 } from "../admin/admin-form-utils";
+import { isLocalMockAdminRecords } from "../../services/admin-records-mode.js";
+import { createReservationInApi } from "../../services/submitAdminIntake.js";
 
 const customersById = new Map(
   entities.customers.map((customer) => [customer.customerId, customer]),
@@ -42,14 +47,45 @@ const customersById = new Map(
 const vehiclesById = new Map(
   entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
 );
+let fallbackReservationSequence = 0;
 
-function createReservationId(reservationIdPrefix) {
-  const suffix = crypto
-    .randomUUID()
-    .replace(/-/g, "")
-    .slice(0, 8)
-    .toUpperCase();
-  return `${reservationIdPrefix}-${new Date().getFullYear()}-${suffix}`;
+function createReservationId(pickupDate) {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const formatDate = (date) => {
+    const [year, month, day] = (date || today).split("-");
+    return `${day}${month}${year}`;
+  };
+  const bookingDate = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  })
+    .format(new Date())
+    .replaceAll("/", "");
+  const tripDate = formatDate(pickupDate);
+  const sequenceKey = `${bookingDate}_${tripDate}`;
+  let nextNumber;
+  try {
+    const storedSequences = JSON.parse(
+      window.localStorage.getItem("ren-rental-reservation-sequences") || "{}",
+    );
+    nextNumber = (Number(storedSequences[sequenceKey]) || 0) + 1;
+    storedSequences[sequenceKey] = nextNumber;
+    window.localStorage.setItem(
+      "ren-rental-reservation-sequences",
+      JSON.stringify(storedSequences),
+    );
+  } catch {
+    fallbackReservationSequence += 1;
+    nextNumber = fallbackReservationSequence;
+  }
+  return `${sequenceKey}_${String(nextNumber).padStart(2, "0")}`;
 }
 
 function createReservationForm(defaultVehicle, defaultRates) {
@@ -58,12 +94,17 @@ function createReservationForm(defaultVehicle, defaultRates) {
     customerPhone: "",
     governmentId: "",
     emergencyContact: "",
+    selfDrive: true,
     customerEmail: "",
+    createdBy: "",
+    referredBy: "",
+    takenBy: "",
+    requestId: crypto.randomUUID(),
     pickupDate: "",
     pickupTime: "",
     returnDate: "",
     returnTime: "",
-    pickupLocation: "",
+    pickupLocation: "Kumarpalayam",
     destination: "",
     terrain: "highway",
     vehicleName: defaultVehicle.name,
@@ -107,13 +148,18 @@ function reservationToForm(reservation, initialForm) {
     customerName: customer?.fullName || "",
     customerPhone: customer?.phoneNumber?.replace(/\D/g, "").slice(-10) || "",
     customerEmail: customer?.email || "",
+    createdBy: reservation.createdBy || "",
+    referredBy: reservation.referredBy || "",
+    takenBy: reservation.takenBy || "CUSTOMER",
     governmentId: reservation.driver?.governmentId || "",
     emergencyContact: reservation.driver?.emergencyContact || "",
+    selfDrive: reservation.selfDrive ?? true,
     pickupDate: pickup.date,
     pickupTime: pickup.time,
     returnDate: returnTrip.date,
     returnTime: returnTrip.time,
-    pickupLocation: reservation.itinerary?.pickupLocation || "",
+    pickupLocation:
+      reservation.itinerary?.pickupLocation || initialForm.pickupLocation,
     destination: reservation.itinerary?.destination || "",
     terrain: reservation.itinerary?.terrain || "highway",
     vehicleName: vehicle
@@ -127,7 +173,9 @@ function reservationToForm(reservation, initialForm) {
     packageAmount: toRupeeInput(reservation.pricing?.packageAmountInRupees),
     advancePaid: toRupeeInput(reservation.payment?.advancePaidInRupees),
     securityDeposit: toRupeeInput(reservation.payment?.securityDepositInRupees),
-    paymentMode: reservation.payment?.method || "",
+    paymentMode:
+      reservation.payment?.method?.toLowerCase() ||
+      (reservation.payment?.collectionPlan === "AT_PICKUP" ? "not-paid" : ""),
     reservationId: reservation.reservationId,
   };
 }
@@ -149,7 +197,13 @@ function getInitialReservationForm(reservationId, initialForm) {
   if (!reservationId) return { ...initialForm };
 
   const savedReservation = getSavedReservation(reservationId);
-  if (savedReservation) return { ...initialForm, ...savedReservation };
+  if (savedReservation)
+    return {
+      ...initialForm,
+      ...savedReservation,
+      pickupLocation:
+        savedReservation.pickupLocation || initialForm.pickupLocation,
+    };
 
   const reservation = allReservationData.reservations.find(
     (item) => item.reservationId === reservationId,
@@ -159,18 +213,45 @@ function getInitialReservationForm(reservationId, initialForm) {
     : { ...initialForm };
 }
 
+function SelfRentalControl({ content, checked, onChange }) {
+  return (
+    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-DEFAULT border border-primary/30 bg-primary/5 px-3 py-2 text-[15px] font-semibold text-on-surface">
+      <span className="mr-auto">{content.label}</span>
+      <span
+        aria-hidden="true"
+        className={checked ? "text-primary" : "text-on-surface-variant"}
+      >
+        {checked ? content.yes : content.no}
+      </span>
+      <input
+        aria-label={content.label}
+        checked={checked}
+        className="peer sr-only"
+        onChange={(event) => onChange(event.target.checked)}
+        role="switch"
+        type="checkbox"
+      />
+      <span
+        aria-hidden="true"
+        className="relative h-[25px] w-[45px] shrink-0 rounded-full border border-white/30 bg-surface-container-high after:absolute after:top-1/2 after:left-[3px] after:size-[17.5px] after:-translate-y-1/2 after:rounded-full after:bg-on-surface after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5 peer-checked:after:bg-on-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+      />
+    </label>
+  );
+}
+
 export default function Reservations({ onNavigate, reservationId }) {
-  const { reservation, billing } = useAdminContent().screens;
+  const adminContent = useAdminContent();
+  const defaultVehicle = getDefaultIntakeVehicle(adminContent);
+  const { reservation, billing } = adminContent.screens;
+  const { intake } = adminContent.shared;
   const {
     displayText,
-    vehicle: defaultVehicle,
     pricing: defaultRates,
     terrainProfiles,
     paymentModes,
     dispatchChecks: reservationDispatchChecks,
   } = reservation;
   const { billingSchemes } = billing;
-  const reservationIdPrefix = reservation.reservation.referencePrefix;
   const initialForm = createReservationForm(defaultVehicle, defaultRates);
   const isEditMode = Boolean(reservationId);
   const [form, setForm] = useState(() =>
@@ -184,9 +265,12 @@ export default function Reservations({ onNavigate, reservationId }) {
   usePdfTitle(isPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
   const today = toDateString(new Date());
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [vehicleEditOpen, setVehicleEditOpen] = useState(false);
   const [paymentMenuOpen, setPaymentMenuOpen] = useState(false);
   const paymentMenuRef = useRef(null);
+  const isConfirmed = confirmedSnapshot === JSON.stringify(form);
+  const { selfRental } = displayText;
 
   const requiredFields = [
     form.customerName.trim(),
@@ -197,6 +281,10 @@ export default function Reservations({ onNavigate, reservationId }) {
     form.pickupTime,
     form.returnDate,
     form.returnTime,
+    form.takenBy,
+    form.createdBy,
+    form.referredBy,
+    form.paymentMode,
   ];
   const missingRequiredFields = requiredFields.filter((value) => !value).length;
 
@@ -297,10 +385,20 @@ export default function Reservations({ onNavigate, reservationId }) {
   const updateField = (event) => {
     const { name, value } = event.target;
     const nextValue =
-      name === "customerPhone" ? value.replace(/\D/g, "").slice(0, 10) : value;
+      name === "customerPhone" || name === "emergencyContact"
+        ? value.replace(/\D/g, "").slice(0, 10)
+        : value;
     setForm((current) => ({ ...current, [name]: nextValue }));
     setNotice("");
   };
+
+  const updateDropdownField = (name, value) => {
+    setForm((current) => ({ ...current, [name]: value }));
+    setNotice("");
+  };
+
+  const updateSelfRental = (checked) =>
+    updateDropdownField("selfDrive", checked);
 
   const updateDate = (field, value) => {
     if (value && value < toDateString(new Date())) {
@@ -344,11 +442,11 @@ export default function Reservations({ onNavigate, reservationId }) {
   };
 
   const saveDraft = () => {
-    const updatedForm = form.reservationId
-      ? form
-      : { ...form, reservationId: createReservationId(reservationIdPrefix) };
-    if (updatedForm !== form) setForm(updatedForm);
     try {
+      const updatedForm = form.reservationId
+        ? form
+        : { ...form, reservationId: createReservationId(form.pickupDate) };
+      if (updatedForm !== form) setForm(updatedForm);
       window.localStorage.setItem(
         "ren-rental-reservation-draft",
         JSON.stringify({ form: updatedForm, dispatchChecks }),
@@ -361,7 +459,7 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const openPreview = () => {
     if (!form.reservationId) {
-      const reservationId = createReservationId(reservationIdPrefix);
+      const reservationId = createReservationId(form.pickupDate);
       setForm((current) =>
         current.reservationId ? current : { ...current, reservationId },
       );
@@ -370,7 +468,7 @@ export default function Reservations({ onNavigate, reservationId }) {
     setIsPreviewOpen(true);
   };
 
-  const createReservation = (event) => {
+  const createReservation = async (event) => {
     event.preventDefault();
     if (form.pickupDate && form.pickupDate < toDateString(new Date())) {
       setNotice(displayText.messages.pastPickupDate);
@@ -381,10 +479,72 @@ export default function Reservations({ onNavigate, reservationId }) {
       return;
     }
 
-    const reservationForm = form.reservationId
-      ? form
-      : { ...form, reservationId: createReservationId(reservationIdPrefix) };
+    if (!form.takenBy) {
+      setNotice(intake.responsiblePartyRequired);
+      return;
+    }
+    if (form.emergencyContact && !/^[6-9]\d{9}$/.test(form.emergencyContact)) {
+      setNotice(displayText.messages.invalidEmergencyContact);
+      return;
+    }
+    if (!form.createdBy || !form.referredBy) {
+      setNotice(intake.reservationAttributionRequired);
+      return;
+    }
+    if (!form.paymentMode) {
+      setNotice(displayText.messages.paymentMethodRequired);
+      return;
+    }
+    const amountCollected =
+      Number(form.advancePaid) + Number(form.securityDeposit);
+    if (form.paymentMode === "not-paid" && amountCollected > 0) {
+      setNotice(displayText.messages.unpaidAmountNotAllowed);
+      return;
+    }
+    if (form.paymentMode !== "not-paid" && amountCollected === 0) {
+      setNotice(displayText.messages.paymentAmountRequired);
+      return;
+    }
+    const localMock = isLocalMockAdminRecords();
+    const reservationForm =
+      form.reservationId || !localMock
+        ? form
+        : { ...form, reservationId: createReservationId(form.pickupDate) };
     if (reservationForm !== form) setForm(reservationForm);
+
+    if (!localMock) {
+      if (isEditMode) {
+        setNotice("Reservation editing is not connected to the API yet.");
+        return;
+      }
+      setIsSubmitting(true);
+      try {
+        const savedReservation = await createReservationInApi(
+          reservationForm,
+          dispatchChecks,
+        );
+        const savedForm = {
+          ...reservationForm,
+          reservationId: savedReservation.data.reference,
+          vehicleName:
+            savedReservation.data.vehicleName ?? reservationForm.vehicleName,
+          vehicleRegistration:
+            savedReservation.data.vehicleRegistrationNumber ??
+            reservationForm.vehicleRegistration,
+          requestId: crypto.randomUUID(),
+        };
+        setForm(savedForm);
+        setNotice(displayText.messages.reservationSaved);
+        setConfirmedSnapshot(JSON.stringify(savedForm));
+        setPrintAfterPreview(true);
+        setIsPreviewOpen(true);
+      } catch (error) {
+        setNotice(error.message || displayText.messages.reservationSaveFailed);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     let storedReservations;
     try {
@@ -513,6 +673,27 @@ export default function Reservations({ onNavigate, reservationId }) {
                 }
               />
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <DropdownField
+                  label={intake.reservationCreatedByLabel}
+                  onChange={(value) => updateDropdownField("createdBy", value)}
+                  options={intake.createdByOptions}
+                  placeholder={intake.createdByPlaceholder}
+                  value={form.createdBy}
+                />
+                <DropdownField
+                  label={intake.referredByLabel}
+                  onChange={(value) => updateDropdownField("referredBy", value)}
+                  options={intake.referredByOptions}
+                  placeholder={intake.referredByPlaceholder}
+                  value={form.referredBy}
+                />
+                <DropdownField
+                  label={intake.reservationTakenByLabel}
+                  onChange={(value) => updateDropdownField("takenBy", value)}
+                  options={intake.responsiblePartyOptions}
+                  placeholder={intake.responsiblePartyPlaceholder}
+                  value={form.takenBy}
+                />
                 <Field
                   label={displayText.fields.customerName.label}
                   name="customerName"
@@ -554,7 +735,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                       className="billing-input w-full cursor-not-allowed rounded-[5px] bg-surface-container-lowest px-3 py-2 pr-14 text-[13px] font-bold text-primary"
                       readOnly
                       value={
-                        form.reservationId ||
+                        displayReservationReference(form.reservationId) ||
                         displayText.fields.bookingId.placeholder
                       }
                     />
@@ -564,7 +745,6 @@ export default function Reservations({ onNavigate, reservationId }) {
                   </div>
                 </label>
                 <Field
-                  className="md:col-span-2"
                   label={displayText.fields.customerEmail.label}
                   name="customerEmail"
                   onChange={updateField}
@@ -736,7 +916,12 @@ export default function Reservations({ onNavigate, reservationId }) {
                       {form.vehicleRegistration}
                     </span>
                     <span className="mt-1 block text-[10px] text-secondary">
-                      {defaultVehicle.specifications}
+                      {[
+                        defaultVehicle.engine,
+                        defaultVehicle.transmission,
+                        defaultVehicle.airConditioning,
+                        defaultVehicle.power,
+                      ].join(" · ")}
                     </span>
                   </div>
                 </div>
@@ -766,6 +951,18 @@ export default function Reservations({ onNavigate, reservationId }) {
                   />
                 </div>
               )}
+              <div className="flex flex-col gap-2">
+                <SelfRentalControl
+                  checked={form.selfDrive}
+                  content={selfRental}
+                  onChange={updateSelfRental}
+                />
+                {!form.selfDrive && (
+                  <p className="px-3 text-[12px] text-on-surface-variant">
+                    {selfRental.driverFeeNote}
+                  </p>
+                )}
+              </div>
               <div className="flex flex-col gap-2">
                 <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
                   {displayText.fields.billingScheme.label}
@@ -1101,14 +1298,17 @@ export default function Reservations({ onNavigate, reservationId }) {
             </button>
             <button
               className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.2)] transition-all hover:bg-primary-fixed sm:px-5"
+              disabled={isSubmitting}
               type="submit"
             >
               <span className="material-symbols-outlined text-[16px]">
                 description
               </span>
-              {isEditMode
-                ? displayText.actions.saveChanges
-                : displayText.page.createTitle}
+              {isSubmitting
+                ? "Saving…"
+                : isEditMode
+                  ? displayText.actions.saveChanges
+                  : displayText.page.createTitle}
             </button>
           </div>
         </div>
@@ -1170,7 +1370,9 @@ export default function Reservations({ onNavigate, reservationId }) {
                   </div>
                   <div className="billing-invoice-meta">
                     <span>{displayText.preview.documentTitle}</span>
-                    <strong>{form.reservationId}</strong>
+                    <strong>
+                      {displayReservationReference(form.reservationId)}
+                    </strong>
                     <small>
                       {new Intl.DateTimeFormat("en-IN", {
                         dateStyle: "medium",
@@ -1181,7 +1383,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                 </header>
                 <ReservationGreeting
                   form={form}
-                  confirmed={confirmedSnapshot === JSON.stringify(form)}
+                  confirmed={isConfirmed}
                   pdfMode={pdfMode || printAfterPreview}
                 />
                 <div className="billing-invoice-layout">
@@ -1213,8 +1415,34 @@ export default function Reservations({ onNavigate, reservationId }) {
                           value={form.customerEmail}
                         />
                         <InvoiceField
+                          label={intake.reservationTakenByLabel}
+                          value={
+                            intake.responsiblePartyOptions.find(
+                              (option) => option.value === form.takenBy,
+                            )?.label || displayText.preview.emptyValue
+                          }
+                        />
+                        <InvoiceField
+                          label={intake.reservationCreatedByLabel}
+                          value={
+                            intake.createdByOptions.find(
+                              (option) => option.value === form.createdBy,
+                            )?.label || displayText.preview.emptyValue
+                          }
+                        />
+                        <InvoiceField
+                          label={intake.referredByLabel}
+                          value={
+                            intake.referredByOptions.find(
+                              (option) => option.value === form.referredBy,
+                            )?.label || displayText.preview.emptyValue
+                          }
+                        />
+                        <InvoiceField
                           label={displayText.preview.fields.reservationId}
-                          value={form.reservationId}
+                          value={displayReservationReference(
+                            form.reservationId,
+                          )}
                         />
                       </div>
                     </InvoiceCard>
@@ -1279,7 +1507,18 @@ export default function Reservations({ onNavigate, reservationId }) {
                           label={displayText.preview.fields.terrain}
                           value={selectedTerrain?.name}
                         />
+                        <InvoiceField
+                          label={selfRental.label}
+                          value={
+                            form.selfDrive ? selfRental.yes : selfRental.no
+                          }
+                        />
                       </div>
+                      {!form.selfDrive && (
+                        <p className="text-[12px] text-on-surface-variant">
+                          {selfRental.driverFeeNote}
+                        </p>
+                      )}
                     </InvoiceCard>
                     <InvoiceCard>
                       <InvoiceSectionTitle
@@ -1368,6 +1607,17 @@ export default function Reservations({ onNavigate, reservationId }) {
                           />
                         ))}
                       </div>
+                    </InvoiceCard>
+                    <InvoiceCard>
+                      <InvoiceSectionTitle
+                        icon="policy"
+                        title={displayText.policies.title}
+                      />
+                      <ul className="list-disc space-y-1.5 pl-4 text-[12px] text-on-surface-variant">
+                        {displayText.policies.items.map((policy) => (
+                          <li key={policy}>{policy}</li>
+                        ))}
+                      </ul>
                     </InvoiceCard>
                   </aside>
                 </div>

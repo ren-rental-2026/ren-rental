@@ -4,7 +4,10 @@
  */
 import { useAdminContent } from "../admin/admin-content-context.js";
 import { formatSelectedDate } from "../../components/calendarDateUtils";
-import { formatSelectedTime } from "../admin/admin-form-utils";
+import {
+  displayReservationReference,
+  formatSelectedTime,
+} from "../admin/admin-form-utils";
 
 function Shield() {
   return (
@@ -50,7 +53,8 @@ export default function ReservationGreeting({
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             </div>
             <div className="text-xs text-neutral-400 font-medium">
-              {copy.reference} #{form.reservationId}
+              {copy.reference} #
+              {displayReservationReference(form.reservationId)}
             </div>
           </div>
         </div>
