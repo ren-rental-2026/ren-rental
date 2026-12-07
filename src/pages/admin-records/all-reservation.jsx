@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import ApiErrorScreen from "../../components/ApiErrorScreen";
 import {
   AdminRecordActions,
   AdminRecordsFilters,
@@ -209,11 +210,26 @@ function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
 }
 
 export default function AllReservations({ onNavigate }) {
-  const { content, error } = useAdminRecordsData(getAdminReservations);
-  if (error) return <p role="alert">Could not load admin records data.</p>;
-  return content ? (
-    <AllReservationsContent reservations={content} onNavigate={onNavigate} />
-  ) : null;
+  const { content, error, retry } = useAdminRecordsData(getAdminReservations);
+  const [dismissedError, setDismissedError] = useState(null);
+
+  if (!content && !error && !dismissedError) return null;
+
+  return (
+    <>
+      <AllReservationsContent
+        reservations={content ?? []}
+        onNavigate={onNavigate}
+      />
+      {error && dismissedError !== error && (
+        <ApiErrorScreen
+          error={error}
+          onClose={() => setDismissedError(error)}
+          onRetry={retry}
+        />
+      )}
+    </>
+  );
 }
 function AllReservationsContent({ reservations, onNavigate }) {
   const { reservation, reservationHistory: ui } = useAdminContent().screens;

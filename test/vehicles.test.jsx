@@ -236,8 +236,6 @@ it("keeps the API in production even when the mock flag is enabled", async () =>
     vi.fn().mockResolvedValue(Response.json({}, { status: 502 })),
   );
   render(<Vehicles />);
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "Could not load vehicles.",
-  );
+  expect(await screen.findByRole("dialog")).toHaveTextContent("HTTP 502");
   expect(screen.queryByRole("article")).toBeNull();
 });

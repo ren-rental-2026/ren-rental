@@ -33,8 +33,15 @@ export async function apiRequest(
     (expectedStatus !== undefined && response.status !== expectedStatus)
   ) {
     const payload = await response.json().catch(() => null);
-    throw new Error(
-      payload?.error?.message || `Request failed (${response.status})`,
+    throw Object.assign(
+      new Error(
+        payload?.error?.message || `Request failed (${response.status})`,
+      ),
+      {
+        status: response.status,
+        requestId: payload?.error?.requestId,
+        code: payload?.error?.code,
+      },
     );
   }
   return response.status === 204 ? null : response.json();

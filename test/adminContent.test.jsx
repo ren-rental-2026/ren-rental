@@ -160,9 +160,11 @@ it("shows a retry action after deployed admin content fails and recovers on retr
     </StrictMode>,
   );
   expect(
-    await screen.findByText("Could not load admin content."),
+    await screen.findByRole("dialog", {
+      name: "We couldn’t complete that request.",
+    }),
   ).toBeInTheDocument();
-  screen.getByRole("button", { name: "Retry" }).click();
+  screen.getByRole("button", { name: "Try again" }).click();
   expect(
     await screen.findByRole("heading", { name: "Recovered Admin Dashboard" }),
   ).toBeInTheDocument();

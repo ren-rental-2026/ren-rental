@@ -300,14 +300,25 @@ it("shows recorded tax and discount in the selected invoice preview", async () =
 });
 
 it.each([AllReservations, BillingHistory])(
-  "shows an error instead of malformed records",
+  "shows the API error dialog and the empty page after dismissing it",
   async (Component) => {
     fetch.mockRejectedValue(Error("offline"));
     render(<Component />);
-    await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        "Could not load admin records data",
-      ),
+    const errorDialog = await waitFor(() => {
+      const dialog = document.querySelector("dialog.api-error-panel");
+      expect(dialog).toHaveTextContent("We couldn’t complete that request.");
+      return dialog;
+    });
+
+    fireEvent.click(
+      within(errorDialog).getByRole("button", {
+        name: "Close error",
+        hidden: true,
+      }),
     );
+
+    expect(
+      await screen.findByText("No matching records found."),
+    ).toBeInTheDocument();
   },
 );

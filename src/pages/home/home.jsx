@@ -8,6 +8,8 @@ import "./home.scss";
 import Founders from "./founders";
 import { useHomeContent } from "./useHomeContent.js";
 import ConciergeWidget from "../../components/ConciergeWidget";
+import ApiErrorScreen from "../../components/ApiErrorScreen";
+import LoadingScreen from "../../components/LoadingScreen";
 
 const NAV_LINKS = ["Fleet", "Experience", "Packages", "Enquiry"];
 
@@ -18,7 +20,7 @@ const InstagramIcon = () => (
 );
 
 export default function Home({ onAdminOpen }) {
-  const content = useHomeContent();
+  const { content, error, retry } = useHomeContent();
   const [activeLink, setActiveLink] = useState("Fleet");
   const [scrolled, setScrolled] = useState(false);
   const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
@@ -43,7 +45,8 @@ export default function Home({ onAdminOpen }) {
       ];
 
       for (const section of sections) {
-        const rect = section.ref.current.getBoundingClientRect();
+        const rect = section.ref.current?.getBoundingClientRect();
+        if (!rect) continue;
         if (rect.top <= 150 && rect.bottom > 150) {
           setActiveLink(section.name);
           break;
@@ -102,8 +105,6 @@ export default function Home({ onAdminOpen }) {
   };
 
   const handleWhatsAppBookingClick = () => {
-    if (!content) return;
-
     window.open(
       `https://wa.me/${content.contact.whatsappCountryCode}${content.contact.phoneNumber}?text=${encodeURIComponent(content.contact.bookingWhatsAppMessage.replaceAll("{vehicleName}", content.hero.vehicleName))}`,
       "_blank",
@@ -184,6 +185,12 @@ export default function Home({ onAdminOpen }) {
   const handleMailClick = () => {
     window.location.href = "mailto:ren.rental.2026@gmail.com";
   };
+
+  if (error)
+    return (
+      <ApiErrorScreen customerFacing error={error} onRetry={retry} blocking />
+    );
+  if (!content) return <LoadingScreen />;
 
   return (
     <div className="ed-root">

@@ -77,8 +77,8 @@ it("renders live content only after the API response arrives", async () => {
   fetch.mockResolvedValue(Response.json({ data: document }));
 
   const { result } = renderHook(useHomeContent);
-  expect(result.current).toBeNull();
-  await waitFor(() => expect(result.current).toEqual(document.content));
+  expect(result.current.content).toBeNull();
+  await waitFor(() => expect(result.current.content).toEqual(document.content));
   expect(fetch).toHaveBeenCalledWith(
     HOME_CONTENT_URL,
     expect.objectContaining({
@@ -106,9 +106,11 @@ it.each([
     Promise.resolve(Response.json({ error: { message: "Backend failure" } })),
   () => Promise.resolve(Response.json({ data: fallback }, { status: 201 })),
   () => Promise.reject(new DOMException("Timed out", "TimeoutError")),
-])("uses bundled content after a failed API request", async (reply) => {
+])("reports a failure after exhausting Home API retries", async (reply) => {
   fetch.mockImplementation(reply);
-  await expect(getHomeContent()).resolves.toEqual(fallback.content);
+  await expect(getHomeContent()).rejects.toMatchObject({
+    message: expect.any(String),
+  });
   expect(fetch).toHaveBeenCalledTimes(3);
 });
 
@@ -159,7 +161,7 @@ it("ignores a late API response after Home unmounts", async () => {
   const readBody = vi.spyOn(response, "json");
   resolveRequest(response);
   await waitFor(() => expect(readBody).toHaveBeenCalled());
-  expect(result.current).toBeNull();
+  expect(result.current.content).toBeNull();
 });
 
 it.each([

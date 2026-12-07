@@ -267,9 +267,13 @@ export async function getHomeContent({ signal, getDataFromMock = false } = {}) {
       });
       if (error) throw new Error("Home content API returned an error");
       return parseHomeContent(data);
-    } catch {
+    } catch (error) {
       signal?.throwIfAborted();
-      if (attempt === MAX_HOME_ATTEMPTS - 1) return homeMock.content;
+      if (
+        attempt === MAX_HOME_ATTEMPTS - 1 ||
+        (error.status >= 400 && error.status < 500)
+      )
+        throw error;
       await waitBeforeRetry(RETRY_DELAYS_MS[attempt], signal);
     }
   }
