@@ -92,7 +92,17 @@ export async function createInvoiceInApi({
   customCharges,
   dispatchChecks,
   reference,
+  retry = false,
 }) {
+  if (retry) {
+    const query = new URLSearchParams({ search: reference });
+    const { data } = await apiRequest(`${DATA_ENDPOINTS.invoices}?${query}`, {
+      cache: "no-store",
+      expectedStatus: 200,
+    });
+    const existing = data.find((invoice) => invoice.reference === reference);
+    if (existing) return existing;
+  }
   const reservation = await findReservation(form.bookingId.trim());
   const intake = {
     createdBy: form.createdBy,

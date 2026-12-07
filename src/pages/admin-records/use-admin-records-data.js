@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 export default function useAdminRecordsData(url, validate) {
   const [result, setResult] = useState({ content: null, error: null });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -32,9 +33,15 @@ export default function useAdminRecordsData(url, validate) {
 
     load();
     return () => controller.abort();
-  }, [url, validate]);
+  }, [url, validate, attempt]);
 
-  return result;
+  return {
+    ...result,
+    retry() {
+      setResult((current) => ({ ...current, error: null }));
+      setAttempt((value) => value + 1);
+    },
+  };
 }
 
 export function useAdminRecordsPagination(

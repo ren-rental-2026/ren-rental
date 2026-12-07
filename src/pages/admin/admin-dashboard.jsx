@@ -9,6 +9,7 @@ import { AdminContentContext } from "./admin-content-context.js";
 import AdminBreadcrumbs from "./AdminBreadcrumbs";
 import "../billing/billing.css";
 import LoadingScreen from "../../components/LoadingScreen";
+import ApiErrorScreen from "../../components/ApiErrorScreen";
 import { SectionCard } from "./admin-form-components";
 
 const AllReservations = lazy(() => import("../admin-records/all-reservation"));
@@ -54,23 +55,15 @@ export default function AdminDashboard({
   if (contentState.status === "loading") return <LoadingScreen />;
   if (contentState.status === "error") {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-on-surface">
-        <h1 className="text-xl font-semibold">Could not load admin content.</h1>
-        <p className="text-center text-on-surface-variant">
-          Check your connection and try again.
-        </p>
-        <button
-          type="button"
-          className="rounded border border-primary bg-primary px-4 py-2 font-semibold text-on-primary"
-          onClick={() => {
-            contentRequest.current = null;
-            setContentState({ status: "loading", content: null, error: null });
-            setRetryCount((count) => count + 1);
-          }}
-        >
-          Retry
-        </button>
-      </main>
+      <ApiErrorScreen
+        blocking
+        error={contentState.error}
+        onBack={onBack}
+        onRetry={() => {
+          setContentState({ status: "loading", content: null, error: null });
+          setRetryCount((count) => count + 1);
+        }}
+      />
     );
   }
   const adminContent = contentState.content;

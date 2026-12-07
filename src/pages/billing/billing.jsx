@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import ApiErrorScreen from "../../components/ApiErrorScreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
@@ -95,6 +96,7 @@ export default function Billing({ portalRoot }) {
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionFailure, setSubmissionFailure] = useState(null);
   const [invoiceReference, setInvoiceReference] = useState("");
   const pendingInvoiceReference = useRef("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
@@ -274,21 +276,21 @@ export default function Billing({ portalRoot }) {
     const reference =
       pendingInvoiceReference.current || createInvoiceReference();
     pendingInvoiceReference.current = reference;
+    await saveInvoice({ form, customCharges, dispatchChecks, reference });
+  };
+
+  const saveInvoice = async (submission) => {
     setIsSubmitting(true);
     setNotice("");
     try {
-      const invoice = await createInvoiceInApi({
-        form,
-        customCharges,
-        dispatchChecks,
-        reference,
-      });
+      const invoice = await createInvoiceInApi(submission);
+      setSubmissionFailure(null);
       setInvoiceReference(invoice.reference);
       pendingInvoiceReference.current = "";
       setPrintAfterPreview(true);
       setIsBillPreviewOpen(true);
     } catch (error) {
-      setNotice(error.message || "Could not save this invoice.");
+      setSubmissionFailure({ error });
     } finally {
       setIsSubmitting(false);
     }
@@ -320,6 +322,13 @@ export default function Billing({ portalRoot }) {
 
   return (
     <>
+      {submissionFailure && (
+        <ApiErrorScreen
+          error={submissionFailure.error}
+          message="Before creating another bill, check Billing History. The request may have reached us even though we couldn’t confirm it."
+          onClose={() => setSubmissionFailure(null)}
+        />
+      )}
       <div className="billing-form-layout flex w-full flex-col">
         <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
           <div className="flex flex-col gap-1.5">

@@ -61,7 +61,9 @@ it("waits for Home API content before opening the booking message", async () => 
     () => new Promise((resolve) => (resolveResponse = resolve)),
   );
   render(<Home />);
-  fireEvent.click(document.querySelectorAll(".ed-social-btn")[1]);
+  expect(
+    screen.getByRole("status", { name: "Loading screen" }),
+  ).toBeInTheDocument();
   expect(window.open).not.toHaveBeenCalled();
 
   await act(async () => resolveResponse(Response.json({ data: homeContent })));

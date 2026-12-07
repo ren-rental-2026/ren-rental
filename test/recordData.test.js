@@ -83,4 +83,21 @@ describe("admin record data hooks", () => {
     await act(async () => rejectRequest(new Error("late failure")));
     expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
   });
+
+  it("retries a failed records request and replaces the error with its data", async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ rows: [2] }) });
+    const hook = renderHook(() => useAdminRecordsData("/records.json"));
+    await waitFor(() => expect(hook.result.current.error).toBeTruthy());
+
+    act(() => hook.result.current.retry());
+
+    await waitFor(() =>
+      expect(hook.result.current.content).toEqual({ rows: [2] }),
+    );
+    expect(hook.result.current.error).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });

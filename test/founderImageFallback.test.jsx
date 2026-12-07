@@ -18,3 +18,9 @@ it("shows a founder icon when a profile image is missing", async () => {
   ).toHaveTextContent("verified");
   expect(screen.queryByAltText("Ajith S")).not.toBeInTheDocument();
 });
+
+it("renders nothing when founder content is unavailable", async () => {
+  const Founders = (await import("../src/pages/home/founders")).default;
+  const { container } = render(<Founders content={null} />);
+  expect(container).toBeEmptyDOMElement();
+});

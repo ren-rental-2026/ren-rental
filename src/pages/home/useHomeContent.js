@@ -6,20 +6,28 @@ import { useEffect, useState } from "react";
 import { getHomeContent } from "../../services/getHomeContent.js";
 
 export function useHomeContent() {
-  const [content, setContent] = useState(null);
+  const [result, setResult] = useState({ content: null, error: null });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     getHomeContent({ signal: controller.signal }).then(
       (result) => {
-        if (!controller.signal.aborted) setContent(result);
+        if (!controller.signal.aborted)
+          setResult({ content: result, error: null });
       },
-      () => {
-        // The request was cancelled when Home unmounted.
+      (error) => {
+        if (!controller.signal.aborted) setResult({ content: null, error });
       },
     );
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
-  return content;
+  return {
+    ...result,
+    retry() {
+      setResult({ content: null, error: null });
+      setAttempt((value) => value + 1);
+    },
+  };
 }

@@ -16,6 +16,47 @@ const {
 
 beforeEach(() => apiRequest.mockReset());
 
+it("recovers an already saved invoice without creating another on retry", async () => {
+  const invoice = { reference: "INV-2035-TEST0001" };
+  apiRequest.mockResolvedValue({ data: [invoice] });
+  await expect(
+    createInvoiceInApi({ reference: invoice.reference, retry: true }),
+  ).resolves.toEqual(invoice);
+  expect(apiRequest).toHaveBeenCalledExactlyOnceWith(
+    "/invoices?search=INV-2035-TEST0001",
+    { cache: "no-store", expectedStatus: 200 },
+  );
+});
+
+it("creates the invoice when a retry lookup finds no previously saved invoice", async () => {
+  apiRequest
+    .mockResolvedValueOnce({ data: [] })
+    .mockResolvedValueOnce({
+      data: [{ id: "reservation-id", reference: "RR-1" }],
+    })
+    .mockResolvedValueOnce({ data: { reference: "INV-RETRY" } });
+
+  await expect(
+    createInvoiceInApi({
+      form: { bookingId: "RR-1" },
+      customCharges: [],
+      dispatchChecks: [],
+      reference: "INV-RETRY",
+      retry: true,
+    }),
+  ).resolves.toEqual({ reference: "INV-RETRY" });
+
+  expect(apiRequest).toHaveBeenCalledTimes(3);
+  expect(apiRequest).toHaveBeenNthCalledWith(1, "/invoices?search=INV-RETRY", {
+    cache: "no-store",
+    expectedStatus: 200,
+  });
+  expect(apiRequest.mock.calls[2][1]).toMatchObject({
+    method: "POST",
+    expectedStatus: 201,
+  });
+});
+
 it("maps and submits all reservation intake fields", async () => {
   const form = {
     requestId: "22222222-2222-4222-8222-222222222222",

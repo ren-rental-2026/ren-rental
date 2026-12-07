@@ -344,7 +344,13 @@ it("submits new reservations to the API outside local mock mode and reports API 
   selectReservationParty();
   dates();
   fireEvent.submit(document.querySelector("form"));
-  expect(await screen.findByRole("status")).toHaveTextContent("API refused");
+  expect(await screen.findByRole("dialog")).toHaveTextContent(
+    "We couldn’t complete that request.",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Close error" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(createReservationInApi).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 
   cleanup();
   vi.mocked(createReservationInApi).mockRejectedValueOnce({});
@@ -352,8 +358,8 @@ it("submits new reservations to the API outside local mock mode and reports API 
   selectReservationParty();
   dates();
   fireEvent.submit(document.querySelector("form"));
-  expect(await screen.findByRole("status")).toHaveTextContent(
-    "Could not save this reservation",
+  expect(await screen.findByRole("dialog")).toHaveTextContent(
+    "We couldn’t complete that request.",
   );
 });
 
@@ -407,8 +413,12 @@ it("persists a billing intake before opening the invoice preview and keeps faile
   dates();
   click(/Create Final Bill/i);
   expect(
-    await screen.findByText("Could not save this invoice."),
+    await screen.findByRole("dialog", {
+      name: "We couldn’t complete that request.",
+    }),
   ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Close error" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 it("edits a saved reservation in place and returns to the list", () => {

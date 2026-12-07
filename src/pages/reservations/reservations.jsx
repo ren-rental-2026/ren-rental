@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import ApiErrorScreen from "../../components/ApiErrorScreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
@@ -266,6 +267,7 @@ export default function Reservations({ onNavigate, reservationId }) {
   const today = toDateString(new Date());
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionFailure, setSubmissionFailure] = useState(null);
   const [vehicleEditOpen, setVehicleEditOpen] = useState(false);
   const [paymentMenuOpen, setPaymentMenuOpen] = useState(false);
   const paymentMenuRef = useRef(null);
@@ -468,6 +470,35 @@ export default function Reservations({ onNavigate, reservationId }) {
     setIsPreviewOpen(true);
   };
 
+  const saveReservation = async (reservationForm, checks) => {
+    setIsSubmitting(true);
+    try {
+      const savedReservation = await createReservationInApi(
+        reservationForm,
+        checks,
+      );
+      const savedForm = {
+        ...reservationForm,
+        reservationId: savedReservation.data.reference,
+        vehicleName:
+          savedReservation.data.vehicleName ?? reservationForm.vehicleName,
+        vehicleRegistration:
+          savedReservation.data.vehicleRegistrationNumber ??
+          reservationForm.vehicleRegistration,
+        requestId: crypto.randomUUID(),
+      };
+      setForm(savedForm);
+      setSubmissionFailure(null);
+      setConfirmedSnapshot(JSON.stringify(savedForm));
+      setPrintAfterPreview(true);
+      setIsPreviewOpen(true);
+    } catch (error) {
+      setSubmissionFailure({ error });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const createReservation = async (event) => {
     event.preventDefault();
     if (form.pickupDate && form.pickupDate < toDateString(new Date())) {
@@ -517,32 +548,7 @@ export default function Reservations({ onNavigate, reservationId }) {
         setNotice("Reservation editing is not connected to the API yet.");
         return;
       }
-      setIsSubmitting(true);
-      try {
-        const savedReservation = await createReservationInApi(
-          reservationForm,
-          dispatchChecks,
-        );
-        const savedForm = {
-          ...reservationForm,
-          reservationId: savedReservation.data.reference,
-          vehicleName:
-            savedReservation.data.vehicleName ?? reservationForm.vehicleName,
-          vehicleRegistration:
-            savedReservation.data.vehicleRegistrationNumber ??
-            reservationForm.vehicleRegistration,
-          requestId: crypto.randomUUID(),
-        };
-        setForm(savedForm);
-        setNotice(displayText.messages.reservationSaved);
-        setConfirmedSnapshot(JSON.stringify(savedForm));
-        setPrintAfterPreview(true);
-        setIsPreviewOpen(true);
-      } catch (error) {
-        setNotice(error.message || displayText.messages.reservationSaveFailed);
-      } finally {
-        setIsSubmitting(false);
-      }
+      await saveReservation(reservationForm, [...dispatchChecks]);
       return;
     }
 
@@ -616,6 +622,13 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   return (
     <>
+      {submissionFailure && (
+        <ApiErrorScreen
+          error={submissionFailure.error}
+          message="Before creating another reservation, check All Reservations. The request may have reached us even though we couldn’t confirm it."
+          onClose={() => setSubmissionFailure(null)}
+        />
+      )}
       <form className="flex w-full flex-col" onSubmit={createReservation}>
         <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
           <div className="flex flex-col gap-1.5">

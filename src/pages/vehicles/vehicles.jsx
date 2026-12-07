@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import ApiErrorScreen from "../../components/ApiErrorScreen";
 import { useState } from "react";
 import VehicleCard from "../../components/VehicleCard";
 import { getAdminVehicles } from "../../services/getAdminRecords.js";
@@ -57,7 +58,11 @@ export default function Vehicles() {
   const { screens, shared } = useAdminContent();
   const copy = screens.vehicles;
   const emptyValue = shared.formControls.emptyValue;
-  const { content: vehicles, error } = useAdminRecordsData(getAdminVehicles);
+  const {
+    content: vehicles,
+    error,
+    retry,
+  } = useAdminRecordsData(getAdminVehicles);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [selectedVehicle, setSelectedVehicle] = useState(null);
@@ -98,9 +103,7 @@ export default function Vehicles() {
         />
       </header>
       {error ? (
-        <p className="mt-6" role="alert">
-          {copy.messages.error}
-        </p>
+        <ApiErrorScreen error={error} onRetry={retry} />
       ) : vehicles ? (
         <>
           <AdminRecordsFilters
