@@ -34,3 +34,6 @@ export function formatSelectedTime(time, placeholder = "Select time") {
   const { hour, minute, period } = toTimeParts(time);
   return `${hour}:${String(minute).padStart(2, "0")} ${period}`;
 }
+export function displayReservationReference(reference) {
+  return reference.replace(/^(\d{8}_\d{8})_\d+$/, "$1");
+}

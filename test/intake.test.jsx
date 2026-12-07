@@ -4,16 +4,45 @@
  */
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Reservations from "../src/pages/reservations/reservations";
 import Billing from "../src/pages/billing/billing";
 import reservationContent from "../src/data/admin-content/reservation-content.json";
 import billingContent from "../src/data/admin-content/billing-content.json";
+import {
+  createInvoiceInApi,
+  createReservationInApi,
+} from "../src/services/submitAdminIntake.js";
+
+vi.mock("../src/services/submitAdminIntake.js", () => ({
+  createInvoiceInApi: vi.fn(),
+  createInvoiceReference: vi.fn(() => "INV-2035-TEST0001"),
+  createReservationInApi: vi.fn(),
+}));
+
+vi.mock("../src/data/all-reservation-data.json", async (importOriginal) => {
+  const { default: data } = await importOriginal();
+  return {
+    default: {
+      ...data,
+      reservations: [
+        ...data.reservations,
+        {
+          ...data.reservations[0],
+          reservationId: "REN-UNPAID",
+          payment: { method: "", collectionPlan: "AT_PICKUP" },
+        },
+      ],
+    },
+  };
+});
 
 // Test the forms' date/time contract independently of the calendar, which has
 // its own interaction tests. This also allows invalid API/input values.
@@ -37,11 +66,16 @@ vi.mock("../src/pages/admin/admin-form-components", async (importOriginal) => ({
 }));
 
 beforeEach(() => {
+  vi.mocked(createInvoiceInApi).mockReset();
+  vi.mocked(createReservationInApi).mockReset();
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
   localStorage.clear();
   vi.spyOn(window, "print").mockImplementation(() => {});
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   localStorage.clear();
 });
 const change = (name, value) =>
@@ -49,6 +83,10 @@ const change = (name, value) =>
     target: { value },
   });
 const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
+const selectOption = (label, option) => {
+  click(label);
+  fireEvent.click(screen.getByRole("option", { name: option }));
+};
 const dates = (start = "2035-01-01", end = "2035-01-02") => {
   for (const [label, value] of [
     ["Pickup Details date", start],
@@ -66,6 +104,24 @@ function guest() {
     "9876543210",
   );
 }
+const selectReservationPayment = (option = /Not paid/) => {
+  click(/Select payment method/);
+  click(option);
+};
+const selectReservationParty = (payment) => {
+  selectOption("Who Is Taking the Car?", "Owner");
+  selectOption("Reservation Created By", /Sathis/);
+  selectOption("Referred By", "Booked from web");
+  selectReservationPayment(payment);
+};
+const selectBillingAttribution = () => {
+  selectOption("Bill Created By", /Sathis/);
+  selectOption("Referred By", "Booked from web");
+};
+const selectBillingParty = () => {
+  selectBillingAttribution();
+  selectOption("Bill To", "Owner");
+};
 const draft = (key) => JSON.parse(localStorage.getItem(key));
 
 it("renders unset invoice values for every scheme and marks checked items verified", () => {
@@ -109,6 +165,97 @@ it("keeps the reservation payment menu open for an inside click", () => {
   );
 });
 
+it("requires an explicit customer or owner on both intake forms", () => {
+  render(<Reservations />);
+  dates();
+  fireEvent.submit(document.querySelector("form"));
+  expect(
+    screen.getByText("Choose whether the customer or owner is responsible."),
+  ).toBeInTheDocument();
+
+  cleanup();
+  render(<Billing portalRoot={document.body} />);
+  selectBillingAttribution();
+  dates();
+  click(/Create Final Bill/i);
+  expect(
+    screen.getByText("Choose whether the customer or owner is responsible."),
+  ).toBeInTheDocument();
+});
+
+it("validates emergency contact, attribution and the reservation payment choice", () => {
+  render(<Reservations />);
+  dates();
+  selectOption("Who Is Taking the Car?", "Owner");
+  const submit = () => fireEvent.submit(document.querySelector("form"));
+  const notice = () => screen.getByRole("status");
+
+  change("emergencyContact", "12345");
+  submit();
+  expect(notice()).toHaveTextContent(/valid 10-digit emergency mobile number/);
+  change("emergencyContact", "9876543210");
+  submit();
+  expect(notice()).toHaveTextContent(/select who created this record/i);
+  selectOption("Reservation Created By", /Sathis/);
+  submit();
+  expect(notice()).toHaveTextContent(/referral source/);
+  selectOption("Referred By", "Booked from web");
+  submit();
+  expect(notice()).toHaveTextContent(/select a payment method/i);
+
+  selectReservationPayment("UPI");
+  submit();
+  expect(notice()).toHaveTextContent(/enter an amount collected at booking/i);
+  click("UPI");
+  click(/Not paid/);
+  change("advancePaid", "100");
+  submit();
+  expect(notice()).toHaveTextContent(/clear advance and deposit amounts/i);
+  expect(draft("ren-rental-reservations")).toBeNull();
+});
+
+it("loads pickup collection for an existing unpaid reservation", () => {
+  render(<Reservations reservationId="REN-UNPAID" />);
+  expect(screen.getByRole("button", { name: /Not paid/ })).toBeInTheDocument();
+});
+
+it("shows self rental as text alongside driver fees and policies in the trip sheet", async () => {
+  render(<Reservations />);
+  dates();
+  selectReservationParty();
+  const getSwitch = () => screen.getByRole("switch", { name: "Self rental" });
+  expect(getSwitch()).toBeChecked();
+  fireEvent.click(getSwitch());
+  expect(getSwitch()).not.toBeChecked();
+  expect(screen.getByText(/driver fees will be discussed/i)).toBeVisible();
+
+  click(/Preview Trip Sheet/);
+  const tripSheet = within(screen.getByRole("dialog"));
+  expect(tripSheet.getByText("Self rental")).toBeVisible();
+  expect(tripSheet.getByText("No", { exact: true })).toBeVisible();
+  expect(tripSheet.queryByRole("switch")).toBeNull();
+  expect(tripSheet.getByText(/driver fees will be discussed/i)).toBeVisible();
+  expect(tripSheet.getByText(/toll charges are excluded/i)).toBeVisible();
+  click("Close");
+  expect(getSwitch()).not.toBeChecked();
+
+  fireEvent.submit(document.querySelector("form"));
+  await waitFor(() => expect(window.print).toHaveBeenCalled());
+  expect(draft("ren-rental-reservations")[0].selfDrive).toBe(false);
+  expect(within(screen.getByRole("dialog")).queryByRole("switch")).toBeNull();
+});
+
+it("requires billing attribution and a method for money received", () => {
+  render(<Billing portalRoot={document.body} />);
+  click(/Create Final Bill/i);
+  expect(screen.getByText(/select who created this record/i)).toBeVisible();
+  selectBillingParty();
+  change("returnPaid", "100");
+  click(/Create Final Bill/i);
+  expect(screen.getByText(/select the payment method/i)).toBeVisible();
+  expect(window.print).not.toHaveBeenCalled();
+});
+
 it("keeps one reservation reference when preview is opened twice before rendering", () => {
   render(<Reservations />);
   const button = screen.getByRole("button", { name: /Preview Trip Sheet/ });
@@ -116,13 +263,15 @@ it("keeps one reservation reference when preview is opened twice before renderin
     fireEvent.click(button);
     fireEvent.click(button);
   });
-  expect(screen.getByRole("dialog")).toHaveTextContent("RR-");
+  expect(screen.getByRole("dialog")).toHaveTextContent(/\d{8}_\d{8}/);
+  expect(screen.getByRole("dialog")).not.toHaveTextContent(/\d{8}_\d{8}_\d+/);
 });
 
 it("creates an ID on direct submit, replaces invalid storage containers and clears an earlier return date", () => {
   localStorage.setItem("ren-rental-reservations", "{}");
   render(<Reservations />);
   guest();
+  selectReservationParty();
   dates();
   fireEvent.change(screen.getByLabelText("Pickup Details date"), {
     target: { value: "2035-01-03" },
@@ -133,15 +282,14 @@ it("creates an ID on direct submit, replaces invalid storage containers and clea
   });
   fireEvent.submit(document.querySelector("form"));
   expect(draft("ren-rental-reservations")[0].reservationId).toMatch(
-    new RegExp(
-      `^${reservationContent.content.reservation.referencePrefix}-\\d{4}-[A-F0-9]{8}$`,
-    ),
+    /^\d{8}_\d{8}_\d{2,}$/,
   );
 });
 
 it("creates a reservation, stores calculated totals, prints, and resets without duplicating its ID", async () => {
   render(<Reservations />);
   guest();
+  selectReservationParty("UPI");
   dates();
   change("pickupLocation", "Chennai");
   change("destination", "Madurai");
@@ -176,6 +324,93 @@ it("creates a reservation, stores calculated totals, prints, and resets without 
   expect(check).not.toBeChecked();
 });
 
+it("submits new reservations to the API outside local mock mode and reports API failures", async () => {
+  vi.stubEnv("DEV", false);
+  vi.mocked(createReservationInApi).mockResolvedValue({
+    data: { id: "saved", reference: "06122026_01012035_01" },
+  });
+  render(<Reservations />);
+  selectReservationParty();
+  dates();
+  fireEvent.submit(document.querySelector("form"));
+  await waitFor(() => expect(createReservationInApi).toHaveBeenCalledOnce());
+  await waitFor(() => expect(window.print).toHaveBeenCalled());
+
+  cleanup();
+  vi.mocked(createReservationInApi).mockRejectedValueOnce(
+    new Error("API refused"),
+  );
+  render(<Reservations />);
+  selectReservationParty();
+  dates();
+  fireEvent.submit(document.querySelector("form"));
+  expect(await screen.findByRole("status")).toHaveTextContent("API refused");
+
+  cleanup();
+  vi.mocked(createReservationInApi).mockRejectedValueOnce({});
+  render(<Reservations />);
+  selectReservationParty();
+  dates();
+  fireEvent.submit(document.querySelector("form"));
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "Could not save this reservation",
+  );
+});
+
+it("does not pretend that saved reservation edits have an API route", async () => {
+  vi.stubEnv("DEV", false);
+  render(<Reservations reservationId="RR-1" />);
+  selectReservationParty();
+  dates();
+  fireEvent.submit(document.querySelector("form"));
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "Reservation editing is not connected to the API yet.",
+  );
+  expect(createReservationInApi).not.toHaveBeenCalled();
+});
+
+it("prints the vehicle details returned by the API", async () => {
+  vi.stubEnv("DEV", false);
+  vi.mocked(createReservationInApi).mockResolvedValue({
+    data: {
+      reference: "06122026_01012035_01",
+      vehicleName: "Renault Triber RXT (2026)",
+      vehicleRegistrationNumber: "TN 34 MC 7845",
+    },
+  });
+  render(<Reservations />);
+  selectReservationParty();
+  dates();
+  fireEvent.submit(document.querySelector("form"));
+
+  const preview = await screen.findByRole("dialog");
+  expect(preview).toHaveTextContent("Renault Triber RXT (2026)");
+  expect(preview).toHaveTextContent("TN 34 MC 7845");
+});
+
+it("persists a billing intake before opening the invoice preview and keeps failed submissions visible", async () => {
+  vi.stubEnv("DEV", false);
+  vi.mocked(createInvoiceInApi).mockResolvedValue({
+    reference: "INV-2035-TEST0001",
+  });
+  render(<Billing portalRoot={document.body} />);
+  selectBillingParty();
+  dates();
+  click(/Create Final Bill/i);
+  await waitFor(() => expect(createInvoiceInApi).toHaveBeenCalledOnce());
+  expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+  cleanup();
+  vi.mocked(createInvoiceInApi).mockRejectedValueOnce({});
+  render(<Billing portalRoot={document.body} />);
+  selectBillingParty();
+  dates();
+  click(/Create Final Bill/i);
+  expect(
+    await screen.findByText("Could not save this invoice."),
+  ).toBeInTheDocument();
+});
+
 it("edits a saved reservation in place and returns to the list", () => {
   localStorage.setItem(
     "ren-rental-reservations",
@@ -193,6 +428,7 @@ it("edits a saved reservation in place and returns to the list", () => {
     "Old Guest",
   );
   guest();
+  selectReservationParty();
   dates();
   fireEvent.submit(document.querySelector("form"));
   expect(draft("ren-rental-reservations")).toHaveLength(1);
@@ -228,6 +464,7 @@ it("rejects invalid durations and dates and reports storage failures", () => {
   expect(screen.getByRole("status")).toHaveTextContent("Choose a valid pickup");
   dates("2020-01-01", "2035-01-02");
   dates();
+  selectReservationParty();
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw Error("full");
   });
@@ -272,6 +509,7 @@ it("supports vehicle editing, all pricing schemes, terrains, payment selection a
 
 it("calculates and persists billing charges across day, kilometre and package schemes", async () => {
   render(<Billing portalRoot={document.body} />);
+  selectBillingParty();
   guest();
   dates();
   change("dailyRate", "2000");
@@ -292,6 +530,7 @@ it("calculates and persists billing charges across day, kilometre and package sc
   );
   change("advancePaid", "100");
   change("returnPaid", "50");
+  selectOption("Payment Method", "UPI");
   change("discount", "20");
   const checkbox = screen.getAllByRole("checkbox")[0];
   fireEvent.click(checkbox);

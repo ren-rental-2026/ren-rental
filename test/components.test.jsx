@@ -13,6 +13,7 @@ import AdminSidebar from "../src/pages/admin/admin-sidebar";
 import usePdfTitle from "../src/pages/admin/usePdfTitle";
 import {
   DateTimeField,
+  DropdownField,
   Field,
   InvoiceCard,
   InvoiceField,
@@ -39,6 +40,71 @@ function PdfTitleProbe({ open, date }) {
 }
 
 describe("shared UI components", () => {
+  it("renders and operates the custom dropdown with all dismissal paths", () => {
+    const onChange = vi.fn();
+    const options = [
+      { value: "ajith", label: "Ajith S" },
+      { value: "web", label: "Booked from web" },
+    ];
+    render(
+      <DropdownField
+        label="Referred By"
+        value="ajith"
+        onChange={onChange}
+        placeholder="Choose referral"
+        options={options}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Referred By" });
+    expect(trigger).toHaveTextContent("Ajith S");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("option", { name: "Ajith S" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      screen.getByRole("option", { name: "Booked from web" }),
+    ).toHaveAttribute("aria-selected", "false");
+
+    fireEvent.pointerDown(trigger);
+    expect(screen.getByRole("listbox", { name: "Referred By" })).toBeVisible();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    fireEvent.click(trigger);
+    fireEvent.keyDown(document, { key: "Enter" });
+    expect(screen.getByRole("listbox", { name: "Referred By" })).toBeVisible();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("option", { name: "Booked from web" }));
+    expect(onChange).toHaveBeenCalledWith("web");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("shows the placeholder and toggles an open dropdown closed from its trigger", () => {
+    render(
+      <DropdownField
+        label="Reservation Created By"
+        value=""
+        onChange={() => {}}
+        placeholder="Select founder"
+        options={[{ value: "ajith", label: "Ajith S" }]}
+      />,
+    );
+    const trigger = screen.getByRole("button", {
+      name: "Reservation Created By",
+    });
+    expect(trigger).toHaveTextContent("Select founder");
+    fireEvent.click(trigger);
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("renders icons, loading states, and small form primitives", () => {
     const { rerender } = render(
       <>

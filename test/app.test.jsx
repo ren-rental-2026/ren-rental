@@ -5,6 +5,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
+import { localAdminContent } from "../src/data/admin-content/admin-content-bundle.js";
 
 describe("application routing shell", () => {
   beforeEach(() => {
@@ -18,8 +19,12 @@ describe("application routing shell", () => {
   });
 
   it("renders an admin route, navigates through the sidebar, and responds to browser history", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+    );
     render(<App />);
-    expect(screen.getAllByText("Settings").length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Settings")).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("link", { name: /All Reservations/i }));
     expect(window.location.pathname).toBe("/admin/all-reservations");
     window.history.pushState({}, "", "/");

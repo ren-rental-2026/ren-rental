@@ -4,7 +4,6 @@
  */
 import AdminSidebar from "./admin-sidebar";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { localAdminContent } from "../../data/admin-content/admin-content-bundle.js";
 import { getAdminContent } from "../../services/getAdminContent.js";
 import { AdminContentContext } from "./admin-content-context.js";
 import AdminBreadcrumbs from "./AdminBreadcrumbs";
@@ -25,24 +24,57 @@ export default function AdminDashboard({
   onNavigate,
   reservationId,
 }) {
-  const [loadedContent, setLoadedContent] = useState(null);
+  const [contentState, setContentState] = useState({
+    status: "loading",
+    content: null,
+    error: null,
+  });
+  const [retryCount, setRetryCount] = useState(0);
   const contentRequest = useRef(null);
+  const [portalRoot, setPortalRoot] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const isDashboard = activePage === "dashboard";
   useEffect(() => {
-    if (!isDashboard) return;
     let active = true;
     contentRequest.current ??= getAdminContent();
-    contentRequest.current.then((content) => {
-      if (active) setLoadedContent(content);
-    });
+    const request = contentRequest.current;
+    request.then(
+      (content) => {
+        if (active) setContentState({ status: "loaded", content, error: null });
+      },
+      (error) => {
+        if (contentRequest.current === request) contentRequest.current = null;
+        if (active) setContentState({ status: "error", content: null, error });
+      },
+    );
     return () => {
       active = false;
     };
-  }, [isDashboard]);
-  const adminContent = loadedContent ?? localAdminContent.content;
+  }, [retryCount]);
+  if (contentState.status === "loading") return <LoadingScreen />;
+  if (contentState.status === "error") {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-on-surface">
+        <h1 className="text-xl font-semibold">Could not load admin content.</h1>
+        <p className="text-center text-on-surface-variant">
+          Check your connection and try again.
+        </p>
+        <button
+          type="button"
+          className="rounded border border-primary bg-primary px-4 py-2 font-semibold text-on-primary"
+          onClick={() => {
+            contentRequest.current = null;
+            setContentState({ status: "loading", content: null, error: null });
+            setRetryCount((count) => count + 1);
+          }}
+        >
+          Retry
+        </button>
+      </main>
+    );
+  }
+  const adminContent = contentState.content;
   const { pages: adminPageDetails, navigation } = adminContent;
-  const [portalRoot, setPortalRoot] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const page = isDashboard ? (
     <div className="rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm">
       <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
@@ -183,15 +215,13 @@ export default function AdminDashboard({
           </header>
 
           <main
-            className="min-h-screen w-full bg-background px-gutter pb-gutter pt-20"
+            className="min-h-screen w-full bg-background px-gutter pb-gutter pt-20 mt-8"
             style={{
               background:
                 "radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.04) 0%, transparent 45%), radial-gradient(circle at 10% 70%, rgba(212, 175, 55, 0.03) 0%, transparent 50%), #0e0e0e",
             }}
           >
-            <Suspense fallback={<LoadingScreen />}>
-              {isDashboard && !loadedContent ? <LoadingScreen /> : page}
-            </Suspense>
+            <Suspense fallback={<LoadingScreen />}>{page}</Suspense>
           </main>
         </div>
       </div>

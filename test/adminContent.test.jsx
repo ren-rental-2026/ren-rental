@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { render, screen, within } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../functions/api/v1/content/admin.js";
 import { localAdminContent } from "../src/data/admin-content/admin-content-bundle.js";
@@ -15,7 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("loads admin text on Dashboard only and reuses it on the other screens", async () => {
+it("loads admin text on a direct screen entry and reuses it across navigation", async () => {
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
   const data = structuredClone(localAdminContent);
   data.content.pages.dashboard.title = "Live Admin Dashboard";
@@ -37,9 +38,12 @@ it("loads admin text on Dashboard only and reuses it on the other screens", asyn
 
   const { rerender } = render(<AdminDashboard activePage="billing" />);
   expect(
-    await screen.findByRole("heading", { name: "Generate Final Bill" }),
+    await screen.findByRole("heading", { name: "Live bill" }),
   ).toBeInTheDocument();
-  expect(fetch).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    `${CONTENT_API_BASE_URL}/content/admin`,
+    expect.objectContaining({ method: "GET", credentials: "same-origin" }),
+  );
 
   rerender(<AdminDashboard activePage="dashboard" />);
   expect(
@@ -69,17 +73,18 @@ it("loads admin text on Dashboard only and reuses it on the other screens", asyn
       "Staff area",
     ),
   ).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledExactlyOnceWith(
-    `${CONTENT_API_BASE_URL}/content/admin`,
-    expect.objectContaining({ method: "GET", credentials: "same-origin" }),
-  );
+  expect(
+    fetch.mock.calls.filter(([url]) => url.endsWith("/content/admin")),
+  ).toHaveLength(1);
 
   await import("../src/pages/vehicles/vehicles");
   rerender(<AdminDashboard activePage="vehicles" />);
   expect(
     await screen.findByRole("heading", { name: "Live vehicle fleet" }),
   ).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(
+    fetch.mock.calls.filter(([url]) => url.endsWith("/content/admin")),
+  ).toHaveLength(1);
 });
 
 it.each([
@@ -92,7 +97,7 @@ it.each([
   (document) =>
     (document.content.screens.reservation.pricing.dailyRate = "4500"),
 ])(
-  "uses bundled content when the API document is incompatible",
+  "uses local development content when the API document is incompatible",
   async (change) => {
     const data = structuredClone(localAdminContent);
     change(data);
@@ -112,8 +117,56 @@ it("uses bundled text if the API refuses access or returns an error envelope", a
       }),
     );
   vi.stubGlobal("fetch", fetch);
-  expect(await getAdminContent()).toBe(localAdminContent.content);
-  expect(await getAdminContent()).toBe(localAdminContent.content);
+  expect(await getAdminContent()).toEqual(localAdminContent.content);
+  expect(await getAdminContent()).toEqual(localAdminContent.content);
+});
+
+it("does not use bundled content after an API failure outside local development", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({}, { status: 503 })),
+  );
+  await expect(getAdminContent()).rejects.toThrow("Request failed (503)");
+});
+
+it("requests admin content once when React StrictMode replays the loading effect", async () => {
+  const data = structuredClone(localAdminContent);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  render(
+    <StrictMode>
+      <AdminDashboard activePage="dashboard" />
+    </StrictMode>,
+  );
+  expect(
+    await screen.findByRole("heading", { name: "Admin Dashboard" }),
+  ).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("shows a retry action after deployed admin content fails and recovers on retry", async () => {
+  vi.stubEnv("DEV", false);
+  const data = structuredClone(localAdminContent);
+  data.content.pages.dashboard.title = "Recovered Admin Dashboard";
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({}, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ data }));
+  vi.stubGlobal("fetch", fetch);
+
+  render(
+    <StrictMode>
+      <AdminDashboard activePage="dashboard" />
+    </StrictMode>,
+  );
+  expect(
+    await screen.findByText("Could not load admin content."),
+  ).toBeInTheDocument();
+  screen.getByRole("button", { name: "Retry" }).click();
+  expect(
+    await screen.findByRole("heading", { name: "Recovered Admin Dashboard" }),
+  ).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it("forwards only the Access assertion to the bound Worker and marks responses no-store", async () => {

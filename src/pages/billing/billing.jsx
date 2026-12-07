@@ -2,10 +2,11 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
 import { useAdminContent } from "../admin/admin-content-context.js";
+import { getDefaultIntakeVehicle } from "../../data/admin-content/admin-content-bundle.js";
 import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
 import {
   formatSelectedDate,
@@ -13,6 +14,7 @@ import {
 } from "../../components/calendarDateUtils";
 import {
   DateTimeField,
+  DropdownField,
   Field,
   InvoiceCard,
   InvoiceField,
@@ -29,12 +31,20 @@ import {
   formatSelectedTime,
   toAmount,
 } from "../admin/admin-form-utils";
+import { isLocalMockAdminRecords } from "../../services/admin-records-mode.js";
+import {
+  createInvoiceInApi,
+  createInvoiceReference,
+} from "../../services/submitAdminIntake.js";
 
 function createBillingForm(defaultVehicle) {
   return {
     customerName: "",
     customerPhone: "",
     customerEmail: "",
+    createdBy: "",
+    referredBy: "",
+    billTo: "",
     bookingId: "",
     vehicle: defaultVehicle.name,
     vehicleVariant: "",
@@ -61,11 +71,15 @@ function createBillingForm(defaultVehicle) {
     advancePaid: "",
     returnPaid: "",
     securityDeposit: "",
+    paymentMode: "",
   };
 }
 
 export default function Billing({ portalRoot }) {
-  const { billing, reservation } = useAdminContent().screens;
+  const adminContent = useAdminContent();
+  const defaultVehicle = getDefaultIntakeVehicle(adminContent);
+  const { billing, reservation } = adminContent.screens;
+  const { intake } = adminContent.shared;
   const {
     displayText,
     chargeTypes,
@@ -73,12 +87,16 @@ export default function Billing({ portalRoot }) {
     billingSchemes,
     invoiceSocialLinks,
   } = billing;
-  const [form, setForm] = useState(() =>
-    createBillingForm(reservation.vehicle),
+  const paymentModes = reservation.paymentModes.filter(
+    (mode) => mode.id !== "not-paid",
   );
+  const [form, setForm] = useState(() => createBillingForm(defaultVehicle));
   const [customCharges, setCustomCharges] = useState([]);
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [invoiceReference, setInvoiceReference] = useState("");
+  const pendingInvoiceReference = useRef("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   usePdfTitle(isBillPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
@@ -110,6 +128,11 @@ export default function Billing({ portalRoot }) {
     const nextValue =
       name === "customerPhone" ? value.replace(/\D/g, "").slice(0, 10) : value;
     setForm((current) => ({ ...current, [name]: nextValue }));
+    setNotice("");
+  };
+
+  const updateDropdownField = (name, value) => {
+    setForm((current) => ({ ...current, [name]: value }));
     setNotice("");
   };
 
@@ -203,7 +226,7 @@ export default function Billing({ portalRoot }) {
   };
 
   const handleReset = () => {
-    setForm(createBillingForm(reservation.vehicle));
+    setForm(createBillingForm(defaultVehicle));
     setCustomCharges([]);
     setDispatchChecks([]);
     setNotice("");
@@ -226,9 +249,49 @@ export default function Billing({ portalRoot }) {
     setIsBillPreviewOpen(true);
   };
 
-  const handleGenerateBill = () => {
-    setPrintAfterPreview(true);
-    setIsBillPreviewOpen(true);
+  const handleGenerateBill = async () => {
+    if (!form.createdBy || !form.referredBy) {
+      setNotice(intake.reservationAttributionRequired);
+      return;
+    }
+    if (!form.billTo) {
+      setNotice(intake.responsiblePartyRequired);
+      return;
+    }
+    if (
+      (toAmount(form.advancePaid) > 0 || toAmount(form.returnPaid) > 0) &&
+      !form.paymentMode
+    ) {
+      setNotice(displayText.messages.paymentMethodRequired);
+      return;
+    }
+    if (isLocalMockAdminRecords()) {
+      setPrintAfterPreview(true);
+      setIsBillPreviewOpen(true);
+      return;
+    }
+
+    const reference =
+      pendingInvoiceReference.current || createInvoiceReference();
+    pendingInvoiceReference.current = reference;
+    setIsSubmitting(true);
+    setNotice("");
+    try {
+      const invoice = await createInvoiceInApi({
+        form,
+        customCharges,
+        dispatchChecks,
+        reference,
+      });
+      setInvoiceReference(invoice.reference);
+      pendingInvoiceReference.current = "";
+      setPrintAfterPreview(true);
+      setIsBillPreviewOpen(true);
+    } catch (error) {
+      setNotice(error.message || "Could not save this invoice.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const closeBillPreview = () => {
@@ -280,7 +343,7 @@ export default function Billing({ portalRoot }) {
 
         <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
           <div className="flex flex-col gap-gutter lg:col-span-8">
-            <SectionCard className="relative gap-5 overflow-hidden">
+            <SectionCard className="relative gap-5">
               <SectionHeader
                 icon="directions_car"
                 number="01"
@@ -292,6 +355,27 @@ export default function Billing({ portalRoot }) {
                 }
               />
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <DropdownField
+                  label={intake.billCreatedByLabel}
+                  onChange={(value) => updateDropdownField("createdBy", value)}
+                  options={intake.createdByOptions}
+                  placeholder={intake.createdByPlaceholder}
+                  value={form.createdBy}
+                />
+                <DropdownField
+                  label={intake.referredByLabel}
+                  onChange={(value) => updateDropdownField("referredBy", value)}
+                  options={intake.referredByOptions}
+                  placeholder={intake.referredByPlaceholder}
+                  value={form.referredBy}
+                />
+                <DropdownField
+                  label={intake.billResponsiblePartyLabel}
+                  onChange={(value) => updateDropdownField("billTo", value)}
+                  options={intake.responsiblePartyOptions}
+                  placeholder={intake.responsiblePartyPlaceholder}
+                  value={form.billTo}
+                />
                 <Field
                   label={displayText.fields.customerName.label}
                   name="customerName"
@@ -719,6 +803,18 @@ export default function Billing({ portalRoot }) {
                   placeholder={displayText.fields.securityDeposit.placeholder}
                   value={form.securityDeposit}
                 />
+                <DropdownField
+                  label={displayText.fields.paymentMethod.label}
+                  onChange={(value) =>
+                    updateDropdownField("paymentMode", value)
+                  }
+                  options={paymentModes.map((mode) => ({
+                    value: mode.id,
+                    label: mode.label,
+                  }))}
+                  placeholder={displayText.fields.paymentMethod.placeholder}
+                  value={form.paymentMode}
+                />
                 <MoneyField
                   label={displayText.fields.discount.label}
                   name="discount"
@@ -963,13 +1059,14 @@ export default function Billing({ portalRoot }) {
             </button>
             <button
               className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.2)] transition-all hover:bg-primary-fixed sm:px-5"
+              disabled={isSubmitting}
               onClick={handleGenerateBill}
               type="button"
             >
               <span className="material-symbols-outlined text-[16px]">
                 picture_as_pdf
               </span>
-              {displayText.actions.createBill}
+              {isSubmitting ? "Saving…" : displayText.actions.createBill}
             </button>
           </div>
         </div>
@@ -1032,7 +1129,8 @@ export default function Billing({ portalRoot }) {
                   <div className="billing-invoice-meta">
                     <span>{displayText.preview.documentTitle}</span>
                     <strong>
-                      {form.bookingId ||
+                      {invoiceReference ||
+                        form.bookingId ||
                         displayText.preview.defaultInvoiceReference}
                     </strong>
                     <small>
@@ -1059,6 +1157,22 @@ export default function Billing({ portalRoot }) {
                         <InvoiceField
                           label={displayText.fields.customerPhone.label}
                           value={form.customerPhone}
+                        />
+                        <InvoiceField
+                          label={intake.billResponsiblePartyLabel}
+                          value={
+                            intake.responsiblePartyOptions.find(
+                              (option) => option.value === form.billTo,
+                            )?.label || displayText.preview.emptyValue
+                          }
+                        />
+                        <InvoiceField
+                          label={intake.billCreatedByLabel}
+                          value={
+                            intake.createdByOptions.find(
+                              (option) => option.value === form.createdBy,
+                            )?.label || displayText.preview.emptyValue
+                          }
                         />
                         <InvoiceField
                           label={displayText.preview.fields.customerEmail}

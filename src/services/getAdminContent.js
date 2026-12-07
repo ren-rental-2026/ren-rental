@@ -6,8 +6,21 @@ import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
 } from "../../config/apiEndpoints.js";
-import { localAdminContent } from "../data/admin-content/admin-content-bundle.js";
+import {
+  getDefaultIntakeVehicle,
+  localAdminContent,
+} from "../data/admin-content/admin-content-bundle.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../lib/api.js";
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function isLocalDevelopment() {
+  return (
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    LOOPBACK_HOSTS.has(window.location.hostname)
+  );
+}
 
 function matchesContent(value, reference) {
   if (reference === null) return value === null || Number.isFinite(value);
@@ -35,7 +48,7 @@ function matchesContent(value, reference) {
 
 export async function getAdminContent() {
   try {
-    const { data, error } = await apiRequest(CONTENT_ENDPOINTS.admin, {
+    const { data } = await apiRequest(CONTENT_ENDPOINTS.admin, {
       method: "GET",
       baseUrl: CONTENT_API_BASE_URL,
       credentials: "same-origin",
@@ -43,14 +56,15 @@ export async function getAdminContent() {
       signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
     });
     if (
-      !error &&
       data?.schemaVersion === localAdminContent.schemaVersion &&
-      matchesContent(data, localAdminContent)
+      matchesContent(data, localAdminContent) &&
+      getDefaultIntakeVehicle(data.content)
     ) {
       return data.content;
     }
-  } catch {
-    // The bundled static text also supports local development and offline use.
+    throw new Error("Admin content API returned an invalid response.");
+  } catch (error) {
+    if (isLocalDevelopment()) return localAdminContent.content;
+    throw error;
   }
-  return localAdminContent.content;
 }

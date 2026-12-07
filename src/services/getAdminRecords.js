@@ -7,8 +7,7 @@ import {
   DATA_ENDPOINTS,
 } from "../../config/apiEndpoints.js";
 import { apiRequest } from "../lib/api.js";
-
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+import { isLocalMockAdminRecords } from "./admin-records-mode.js";
 
 async function getAllRecords(endpoint, collectionName, signal) {
   const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
@@ -26,7 +25,7 @@ async function getAllRecords(endpoint, collectionName, signal) {
 }
 
 function mapReservation(record) {
-  const customer = record.customer || {};
+  const customer = { ...record.customer, ...record.customerSnapshot };
   const vehicle = record.vehicle || {};
   const total = record.totalAmountRupees ?? 0;
   const advance = record.advancePaidRupees ?? 0;
@@ -34,12 +33,23 @@ function mapReservation(record) {
 
   return {
     apiId: record.id,
+    selfDrive: record.selfDrive ?? true,
     reservationId: record.reference || record.id,
     customerId: customer.id || record.customerId,
     vehicleId: vehicle.id || record.vehicleId,
     customerSnapshot: customer,
-    vehicleSnapshot: vehicle,
+    vehicleSnapshot: {
+      ...vehicle,
+      ...(record.vehicleName && { name: record.vehicleName }),
+      ...(record.vehicleRegistrationNumber && {
+        registrationNumber: record.vehicleRegistrationNumber,
+      }),
+    },
+    dispatchChecks: record.dispatchChecks,
     status: record.status,
+    createdBy: record.createdBy || null,
+    referredBy: record.referredBy || null,
+    takenBy: record.takenBy || "CUSTOMER",
     pickupAt: record.pickupAt,
     returnAt: record.returnAt,
     pricing: {
@@ -64,6 +74,9 @@ function mapReservation(record) {
     },
     payment: {
       method: String(record.paymentMethod || "").toLowerCase(),
+      collectionPlan:
+        record.paymentCollection ||
+        (record.paymentMethod ? "AT_BOOKING" : "AT_PICKUP"),
       advancePaidInRupees: advance,
       securityDepositInRupees: record.securityDepositRupees ?? 0,
       balanceDueInRupees: Math.max(0, total - advance),
@@ -88,6 +101,9 @@ function mapInvoice(record) {
     },
     vehicleSnapshot: vehicle,
     status: record.status,
+    createdBy: record.intakeSnapshot?.createdBy || null,
+    referredBy: record.intakeSnapshot?.referredBy || null,
+    billTo: record.billTo || record.intakeSnapshot?.billTo || "CUSTOMER",
     issuedAt: record.issuedAt,
     dueAt: record.dueAt,
     currency: record.currency || "INR",
@@ -108,11 +124,7 @@ function mapInvoice(record) {
 }
 
 async function getRecords(collection, signal, mapRecord) {
-  if (
-    import.meta.env.DEV &&
-    import.meta.env.VITE_USE_MOCK_ADMIN_RECORDS === "true" &&
-    LOOPBACK_HOSTS.has(window.location.hostname)
-  ) {
+  if (isLocalMockAdminRecords()) {
     const { localAdminRecords } = await import("../data/admin-records-mock.js");
     return localAdminRecords[collection]();
   }

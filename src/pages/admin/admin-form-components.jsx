@@ -76,12 +76,24 @@ export function Field({
       <input
         className={`billing-input w-full bg-surface-container-lowest text-on-surface px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary ${inputClassName}`}
         max={max}
-        maxLength={name === "customerPhone" ? 10 : undefined}
-        pattern={name === "customerPhone" ? "[0-9]{10}" : undefined}
+        maxLength={
+          name === "customerPhone" || name === "emergencyContact"
+            ? 10
+            : undefined
+        }
+        pattern={
+          name === "customerPhone" || name === "emergencyContact"
+            ? "[6-9][0-9]{9}"
+            : undefined
+        }
         min={min}
         name={name}
         onChange={onChange}
-        inputMode={name === "customerPhone" ? "numeric" : inputMode}
+        inputMode={
+          name === "customerPhone" || name === "emergencyContact"
+            ? "numeric"
+            : inputMode
+        }
         placeholder={placeholder}
         required={required}
         step={step}
@@ -90,6 +102,84 @@ export function Field({
         style={{ borderRadius: "5px" }}
       />
     </label>
+  );
+}
+
+export function DropdownField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  options,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const selectedOption = options.find((option) => option.value === value);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      if (!dropdownRef.current.contains(event.target)) setIsOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
+        {label}
+      </span>
+      <div className="admin-dropdown-field" ref={dropdownRef}>
+        <button
+          aria-expanded={isOpen}
+          aria-haspopup="listbox"
+          aria-label={label}
+          className={`admin-dropdown-trigger${isOpen ? " is-active" : ""}`}
+          onClick={() => setIsOpen((current) => !current)}
+          type="button"
+        >
+          <span className={selectedOption ? "" : "is-placeholder"}>
+            {selectedOption?.label ?? placeholder}
+          </span>
+          <span className="material-symbols-outlined billing-picker-chevron">
+            expand_more
+          </span>
+        </button>
+        {isOpen && (
+          <div
+            aria-label={label}
+            className="admin-dropdown-menu"
+            role="listbox"
+          >
+            {options.map((option) => (
+              <button
+                aria-selected={value === option.value}
+                className={`admin-dropdown-option${value === option.value ? " is-selected" : ""}`}
+                key={option.value}
+                onClick={() => {
+                  onChange(option.value);
+                  setIsOpen(false);
+                }}
+                role="option"
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
