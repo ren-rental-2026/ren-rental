@@ -20,12 +20,35 @@ const reservationFixtures = new Map(
 );
 
 function toApiReservation(record) {
+  const vehicle = vehicles.get(record.vehicleId);
   return {
     id: `db-${record.reservationId}`,
     reference: record.reservationId,
+    displayReference: record.reservationId,
+    intakeRequestId: record.intakeRequestId,
     customerId: record.customerId,
     vehicleId: record.vehicleId,
+    vehicleName: vehicle
+      ? [vehicle.make, vehicle.model, vehicle.variant, `(${vehicle.modelYear})`]
+          .filter(Boolean)
+          .join(" ")
+      : undefined,
+    vehicleRegistrationNumber: vehicle?.registrationNumber,
+    customerSnapshot: {
+      fullName: customers.get(record.customerId)?.fullName,
+      phoneNumber: customers.get(record.customerId)?.phoneNumber,
+      email: customers.get(record.customerId)?.email,
+      governmentId: record.driver.governmentId,
+      emergencyPhone: record.driver.emergencyContact,
+    },
     status: record.status,
+    createdBy: record.createdBy,
+    referredBy: record.referredBy,
+    takenBy: record.takenBy,
+    selfDrive: record.selfDrive,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+    dispatchChecks: record.dispatchChecks,
     pickupAt: record.pickupAt,
     returnAt: record.returnAt,
     pickupLocation: record.itinerary.pickupLocation,
@@ -42,13 +65,15 @@ function toApiReservation(record) {
     advancePaidRupees: record.payment.advancePaidInRupees,
     securityDepositRupees: record.payment.securityDepositInRupees,
     paymentMethod: record.payment.method.toUpperCase(),
+    paymentCollection: record.payment.collectionPlan,
+    cancellationReason: record.cancellationReason,
     customer: {
       id: record.customerId,
       ...customers.get(record.customerId),
       governmentId: record.driver.governmentId,
       emergencyPhone: record.driver.emergencyContact,
     },
-    vehicle: { id: record.vehicleId, ...vehicles.get(record.vehicleId) },
+    vehicle: { id: record.vehicleId, ...vehicle },
   };
 }
 

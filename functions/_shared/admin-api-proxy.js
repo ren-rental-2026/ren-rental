@@ -42,13 +42,13 @@ export async function proxyAdminCollection({
       "Cf-Access-Jwt-Assertion": assertion,
     });
     const contentType = request.headers.get("Content-Type");
-    if (method === "POST" && contentType)
-      headers.set("Content-Type", contentType);
+    const hasBody = method === "POST" || method === "PATCH";
+    if (hasBody && contentType) headers.set("Content-Type", contentType);
     const response = await env.CONTENT_API.fetch(
       new Request(targetUrl, {
         method,
         headers,
-        body: method === "POST" ? await request.arrayBuffer() : undefined,
+        body: hasBody ? await request.arrayBuffer() : undefined,
         redirect: "manual",
         signal: AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS),
       }),

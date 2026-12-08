@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getAdminInvoices,
   getAdminReservations,
+  markAdminReservationCompleted,
 } from "../src/services/getAdminRecords.js";
 
 function stubApiPages(pages) {
@@ -33,6 +34,66 @@ afterEach(() => {
 });
 
 describe("admin record API adapters", () => {
+  it("completes a local mock reservation without an API request", async () => {
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+    const fetchRecords = vi.fn();
+    vi.stubGlobal("fetch", fetchRecords);
+    const reservation = { reservationId: "REN-1", status: "CONFIRMED" };
+    await expect(markAdminReservationCompleted(reservation)).resolves.toEqual({
+      ...reservation,
+      status: "COMPLETED",
+    });
+    expect(fetchRecords).not.toHaveBeenCalled();
+  });
+
+  it("requires the API identifier before completing an API reservation", async () => {
+    const fetchRecords = vi.fn();
+    vi.stubGlobal("fetch", fetchRecords);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+    await expect(
+      markAdminReservationCompleted({ reservationId: "REN-1" }),
+    ).rejects.toThrow("missing its API identifier");
+    expect(fetchRecords).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      { status: "COMPLETED", updatedAt: "2026-12-08T10:00:00Z" },
+      "2026-12-08T10:00:00Z",
+    ],
+    [{ status: "COMPLETED" }, "2026-12-01T10:00:00Z"],
+  ])(
+    "sends completion to the API and retains the prior timestamp if omitted",
+    async (data, expectedUpdatedAt) => {
+      vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json({ data })),
+      );
+      const reservation = {
+        apiId: "reservation / id",
+        reservationId: "REN-1",
+        status: "CONFIRMED",
+        updatedAt: "2026-12-01T10:00:00Z",
+      };
+
+      await expect(
+        markAdminReservationCompleted(reservation),
+      ).resolves.toMatchObject({
+        status: "COMPLETED",
+        updatedAt: expectedUpdatedAt,
+      });
+      expect(fetch).toHaveBeenCalledWith(
+        expect.stringContaining("reservation%20%2F%20id/status"),
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({ status: "COMPLETED" }),
+        }),
+      );
+    },
+  );
+
   it.each(["false", undefined])(
     "requests the configured API in local development when the mock flag is %s",
     async (flag) => {
@@ -66,10 +127,14 @@ describe("admin record API adapters", () => {
             vehicleName: "Triber 7 Seater",
             vehicleRegistrationNumber: "TN 01 AA 1234",
             dispatchChecks: ["driving-license-kyc-uploaded"],
-            status: "ACTIVE",
+            status: "CONFIRMED",
             createdBy: "9432",
             referredBy: "booked-from-web",
             takenBy: "OWNER",
+            selfDrive: false,
+            createdAt: "2026-11-01T04:30:00.000Z",
+            updatedAt: "2026-11-01T04:30:00.000Z",
+            intakeRequestId: "00000000-0000-4000-8000-000000000001",
             pickupAt: "2026-12-01T04:00:00.000Z",
             returnAt: "2026-12-02T04:00:00.000Z",
             pickupLocation: "Chennai",
@@ -104,6 +169,10 @@ describe("admin record API adapters", () => {
       createdBy: "9432",
       referredBy: "booked-from-web",
       takenBy: "OWNER",
+      selfDrive: false,
+      createdAt: "2026-11-01T04:30:00.000Z",
+      updatedAt: "2026-11-01T04:30:00.000Z",
+      intakeRequestId: "00000000-0000-4000-8000-000000000001",
       customerSnapshot: { fullName: "API Guest" },
       vehicleSnapshot: {
         make: "Renault",

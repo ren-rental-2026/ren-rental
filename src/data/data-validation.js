@@ -4,12 +4,7 @@
  */
 import entities from "./entities.json";
 
-const RESERVATION_STATUSES = new Set([
-  "ACTIVE",
-  "CONFIRMED",
-  "COMPLETED",
-  "CANCELLED",
-]);
+const RESERVATION_STATUSES = new Set(["CONFIRMED", "COMPLETED", "CANCELLED"]);
 const INVOICE_STATUSES = new Set(["PAID", "PENDING", "OVERDUE"]);
 const ISO_UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 

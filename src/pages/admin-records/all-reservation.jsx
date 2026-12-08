@@ -25,9 +25,19 @@ import {
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import AdminRecordsSortPicker from "./AdminRecordsSortPicker";
 import { useAdminContent } from "../admin/admin-content-context.js";
-import { getAdminReservations } from "../../services/getAdminRecords.js";
-import { paymentMethodLabel } from "../../data/payment-methods";
-import { useState } from "react";
+import {
+  getAdminReservations,
+  markAdminReservationCompleted,
+  cancelAdminReservation,
+} from "../../services/getAdminRecords.js";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import ReservationPdfDocument from "../reservations/ReservationPdfDocument";
+import {
+  reservationToPdfForm,
+  reservationToPdfTotals,
+  vehicleDisplayName,
+} from "./reservationPdfData.js";
 import "./all-reservation.scss";
 
 function reservationCustomer(reservation) {
@@ -36,18 +46,6 @@ function reservationCustomer(reservation) {
 
 function reservationVehicle(reservation) {
   return reservation.vehicleSnapshot;
-}
-
-function vehicleDisplayName(vehicle) {
-  if (vehicle?.name) return vehicle.name;
-  return [
-    vehicle.make,
-    vehicle.model,
-    vehicle.variant,
-    `(${vehicle.modelYear})`,
-  ]
-    .filter(Boolean)
-    .join(" ");
 }
 
 function reservationActions(actions, status) {
@@ -77,49 +75,10 @@ function reservationSearchText(reservation) {
     .toLowerCase();
 }
 
-function reservationInspectorData(
-  reservation,
-  { terrainProfiles, paymentModes },
-) {
-  const customer = reservationCustomer(reservation);
-  const vehicle = reservationVehicle(reservation);
-  return {
-    id: reservation.reservationId,
-    status: `${reservation.status} TRIP`,
-    car: vehicleDisplayName(vehicle),
-    reg: vehicle.registrationNumber,
-    name: customer.fullName,
-    phone: customer.phoneNumber,
-    email: customer.email,
-    pickup: formatRecordDate(reservation.pickupAt),
-    pickupTime: formatRecordTime(reservation.pickupAt),
-    returnDate: formatRecordDate(reservation.returnAt),
-    returnTime: formatRecordTime(reservation.returnAt),
-    total: formatRecordCurrency(
-      reservation.pricing.totalAmountInRupees,
-      reservation.pricing.currency,
-    ),
-    pickupLocation: reservation.itinerary.pickupLocation,
-    destination: reservation.itinerary.destination,
-    terrain: terrainProfiles.find(
-      ({ id }) => id === reservation.itinerary.terrain,
-    )?.name,
-    plannedDistance: `${reservation.itinerary.plannedDistanceKm.toLocaleString("en-IN")} km`,
-    billingScheme: reservation.pricing.billingScheme,
-    paymentMode: paymentMethodLabel(reservation.payment.method, paymentModes),
-    advance: formatRecordCurrency(reservation.payment.advancePaidInRupees),
-    dl: reservation.driver.governmentId,
-    emergency: reservation.driver.emergencyContact,
-    escrow: formatRecordCurrency(reservation.payment.securityDepositInRupees),
-  };
-}
-
 function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
   const guest = reservationCustomer(row);
   const vehicle = reservationVehicle(row);
   const statusColors = {
-    PENDING: "bg-amber-500/10 text-amber-400",
-    ACTIVE: "bg-primary/10 text-primary",
     CONFIRMED: "bg-amber-500/10 text-amber-400",
     COMPLETED: "bg-emerald-500/10 text-emerald-400",
     CANCELLED: "bg-error/10 text-error",
@@ -232,7 +191,8 @@ export default function AllReservations({ onNavigate }) {
   );
 }
 function AllReservationsContent({ reservations, onNavigate }) {
-  const { reservation, reservationHistory: ui } = useAdminContent().screens;
+  const adminContent = useAdminContent();
+  const { reservation, reservationHistory: ui } = adminContent.screens;
   const {
     cards: cardConfig,
     copy,
@@ -241,30 +201,42 @@ function AllReservationsContent({ reservations, onNavigate }) {
     sortOptions,
     table,
   } = ui;
-  const activeReservations = reservations.filter((row) =>
-    ["ACTIVE", "CONFIRMED"].includes(row.status),
+  const [statusOverrides, setStatusOverrides] = useState({});
+  const [isUpdating, setIsUpdating] = useState(false);
+  const updateInProgress = useRef(false);
+  const [completionError, setCompletionError] = useState(null);
+  const [isReservationPdfPrinting, setIsReservationPdfPrinting] =
+    useState(false);
+  const reservationRows = reservations.map((row) =>
+    statusOverrides[row.reservationId]
+      ? { ...row, status: statusOverrides[row.reservationId] }
+      : row,
   );
-  const pickupQueueCount = reservations.filter(
+  const confirmedReservations = reservationRows.filter(
+    (row) => row.status === "CONFIRMED",
+  );
+  const pickupQueueCount = reservationRows.filter(
     (row) => row.status === "CONFIRMED",
   ).length;
-  const depositsHeldInRupees = activeReservations.reduce(
+  const depositsHeldInRupees = confirmedReservations.reduce(
     (sum, row) => sum + row.payment.securityDepositInRupees,
     0,
   );
   const locationCount = new Set(
-    activeReservations
+    confirmedReservations
       .map((row) => row.itinerary.pickupLocation)
       .filter(Boolean),
   ).size;
   const activeLocations = [
     ...new Set(
-      activeReservations
+      confirmedReservations
         .map((row) => row.itinerary.pickupLocation)
         .filter(Boolean),
     ),
   ].join(", ");
-  const vehicleCount = new Set(activeReservations.map((row) => row.vehicleId))
-    .size;
+  const vehicleCount = new Set(
+    confirmedReservations.map((row) => row.vehicleId),
+  ).size;
   const cards = cardConfig.map((card) => {
     switch (card.key) {
       case "vehicleCount": {
@@ -274,7 +246,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
         return {
           ...card,
           value: `${vehicleCount} ${vehicleLabel}${vehicleCount === 1 ? "" : "s"}`,
-          left: card.left.replace(/^\s*[\d,]+/, String(reservations.length)),
+          left: card.left.replace(/^\s*[\d,]+/, String(reservationRows.length)),
         };
       }
       case "depositsHeld":
@@ -311,19 +283,14 @@ function AllReservationsContent({ reservations, onNavigate }) {
   const [sort, setSort] = useState(sortOptions[0].value);
   const [selected, setSelected] = useState(null);
   const [cancelId, setCancelId] = useState(null);
-  const [cancelled, setCancelled] = useState([]);
-  const selectedReservation = reservations.find(
+  const selectedReservation = reservationRows.find(
     (reservation) => reservation.reservationId === selected,
   );
-  const data = selectedReservation
-    ? reservationInspectorData(selectedReservation, reservation)
-    : null;
   const monthOptions = getMonthOptions(
-    reservations.map((reservation) => reservation.pickupAt),
+    reservationRows.map((reservation) => reservation.pickupAt),
   );
-  const unfilteredRows = reservations.filter(
+  const unfilteredRows = reservationRows.filter(
     (row) =>
-      !cancelled.includes(row.reservationId) &&
       reservationSearchText(row).includes(search.toLowerCase()) &&
       (month === "ALL" || getMonthKey(row.pickupAt) === month),
   );
@@ -342,13 +309,17 @@ function AllReservationsContent({ reservations, onNavigate }) {
       }
       return parseDisplayDate(right.pickupAt) - parseDisplayDate(left.pickupAt);
     });
-  const tabs = ui.tabs.map((tab) => ({
-    ...tab,
-    count:
-      tab.value === "ALL"
-        ? unfilteredRows.length
-        : unfilteredRows.filter((row) => row.status === tab.value).length,
-  }));
+  const tabs = ui.tabs
+    .filter((tab) =>
+      ["ALL", "CONFIRMED", "COMPLETED", "CANCELLED"].includes(tab.value),
+    )
+    .map((tab) => ({
+      ...tab,
+      count:
+        tab.value === "ALL"
+          ? unfilteredRows.length
+          : unfilteredRows.filter((row) => row.status === tab.value).length,
+    }));
   const pagination = useAdminRecordsPagination(
     visibleRows,
     table.pageSizeOptions,
@@ -357,6 +328,38 @@ function AllReservationsContent({ reservations, onNavigate }) {
 
   function editReservation(reservationId) {
     onNavigate(`/admin/reservations/edit/${encodeURIComponent(reservationId)}`);
+  }
+
+  async function updateReservation(reservation, changeStatus) {
+    if (updateInProgress.current) return;
+    updateInProgress.current = true;
+    setIsUpdating(true);
+    setCompletionError(null);
+    try {
+      const updated = await changeStatus(reservation);
+      setStatusOverrides((current) => ({
+        ...current,
+        [reservation.reservationId]: updated.status,
+      }));
+    } catch (error) {
+      setCompletionError(error);
+    } finally {
+      updateInProgress.current = false;
+      setIsUpdating(false);
+    }
+  }
+
+  function printSelectedReservationPdf() {
+    setIsReservationPdfPrinting(true);
+    document.body.classList.add("reservation-pdf-printing");
+    window.setTimeout(() => {
+      try {
+        window.print();
+      } finally {
+        setIsReservationPdfPrinting(false);
+        document.body.classList.remove("reservation-pdf-printing");
+      }
+    }, 0);
   }
 
   function viewReservationReceipt(reservationId) {
@@ -404,7 +407,10 @@ function AllReservationsContent({ reservations, onNavigate }) {
       <div className="flex flex-col w-full pb-16">
         <AdminRecordsHeader
           breadcrumbTrail="reservationHistory"
-          header={{ ...header, badge: `${reservations.length} reservations` }}
+          header={{
+            ...header,
+            badge: `${reservationRows.length} reservations`,
+          }}
           exportLedger={exportLedger}
           onNavigate={onNavigate}
         />
@@ -502,9 +508,13 @@ function AllReservationsContent({ reservations, onNavigate }) {
               </button>
               <button
                 className="px-4 py-2 rounded-DEFAULT bg-error hover:bg-error-container text-on-error text-xs font-semibold transition-colors"
+                disabled={isUpdating}
                 onClick={() => {
-                  setCancelled((ids) => [...ids, cancelId]);
+                  const reservation = reservationRows.find(
+                    (row) => row.reservationId === cancelId,
+                  );
                   setCancelId(null);
+                  void updateReservation(reservation, cancelAdminReservation);
                 }}
                 type="button"
               >
@@ -515,291 +525,126 @@ function AllReservationsContent({ reservations, onNavigate }) {
         </div>
         {/* Micro Interaction Handler Scripts */}
       </div>
-      {selected && (
-        <div
-          className="admin-records-inspector-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reservation-details-title"
-        >
-          <div className="admin-records-inspector reservation-preview-icons-20">
-            <div className="flex items-center justify-between pb-4 border-b border-outline-variant/20">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
-                  <span className="material-symbols-outlined text-[18px]">
-                    verified_user
-                  </span>
-                </div>
+      {selectedReservation &&
+        createPortal(
+          <div
+            className="billing-page billing-invoice-overlay reservation-record-preview"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSelected(null);
+            }}
+          >
+            <div
+              aria-labelledby="reservation-preview-title"
+              aria-modal="true"
+              className="billing-invoice-dialog"
+              role="dialog"
+            >
+              <div className="billing-invoice-toolbar">
                 <div>
-                  <h2
-                    className="text-sm font-semibold text-on-surface uppercase tracking-wider font-label-caps"
-                    id="reservation-details-title"
+                  <span className="billing-invoice-toolbar-eyebrow">
+                    {reservation.displayText.preview.eyebrow}
+                  </span>
+                  <h1 id="reservation-preview-title">
+                    {reservation.displayText.preview.title}
+                  </h1>
+                  <p>
+                    {selectedReservation.reservationId} ·{" "}
+                    {reservationCustomer(selectedReservation).fullName} ·{" "}
+                    {vehicleDisplayName(
+                      reservationVehicle(selectedReservation),
+                    )}
+                  </p>
+                </div>
+                <div className="billing-invoice-toolbar-actions reservation-preview-actions">
+                  <button
+                    aria-label={copy.closeDetails}
+                    className="billing-invoice-close"
+                    onClick={() => setSelected(null)}
+                    type="button"
                   >
-                    {copy.previewTitle}
-                  </h2>
-                  <span className="text-[10px] text-outline font-body-md">
-                    #{data.id}
-                  </span>
+                    {reservation.displayText.actions.closePreview}
+                  </button>
+                  <button
+                    aria-label={copy.downloadReservation}
+                    className="billing-invoice-print"
+                    disabled={isReservationPdfPrinting}
+                    onClick={printSelectedReservationPdf}
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined">
+                      {isReservationPdfPrinting
+                        ? "progress_activity"
+                        : "download"}
+                    </span>
+                    {isReservationPdfPrinting
+                      ? "Opening print dialog…"
+                      : copy.downloadReservation}
+                  </button>
+                  {selectedReservation.status === "CONFIRMED" && (
+                    <button
+                      aria-label="Edit reservation"
+                      className="p-2 rounded border border-outline-variant/30 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                      onClick={() => {
+                        setSelected(null);
+                        editReservation(selectedReservation.reservationId);
+                      }}
+                      title="Edit reservation"
+                      type="button"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        edit
+                      </span>
+                    </button>
+                  )}
+                  {selectedReservation.status === "CONFIRMED" && (
+                    <button
+                      aria-label="Mark as completed"
+                      className="inline-flex items-center gap-1.5 rounded bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:cursor-wait disabled:opacity-60 transition-colors"
+                      disabled={isUpdating}
+                      onClick={() =>
+                        updateReservation(
+                          selectedReservation,
+                          markAdminReservationCompleted,
+                        )
+                      }
+                      title="Mark as completed"
+                      type="button"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">
+                        task_alt
+                      </span>
+                      {isUpdating ? "Saving status…" : "Mark as completed"}
+                    </button>
+                  )}
+                  {selectedReservation.status === "COMPLETED" && (
+                    <span className="reservation-completed-badge" role="status">
+                      <span
+                        className="material-symbols-outlined"
+                        aria-hidden="true"
+                      >
+                        check_circle
+                      </span>
+                      Trip completed
+                    </span>
+                  )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  aria-label={copy.printReservation}
-                  className="p-2 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
-                  onClick={() => window.print()}
-                  title={copy.printReservation}
-                  type="button"
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    print
-                  </span>
-                </button>
-                <button
-                  aria-label={copy.downloadReservation}
-                  className="p-2 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
-                  onClick={() => window.print()}
-                  title={copy.downloadReservation}
-                  type="button"
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    download
-                  </span>
-                </button>
-                <button
-                  aria-label={copy.closeDetails}
-                  className="admin-records-inspector-close"
-                  onClick={() => setSelected(null)}
-                  title={copy.closeDetails}
-                  type="button"
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    close
-                  </span>
-                </button>
-              </div>
+              <ReservationPdfDocument
+                form={reservationToPdfForm(selectedReservation)}
+                confirmed
+                pdfMode={isReservationPdfPrinting}
+                dispatchChecks={selectedReservation.dispatchChecks || []}
+                totalsOverride={reservationToPdfTotals(selectedReservation)}
+              />
             </div>
-
-            <div className="flex flex-col sm:flex-row justify-between gap-6 pb-6 border-b border-outline-variant/15">
-              <div className="flex flex-col">
-                <span className="font-headline-md font-bold tracking-widest text-on-surface text-base uppercase">
-                  Ren Rental Fleet
-                </span>
-                <span className="text-[11px] text-primary font-medium tracking-wide">
-                  {data.car}
-                </span>
-                <span className="text-[11px] text-outline mt-1">
-                  Registration: {data.reg}
-                </span>
-                <span className="text-[11px] text-outline">
-                  {copy.vehicleClass}
-                </span>
-              </div>
-              <div className="flex flex-col sm:text-right">
-                <span className="font-label-caps text-[10px] text-outline uppercase tracking-widest">
-                  Customer
-                </span>
-                <span className="font-medium text-on-surface text-sm mt-0.5">
-                  {data.name}
-                </span>
-                <span className="text-[11px] text-outline font-body-md">
-                  {data.phone}
-                </span>
-                <span className="text-[11px] text-outline">{data.email}</span>
-                <span className="text-[11px] text-outline font-body-md">
-                  Reservation: #{data.id}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded bg-surface-container-low text-xs">
-              <div>
-                <span className="text-[10px] uppercase font-label-caps text-outline block">
-                  {copy.previewStatus}
-                </span>
-                <span
-                  className={`font-medium text-[11px] mt-0.5 block bg-transparent ${selectedReservation.status === "COMPLETED" ? "text-emerald-400" : selectedReservation.status === "CANCELLED" ? "text-error" : selectedReservation.status === "CONFIRMED" ? "text-amber-400" : "text-primary"}`}
-                >
-                  {data.status.replace(" TRIP", "")}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-label-caps text-outline block">
-                  {copy.previewPickup}
-                </span>
-                <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                  {data.pickup}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-label-caps text-outline block">
-                  {copy.previewReturn}
-                </span>
-                <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                  {data.returnDate}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-label-caps text-outline block">
-                  {copy.previewTotal}
-                </span>
-                <span className="font-medium text-primary text-[11px] mt-0.5 block">
-                  {data.total}
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-low p-3.5 rounded-DEFAULT flex flex-col gap-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[16px]">
-                  route
-                </span>
-                <span className="font-label-caps text-[10px] uppercase text-outline tracking-wider">
-                  {copy.itineraryDetails}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.pickupDetails}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {data.pickup} · {data.pickupTime}
-                  </span>
-                  <span className="text-outline text-[11px] block mt-1">
-                    {data.pickupLocation}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.returnDetails}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {data.returnDate} · {data.returnTime}
-                  </span>
-                  <span className="text-outline text-[11px] block mt-1">
-                    {data.destination}
-                  </span>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-surface-container-high/20">
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.terrainProfile}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {data.terrain}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.plannedDistance}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {data.plannedDistance}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.billingScheme}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block capitalize">
-                    {data.billingScheme}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.paymentMode}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {data.paymentMode}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-low p-3.5 rounded-DEFAULT flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-label-caps text-[10px] uppercase text-outline tracking-wider">
-                  {copy.guestVerification}
-                </span>
-                <span className="text-[10px] font-medium text-primary">
-                  {copy.governmentIdLabel}
-                </span>
-              </div>
-              {data.dl && (
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-on-surface-variant font-medium">
-                    {data.name}
-                  </span>
-                  <span className="text-outline font-label-caps text-[10px]">
-                    {data.dl}
-                  </span>
-                </div>
-              )}
-              {data.email && (
-                <div className="flex items-center justify-between text-xs pt-1 border-t border-surface-container-high/20">
-                  <span className="text-outline text-[11px]">
-                    {copy.customerEmail}
-                  </span>
-                  <span className="text-on-surface-variant text-[11px]">
-                    {data.email}
-                  </span>
-                </div>
-              )}
-              {data.emergency && (
-                <div className="flex items-center justify-between text-xs pt-1 border-t border-surface-container-high/20">
-                  <span className="text-outline text-[11px]">
-                    {copy.emergencyHotline}
-                  </span>
-                  <span className="text-on-surface-variant text-[11px]">
-                    {data.emergency}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-surface-container-low p-3.5 rounded-DEFAULT flex flex-col gap-2 text-xs">
-              <div className="flex items-start gap-2.5">
-                <span className="material-symbols-outlined text-primary text-[16px] mt-0.5">
-                  payments
-                </span>
-                <div className="flex flex-col">
-                  <span className="text-on-surface font-medium">
-                    {copy.paymentSummary}
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-surface-container-high/20">
-                <span className="text-outline text-[11px]">
-                  {copy.advancePaid}
-                </span>
-                <span className="font-medium text-on-surface text-[11px]">
-                  {data.advance}
-                </span>
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-surface-container-high/20">
-                <span className="text-outline text-[11px]">
-                  {copy.depositProtocol}
-                </span>
-                <span className="font-medium text-primary text-[11px]">
-                  {data.escrow}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                className="w-full py-2 rounded-DEFAULT bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-medium transition-colors flex items-center justify-center gap-1.5"
-              >
-                <span className="material-symbols-outlined text-[15px]">
-                  print
-                </span>
-                <span>{copy.manifestPdf}</span>
-              </button>
-            </div>
-          </div>
-        </div>
+          </div>,
+          document.body,
+        )}
+      {completionError && (
+        <ApiErrorScreen
+          error={completionError}
+          onClose={() => setCompletionError(null)}
+        />
       )}
     </section>
   );

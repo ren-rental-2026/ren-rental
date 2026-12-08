@@ -22,6 +22,10 @@ vi.mock("../src/data/all-reservation-data.json", async (importOriginal) => {
               itinerary: {},
               pricing: {},
               payment: {},
+              createdBy: undefined,
+              referredBy: undefined,
+              takenBy: undefined,
+              selfDrive: undefined,
             }
           : row,
       ),
