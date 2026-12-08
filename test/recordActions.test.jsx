@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -15,6 +16,8 @@ import BillingHistory from "../src/pages/admin-records/billing-history";
 import billing from "../src/data/billing-history-data.json";
 import reservationUi from "../src/data/admin-content/all-reservation-ui.json";
 import billingUi from "../src/data/admin-content/billing-history-ui.json";
+import reservations from "../src/data/all-reservation-data.json";
+import entityData from "../src/data/entities.json";
 import { createAdminRecordsResponse } from "./adminRecordsApiMock.js";
 
 beforeEach(() => {
@@ -43,6 +46,11 @@ const search = (value) =>
   });
 
 it("filters reservations, sorts across pages, exports the filtered list and cancels a reservation", async () => {
+  fetch.mockImplementation(async (url, options) =>
+    options?.method === "PATCH"
+      ? Response.json({ data: { status: "CANCELLED" } })
+      : createAdminRecordsResponse(url),
+  );
   const navigate = vi.fn();
   render(<AllReservations onNavigate={navigate} />);
   await screen.findByRole("heading", { name: "All Reservations" });
@@ -76,7 +84,7 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   ).toBe(true);
   click(/Choose reservation period/);
   click("All Months");
-  search("REN-8842");
+  search("REN-8843");
   vi.useFakeTimers();
   click(/Export/);
   expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
@@ -84,35 +92,238 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   vi.runAllTimers();
   expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
   vi.useRealTimers();
-  click(/Cancel reservation REN-8842/);
+  click(/Cancel reservation REN-8843/);
   const modal = within(document.getElementById("cancel-confirm-modal"));
   fireEvent.click(modal.getByText(reservationUi.ui.copy.keepActive));
   expect(document.getElementById("cancel-confirm-modal")).toHaveClass("hidden");
-  click(/Cancel reservation REN-8842/);
+  click(/Cancel reservation REN-8843/);
   fireEvent.click(modal.getByText(reservationUi.ui.copy.confirmCancellation));
-  expect(document.querySelector("tbody")).not.toHaveTextContent("REN-8842");
+  await waitFor(() =>
+    expect(document.querySelector("tbody")).toHaveTextContent("CANCELLED"),
+  );
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringContaining("/db-REN-8843/cancellation"),
+    expect.objectContaining({ method: "PATCH" }),
+  );
   fireEvent.keyDown(document.querySelector(".all-reservation"), {
     key: "Escape",
   });
 });
 
-it.each([
-  ["COMPLETED", "text-emerald-400"],
-  ["CANCELLED", "text-error"],
-  ["CONFIRMED", "text-amber-400"],
-  ["ACTIVE", "text-primary"],
-])("uses the correct preview status color for %s", async (status, color) => {
+it.each(["COMPLETED", "CANCELLED", "CONFIRMED"])(
+  "shows the correct preview actions for %s reservations",
+  async (status) => {
+    render(<AllReservations onNavigate={vi.fn()} />);
+    await screen.findByRole("heading", { name: "All Reservations" });
+    fireEvent.click(
+      screen.getByRole("button", { name: new RegExp(status, "i") }),
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /View reservation/i })[0],
+    );
+    const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    expect(dialog).toBeInTheDocument();
+    if (status === "CONFIRMED") {
+      expect(
+        within(dialog).getByRole("button", { name: "Mark as completed" }),
+      ).toBeInTheDocument();
+    } else {
+      expect(
+        within(dialog).queryByRole("button", { name: "Mark as completed" }),
+      ).not.toBeInTheDocument();
+    }
+    if (status === "COMPLETED") {
+      expect(within(dialog).getByText("Trip completed")).toBeInTheDocument();
+    } else {
+      expect(
+        within(dialog).queryByText("Trip completed"),
+      ).not.toBeInTheDocument();
+    }
+  },
+);
+
+it("marks a confirmed reservation completed through the API and refreshes its preview state", async () => {
+  const requests = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url, options = {}) => {
+      requests.push({ url: String(url), options });
+      if (options.method === "PATCH") {
+        return Response.json({
+          data: { status: "COMPLETED", updatedAt: "2026-12-08T10:00:00Z" },
+        });
+      }
+      return createAdminRecordsResponse(url);
+    }),
+  );
+
   render(<AllReservations onNavigate={vi.fn()} />);
   await screen.findByRole("heading", { name: "All Reservations" });
-  fireEvent.click(
-    screen.getByRole("button", { name: new RegExp(status, "i") }),
+  search("REN-8843");
+  click(/View reservation REN-8843/);
+  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const complete = within(dialog).getByRole("button", {
+    name: "Mark as completed",
+  });
+  act(() => {
+    fireEvent.click(complete);
+    fireEvent.click(complete);
+  });
+
+  expect(await within(dialog).findByText("Trip completed")).toBeInTheDocument();
+  expect(
+    requests.filter(({ options }) => options.method === "PATCH"),
+  ).toHaveLength(1);
+  expect(
+    requests.find(({ options }) => options.method === "PATCH"),
+  ).toMatchObject({
+    url: expect.stringContaining("/reservations/db-REN-8843/status"),
+    options: {
+      method: "PATCH",
+      body: JSON.stringify({ status: "COMPLETED" }),
+    },
+  });
+});
+
+it("shows the API error dialog when marking a reservation completed fails", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url, options = {}) =>
+      options.method === "PATCH"
+        ? Response.json({ error: { message: "Unavailable" } }, { status: 503 })
+        : createAdminRecordsResponse(url),
+    ),
   );
+
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8843");
+  click(/View reservation REN-8843/);
+  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
   fireEvent.click(
-    screen.getAllByRole("button", { name: /View reservation/i })[0],
+    within(dialog).getByRole("button", { name: "Mark as completed" }),
   );
-  const dialog = screen.getByRole("dialog", { name: /reservation details/i });
-  const statusValue = within(dialog).getByText(status);
-  expect(statusValue).toHaveClass(color);
+
+  const errorDialog = await screen.findByRole("dialog", {
+    name: /We couldn’t complete that request/i,
+  });
+  expect(errorDialog).toHaveTextContent("HTTP 503");
+  expect(within(dialog).queryByText("Trip completed")).not.toBeInTheDocument();
+  fireEvent.click(
+    within(errorDialog).getByRole("button", {
+      name: "Close error",
+      hidden: true,
+    }),
+  );
+  expect(
+    document.querySelector("dialog.api-error-panel"),
+  ).not.toBeInTheDocument();
+});
+
+it("shows saved attribution, driver choice, checklist, and creation time in the preview", async () => {
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8843");
+  click(/View reservation REN-8843/);
+
+  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  expect(dialog).toHaveTextContent(/Reservation Created By/i);
+  expect(dialog).toHaveTextContent("Dhinakaran R · 6002");
+  expect(dialog).toHaveTextContent("Ajith S · 4648");
+  expect(dialog).toHaveTextContent(/Who Is Taking the Car\?/i);
+  expect(dialog).toHaveTextContent(/Self rental/i);
+  expect(dialog).toHaveTextContent("Yes");
+  expect(dialog).toHaveTextContent("Driving license uploaded");
+  expect(dialog).toHaveTextContent("Advance deposit received");
+  expect(dialog).toHaveTextContent("Pending");
+});
+
+it("shows safe labels and pending checks for an older reservation response", async () => {
+  const legacyReservation = {
+    ...reservations.reservations[0],
+    createdBy: undefined,
+    referredBy: undefined,
+    takenBy: undefined,
+    selfDrive: undefined,
+    dispatchChecks: undefined,
+    createdAt: undefined,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) =>
+      createAdminRecordsResponse(url, {
+        reservations: [legacyReservation],
+        invoices: [],
+      }),
+    ),
+  );
+
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+
+  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  expect(dialog).toHaveTextContent(/Reservation Created By/i);
+  expect(dialog).toHaveTextContent(/Referred By/i);
+  expect(dialog).toHaveTextContent(/Self rental/i);
+  expect(dialog).toHaveTextContent("Yes");
+  expect(dialog).toHaveTextContent("Pending");
+});
+
+it("renders the PDF with sparse legacy reservation values and unavailable dates", async () => {
+  const fixture = reservations.reservations.find(
+    ({ reservationId }) => reservationId === "REN-8842",
+  );
+  const original = structuredClone(fixture);
+  const customer = entityData.customers.find(
+    ({ customerId }) => customerId === fixture.customerId,
+  );
+  const originalCustomer = structuredClone(customer);
+  try {
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+    Object.assign(fixture, {
+      pickupAt: null,
+      returnAt: null,
+      createdBy: null,
+      referredBy: null,
+      takenBy: null,
+      selfDrive: null,
+      pricing: {},
+      payment: { collectionPlan: "AT_PICKUP" },
+      driver: {},
+      itinerary: {},
+      dispatchChecks: undefined,
+    });
+    customer.fullName = undefined;
+    customer.phoneNumber = undefined;
+
+    render(<AllReservations onNavigate={vi.fn()} />);
+    await screen.findByRole("heading", { name: "All Reservations" });
+    search("REN-8842");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /View reservation/i })[0],
+    );
+
+    const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    expect(dialog).toHaveTextContent("Not calculated");
+    expect(dialog).toHaveTextContent("Customer Phone—");
+    expect(dialog).toHaveTextContent("Not paid");
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /Close/i }));
+    fixture.pickupAt = "2027-01-17T04:30:00.000Z";
+    fixture.returnAt = "2027-01-16T04:30:00.000Z";
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /View reservation/i })[0],
+    );
+    expect(
+      screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+    ).toHaveTextContent("Not calculated");
+  } finally {
+    Object.assign(fixture, original);
+    Object.assign(customer, originalCustomer);
+  }
 });
 
 it.each([
@@ -139,7 +350,7 @@ it.each([
     securityDeposit: "1000",
   },
 ])(
-  "previews persisted overrides and prints the current reservation (%j)",
+  "previews the API reservation and opens its print flow (%j)",
   async (override) => {
     localStorage.setItem(
       "ren-rental-reservations",
@@ -149,18 +360,52 @@ it.each([
     await screen.findByRole("heading", { name: "All Reservations" });
     search("REN-8842");
     click(/View reservation REN-8842/);
-    expect(screen.getByText("Reservation Details")).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+    ).toBeInTheDocument();
     if (override.customerName)
       expect(
         screen.getAllByText("Vikramaditya Singhania").length,
       ).toBeGreaterThan(0);
-    click(reservationUi.ui.copy.printReservation);
-    click(reservationUi.ui.copy.downloadReservation);
-    expect(window.print).toHaveBeenCalledTimes(2);
+    expect(
+      screen.queryByRole("button", {
+        name: reservationUi.ui.copy.printReservation,
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Edit reservation" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Mark as completed" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: reservationUi.ui.copy.downloadReservation,
+      }),
+    );
+    await waitFor(() => expect(window.print).toHaveBeenCalledTimes(1));
     click(reservationUi.ui.copy.closeDetails);
-    expect(screen.queryByText("Reservation Details")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: /Trip Pass Preview/i }),
+    ).not.toBeInTheDocument();
   },
 );
+
+it("prints the shared reservation PDF and clears print mode after the print action", async () => {
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: reservationUi.ui.copy.downloadReservation,
+    }),
+  );
+  await waitFor(() => expect(window.print).toHaveBeenCalledOnce());
+  await waitFor(() =>
+    expect(document.body).not.toHaveClass("reservation-pdf-printing"),
+  );
+});
 
 it.each(["{", "{}"])(
   "handles invalid saved reservation storage %s",
@@ -180,7 +425,9 @@ it("closes reservation and invoice previews with Escape", async () => {
   fireEvent.keyDown(document.querySelector(".all-reservation"), {
     key: "Escape",
   });
-  expect(screen.queryByText("Reservation Details")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("dialog", { name: /Trip Pass Preview/i }),
+  ).not.toBeInTheDocument();
   first.unmount();
   render(<BillingHistory initialReservationId="REN-8842" />);
   await screen.findByRole("heading", { name: "Billing History" });
@@ -188,6 +435,54 @@ it("closes reservation and invoice previews with Escape", async () => {
     key: "Escape",
   });
   expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
+});
+
+it("closes reservation preview on Escape and keeps it open for other keys", async () => {
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  fireEvent.keyDown(dialog, { key: "Tab" });
+  expect(dialog).toBeInTheDocument();
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  expect(dialog).not.toBeInTheDocument();
+});
+
+it("closes the preview and navigates when editing from its toolbar", async () => {
+  const onNavigate = vi.fn();
+  render(<AllReservations onNavigate={onNavigate} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8843");
+  click(/View reservation REN-8843/);
+  fireEvent.click(screen.getByRole("button", { name: "Edit reservation" }));
+  expect(onNavigate).toHaveBeenCalledWith("/admin/reservations/edit/REN-8843");
+  expect(
+    screen.queryByRole("dialog", { name: /Trip Pass Preview/i }),
+  ).not.toBeInTheDocument();
+});
+
+it("shows an unavailable duration when a saved return time precedes pickup", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => {
+      const response = createAdminRecordsResponse(url);
+      const payload = await response.json();
+      const reservation = payload.data.find(
+        ({ reference }) => reference === "REN-8842",
+      );
+      reservation.pickupAt = "2027-01-18T14:30:00.000Z";
+      reservation.returnAt = "2027-01-16T04:30:00.000Z";
+      return { ...response, json: async () => payload };
+    }),
+  );
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "All Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  expect(
+    screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+  ).toHaveTextContent("Not calculated");
 });
 
 it("ignores browser mock overrides and uses the reservation API record", async () => {
@@ -211,10 +506,12 @@ it("ignores browser mock overrides and uses the reservation API record", async (
     0,
   );
   expect(
-    screen.getByRole("dialog", { name: /Reservation Details/i }),
+    screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
   ).toHaveTextContent("TN 01 EL 0007");
   fireEvent.keyDown(document.querySelector(".all-reservation"), { key: "Tab" });
-  expect(screen.getByText("Reservation Details")).toBeInTheDocument();
+  expect(
+    screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+  ).toBeInTheDocument();
 });
 
 it("opens billing history without a preselected invoice and ignores unrelated keys", async () => {

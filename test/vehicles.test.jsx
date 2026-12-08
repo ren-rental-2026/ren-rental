@@ -5,6 +5,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Vehicles from "../src/pages/vehicles/vehicles";
+import reservationData from "../src/data/all-reservation-data.json";
 
 const availableVehicle = {
   id: "vehicle-1",
@@ -61,12 +62,18 @@ Object.defineProperties(HTMLDialogElement.prototype, {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
 it("loads the local vehicle fixture without requesting the API when enabled", async () => {
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+  const booking = reservationData.reservations.find(
+    ({ status, vehicleId }) =>
+      status === "CONFIRMED" && vehicleId === "VEH-0001",
+  );
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse(booking.pickupAt));
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
   await import("../src/data/admin-records-mock.js");

@@ -8,11 +8,44 @@
   font-size: 20px !important;
 }
 
+.reservation-completed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  .material-symbols-outlined {
+    font-size: 16px !important;
+  }
+}
+
 .all-reservation {
   > :first-child {
     margin-top: 0 !important;
   }
   > :last-child {
     margin-bottom: 0 !important;
+  }
+}
+
+.reservation-preview-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@media print {
+  body.reservation-pdf-printing > :not(.reservation-record-preview) {
+    display: none !important;
+  }
+
+  body.reservation-pdf-printing > .reservation-record-preview {
+    display: block !important;
   }
 }

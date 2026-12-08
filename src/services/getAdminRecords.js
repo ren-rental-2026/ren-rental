@@ -33,6 +33,9 @@ function mapReservation(record) {
 
   return {
     apiId: record.id,
+    reference: record.reference || record.displayReference || record.id,
+    displayReference: record.displayReference || record.reference || record.id,
+    intakeRequestId: record.intakeRequestId || null,
     selfDrive: record.selfDrive ?? true,
     reservationId: record.reference || record.id,
     customerId: customer.id || record.customerId,
@@ -45,11 +48,16 @@ function mapReservation(record) {
         registrationNumber: record.vehicleRegistrationNumber,
       }),
     },
-    dispatchChecks: record.dispatchChecks,
-    status: record.status,
+    dispatchChecks: record.dispatchChecks || [],
+    status: ["ACTIVE", "PENDING"].includes(record.status)
+      ? "CONFIRMED"
+      : record.status,
     createdBy: record.createdBy || null,
     referredBy: record.referredBy || null,
     takenBy: record.takenBy || "CUSTOMER",
+    createdAt: record.createdAt || null,
+    updatedAt: record.updatedAt || null,
+    cancellationReason: record.cancellationReason || null,
     pickupAt: record.pickupAt,
     returnAt: record.returnAt,
     pricing: {
@@ -139,6 +147,54 @@ async function getRecords(collection, signal, mapRecord) {
 
 export function getAdminReservations(signal) {
   return getRecords("reservations", signal, mapReservation);
+}
+
+export function markAdminReservationCompleted(reservation) {
+  return updateReservationStatus(
+    reservation,
+    "status",
+    { status: "COMPLETED" },
+    "COMPLETED",
+  );
+}
+
+export function cancelAdminReservation(reservation) {
+  return updateReservationStatus(
+    reservation,
+    "cancellation",
+    { reason: "Cancelled by staff" },
+    "CANCELLED",
+  );
+}
+
+async function updateReservationStatus(
+  reservation,
+  action,
+  payload,
+  mockStatus,
+) {
+  if (isLocalMockAdminRecords()) {
+    return { ...reservation, status: mockStatus };
+  }
+
+  if (!reservation.apiId) {
+    throw new Error("This reservation is missing its API identifier.");
+  }
+
+  const { data } = await apiRequest(
+    `${DATA_ENDPOINTS.reservations}/${encodeURIComponent(reservation.apiId)}/${action}`,
+    {
+      method: "PATCH",
+      expectedStatus: 200,
+      body: JSON.stringify(payload),
+    },
+  );
+
+  return {
+    ...reservation,
+    status: data.status,
+    updatedAt: data.updatedAt || reservation.updatedAt,
+  };
 }
 
 export function getAdminInvoices(signal) {

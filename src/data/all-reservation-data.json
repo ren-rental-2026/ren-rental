@@ -5,10 +5,23 @@
       "reservationId": "REN-8842",
       "customerId": "CUS-0001",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2027-01-15T04:30:00.000Z",
+      "updatedAt": "2027-01-15T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000001",
+      "createdBy": "9432",
+      "referredBy": "6826",
+      "takenBy": "OWNER",
+      "selfDrive": false,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2027-01-16T04:30:00.000Z",
       "returnAt": "2027-01-18T14:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 9263,
@@ -35,7 +48,8 @@
         "method": "upi",
         "advancePaidInRupees": 2316,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6947
+        "balanceDueInRupees": 6947,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -43,9 +57,19 @@
       "customerId": "CUS-0002",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2027-01-15T04:30:00.000Z",
+      "updatedAt": "2027-01-15T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000002",
+      "createdBy": "6002",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2027-01-17T04:30:00.000Z",
       "returnAt": "2027-01-19T13:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 7500,
@@ -72,7 +96,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7500
+        "balanceDueInRupees": 7500,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -80,9 +105,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-25T01:30:00.000Z",
+      "updatedAt": "2026-10-25T03:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000003",
+      "createdBy": "6826",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-10-28T01:30:00.000Z",
       "returnAt": "2026-10-30T18:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -109,7 +144,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -117,9 +153,22 @@
       "customerId": "CUS-0004",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-21T07:30:00.000Z",
+      "updatedAt": "2026-10-21T10:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000004",
+      "createdBy": "4648",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-10-25T07:30:00.000Z",
       "returnAt": "2026-10-26T15:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 4200,
@@ -146,7 +195,8 @@
         "method": "cash",
         "advancePaidInRupees": 1050,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3150
+        "balanceDueInRupees": 3150,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -154,9 +204,19 @@
       "customerId": "CUS-0005",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-10-15T02:30:00.000Z",
+      "updatedAt": "2026-10-15T02:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000005",
+      "createdBy": "8981",
+      "referredBy": "booked-from-web",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-10-20T02:30:00.000Z",
       "returnAt": "2026-10-22T16:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 5500,
@@ -183,17 +243,28 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
-        "balanceDueInRupees": 5500
+        "balanceDueInRupees": 5500,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8834",
       "customerId": "CUS-0006",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2027-01-02T04:30:00.000Z",
+      "updatedAt": "2027-01-02T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000006",
+      "createdBy": "1901",
+      "referredBy": "9432",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": [],
       "pickupAt": "2027-01-08T04:30:00.000Z",
       "returnAt": "2027-01-09T09:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 4200,
@@ -220,17 +291,31 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4200
+        "balanceDueInRupees": 4200,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8833",
       "customerId": "CUS-0007",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-31T04:30:00.000Z",
+      "updatedAt": "2026-12-31T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000007",
+      "createdBy": "9432",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2027-01-07T04:30:00.000Z",
       "returnAt": "2027-01-09T11:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 4813,
@@ -257,17 +342,28 @@
         "method": "upi",
         "advancePaidInRupees": 1203,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3610
+        "balanceDueInRupees": 3610,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
       "reservationId": "REN-8832",
       "customerId": "CUS-0008",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-29T04:30:00.000Z",
+      "updatedAt": "2026-12-29T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000008",
+      "createdBy": "6002",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2027-01-06T04:30:00.000Z",
       "returnAt": "2027-01-09T12:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 5426,
@@ -294,17 +390,28 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5426
+        "balanceDueInRupees": 5426,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8831",
       "customerId": "CUS-0009",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-27T04:30:00.000Z",
+      "updatedAt": "2026-12-27T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000009",
+      "createdBy": "6826",
+      "referredBy": "4648",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2027-01-05T04:30:00.000Z",
       "returnAt": "2027-01-06T11:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 6039,
@@ -331,17 +438,31 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6039
+        "balanceDueInRupees": 6039,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8830",
       "customerId": "CUS-0010",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-25T04:30:00.000Z",
+      "updatedAt": "2026-12-25T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000010",
+      "createdBy": "4648",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2027-01-04T04:30:00.000Z",
       "returnAt": "2027-01-05T20:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6652,
@@ -368,17 +489,28 @@
         "method": "upi",
         "advancePaidInRupees": 1663,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4989
+        "balanceDueInRupees": 4989,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
       "reservationId": "REN-8829",
       "customerId": "CUS-0011",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-23T04:30:00.000Z",
+      "updatedAt": "2026-12-23T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000011",
+      "createdBy": "8981",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2027-01-03T04:30:00.000Z",
       "returnAt": "2027-01-05T20:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 7265,
@@ -405,17 +537,28 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7265
+        "balanceDueInRupees": 7265,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8828",
       "customerId": "CUS-0012",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-21T04:30:00.000Z",
+      "updatedAt": "2026-12-21T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000012",
+      "createdBy": "1901",
+      "referredBy": "booked-from-web",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2027-01-02T04:30:00.000Z",
       "returnAt": "2027-01-02T18:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 7878,
@@ -442,17 +585,31 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7878
+        "balanceDueInRupees": 7878,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8827",
       "customerId": "CUS-0013",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-19T04:30:00.000Z",
+      "updatedAt": "2026-12-19T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000013",
+      "createdBy": "9432",
+      "referredBy": "9432",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2027-01-01T04:30:00.000Z",
       "returnAt": "2027-01-03T09:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 8491,
@@ -479,17 +636,28 @@
         "method": "upi",
         "advancePaidInRupees": 2123,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6368
+        "balanceDueInRupees": 6368,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
       "reservationId": "REN-8826",
       "customerId": "CUS-0014",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-17T04:30:00.000Z",
+      "updatedAt": "2026-12-17T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000014",
+      "createdBy": "6002",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-12-31T04:30:00.000Z",
       "returnAt": "2027-01-03T11:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 9104,
@@ -516,17 +684,28 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9104
+        "balanceDueInRupees": 9104,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8825",
       "customerId": "CUS-0015",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-29T04:30:00.000Z",
+      "updatedAt": "2026-12-29T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000015",
+      "createdBy": "6826",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-12-30T04:30:00.000Z",
       "returnAt": "2026-12-31T12:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 9717,
@@ -553,17 +732,31 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9717
+        "balanceDueInRupees": 9717,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
       "reservationId": "REN-8824",
       "customerId": "CUS-0016",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-27T04:30:00.000Z",
+      "updatedAt": "2026-12-27T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000016",
+      "createdBy": "4648",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-12-29T04:30:00.000Z",
       "returnAt": "2026-12-31T11:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 10330,
@@ -590,17 +783,28 @@
         "method": "cash",
         "advancePaidInRupees": 2583,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7747
+        "balanceDueInRupees": 7747,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
       "reservationId": "REN-8823",
       "customerId": "CUS-0017",
       "vehicleId": "VEH-0001",
-      "status": "ACTIVE",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-25T04:30:00.000Z",
+      "updatedAt": "2026-12-25T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000017",
+      "createdBy": "8981",
+      "referredBy": "8981",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-12-28T04:30:00.000Z",
       "returnAt": "2026-12-30T20:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 4743,
@@ -627,7 +831,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4743
+        "balanceDueInRupees": 4743,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -635,9 +840,19 @@
       "customerId": "CUS-0018",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-23T04:30:00.000Z",
+      "updatedAt": "2026-12-23T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000018",
+      "createdBy": "1901",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-12-27T04:30:00.000Z",
       "returnAt": "2026-12-27T20:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 5356,
@@ -664,7 +879,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5356
+        "balanceDueInRupees": 5356,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -672,9 +888,22 @@
       "customerId": "CUS-0019",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-21T04:30:00.000Z",
+      "updatedAt": "2026-12-21T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000019",
+      "createdBy": "9432",
+      "referredBy": "booked-from-web",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-12-26T04:30:00.000Z",
       "returnAt": "2026-12-27T18:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 5969,
@@ -701,7 +930,8 @@
         "method": "upi",
         "advancePaidInRupees": 1492,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4477
+        "balanceDueInRupees": 4477,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -709,9 +939,19 @@
       "customerId": "CUS-0020",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-19T04:30:00.000Z",
+      "updatedAt": "2026-12-19T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000020",
+      "createdBy": "6002",
+      "referredBy": "9432",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-12-25T04:30:00.000Z",
       "returnAt": "2026-12-28T09:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6582,
@@ -738,7 +978,8 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6582
+        "balanceDueInRupees": 6582,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -746,9 +987,19 @@
       "customerId": "CUS-0021",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-17T04:30:00.000Z",
+      "updatedAt": "2026-12-17T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000021",
+      "createdBy": "6826",
+      "referredBy": "6002",
+      "takenBy": "OWNER",
+      "selfDrive": false,
+      "dispatchChecks": [],
       "pickupAt": "2026-12-24T04:30:00.000Z",
       "returnAt": "2026-12-25T11:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 7195,
@@ -775,7 +1026,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7195
+        "balanceDueInRupees": 7195,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -783,9 +1035,22 @@
       "customerId": "CUS-0022",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-15T04:30:00.000Z",
+      "updatedAt": "2026-12-15T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000022",
+      "createdBy": "4648",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-12-23T04:30:00.000Z",
       "returnAt": "2026-12-25T12:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 7808,
@@ -812,7 +1077,8 @@
         "method": "upi",
         "advancePaidInRupees": 1952,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5856
+        "balanceDueInRupees": 5856,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -820,9 +1086,19 @@
       "customerId": "CUS-0023",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-13T04:30:00.000Z",
+      "updatedAt": "2026-12-13T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000023",
+      "createdBy": "8981",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-12-22T04:30:00.000Z",
       "returnAt": "2026-12-25T11:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 8421,
@@ -849,7 +1125,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 8421
+        "balanceDueInRupees": 8421,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -857,9 +1134,19 @@
       "customerId": "CUS-0024",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-11T04:30:00.000Z",
+      "updatedAt": "2026-12-11T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000024",
+      "createdBy": "1901",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-12-21T04:30:00.000Z",
       "returnAt": "2026-12-21T20:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 9034,
@@ -886,7 +1173,8 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9034
+        "balanceDueInRupees": 9034,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -894,9 +1182,22 @@
       "customerId": "CUS-0025",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-09T04:30:00.000Z",
+      "updatedAt": "2026-12-09T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000025",
+      "createdBy": "9432",
+      "referredBy": "1901",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-12-20T04:30:00.000Z",
       "returnAt": "2026-12-21T20:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 9647,
@@ -923,7 +1224,8 @@
         "method": "upi",
         "advancePaidInRupees": 2412,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7235
+        "balanceDueInRupees": 7235,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -931,9 +1233,19 @@
       "customerId": "CUS-0006",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-07T04:30:00.000Z",
+      "updatedAt": "2026-12-07T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000026",
+      "createdBy": "6002",
+      "referredBy": "booked-from-web",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-12-19T04:30:00.000Z",
       "returnAt": "2026-12-21T18:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 10260,
@@ -960,7 +1272,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 10260
+        "balanceDueInRupees": 10260,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -968,9 +1281,19 @@
       "customerId": "CUS-0007",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-05T04:30:00.000Z",
+      "updatedAt": "2026-12-05T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000027",
+      "createdBy": "6826",
+      "referredBy": "9432",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-12-18T04:30:00.000Z",
       "returnAt": "2026-12-19T09:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 4673,
@@ -997,7 +1320,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4673
+        "balanceDueInRupees": 4673,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1005,9 +1329,22 @@
       "customerId": "CUS-0008",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-03T04:30:00.000Z",
+      "updatedAt": "2026-12-03T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000028",
+      "createdBy": "4648",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-12-17T04:30:00.000Z",
       "returnAt": "2026-12-19T11:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 5286,
@@ -1034,7 +1371,8 @@
         "method": "cash",
         "advancePaidInRupees": 1322,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3964
+        "balanceDueInRupees": 3964,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1042,9 +1380,19 @@
       "customerId": "CUS-0009",
       "vehicleId": "VEH-0001",
       "status": "CONFIRMED",
+      "createdAt": "2026-12-15T04:30:00.000Z",
+      "updatedAt": "2026-12-15T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000029",
+      "createdBy": "8981",
+      "referredBy": "6826",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-12-16T04:30:00.000Z",
       "returnAt": "2026-12-19T12:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 5899,
@@ -1071,7 +1419,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5899
+        "balanceDueInRupees": 5899,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1079,9 +1428,19 @@
       "customerId": "CUS-0010",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-31T07:30:00.000Z",
+      "updatedAt": "2026-10-31T08:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000030",
+      "createdBy": "1901",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-11-02T07:30:00.000Z",
       "returnAt": "2026-11-03T14:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6512,
@@ -1108,7 +1467,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6512
+        "balanceDueInRupees": 6512,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1116,9 +1476,22 @@
       "customerId": "CUS-0011",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-11-02T11:00:00.000Z",
+      "updatedAt": "2026-11-02T13:00:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000031",
+      "createdBy": "9432",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-11-05T11:00:00.000Z",
       "returnAt": "2026-11-07T02:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 7125,
@@ -1145,7 +1518,8 @@
         "method": "upi",
         "advancePaidInRupees": 1781,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5344
+        "balanceDueInRupees": 5344,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1153,9 +1527,19 @@
       "customerId": "CUS-0012",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-11-04T12:30:00.000Z",
+      "updatedAt": "2026-11-04T15:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000032",
+      "createdBy": "6002",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-11-08T12:30:00.000Z",
       "returnAt": "2026-11-11T04:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 7738,
@@ -1182,7 +1566,8 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7738
+        "balanceDueInRupees": 7738,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1190,9 +1575,19 @@
       "customerId": "CUS-0013",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-09-27T14:30:00.000Z",
+      "updatedAt": "2026-09-27T14:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000033",
+      "createdBy": "6826",
+      "referredBy": "booked-from-web",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-10-02T14:30:00.000Z",
       "returnAt": "2026-10-03T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 8351,
@@ -1219,7 +1614,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 8351
+        "balanceDueInRupees": 8351,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1227,9 +1623,22 @@
       "customerId": "CUS-0014",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-09-29T02:30:00.000Z",
+      "updatedAt": "2026-09-29T03:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000034",
+      "createdBy": "4648",
+      "referredBy": "9432",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-10-05T02:30:00.000Z",
       "returnAt": "2026-10-07T07:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 8964,
@@ -1256,7 +1665,8 @@
         "method": "upi",
         "advancePaidInRupees": 2241,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6723
+        "balanceDueInRupees": 6723,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1264,9 +1674,19 @@
       "customerId": "CUS-0015",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-01T04:00:00.000Z",
+      "updatedAt": "2026-10-01T06:00:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000035",
+      "createdBy": "8981",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-10-08T04:00:00.000Z",
       "returnAt": "2026-10-11T11:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 9577,
@@ -1293,7 +1713,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9577
+        "balanceDueInRupees": 9577,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1301,9 +1722,19 @@
       "customerId": "CUS-0016",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-03T04:30:00.000Z",
+      "updatedAt": "2026-10-03T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000036",
+      "createdBy": "1901",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": [],
       "pickupAt": "2026-10-11T04:30:00.000Z",
       "returnAt": "2026-10-12T12:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 10190,
@@ -1330,7 +1761,8 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 10190
+        "balanceDueInRupees": 10190,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1338,9 +1770,22 @@
       "customerId": "CUS-0017",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-05T07:30:00.000Z",
+      "updatedAt": "2026-10-05T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000037",
+      "createdBy": "9432",
+      "referredBy": "4648",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-10-14T07:30:00.000Z",
       "returnAt": "2026-10-16T14:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 4603,
@@ -1367,7 +1812,8 @@
         "method": "upi",
         "advancePaidInRupees": 1151,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3452
+        "balanceDueInRupees": 3452,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1375,9 +1821,19 @@
       "customerId": "CUS-0018",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-07T11:00:00.000Z",
+      "updatedAt": "2026-10-07T12:00:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000038",
+      "createdBy": "6002",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-10-17T11:00:00.000Z",
       "returnAt": "2026-10-20T02:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 5216,
@@ -1404,7 +1860,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5216
+        "balanceDueInRupees": 5216,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1412,9 +1869,19 @@
       "customerId": "CUS-0019",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-09T12:30:00.000Z",
+      "updatedAt": "2026-10-09T14:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000039",
+      "createdBy": "6826",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-10-20T12:30:00.000Z",
       "returnAt": "2026-10-21T04:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 5829,
@@ -1441,7 +1908,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5829
+        "balanceDueInRupees": 5829,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1449,9 +1917,22 @@
       "customerId": "CUS-0020",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-11T14:30:00.000Z",
+      "updatedAt": "2026-10-11T17:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000040",
+      "createdBy": "4648",
+      "referredBy": "booked-from-web",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-10-23T14:30:00.000Z",
       "returnAt": "2026-10-25T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6442,
@@ -1478,7 +1959,8 @@
         "method": "cash",
         "advancePaidInRupees": 1611,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4831
+        "balanceDueInRupees": 4831,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1486,9 +1968,19 @@
       "customerId": "CUS-0021",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-13T02:30:00.000Z",
+      "updatedAt": "2026-10-13T02:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000041",
+      "createdBy": "8981",
+      "referredBy": "9432",
+      "takenBy": "OWNER",
+      "selfDrive": false,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-10-26T02:30:00.000Z",
       "returnAt": "2026-10-29T07:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 7055,
@@ -1515,7 +2007,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7055
+        "balanceDueInRupees": 7055,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1523,9 +2016,19 @@
       "customerId": "CUS-0022",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-15T04:00:00.000Z",
+      "updatedAt": "2026-10-15T05:00:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000042",
+      "createdBy": "1901",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-10-29T04:00:00.000Z",
       "returnAt": "2026-10-30T11:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 7668,
@@ -1552,7 +2055,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7668
+        "balanceDueInRupees": 7668,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1560,9 +2064,22 @@
       "customerId": "CUS-0023",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-31T04:30:00.000Z",
+      "updatedAt": "2026-10-31T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000043",
+      "createdBy": "9432",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-11-01T04:30:00.000Z",
       "returnAt": "2026-11-03T12:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 8281,
@@ -1589,7 +2106,8 @@
         "method": "upi",
         "advancePaidInRupees": 2070,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6211
+        "balanceDueInRupees": 6211,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1597,9 +2115,19 @@
       "customerId": "CUS-0024",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-11-02T07:30:00.000Z",
+      "updatedAt": "2026-11-02T10:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000044",
+      "createdBy": "6002",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-11-04T07:30:00.000Z",
       "returnAt": "2026-11-07T14:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 8894,
@@ -1626,7 +2154,8 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 8894
+        "balanceDueInRupees": 8894,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1634,9 +2163,19 @@
       "customerId": "CUS-0025",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-11-04T11:00:00.000Z",
+      "updatedAt": "2026-11-04T11:00:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000045",
+      "createdBy": "6826",
+      "referredBy": "8981",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-11-07T11:00:00.000Z",
       "returnAt": "2026-11-08T02:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 9507,
@@ -1663,7 +2202,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9507
+        "balanceDueInRupees": 9507,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1671,9 +2211,22 @@
       "customerId": "CUS-0006",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-09-27T12:30:00.000Z",
+      "updatedAt": "2026-09-27T13:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000046",
+      "createdBy": "4648",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-10-01T12:30:00.000Z",
       "returnAt": "2026-10-03T04:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 10120,
@@ -1700,7 +2253,8 @@
         "method": "upi",
         "advancePaidInRupees": 2530,
         "securityDepositInRupees": 0,
-        "balanceDueInRupees": 7590
+        "balanceDueInRupees": 7590,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1708,9 +2262,19 @@
       "customerId": "CUS-0007",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-09-29T14:30:00.000Z",
+      "updatedAt": "2026-09-29T16:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000047",
+      "createdBy": "8981",
+      "referredBy": "booked-from-web",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-10-04T14:30:00.000Z",
       "returnAt": "2026-10-07T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 4533,
@@ -1737,7 +2301,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
-        "balanceDueInRupees": 4533
+        "balanceDueInRupees": 4533,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1745,9 +2310,19 @@
       "customerId": "CUS-0008",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-10-01T02:30:00.000Z",
+      "updatedAt": "2026-10-01T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000048",
+      "createdBy": "1901",
+      "referredBy": "9432",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-10-07T02:30:00.000Z",
       "returnAt": "2026-10-08T07:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 5146,
@@ -1774,7 +2349,8 @@
         "method": "cash",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
-        "balanceDueInRupees": 5146
+        "balanceDueInRupees": 5146,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1782,9 +2358,22 @@
       "customerId": "CUS-0009",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-10-03T04:00:00.000Z",
+      "updatedAt": "2026-10-03T04:00:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000049",
+      "createdBy": "9432",
+      "referredBy": "6002",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-10-10T04:00:00.000Z",
       "returnAt": "2026-10-12T11:00:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "package",
         "totalAmountInRupees": 5759,
@@ -1811,7 +2400,8 @@
         "method": "upi",
         "advancePaidInRupees": 1440,
         "securityDepositInRupees": 0,
-        "balanceDueInRupees": 4319
+        "balanceDueInRupees": 4319,
+        "collectionPlan": "AT_BOOKING"
       }
     },
     {
@@ -1819,9 +2409,19 @@
       "customerId": "CUS-0010",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-10-05T04:30:00.000Z",
+      "updatedAt": "2026-10-05T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000050",
+      "createdBy": "6002",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-10-13T04:30:00.000Z",
       "returnAt": "2026-10-16T12:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6372,
@@ -1848,7 +2448,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 0,
-        "balanceDueInRupees": 6372
+        "balanceDueInRupees": 6372,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1856,9 +2457,19 @@
       "customerId": "CUS-0026",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-12T04:30:00.000Z",
+      "updatedAt": "2026-10-12T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000051",
+      "createdBy": "6826",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": [],
       "pickupAt": "2026-10-21T04:30:00.000Z",
       "returnAt": "2026-10-23T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6500,
@@ -1885,7 +2496,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6500
+        "balanceDueInRupees": 6500,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1893,9 +2505,22 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2025-03-02T04:30:00.000Z",
+      "updatedAt": "2025-03-02T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000052",
+      "createdBy": "4648",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2025-03-12T04:30:00.000Z",
       "returnAt": "2025-03-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -1922,7 +2547,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1930,9 +2556,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-04-01T04:30:00.000Z",
+      "updatedAt": "2025-04-01T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000053",
+      "createdBy": "8981",
+      "referredBy": "1901",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2025-04-12T04:30:00.000Z",
       "returnAt": "2025-04-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -1959,7 +2595,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -1967,9 +2604,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-04-30T04:30:00.000Z",
+      "updatedAt": "2025-04-30T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000054",
+      "createdBy": "1901",
+      "referredBy": "booked-from-web",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2025-05-12T04:30:00.000Z",
       "returnAt": "2025-05-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -1996,7 +2643,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2004,9 +2652,22 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-05-30T04:30:00.000Z",
+      "updatedAt": "2025-05-30T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000055",
+      "createdBy": "9432",
+      "referredBy": "9432",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2025-06-12T04:30:00.000Z",
       "returnAt": "2025-06-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2033,7 +2694,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2041,9 +2703,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-06-28T04:30:00.000Z",
+      "updatedAt": "2025-06-28T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000056",
+      "createdBy": "6002",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2025-07-12T04:30:00.000Z",
       "returnAt": "2025-07-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2070,7 +2742,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2078,9 +2751,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2025-08-11T04:30:00.000Z",
+      "updatedAt": "2025-08-11T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000057",
+      "createdBy": "6826",
+      "referredBy": "6826",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2025-08-12T04:30:00.000Z",
       "returnAt": "2025-08-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2107,7 +2790,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2115,9 +2799,22 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-09-10T04:30:00.000Z",
+      "updatedAt": "2025-09-10T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000058",
+      "createdBy": "4648",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2025-09-12T04:30:00.000Z",
       "returnAt": "2025-09-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2144,7 +2841,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2152,9 +2850,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-10-09T04:30:00.000Z",
+      "updatedAt": "2025-10-09T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000059",
+      "createdBy": "8981",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2025-10-12T04:30:00.000Z",
       "returnAt": "2025-10-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2181,7 +2889,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2189,9 +2898,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-11-08T04:30:00.000Z",
+      "updatedAt": "2025-11-08T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000060",
+      "createdBy": "1901",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2025-11-12T04:30:00.000Z",
       "returnAt": "2025-11-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2218,7 +2937,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2226,9 +2946,22 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2025-12-07T04:30:00.000Z",
+      "updatedAt": "2025-12-07T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000061",
+      "createdBy": "9432",
+      "referredBy": "booked-from-web",
+      "takenBy": "OWNER",
+      "selfDrive": false,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2025-12-12T04:30:00.000Z",
       "returnAt": "2025-12-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2255,7 +2988,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2263,9 +2997,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-01-06T04:30:00.000Z",
+      "updatedAt": "2026-01-06T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000062",
+      "createdBy": "6002",
+      "referredBy": "9432",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-01-12T04:30:00.000Z",
       "returnAt": "2026-01-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2292,7 +3036,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2300,9 +3045,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-02-05T04:30:00.000Z",
+      "updatedAt": "2026-02-05T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000063",
+      "createdBy": "6826",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-02-12T04:30:00.000Z",
       "returnAt": "2026-02-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2329,7 +3084,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2337,9 +3093,22 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-03-04T04:30:00.000Z",
+      "updatedAt": "2026-03-04T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000064",
+      "createdBy": "4648",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-03-12T04:30:00.000Z",
       "returnAt": "2026-03-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2366,7 +3135,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2374,9 +3144,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-04-03T04:30:00.000Z",
+      "updatedAt": "2026-04-03T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000065",
+      "createdBy": "8981",
+      "referredBy": "4648",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-04-12T04:30:00.000Z",
       "returnAt": "2026-04-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2403,7 +3183,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2411,9 +3192,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-05-02T04:30:00.000Z",
+      "updatedAt": "2026-05-02T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000066",
+      "createdBy": "1901",
+      "referredBy": "8981",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": [],
       "pickupAt": "2026-05-12T04:30:00.000Z",
       "returnAt": "2026-05-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2440,7 +3231,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2448,9 +3240,22 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-06-01T04:30:00.000Z",
+      "updatedAt": "2026-06-01T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000067",
+      "createdBy": "9432",
+      "referredBy": "1901",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-06-12T04:30:00.000Z",
       "returnAt": "2026-06-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2477,7 +3282,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2485,9 +3291,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-06-30T04:30:00.000Z",
+      "updatedAt": "2026-06-30T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000068",
+      "createdBy": "6002",
+      "referredBy": "booked-from-web",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-07-12T04:30:00.000Z",
       "returnAt": "2026-07-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2514,7 +3330,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2522,9 +3339,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-07-30T04:30:00.000Z",
+      "updatedAt": "2026-07-30T04:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000069",
+      "createdBy": "6826",
+      "referredBy": "9432",
+      "takenBy": "OWNER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-08-12T04:30:00.000Z",
       "returnAt": "2026-08-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2551,7 +3378,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2559,9 +3387,22 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-08-29T04:30:00.000Z",
+      "updatedAt": "2026-08-29T05:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000070",
+      "createdBy": "4648",
+      "referredBy": "6002",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [
+        "driving-license-kyc-uploaded",
+        "advance-deposit-secured"
+      ],
       "pickupAt": "2026-09-12T04:30:00.000Z",
       "returnAt": "2026-09-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2588,7 +3429,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2596,9 +3438,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "COMPLETED",
+      "createdAt": "2026-10-11T04:30:00.000Z",
+      "updatedAt": "2026-10-11T06:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000071",
+      "createdBy": "8981",
+      "referredBy": "6826",
+      "takenBy": "CUSTOMER",
+      "selfDrive": false,
+      "dispatchChecks": ["driving-license-kyc-uploaded"],
       "pickupAt": "2026-10-12T04:30:00.000Z",
       "returnAt": "2026-10-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2625,7 +3477,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     },
     {
@@ -2633,9 +3486,19 @@
       "customerId": "CUS-0003",
       "vehicleId": "VEH-0001",
       "status": "CANCELLED",
+      "createdAt": "2026-11-10T04:30:00.000Z",
+      "updatedAt": "2026-11-10T07:30:00.000Z",
+      "intakeRequestId": "00000000-0000-4000-8000-000000000072",
+      "createdBy": "1901",
+      "referredBy": "4648",
+      "takenBy": "CUSTOMER",
+      "selfDrive": true,
+      "dispatchChecks": [],
       "pickupAt": "2026-11-12T04:30:00.000Z",
       "returnAt": "2026-11-14T04:30:00.000Z",
       "pricing": {
+        "dailyRateInRupees": 0,
+        "extraHourRateInRupees": 0,
         "currency": "INR",
         "billingScheme": "day",
         "totalAmountInRupees": 6000,
@@ -2662,7 +3525,8 @@
         "method": "upi",
         "advancePaidInRupees": 0,
         "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000
+        "balanceDueInRupees": 6000,
+        "collectionPlan": "AT_PICKUP"
       }
     }
   ]

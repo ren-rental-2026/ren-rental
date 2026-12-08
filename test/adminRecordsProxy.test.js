@@ -8,6 +8,8 @@ import { onRequestGet as onGetReservations } from "../functions/api/v1/reservati
 import { onRequestGet as onGetVehicles } from "../functions/api/v1/vehicles.js";
 import { onRequestPost as onPostReservationIntake } from "../functions/api/v1/reservations/intake.js";
 import { onRequestPost as onPostInvoiceIntake } from "../functions/api/v1/invoices/intake.js";
+import { onRequestPatch as onCompleteReservation } from "../functions/api/v1/reservations/[id]/status.js";
+import { onRequestPatch as onCancelReservation } from "../functions/api/v1/reservations/[id]/cancellation.js";
 
 function request(path, withAccess = true) {
   return new Request(`https://ren-rental.pages.dev/api/v1/${path}`, {
@@ -18,6 +20,37 @@ function request(path, withAccess = true) {
 }
 
 describe("admin record Pages proxies", () => {
+  it.each([
+    ["status", onCompleteReservation, { status: "COMPLETED" }],
+    ["cancellation", onCancelReservation, { reason: "Cancelled by staff" }],
+  ])(
+    "forwards authenticated reservation PATCH requests to %s",
+    async (action, handler, payload) => {
+      const path = "/api/v1/reservations/record-id/" + action;
+      const fetch = vi.fn().mockResolvedValue(Response.json({ data: payload }));
+      const response = await handler({
+        env: { CONTENT_API: { fetch } },
+        params: { id: "record-id" },
+        request: new Request("https://example.test" + path, {
+          method: "PATCH",
+          headers: {
+            "Cf-Access-Jwt-Assertion": "test-access-assertion",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        }),
+      });
+      const [forwarded] = fetch.mock.calls[0];
+      expect(response.ok).toBe(true);
+      expect(new URL(forwarded.url).pathname).toBe(path);
+      expect(forwarded.method).toBe("PATCH");
+      expect(forwarded.headers.get("Content-Type")).toBe("application/json");
+      expect(forwarded.headers.get("Cf-Access-Jwt-Assertion")).toBe(
+        "test-access-assertion",
+      );
+      expect(await forwarded.json()).toEqual(payload);
+    },
+  );
   it.each([
     ["reservations?page=2&pageSize=100", onGetReservations],
     ["invoices?page=1&pageSize=100", onGetInvoices],

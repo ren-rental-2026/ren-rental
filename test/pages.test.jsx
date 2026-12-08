@@ -68,20 +68,20 @@ describe("admin and public page flows", () => {
     expect(screen.getByText("Komarapalayam")).toBeInTheDocument();
     expect(screen.getByText("Currently held")).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText(/Filter by reservation/i), {
-      target: { value: "REN-8842" },
+      target: { value: "REN-8843" },
     });
-    expect(await screen.findByText("REN-8842")).toBeInTheDocument();
+    expect(await screen.findByText("REN-8843")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Sort reservations" }));
     fireEvent.click(screen.getByRole("option", { name: /Amount/i }));
     fireEvent.click(
-      screen.getByRole("button", { name: /View reservation REN-8842/i }),
+      screen.getByRole("button", { name: /View reservation REN-8843/i }),
     );
-    expect(await screen.findByText("Reservation Details")).toBeInTheDocument();
+    expect(await screen.findByText("Trip Pass Preview")).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: /Edit reservation REN-8842/i }),
+      screen.getByRole("button", { name: /Edit reservation REN-8843/i }),
     );
     expect(onNavigate).toHaveBeenCalledWith(
-      "/admin/reservations/edit/REN-8842",
+      "/admin/reservations/edit/REN-8843",
     );
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -121,6 +121,7 @@ describe("admin and public page flows", () => {
       const response = createAdminRecordsResponse(url);
       const payload = await response.json();
       payload.data[0].vehicle.name = "API Vehicle Name";
+      payload.data[0].vehicleName = "API Vehicle Name";
       return { ...response, json: async () => payload };
     });
     vi.stubGlobal("fetch", fetchRecords);

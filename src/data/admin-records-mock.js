@@ -39,8 +39,13 @@ export const localAdminRecords = {
     const availabilityByVehicleId = new Map(
       vehicles.map(({ vehicleId }) => [vehicleId, "AVAILABLE"]),
     );
-    for (const { vehicleId, status } of reservations) {
-      if (status === "ACTIVE")
+    const now = Date.now();
+    for (const { vehicleId, status, pickupAt, returnAt } of reservations) {
+      if (
+        status === "CONFIRMED" &&
+        Date.parse(pickupAt) <= now &&
+        now < Date.parse(returnAt)
+      )
         availabilityByVehicleId.set(vehicleId, "ON_RENT");
     }
 
