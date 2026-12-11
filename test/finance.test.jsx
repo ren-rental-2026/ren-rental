@@ -12,6 +12,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import financeUi from "../src/data/admin-content/finance-ui.json";
 import financeData from "../src/data/finance-data.json";
+import * as financeService from "../src/services/getFinance.js";
 import Finance from "../src/pages/finance/finance";
 
 vi.mock("../src/services/admin-records-mode.js", () => ({
@@ -205,6 +206,82 @@ describe("Finance page", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.mouseDown(dialog.parentElement);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("confirms active-month transaction deletion and reports delete errors", async () => {
+    await renderFinance();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Delete transaction: Gopi - EMI",
+      }),
+    );
+    expect(
+      screen.getByRole("alertdialog", { name: "Delete this transaction?" }),
+    ).toHaveTextContent("Delete Gopi - EMI?");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Gopi - EMI")).toBeVisible();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Delete transaction: Gopi - EMI",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete transaction" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByText("Gopi - EMI")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getAllByText("₹2,015.23").length).toBeGreaterThan(0),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Delete transaction: Ajith - EMI",
+      }),
+    );
+    financeData.transactions = financeData.transactions.filter(
+      ({ usage }) => usage !== "Ajith - EMI",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete transaction" }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "We couldn’t complete that request.",
+      }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Close error" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  });
+
+  it("ignores repeated confirmation while a transaction deletion is pending", async () => {
+    let resolveDelete;
+    const deleteRequest = vi
+      .spyOn(financeService, "deleteFinanceTransaction")
+      .mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolveDelete = resolve;
+          }),
+      );
+    await renderFinance();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Delete transaction: Gopi - EMI",
+      }),
+    );
+    const confirmButton = screen.getByRole("button", {
+      name: "Delete transaction",
+    });
+    fireEvent.click(confirmButton);
+    await waitFor(() => expect(confirmButton).toBeDisabled());
+
+    invokeClickHandler(confirmButton);
+    expect(deleteRequest).toHaveBeenCalledTimes(1);
+
+    resolveDelete();
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
   });
 
   it("ignores zero and non-finite payment amounts", async () => {

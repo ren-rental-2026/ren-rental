@@ -17,6 +17,7 @@ const originalData = structuredClone(financeMockData);
 const {
   completeFinanceMonth,
   createFinanceTransaction,
+  deleteFinanceTransaction,
   getFinanceLedger,
   updateFinanceTransaction,
 } = await import("../src/services/getFinance.js");
@@ -191,5 +192,35 @@ it("posts API transaction changes and month completion", async () => {
       expectedStatus: 200,
       body: "{}",
     }),
+  );
+});
+
+it("deletes mock and API finance transactions with active-month checks", async () => {
+  mode.isMock.mockReturnValue(true);
+  const active = financeMockData.transactions.find(({ date }) =>
+    date.startsWith("2026-12"),
+  );
+  expect(await deleteFinanceTransaction(active.id)).toMatchObject({
+    id: active.id,
+  });
+  expect(financeMockData.transactions.some(({ id }) => id === active.id)).toBe(
+    false,
+  );
+  await expect(deleteFinanceTransaction("missing")).rejects.toMatchObject({
+    status: 404,
+    code: "FINANCE_TRANSACTION_NOT_FOUND",
+  });
+  const historical = financeMockData.transactions.find(({ date }) =>
+    date.startsWith("2026-11"),
+  );
+  await expect(deleteFinanceTransaction(historical.id)).rejects.toMatchObject({
+    status: 409,
+  });
+
+  mode.isMock.mockReturnValue(false);
+  await deleteFinanceTransaction("transaction / 1");
+  expect(api.apiRequest).toHaveBeenLastCalledWith(
+    expect.stringMatching(/\/transactions\/transaction%20%2F%201$/),
+    { method: "DELETE", expectedStatus: 204 },
   );
 });

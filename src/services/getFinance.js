@@ -190,6 +190,26 @@ export async function updateFinanceTransaction(id, transaction) {
   return response.data;
 }
 
+export async function deleteFinanceTransaction(id) {
+  if (isLocalMockAdminRecords()) {
+    const index = financeMockData.transactions.findIndex(
+      (item) => String(item.id) === String(id),
+    );
+    if (index === -1) {
+      throw Object.assign(new Error("Finance transaction was not found."), {
+        status: 404,
+        code: "FINANCE_TRANSACTION_NOT_FOUND",
+      });
+    }
+    assertMockActiveMonth(financeMockData.transactions[index].date.slice(0, 7));
+    return financeMockData.transactions.splice(index, 1)[0];
+  }
+  await apiRequest(
+    `${DATA_ENDPOINTS.finance}/transactions/${encodeURIComponent(id)}`,
+    { method: "DELETE", expectedStatus: 204 },
+  );
+}
+
 export async function completeFinanceMonth(month) {
   if (isLocalMockAdminRecords()) {
     const activeMonth = assertMockActiveMonth(month);
