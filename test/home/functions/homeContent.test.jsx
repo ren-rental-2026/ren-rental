@@ -91,6 +91,21 @@ it("renders live content only after the API response arrives", async () => {
   );
 });
 
+it("uses the Pages Function route for Home content without a direct API origin", async () => {
+  vi.stubEnv("VITE_CONTENT_API_ORIGIN", "");
+  vi.resetModules();
+  const { getHomeContent: getConfiguredHomeContent } =
+    await import("../../../src/services/home/content.js");
+  fetch.mockResolvedValue(Response.json({ data: fallback }));
+
+  await expect(getConfiguredHomeContent()).resolves.toEqual(fallback.content);
+
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringMatching(/\/api\/v1\/public\/content\/home$/),
+    expect.objectContaining({ method: "GET", credentials: "omit" }),
+  );
+});
+
 it("skips the network in forced mock mode", async () => {
   await expect(getHomeContent({ getDataFromMock: true })).resolves.toEqual(
     fallback.content,

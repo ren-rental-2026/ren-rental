@@ -11,7 +11,9 @@ const api = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("../../../src/services/admin/records-mode.js", () => ({
   isLocalMockAdminRecords: mode.isMock,
 }));
-vi.mock("../../../src/lib/api.js", () => ({ apiRequest: api.apiRequest }));
+vi.mock("../../../src/services/api-client.js", () => ({
+  apiRequest: api.apiRequest,
+}));
 
 const originalData = structuredClone(financeMockData);
 const {

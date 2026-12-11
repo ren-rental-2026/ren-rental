@@ -11,7 +11,7 @@ import {
   getDefaultIntakeVehicle,
   localAdminContent,
 } from "../../data/admin-content/admin-content-bundle.js";
-import { apiRequest, CONTENT_API_BASE_URL } from "../../lib/api.js";
+import { apiRequest, CONTENT_API_BASE_URL } from "../api-client.js";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

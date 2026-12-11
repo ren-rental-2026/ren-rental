@@ -5,7 +5,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
-vi.mock("../../../src/lib/api.js", () => ({ apiRequest }));
+vi.mock("../../../src/services/api-client.js", () => ({ apiRequest }));
 
 const {
   createInvoiceInApi,

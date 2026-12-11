@@ -7,7 +7,7 @@ import {
   PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/apiEndpoints.js";
 import financeMockData from "../../data/finance-data.json";
-import { apiRequest } from "../../lib/api.js";
+import { apiRequest } from "../api-client.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 
 function mockSummary(month, transactions) {

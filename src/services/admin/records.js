@@ -6,7 +6,7 @@ import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
   PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/apiEndpoints.js";
-import { apiRequest } from "../../lib/api.js";
+import { apiRequest } from "../api-client.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 
 async function getAllRecords(endpoint, collectionName, signal) {

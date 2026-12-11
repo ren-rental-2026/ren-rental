@@ -25,7 +25,7 @@ describe("API client", () => {
       json: vi.fn().mockResolvedValue(body),
     });
     const { apiRequest, CONTENT_API_BASE_URL } =
-      await import("../../../src/lib/api.js");
+      await import("../../../src/services/api-client.js");
 
     await expect(apiRequest("/health")).resolves.toEqual(body);
     expect(CONTENT_API_BASE_URL).toBe("/api/v1");
@@ -37,7 +37,8 @@ describe("API client", () => {
 
   it("uses the configured content API origin and trims trailing slashes", async () => {
     vi.stubEnv("VITE_CONTENT_API_ORIGIN", "https://content.example.test///");
-    const { CONTENT_API_BASE_URL } = await import("../../../src/lib/api.js");
+    const { CONTENT_API_BASE_URL } =
+      await import("../../../src/services/api-client.js");
 
     expect(CONTENT_API_BASE_URL).toBe("https://content.example.test/api/v1");
   });
@@ -49,7 +50,7 @@ describe("API client", () => {
       status: 201,
       json: vi.fn().mockResolvedValue({ data: "created" }),
     });
-    const { apiRequest } = await import("../../../src/lib/api.js");
+    const { apiRequest } = await import("../../../src/services/api-client.js");
     const options = {
       method: "POST",
       body: JSON.stringify({ name: "Guest" }),
@@ -72,7 +73,7 @@ describe("API client", () => {
 
   it("returns null for a no-content success response", async () => {
     fetch.mockResolvedValue({ ok: true, status: 204 });
-    const { apiRequest } = await import("../../../src/lib/api.js");
+    const { apiRequest } = await import("../../../src/services/api-client.js");
 
     await expect(apiRequest("/customers/1")).resolves.toBeNull();
   });
@@ -83,7 +84,7 @@ describe("API client", () => {
       status: 403,
       json: vi.fn().mockResolvedValue({ error: { message: "Access denied" } }),
     });
-    const { apiRequest } = await import("../../../src/lib/api.js");
+    const { apiRequest } = await import("../../../src/services/api-client.js");
 
     await expect(apiRequest("/admin")).rejects.toThrow("Access denied");
   });
@@ -93,7 +94,7 @@ describe("API client", () => {
     ["invalid JSON", vi.fn().mockRejectedValue(new Error("invalid JSON"))],
   ])("uses the status fallback for %s", async (_label, json) => {
     fetch.mockResolvedValue({ ok: false, status: 502, json });
-    const { apiRequest } = await import("../../../src/lib/api.js");
+    const { apiRequest } = await import("../../../src/services/api-client.js");
 
     await expect(apiRequest("/health")).rejects.toThrow("Request failed (502)");
   });
@@ -106,7 +107,7 @@ describe("API client", () => {
       status: 200,
       json: vi.fn().mockResolvedValue({ data: { title: "Home" } }),
     });
-    const { getContent } = await import("../../../src/lib/api.js");
+    const { getContent } = await import("../../../src/services/api-client.js");
     const options = { headers: { "X-Preview": "yes" } };
 
     await expect(getContent("home", options)).resolves.toEqual({
@@ -118,5 +119,22 @@ describe("API client", () => {
       credentials: "include",
       headers: options.headers,
     });
+  });
+
+  it("uses the configured content API origin for direct content requests", async () => {
+    vi.stubEnv("VITE_CONTENT_API_ORIGIN", "https://content.example.test/");
+    fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: vi.fn().mockResolvedValue({ data: { title: "Home" } }),
+    });
+    const { getContent } = await import("../../../src/services/api-client.js");
+
+    await expect(getContent("home")).resolves.toEqual({ title: "Home" });
+
+    expect(fetch).toHaveBeenCalledWith(
+      "https://content.example.test/api/v1/content/home",
+      expect.objectContaining({ method: "GET", credentials: "include" }),
+    );
   });
 });

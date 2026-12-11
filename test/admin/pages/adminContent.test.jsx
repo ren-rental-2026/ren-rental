@@ -7,7 +7,7 @@ import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../../../functions/api/v1/admin/content.js";
 import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
-import { CONTENT_API_BASE_URL } from "../../../src/lib/api.js";
+import { CONTENT_API_BASE_URL } from "../../../src/services/api-client.js";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
 import { getAdminContent } from "../../../src/services/admin/content.js";
 
@@ -85,6 +85,27 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   expect(
     fetch.mock.calls.filter(([url]) => url.endsWith("/content/admin")),
   ).toHaveLength(1);
+});
+
+it("uses the Pages Function route for admin content without a direct API origin", async () => {
+  vi.stubEnv("VITE_CONTENT_API_ORIGIN", "");
+  vi.stubEnv("DEV", false);
+  vi.resetModules();
+  const { getAdminContent: getConfiguredAdminContent } =
+    await import("../../../src/services/admin/content.js");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+  );
+
+  await expect(getConfiguredAdminContent()).resolves.toEqual(
+    localAdminContent.content,
+  );
+
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringMatching(/\/api\/v1\/admin\/content$/),
+    expect.objectContaining({ method: "GET", credentials: "same-origin" }),
+  );
 });
 
 it.each([

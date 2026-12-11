@@ -25,16 +25,14 @@
 │   ├── components/                 # Reusable UI, date picker, error/loading, cards
 │   ├── config/                     # Stable API error-code-to-copy map
 │   ├── data/                       # Bundled content, schemas, fixtures, mock records
-│   ├── lib/api.js                  # Fetch wrapper and response/error handling
 │   ├── pages/
-│   │   ├── home/                   # Public landing page and founder section
-│   │   ├── admin/                  # Admin shell, navigation, forms, content context
-│   │   ├── reservations/           # Reservation intake, preview, shared PDF document
-│   │   ├── billing/                # Invoice intake, calculations, preview/print styles
-│   │   ├── admin-records/          # Reservation/invoice history, tables and mapping
-│   │   ├── finance/                # Monthly finance view, transaction form, ledger preview and styles
-│   │   └── vehicles/               # Fleet list and vehicle detail dialog
-│   └── services/                   # Content/data fetchers, intake submission, mock mode
+│   │   ├── home/                   # Landing page and colocated section components/styles
+│   │   └── admin/                  # Admin screens grouped by feature and shared layout
+│   ├── services/
+│   │   ├── api-client.js           # Shared fetch wrapper and response/error handling
+│   │   ├── admin/                  # Admin content, records, finance, and intake services
+│   │   └── home/                   # Public Home content service
+│   └── styles/                     # Shared application styles
 ├── scripts/check-dependencies.js   # Dependency audit/outdated check helper
 ├── docs/                           # Project guides
 ├── package.json                    # Scripts and dependencies
@@ -229,7 +227,7 @@ Mock admin records are used only if all conditions hold: Vite development build,
 
 ## 11. API and Pages Function map
 
-UI endpoint constants live in `config/apiEndpoints.js`; the fetch wrapper lives in `src/lib/api.js`.
+UI endpoint constants live in `config/apiEndpoints.js`; the shared fetch wrapper lives in `src/services/api-client.js`.
 
 | Pages Function browser path                    | Backend Worker path                      | Method(s)    | Audience / UI consumer                           |
 | ---------------------------------------------- | ---------------------------------------- | ------------ | ------------------------------------------------ |
