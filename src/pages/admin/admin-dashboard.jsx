@@ -4,7 +4,7 @@
  */
 import AdminSidebar from "./admin-sidebar";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { getAdminContent } from "../../services/getAdminContent.js";
+import { getAdminContent } from "../../services/admin/content.js";
 import { AdminContentContext } from "./admin-content-context.js";
 import AdminHeader, { AdminHeaderStatus } from "./AdminHeader.jsx";
 import "../billing/billing.css";

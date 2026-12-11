@@ -30,7 +30,7 @@ import {
   getAdminReservations,
   markAdminReservationCompleted,
   cancelAdminReservation,
-} from "../../services/getAdminRecords.js";
+} from "../../services/admin/records.js";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ReservationPdfDocument from "../reservations/ReservationPdfDocument";

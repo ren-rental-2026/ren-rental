@@ -9,7 +9,7 @@ import fallback from "../../../src/data/home-content/home-content-bundle.js";
 import {
   getHomeContent,
   parseHomeContent,
-} from "../../../src/services/getHomeContent.js";
+} from "../../../src/services/home/content.js";
 import { useHomeContent } from "../../../src/pages/home/useHomeContent.js";
 
 const HOME_CONTENT_URL = `${import.meta.env.VITE_CONTENT_API_ORIGIN || ""}/api/v1/content/home`;

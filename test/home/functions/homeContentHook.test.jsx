@@ -6,7 +6,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const { getHomeContent } = vi.hoisted(() => ({ getHomeContent: vi.fn() }));
-vi.mock("../../../src/services/getHomeContent.js", () => ({ getHomeContent }));
+vi.mock("../../../src/services/home/content.js", () => ({ getHomeContent }));
 
 const { useHomeContent } =
   await import("../../../src/pages/home/useHomeContent.js");

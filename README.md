@@ -70,7 +70,7 @@ API paths are grouped under `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/
 
 Home loads feature cards, rental plans, policy notes, and founder profiles from one `GET /api/v1/content/home` request. Local development calls the Worker origin directly so DevTools shows the actual API host. The shared Pages route at `functions/api/v1/content/[key].js` forwards production requests and permits only endpoints listed in `PUBLIC_CONTENT_ROUTES`. API paths and timeout stay in code because they are the same across environments.
 
-The Home API file in `src/services/getHomeContent.js` defaults to `getDataFromMock = false`. Home tries the API first and uses the bundled JSON if the request fails, times out, or returns invalid content. To force the mock for Home, change the default on `getHomeContent` to `getDataFromMock = true`. For a single call, pass `getHomeContent({ getDataFromMock: true })`.
+The Home API file in `src/services/home/content.js` defaults to `getDataFromMock = false`. Home tries the API first and uses the bundled JSON if the request fails, times out, or returns invalid content. To force the mock for Home, change the default on `getHomeContent` to `getDataFromMock = true`. For a single call, pass `getHomeContent({ getDataFromMock: true })`.
 
 ## Admin content
 
@@ -109,7 +109,7 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/billing-history` - Search, filter, preview, and export invoice records. The deployed endpoint is `GET /api/v1/invoices`.
 - `/admin/setting` - Settings placeholder.
 - `src/pages/home/` - public landing page and its styles.
-- `src/services/getHomeContent.js` - Home API request, validation, retries, and mock fallback.
+- `src/services/home/content.js` - Home API request, validation, retries, and mock fallback.
 - `src/data/home-content.json` - Bundled Home content fallback.
 - `src/pages/admin/` - admin login and its styles.
 - `src/pages/reservations/` - reservation form, preview, and reservation content.

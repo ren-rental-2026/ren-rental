@@ -5,10 +5,10 @@
 import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
   DATA_ENDPOINTS,
-} from "../../config/apiEndpoints.js";
-import financeMockData from "../data/finance-data.json";
-import { apiRequest } from "../lib/api.js";
-import { isLocalMockAdminRecords } from "./admin-records-mode.js";
+} from "../../../config/apiEndpoints.js";
+import financeMockData from "../../data/finance-data.json";
+import { apiRequest } from "../../lib/api.js";
+import { isLocalMockAdminRecords } from "./records-mode.js";
 
 function mockSummary(month, transactions) {
   const rows = transactions.filter(

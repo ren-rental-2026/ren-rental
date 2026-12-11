@@ -21,7 +21,7 @@ import {
   deleteFinanceTransaction,
   getFinanceLedger,
   updateFinanceTransaction,
-} from "../../services/getFinance.js";
+} from "../../services/admin/finance.js";
 import "./finance.scss";
 
 const EMPTY_FINANCE_LIST = Object.freeze([]);

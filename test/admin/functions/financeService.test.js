@@ -8,7 +8,7 @@ import financeMockData from "../../../src/data/finance-data.json";
 const mode = vi.hoisted(() => ({ isMock: vi.fn() }));
 const api = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 
-vi.mock("../../../src/services/admin-records-mode.js", () => ({
+vi.mock("../../../src/services/admin/records-mode.js", () => ({
   isLocalMockAdminRecords: mode.isMock,
 }));
 vi.mock("../../../src/lib/api.js", () => ({ apiRequest: api.apiRequest }));
@@ -20,7 +20,7 @@ const {
   deleteFinanceTransaction,
   getFinanceLedger,
   updateFinanceTransaction,
-} = await import("../../../src/services/getFinance.js");
+} = await import("../../../src/services/admin/finance.js");
 
 function resetData() {
   for (const key of Object.keys(financeMockData)) delete financeMockData[key];

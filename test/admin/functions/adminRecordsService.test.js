@@ -7,7 +7,7 @@ import {
   getAdminInvoices,
   getAdminReservations,
   markAdminReservationCompleted,
-} from "../../../src/services/getAdminRecords.js";
+} from "../../../src/services/admin/records.js";
 
 function stubApiPages(pages) {
   let requestIndex = 0;

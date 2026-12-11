@@ -5,9 +5,9 @@
 import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
   DATA_ENDPOINTS,
-} from "../../config/apiEndpoints.js";
-import { apiRequest } from "../lib/api.js";
-import { isLocalMockAdminRecords } from "./admin-records-mode.js";
+} from "../../../config/apiEndpoints.js";
+import { apiRequest } from "../../lib/api.js";
+import { isLocalMockAdminRecords } from "./records-mode.js";
 
 async function getAllRecords(endpoint, collectionName, signal) {
   const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
@@ -133,7 +133,8 @@ function mapInvoice(record) {
 
 async function getRecords(collection, signal, mapRecord) {
   if (isLocalMockAdminRecords()) {
-    const { localAdminRecords } = await import("../data/admin-records-mock.js");
+    const { localAdminRecords } =
+      await import("../../data/admin-records-mock.js");
     return localAdminRecords[collection]();
   }
 

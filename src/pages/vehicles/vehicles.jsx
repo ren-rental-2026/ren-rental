@@ -5,7 +5,7 @@
 import ApiErrorScreen from "../../components/ApiErrorScreen";
 import { useState } from "react";
 import VehicleCard from "../../components/VehicleCard";
-import { getAdminVehicles } from "../../services/getAdminRecords.js";
+import { getAdminVehicles } from "../../services/admin/records.js";
 import {
   AdminRecordsCreateButton,
   AdminRecordsFilters,

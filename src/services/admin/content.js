@@ -5,12 +5,12 @@
 import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
-} from "../../config/apiEndpoints.js";
+} from "../../../config/apiEndpoints.js";
 import {
   getDefaultIntakeVehicle,
   localAdminContent,
-} from "../data/admin-content/admin-content-bundle.js";
-import { apiRequest, CONTENT_API_BASE_URL } from "../lib/api.js";
+} from "../../data/admin-content/admin-content-bundle.js";
+import { apiRequest, CONTENT_API_BASE_URL } from "../../lib/api.js";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

@@ -12,10 +12,10 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import financeUi from "../../../src/data/admin-content/finance-ui.json";
 import financeData from "../../../src/data/finance-data.json";
-import * as financeService from "../../../src/services/getFinance.js";
+import * as financeService from "../../../src/services/admin/finance.js";
 import Finance from "../../../src/pages/finance/finance";
 
-vi.mock("../../../src/services/admin-records-mode.js", () => ({
+vi.mock("../../../src/services/admin/records-mode.js", () => ({
   isLocalMockAdminRecords: () => true,
 }));
 

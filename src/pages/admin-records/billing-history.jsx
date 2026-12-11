@@ -23,7 +23,7 @@ import {
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import { useAdminContent } from "../admin/admin-content-context.js";
 import { ADMIN_PATHS } from "../admin/admin-routes.js";
-import { getAdminInvoices } from "../../services/getAdminRecords.js";
+import { getAdminInvoices } from "../../services/admin/records.js";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import { useState } from "react";
 import "./billing-history.scss";

@@ -141,7 +141,7 @@ currency, dispatchChecks[]
 ### Create and print sequence
 
 1. Staff submit the intake form.
-2. `createReservationIntakePayload()` in `src/services/submitAdminIntake.js` builds the JSON body and omits only `undefined` optional fields; nullable optional amounts remain `null` where the form supplies no value.
+2. `createReservationIntakePayload()` in `src/services/admin/intake.js` builds the JSON body and omits only `undefined` optional fields; nullable optional amounts remain `null` where the form supplies no value.
 3. `createReservationInApi()` sends `POST /api/v1/reservations/intake` and expects HTTP `201`.
 4. On success, the returned reference and vehicle snapshot update the form. The reservation preview opens and the print dialog is triggered. The shared React `ReservationPdfDocument.jsx` is the rendered document used for the intake PDF and reservation-history PDF.
 5. Browser print supports printing or “Save as PDF.” The PDF is generated client-side; the UI does not upload a PDF to the API/database.
@@ -159,7 +159,7 @@ Errors from POST intake do not offer automatic Retry, because blindly repeating 
 
 `src/pages/billing/billing.jsx` is an admin invoice intake form driven by admin content. It calculates rental duration, billing scheme, rates, toll/fuel/driver/cleaning/late/damage/custom charges, discount, GST, payment allocations and balance. It has browser-local draft support under `ren-rental-billing-draft`.
 
-On invoice submission, `createInvoiceInApi()` in `src/services/submitAdminIntake.js`:
+On invoice submission, `createInvoiceInApi()` in `src/services/admin/intake.js`:
 
 1. Looks up the referenced reservation via `GET /api/v1/reservations?search=...` and requires a unique exact/display-reference match.
 2. Sends the invoice intake body to `POST /api/v1/invoices/intake` with the matched API reservation ID and invoice reference; expects HTTP `201`.
@@ -271,12 +271,12 @@ Pages Function files are thin method handlers. Admin record routes call `proxyAd
 | `src/pages/reservations/ReservationPdfDocument.jsx`              | Shared print-styled reservation/trip-pass document                                                        |
 | `src/pages/reservations/ReservationGreeting.jsx`                 | Reservation preview greeting/copy                                                                         |
 | `src/pages/vehicles/VehicleDetailsDialog.jsx`                    | Fleet record detail dialog                                                                                |
-| `src/services/getHomeContent.js`                                 | Home content fetch/retry/schema validation                                                                |
-| `src/services/getAdminContent.js`                                | Admin content fetch/shape validation/dev fallback/default vehicle resolution                              |
-| `src/services/getAdminRecords.js`                                | API record fetch, record-to-UI mapping, status PATCH operations                                           |
-| `src/services/getFinance.js`                                     | Finance ledger fetch, transaction create/edit, and month completion API calls                             |
-| `src/services/submitAdminIntake.js`                              | Reservation/invoice payload building and POST submission                                                  |
-| `src/services/admin-records-mode.js`                             | Exact local mock-mode gate                                                                                |
+| `src/services/home/content.js`                                   | Home content fetch/retry/schema validation                                                                |
+| `src/services/admin/content.js`                                  | Admin content fetch/shape validation/dev fallback/default vehicle resolution                              |
+| `src/services/admin/records.js`                                  | API record fetch, record-to-UI mapping, status PATCH operations                                           |
+| `src/services/admin/finance.js`                                  | Finance ledger fetch, transaction create/edit, and month completion API calls                             |
+| `src/services/admin/intake.js`                                   | Reservation/invoice payload building and POST submission                                                  |
+| `src/services/admin/records-mode.js`                             | Exact local mock-mode gate                                                                                |
 | `src/pages/admin-records/use-admin-records-data.js`              | Data loading, abort/retry and client pagination hooks                                                     |
 | `src/data/content-validation.js`, `data-validation.js`           | Shared validation for content and record fixtures                                                         |
 | `src/data/payment-methods.js`                                    | Payment method labels/conversion                                                                          |

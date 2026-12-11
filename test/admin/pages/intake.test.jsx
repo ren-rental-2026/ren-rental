@@ -19,9 +19,9 @@ import billingContent from "../../../src/data/admin-content/billing-content.json
 import {
   createInvoiceInApi,
   createReservationInApi,
-} from "../../../src/services/submitAdminIntake.js";
+} from "../../../src/services/admin/intake.js";
 
-vi.mock("../../../src/services/submitAdminIntake.js", () => ({
+vi.mock("../../../src/services/admin/intake.js", () => ({
   createInvoiceInApi: vi.fn(),
   createInvoiceReference: vi.fn(() => "INV-2035-TEST0001"),
   createReservationInApi: vi.fn(),

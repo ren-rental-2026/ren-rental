@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { afterEach, expect, it, vi } from "vitest";
-import { isLocalMockAdminRecords } from "../../../src/services/admin-records-mode.js";
+import { isLocalMockAdminRecords } from "../../../src/services/admin/records-mode.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();

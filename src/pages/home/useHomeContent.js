@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useEffect, useState } from "react";
-import { getHomeContent } from "../../services/getHomeContent.js";
+import { getHomeContent } from "../../services/home/content.js";
 
 export function useHomeContent() {
   const [result, setResult] = useState({ content: null, error: null });

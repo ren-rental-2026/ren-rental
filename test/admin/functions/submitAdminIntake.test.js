@@ -11,7 +11,7 @@ const {
   createInvoiceInApi,
   createReservationInApi,
   createReservationIntakePayload,
-} = await import("../../../src/services/submitAdminIntake.js");
+} = await import("../../../src/services/admin/intake.js");
 
 beforeEach(() => apiRequest.mockReset());
 

@@ -32,8 +32,8 @@ import {
   formatSelectedTime,
   toAmount,
 } from "../admin/admin-form-utils";
-import { isLocalMockAdminRecords } from "../../services/admin-records-mode.js";
-import { createInvoiceInApi } from "../../services/submitAdminIntake.js";
+import { isLocalMockAdminRecords } from "../../services/admin/records-mode.js";
+import { createInvoiceInApi } from "../../services/admin/intake.js";
 
 function createBillingForm(defaultVehicle) {
   return {

@@ -9,7 +9,7 @@ import { onRequestGet } from "../../../functions/api/v1/content/admin.js";
 import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
 import { CONTENT_API_BASE_URL } from "../../../src/lib/api.js";
 import AdminDashboard from "../../../src/pages/admin/admin-dashboard.jsx";
-import { getAdminContent } from "../../../src/services/getAdminContent.js";
+import { getAdminContent } from "../../../src/services/admin/content.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();

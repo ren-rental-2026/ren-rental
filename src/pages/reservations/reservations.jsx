@@ -33,8 +33,8 @@ import {
   formatMoney,
   toAmount,
 } from "../admin/admin-form-utils";
-import { isLocalMockAdminRecords } from "../../services/admin-records-mode.js";
-import { createReservationInApi } from "../../services/submitAdminIntake.js";
+import { isLocalMockAdminRecords } from "../../services/admin/records-mode.js";
+import { createReservationInApi } from "../../services/admin/intake.js";
 
 const customersById = new Map(
   entities.customers.map((customer) => [customer.customerId, customer]),

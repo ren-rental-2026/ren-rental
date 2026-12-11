@@ -15,7 +15,7 @@ const finance = vi.hoisted(() => ({
   calendarDate: "2026-12-15",
 }));
 
-vi.mock("../../../src/services/getFinance.js", () => ({
+vi.mock("../../../src/services/admin/finance.js", () => ({
   getFinanceLedger: finance.getFinanceLedger,
   createFinanceTransaction: finance.createFinanceTransaction,
   updateFinanceTransaction: finance.updateFinanceTransaction,
