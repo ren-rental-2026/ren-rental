@@ -13,3 +13,13 @@ export function onRequestPatch({ env, request, params }) {
     suffix: `/transactions/${encodeURIComponent(params.id)}`,
   });
 }
+
+export function onRequestDelete({ env, request, params }) {
+  return proxyAdminCollection({
+    env,
+    request,
+    resource: "finance",
+    method: "DELETE",
+    suffix: `/transactions/${encodeURIComponent(params.id)}`,
+  });
+}

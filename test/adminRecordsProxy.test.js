@@ -11,6 +11,7 @@ import { onRequestPost as onPostReservationIntake } from "../functions/api/v1/re
 import { onRequestPost as onPostInvoiceIntake } from "../functions/api/v1/invoices/intake.js";
 import { onRequestPatch as onCompleteReservation } from "../functions/api/v1/reservations/[id]/status.js";
 import { onRequestPatch as onCancelReservation } from "../functions/api/v1/reservations/[id]/cancellation.js";
+import { onRequestDelete as onDeleteFinanceTransaction } from "../functions/api/v1/finance/transactions/[id].js";
 
 function request(path, withAccess = true) {
   return new Request(`https://ren-rental.pages.dev/api/v1/${path}`, {
@@ -21,6 +22,31 @@ function request(path, withAccess = true) {
 }
 
 describe("admin record Pages proxies", () => {
+  it("forwards authenticated finance transaction DELETE requests to the API binding", async () => {
+    const path = "/api/v1/finance/transactions/transaction-id";
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    const response = await onDeleteFinanceTransaction({
+      env: { CONTENT_API: { fetch } },
+      params: { id: "transaction-id" },
+      request: new Request(`https://ren-rental.pages.dev${path}`, {
+        method: "DELETE",
+        headers: {
+          "Cf-Access-Jwt-Assertion": "test-access-assertion",
+        },
+      }),
+    });
+    const [forwarded] = fetch.mock.calls[0];
+
+    expect(response.status).toBe(204);
+    expect(new URL(forwarded.url).pathname).toBe(path);
+    expect(forwarded.method).toBe("DELETE");
+    expect(forwarded.headers.get("Cf-Access-Jwt-Assertion")).toBe(
+      "test-access-assertion",
+    );
+  });
+
   it.each([
     ["status", onCompleteReservation, { status: "COMPLETED" }],
     ["cancellation", onCancelReservation, { reason: "Cancelled by staff" }],
