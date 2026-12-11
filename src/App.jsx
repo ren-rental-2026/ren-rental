@@ -8,41 +8,29 @@ import Home from "./pages/home/home";
 import AdminDashboard from "./pages/admin/admin-dashboard";
 import LoadingScreen from "./components/LoadingScreen";
 import adminContent from "./data/admin-content/admin-content.json";
+import {
+  ADMIN_PATHS,
+  canonicalizeAdminPath,
+  getAdminRoute,
+} from "./pages/admin/admin-routes.js";
 
 const ADMIN_PAGE_BY_PATH = Object.fromEntries(
   adminContent.content.navigationItems.map((item) => [item.path, item.page]),
 );
-ADMIN_PAGE_BY_PATH["/admin/finance"] = "finance";
-const ADMIN_ENTRY_PATH = "/admin/dashboard";
-
-function getAdminRoute(path) {
-  const reservationEdit = path.match(/^\/admin\/reservations\/edit\/([^/]+)$/);
-  if (reservationEdit) {
-    return {
-      page: "reservations",
-      reservationId: decodeURIComponent(reservationEdit[1]),
-    };
-  }
-
-  const invoicePreview = path.match(
-    /^\/admin\/billing-history\/reservation\/([^/]+)$/,
-  );
-  if (invoicePreview) {
-    return {
-      page: "billing-history",
-      invoiceReservationId: decodeURIComponent(invoicePreview[1]),
-    };
-  }
-
-  return { page: ADMIN_PAGE_BY_PATH[path] };
-}
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.finance] = "finance";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.reservations] = "all-reservations";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newReservation] = "reservations";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.invoices] = "billing-history";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newInvoice] = "billing";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.settings] = "settings";
+const ADMIN_ENTRY_PATH = ADMIN_PATHS.dashboard;
 
 function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const activePath =
     currentPath === "/admin" || currentPath === "/admin/"
       ? ADMIN_ENTRY_PATH
-      : currentPath;
+      : canonicalizeAdminPath(currentPath);
   const [isNavigating, setIsNavigating] = useState(false);
   const loadingTimer = useRef(null);
 
@@ -79,18 +67,22 @@ function App() {
   const {
     page: adminPage,
     reservationId,
+    reservationPreviewId,
+    invoiceId,
     invoiceReservationId,
-  } = getAdminRoute(activePath);
+  } = getAdminRoute(activePath, ADMIN_PAGE_BY_PATH);
 
   let page;
   if (adminPage) {
     page = (
       <AdminDashboard
         activePage={adminPage}
+        invoiceId={invoiceId}
         invoiceReservationId={invoiceReservationId}
         onNavigate={navigate}
         onBack={() => navigate("/")}
         reservationId={reservationId}
+        reservationPreviewId={reservationPreviewId}
       />
     );
   } else {

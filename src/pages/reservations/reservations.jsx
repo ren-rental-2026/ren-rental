@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
 import ReservationPdfDocument from "./ReservationPdfDocument";
 import { useAdminContent } from "../admin/admin-content-context.js";
+import { ADMIN_PATHS } from "../admin/admin-routes.js";
 import AdminHeader from "../admin/AdminHeader.jsx";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import allReservationData from "../../data/all-reservation-data.json";
@@ -577,7 +578,7 @@ export default function Reservations({ onNavigate, reservationId }) {
       return;
     }
     if (isEditMode) {
-      onNavigate?.("/admin/all-reservations");
+      onNavigate?.(ADMIN_PATHS.reservations);
       return;
     }
 
@@ -1241,7 +1242,7 @@ export default function Reservations({ onNavigate, reservationId }) {
             {isEditMode && (
               <button
                 className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"
-                onClick={() => onNavigate?.("/admin/all-reservations")}
+                onClick={() => onNavigate?.(ADMIN_PATHS.reservations)}
                 type="button"
               >
                 <span className="material-symbols-outlined text-[15px]">

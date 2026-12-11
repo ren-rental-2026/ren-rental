@@ -1,0 +1,98 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+export const ADMIN_PATHS = Object.freeze({
+  dashboard: "/admin/dashboard",
+  reservations: "/admin/reservations",
+  newReservation: "/admin/reservations/new",
+  invoices: "/admin/invoices",
+  newInvoice: "/admin/invoices/new",
+  finance: "/admin/finance",
+  vehicles: "/admin/vehicles",
+  settings: "/admin/settings",
+});
+
+export const ADMIN_NAVIGATION_PATHS = Object.freeze({
+  dashboard: ADMIN_PATHS.dashboard,
+  "all-reservations": ADMIN_PATHS.reservations,
+  reservations: ADMIN_PATHS.newReservation,
+  vehicles: ADMIN_PATHS.vehicles,
+  finance: ADMIN_PATHS.finance,
+  "billing-history": ADMIN_PATHS.invoices,
+  billing: ADMIN_PATHS.newInvoice,
+  settings: ADMIN_PATHS.settings,
+});
+
+export function canonicalizeAdminPath(path) {
+  const reservationEdit = path.match(/^\/admin\/reservations\/edit\/([^/]+)$/);
+  if (reservationEdit) {
+    return `${ADMIN_PATHS.reservations}/${reservationEdit[1]}/edit`;
+  }
+
+  const legacyInvoiceForReservation = path.match(
+    /^\/admin\/billing-history\/reservation\/([^/]+)$/,
+  );
+  if (legacyInvoiceForReservation) {
+    return `${ADMIN_PATHS.invoices}/reservation/${legacyInvoiceForReservation[1]}`;
+  }
+
+  const aliases = {
+    "/admin/all-reservations": ADMIN_PATHS.reservations,
+    "/admin/billing-history": ADMIN_PATHS.invoices,
+    "/admin/billing": ADMIN_PATHS.newInvoice,
+    "/admin/setting": ADMIN_PATHS.settings,
+  };
+  return aliases[path] || path;
+}
+
+export function getAdminRoute(path, pageByPath) {
+  const canonicalPath = canonicalizeAdminPath(path);
+  const reservationEdit = canonicalPath.match(
+    /^\/admin\/reservations\/([^/]+)\/edit$/,
+  );
+  if (reservationEdit) {
+    return {
+      page: "reservations",
+      reservationId: decodeURIComponent(reservationEdit[1]),
+    };
+  }
+
+  const reservationInvoice = canonicalPath.match(
+    /^\/admin\/invoices\/reservation\/([^/]+)$/,
+  );
+  if (reservationInvoice) {
+    return {
+      page: "billing-history",
+      invoiceReservationId: decodeURIComponent(reservationInvoice[1]),
+    };
+  }
+
+  if (canonicalPath.startsWith(`${ADMIN_PATHS.invoices}/`)) {
+    const invoiceId = canonicalPath.slice(`${ADMIN_PATHS.invoices}/`.length);
+    if (invoiceId && invoiceId !== "new" && !invoiceId.includes("/")) {
+      return {
+        page: "billing-history",
+        invoiceId: decodeURIComponent(invoiceId),
+      };
+    }
+  }
+
+  if (canonicalPath.startsWith(`${ADMIN_PATHS.reservations}/`)) {
+    const reservationId = canonicalPath.slice(
+      `${ADMIN_PATHS.reservations}/`.length,
+    );
+    if (
+      reservationId &&
+      reservationId !== "new" &&
+      !reservationId.includes("/")
+    ) {
+      return {
+        page: "all-reservations",
+        reservationPreviewId: decodeURIComponent(reservationId),
+      };
+    }
+  }
+
+  return { page: pageByPath[canonicalPath] };
+}

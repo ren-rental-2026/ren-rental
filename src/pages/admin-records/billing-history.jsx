@@ -22,6 +22,7 @@ import {
 } from "./admin-records-utils";
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import { useAdminContent } from "../admin/admin-content-context.js";
+import { ADMIN_PATHS } from "../admin/admin-routes.js";
 import { getAdminInvoices } from "../../services/getAdminRecords.js";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import { useState } from "react";
@@ -142,7 +143,11 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
     </tr>
   );
 }
-export default function BillingHistory({ initialReservationId, onNavigate }) {
+export default function BillingHistory({
+  initialInvoiceId,
+  initialReservationId,
+  onNavigate,
+}) {
   const { content, error, retry } = useAdminRecordsData(getAdminInvoices);
   const [dismissedError, setDismissedError] = useState(null);
 
@@ -152,6 +157,7 @@ export default function BillingHistory({ initialReservationId, onNavigate }) {
     <>
       <BillingHistoryContent
         invoices={content ?? []}
+        initialInvoiceId={initialInvoiceId}
         initialReservationId={initialReservationId}
         onNavigate={onNavigate}
       />
@@ -165,7 +171,12 @@ export default function BillingHistory({ initialReservationId, onNavigate }) {
     </>
   );
 }
-function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
+function BillingHistoryContent({
+  invoices,
+  initialInvoiceId,
+  initialReservationId,
+  onNavigate,
+}) {
   const {
     reservation: { paymentModes },
     billingHistory: ui,
@@ -175,12 +186,25 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
   const [selected, setSelected] = useState(() => {
+    if (initialInvoiceId) {
+      return (
+        invoices.find((item) => item.invoiceId === initialInvoiceId)
+          ?.invoiceId || initialInvoiceId
+      );
+    }
     if (!initialReservationId) return null;
     return (
       invoices.find((item) => item.reservationId === initialReservationId)
         ?.invoiceId || null
     );
   });
+
+  function closeInvoicePreview() {
+    setSelected(null);
+    if (initialInvoiceId || initialReservationId) {
+      onNavigate(ADMIN_PATHS.invoices);
+    }
+  }
 
   const data = invoices.find((invoice) => invoice.invoiceId === selected);
   const linkedReservation = data?.reservationSnapshot;
@@ -277,6 +301,11 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
     setSelected(id);
     window.setTimeout(() => window.print(), 100);
   }
+
+  function openInvoice(id) {
+    setSelected(id);
+    onNavigate(`${ADMIN_PATHS.invoices}/${encodeURIComponent(id)}`);
+  }
   function exportLedger() {
     const csv = [
       "Invoice Number,Status,Reservation Number,Issued At,Due At,Total Amount",
@@ -307,7 +336,7 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
       className="admin-records-page billing-history"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          setSelected(null);
+          closeInvoicePreview();
         }
       }}
     >
@@ -328,7 +357,7 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
               icon: header.createIcon,
               label: header.createLabel,
               variant: "primary",
-              onClick: () => onNavigate(header.createPath),
+              onClick: () => onNavigate(ADMIN_PATHS.newInvoice),
             },
           ]}
         />
@@ -368,7 +397,7 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
             <RecordRow
               key={row.invoiceId}
               row={row}
-              onDetails={setSelected}
+              onDetails={openInvoice}
               onPrint={printInvoice}
               onDownload={printInvoice}
               actions={ui.actions}
@@ -383,7 +412,7 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
           }
           id="invoiceModal"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setSelected(null);
+            if (event.target === event.currentTarget) closeInvoicePreview();
           }}
           role="dialog"
           aria-modal="true"
@@ -438,7 +467,7 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
                 <button
                   className="p-2 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
                   onClick={() => {
-                    setSelected(null);
+                    closeInvoicePreview();
                   }}
                   title={copy.closePreview}
                 >

@@ -21,10 +21,12 @@ const Finance = lazy(() => import("../finance/finance"));
 
 export default function AdminDashboard({
   activePage,
+  invoiceId,
   invoiceReservationId,
   onBack,
   onNavigate,
   reservationId,
+  reservationPreviewId,
 }) {
   const [contentState, setContentState] = useState({
     status: "loading",
@@ -88,12 +90,17 @@ export default function AdminDashboard({
       />
     </div>
   ) : activePage === "all-reservations" ? (
-    <AllReservations onNavigate={onNavigate} />
+    <AllReservations
+      key={reservationPreviewId || "reservation-list"}
+      initialReservationId={reservationPreviewId}
+      onNavigate={onNavigate}
+    />
   ) : activePage === "vehicles" ? (
     <Vehicles />
   ) : activePage === "billing-history" ? (
     <BillingHistory
-      key={invoiceReservationId || "billing-history"}
+      key={invoiceId || invoiceReservationId || "billing-history"}
+      initialInvoiceId={invoiceId}
       initialReservationId={invoiceReservationId}
       onNavigate={onNavigate}
     />

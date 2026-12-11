@@ -57,6 +57,14 @@ function monthStart(monthKey) {
   return `${monthKey}-01`;
 }
 
+function defaultPaymentDate(monthKey) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const today = `${year}-${month}-${String(now.getDate()).padStart(2, "0")}`;
+  return today.startsWith(`${monthKey}-`) ? today : monthStart(monthKey);
+}
+
 function shiftMonth(monthKey, offset = -1) {
   const [year, month] = monthKey.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1 + offset, 1));
@@ -467,7 +475,7 @@ export default function Finance() {
     setPayment({
       type: "Credit",
       category: categories.Credit[0],
-      date: monthStart(selectedMonth),
+      date: defaultPaymentDate(selectedMonth),
       usage: "",
       amount: "",
     });

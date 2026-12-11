@@ -9,7 +9,7 @@
       "exportLabel": "Export Invoices",
       "createLabel": "Create Invoice",
       "createIcon": "receipt_long",
-      "createPath": "/admin/billing"
+      "createPath": "/admin/invoices/new"
     },
     "search": {
       "id": "invoiceSearch",

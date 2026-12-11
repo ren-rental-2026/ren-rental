@@ -9,7 +9,7 @@
       "exportLabel": "Export Reservations",
       "createLabel": "New Reservation",
       "createIcon": "add",
-      "createPath": "/admin/reservations"
+      "createPath": "/admin/reservations/new"
     },
     "search": {
       "id": "reservationSearch",

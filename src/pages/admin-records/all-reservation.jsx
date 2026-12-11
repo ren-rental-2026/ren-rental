@@ -25,6 +25,7 @@ import {
 import AdminRecordsMonthPicker from "./AdminRecordsMonthPicker";
 import AdminRecordsSortPicker from "./AdminRecordsSortPicker";
 import { useAdminContent } from "../admin/admin-content-context.js";
+import { ADMIN_PATHS } from "../admin/admin-routes.js";
 import {
   getAdminReservations,
   markAdminReservationCompleted,
@@ -168,7 +169,7 @@ function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
   );
 }
 
-export default function AllReservations({ onNavigate }) {
+export default function AllReservations({ initialReservationId, onNavigate }) {
   const { content, error, retry } = useAdminRecordsData(getAdminReservations);
   const [dismissedError, setDismissedError] = useState(null);
 
@@ -178,6 +179,7 @@ export default function AllReservations({ onNavigate }) {
     <>
       <AllReservationsContent
         reservations={content ?? []}
+        initialReservationId={initialReservationId}
         onNavigate={onNavigate}
       />
       {error && dismissedError !== error && (
@@ -190,7 +192,11 @@ export default function AllReservations({ onNavigate }) {
     </>
   );
 }
-function AllReservationsContent({ reservations, onNavigate }) {
+function AllReservationsContent({
+  reservations,
+  initialReservationId,
+  onNavigate,
+}) {
   const adminContent = useAdminContent();
   const { reservation, reservationHistory: ui } = adminContent.screens;
   const {
@@ -282,7 +288,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
   const [sort, setSort] = useState(sortOptions[0].value);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(initialReservationId || null);
   const [cancelId, setCancelId] = useState(null);
   const [completionId, setCompletionId] = useState(null);
   const selectedReservation = reservationRows.find(
@@ -329,7 +335,21 @@ function AllReservationsContent({ reservations, onNavigate }) {
   );
 
   function editReservation(reservationId) {
-    onNavigate(`/admin/reservations/edit/${encodeURIComponent(reservationId)}`);
+    onNavigate(
+      `${ADMIN_PATHS.reservations}/${encodeURIComponent(reservationId)}/edit`,
+    );
+  }
+
+  function viewReservation(reservationId) {
+    setSelected(reservationId);
+    onNavigate(
+      `${ADMIN_PATHS.reservations}/${encodeURIComponent(reservationId)}`,
+    );
+  }
+
+  function closeReservationPreview() {
+    setSelected(null);
+    if (initialReservationId) onNavigate(ADMIN_PATHS.reservations);
   }
 
   async function updateReservation(reservation, changeStatus) {
@@ -366,7 +386,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
 
   function viewReservationReceipt(reservationId) {
     onNavigate(
-      `/admin/billing-history/reservation/${encodeURIComponent(reservationId)}`,
+      `${ADMIN_PATHS.invoices}/reservation/${encodeURIComponent(reservationId)}`,
     );
   }
 
@@ -401,7 +421,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
       className="admin-records-page all-reservation"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          setSelected(null);
+          closeReservationPreview();
           setCancelId(null);
           setCompletionId(null);
         }
@@ -427,7 +447,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
               icon: header.createIcon,
               label: header.createLabel,
               variant: "primary",
-              onClick: () => onNavigate(header.createPath),
+              onClick: () => onNavigate(ADMIN_PATHS.newReservation),
             },
           ]}
         />
@@ -476,7 +496,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
             <RecordRow
               key={row.reservationId}
               row={row}
-              onDetails={setSelected}
+              onDetails={viewReservation}
               onEdit={editReservation}
               onReceipt={viewReservationReceipt}
               onCancel={setCancelId}
@@ -610,7 +630,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
           <div
             className="billing-page billing-invoice-overlay reservation-record-preview"
             onKeyDown={(event) => {
-              if (event.key === "Escape") setSelected(null);
+              if (event.key === "Escape") closeReservationPreview();
             }}
           >
             <div
@@ -675,7 +695,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
                       disabled={isUpdating}
                       onClick={() => {
                         setCompletionId(selectedReservation.reservationId);
-                        setSelected(null);
+                        closeReservationPreview();
                       }}
                       title="Mark as completed"
                       type="button"
@@ -704,7 +724,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
                         className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
                         onClick={() => {
                           setCancelId(selectedReservation.reservationId);
-                          setSelected(null);
+                          closeReservationPreview();
                         }}
                         title={cancelAction.title}
                         type="button"
@@ -717,7 +737,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
                   <button
                     aria-label={copy.closeDetails}
                     className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
-                    onClick={() => setSelected(null)}
+                    onClick={closeReservationPreview}
                     type="button"
                     title={copy.closeDetails}
                   >

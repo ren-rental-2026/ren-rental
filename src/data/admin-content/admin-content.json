@@ -35,7 +35,7 @@
       },
       {
         "id": "all-reservations",
-        "path": "/admin/all-reservations",
+        "path": "/admin/reservations",
         "page": "all-reservations",
         "icon": "calendar_month",
         "label": "Reservations",
@@ -45,7 +45,7 @@
       },
       {
         "id": "reservations",
-        "path": "/admin/reservations",
+        "path": "/admin/reservations/new",
         "page": "reservations",
         "icon": "add_circle",
         "label": "New Reservation",
@@ -75,7 +75,7 @@
       },
       {
         "id": "billing-history",
-        "path": "/admin/billing-history",
+        "path": "/admin/invoices",
         "page": "billing-history",
         "icon": "receipt_long",
         "label": "Billing History",
@@ -85,7 +85,7 @@
       },
       {
         "id": "billing",
-        "path": "/admin/billing",
+        "path": "/admin/invoices/new",
         "page": "billing",
         "icon": "request_quote",
         "label": "Generate Bill",
@@ -95,7 +95,7 @@
       },
       {
         "id": "settings",
-        "path": "/admin/setting",
+        "path": "/admin/settings",
         "page": "settings",
         "icon": "tune",
         "label": "Settings",

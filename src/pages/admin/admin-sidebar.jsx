@@ -3,11 +3,16 @@
  * GitHub: sathiskumar-c
  */
 import { useAdminContent } from "./admin-content-context.js";
+import { ADMIN_NAVIGATION_PATHS } from "./admin-routes.js";
 import "./admin-sidebar.scss";
 
 function navigationGroups(items) {
   return items
     .slice()
+    .map((item) => ({
+      ...item,
+      path: ADMIN_NAVIGATION_PATHS[item.id] || item.path,
+    }))
     .sort((left, right) => left.sortOrder - right.sortOrder)
     .reduce((groups, item) => {
       const group = groups.find((entry) => entry.id === item.section);
@@ -53,7 +58,8 @@ export default function AdminSidebar({ menuOpen, onNavigate }) {
                 {group.items.map((item) => {
                   const isActive =
                     currentPath === item.path ||
-                    currentPath.startsWith(`${item.path}/`);
+                    (currentPath.startsWith(`${item.path}/`) &&
+                      currentPath !== `${item.path}/new`);
                   return (
                     <a
                       aria-current={isActive ? "page" : undefined}
