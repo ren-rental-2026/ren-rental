@@ -13,6 +13,28 @@ const responseHeaders = {
   "Content-Type": "application/json; charset=utf-8",
 };
 
+export function getAccessAssertion(request) {
+  const headerAssertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (headerAssertion) {
+    return headerAssertion.length <= 16384 ? headerAssertion : null;
+  }
+
+  const authorizationCookie = request.headers
+    .get("Cookie")
+    ?.split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("CF_Authorization="));
+  const cookieAssertion = authorizationCookie?.slice(
+    "CF_Authorization=".length,
+  );
+  if (!cookieAssertion || cookieAssertion.length > 16384) return null;
+  try {
+    return decodeURIComponent(cookieAssertion);
+  } catch {
+    return null;
+  }
+}
+
 export async function proxyAdminCollection({
   env,
   request,
@@ -21,7 +43,7 @@ export async function proxyAdminCollection({
   suffix = "",
 }) {
   const endpoint = DATA_ENDPOINTS[resource];
-  const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  const assertion = getAccessAssertion(request);
 
   if (!endpoint || !assertion) {
     return Response.json(

@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { onRequestGet as onGetInvoices } from "../functions/api/v1/invoices.js";
 import { onRequestGet as onGetReservations } from "../functions/api/v1/reservations.js";
 import { onRequestGet as onGetVehicles } from "../functions/api/v1/vehicles.js";
+import { onRequestGet as onGetFinance } from "../functions/api/v1/finance.js";
 import { onRequestPost as onPostReservationIntake } from "../functions/api/v1/reservations/intake.js";
 import { onRequestPost as onPostInvoiceIntake } from "../functions/api/v1/invoices/intake.js";
 import { onRequestPatch as onCompleteReservation } from "../functions/api/v1/reservations/[id]/status.js";
@@ -93,6 +94,22 @@ describe("admin record Pages proxies", () => {
 
     expect(response.status).toBe(401);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("forwards the Cloudflare Access cookie as the API assertion", async () => {
+    const token = "signed-access-token";
+    const fetch = vi.fn().mockResolvedValue(Response.json({ data: {} }));
+    const response = await onGetFinance({
+      env: { CONTENT_API: { fetch } },
+      request: new Request("https://ren-rental.pages.dev/api/v1/finance", {
+        headers: { Cookie: `CF_AppSession=session; CF_Authorization=${token}` },
+      }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(fetch.mock.calls[0][0].headers.get("Cf-Access-Jwt-Assertion")).toBe(
+      token,
+    );
   });
 
   it.each([
