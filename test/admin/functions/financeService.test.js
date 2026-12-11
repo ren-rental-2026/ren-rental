@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import financeMockData from "../../../src/data/finance-data.json";
+import financeMockData from "../../../src/data/admin/fixtures/finance-ledger.json";
 
 const mode = vi.hoisted(() => ({ isMock: vi.fn() }));
 const api = vi.hoisted(() => ({ apiRequest: vi.fn() }));

@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { expect, it } from "vitest";
-import { paymentMethodLabel } from "../../../src/data/payment-methods";
+import { paymentMethodLabel } from "../../../src/pages/admin/shared/payment-method-label.js";
 
 it("shows the supported payment methods and preserves an unknown legacy value", () => {
   expect(paymentMethodLabel("upi")).toBe("UPI");

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../shared/use-pdf-title.js";
 import { useAdminContent } from "../shared/admin-content-context.js";
-import { getDefaultIntakeVehicle } from "../../../data/admin-content/admin-content-bundle.js";
+import { getDefaultIntakeVehicle } from "../../../data/admin/content/admin-content-bundle.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import {
   formatSelectedDate,

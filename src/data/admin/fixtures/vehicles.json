@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "vehicles": [
+    {
+      "vehicleId": "VEH-0001",
+      "make": "Renault",
+      "model": "Triber",
+      "variant": "RXT",
+      "modelYear": 2026,
+      "registrationNumber": "TN 01 EL 0007",
+      "seatingCapacity": 7,
+      "dailyRateRupees": 2500,
+      "status": "ACTIVE"
+    }
+  ]
+}

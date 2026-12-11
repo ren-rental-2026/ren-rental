@@ -10,10 +10,11 @@ import ReservationPdfDocument from "./ReservationPdfDocument";
 import { useAdminContent } from "../shared/admin-content-context.js";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
-import { paymentMethodLabel } from "../../../data/payment-methods";
-import allReservationData from "../../../data/all-reservation-data.json";
-import { getDefaultIntakeVehicle } from "../../../data/admin-content/admin-content-bundle.js";
-import entities from "../../../data/entities.json";
+import { paymentMethodLabel } from "../shared/payment-method-label.js";
+import allReservationData from "../../../data/admin/fixtures/reservations.json";
+import { getDefaultIntakeVehicle } from "../../../data/admin/content/admin-content-bundle.js";
+import customerFixture from "../../../data/admin/fixtures/customers.json";
+import vehicleFixture from "../../../data/admin/fixtures/vehicles.json";
 import {
   toIndiaFormDateTime,
   toIndiaTimestamp,
@@ -37,10 +38,10 @@ import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js
 import { createReservationInApi } from "../../../services/admin/intake.js";
 
 const customersById = new Map(
-  entities.customers.map((customer) => [customer.customerId, customer]),
+  customerFixture.customers.map((customer) => [customer.customerId, customer]),
 );
 const vehiclesById = new Map(
-  entities.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
+  vehicleFixture.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
 );
 let fallbackReservationSequence = 0;
 

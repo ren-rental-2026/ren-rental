@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ConciergeWidget from "../../../src/components/ConciergeWidget";
-import homeContent from "../../../src/data/home-content/home-content-bundle.js";
+import homeContent from "../../../src/data/home/content/home-content-bundle.js";
 const callbackCopy = homeContent.content.callbackWidget;
 const vehicleName = homeContent.content.hero.vehicleName;
 const countryCallingCode = homeContent.content.contact.countryCallingCode;

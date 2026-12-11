@@ -10,8 +10,8 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import financeUi from "../../../src/data/admin-content/finance-ui.json";
-import financeData from "../../../src/data/finance-data.json";
+import financeUi from "../../../src/data/admin/content/finance-content.json";
+import financeData from "../../../src/data/admin/fixtures/finance-ledger.json";
 import * as financeService from "../../../src/services/admin/finance.js";
 import Finance from "../../../src/pages/admin/finance/Finance";
 

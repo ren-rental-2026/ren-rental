@@ -133,8 +133,7 @@ function mapInvoice(record) {
 
 async function getRecords(collection, signal, mapRecord) {
   if (isLocalMockAdminRecords()) {
-    const { localAdminRecords } =
-      await import("../../data/admin-records-mock.js");
+    const { localAdminRecords } = await import("./records-mock.js");
     return localAdminRecords[collection]();
   }
 

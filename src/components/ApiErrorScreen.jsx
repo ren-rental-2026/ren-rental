@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useEffect, useId, useRef, useState } from "react";
-import { contact } from "../data/home-content/contact.json";
+import { contact } from "../data/home/content/contact.json";
 import { getApiErrorDescription } from "../config/api-error-messages.js";
 import "./api-error-screen.css";
 

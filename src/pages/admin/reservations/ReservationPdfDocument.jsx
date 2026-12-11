@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useMemo } from "react";
-import { paymentMethodLabel } from "../../../data/payment-methods";
+import { paymentMethodLabel } from "../shared/payment-method-label.js";
 import {
   formatSelectedDate,
   toIndiaTimestamp,

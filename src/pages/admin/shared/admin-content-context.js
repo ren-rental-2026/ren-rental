@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { createContext, useContext } from "react";
-import { localAdminContent } from "../../../data/admin-content/admin-content-bundle.js";
+import { localAdminContent } from "../../../data/admin/content/admin-content-bundle.js";
 
 export const AdminContentContext = createContext(localAdminContent.content);
 

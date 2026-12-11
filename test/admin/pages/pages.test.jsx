@@ -16,9 +16,9 @@ import Billing from "../../../src/pages/admin/billing/BillIntake";
 import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard";
 import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
-import reservationDataJson from "../../../src/data/all-reservation-data.json";
-import reservationUi from "../../../src/data/admin-content/all-reservation-ui.json";
-import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
+import reservationDataJson from "../../../src/data/admin/fixtures/reservations.json";
+import reservationUi from "../../../src/data/admin/content/reservation-history-content.json";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import { createAdminRecordsResponse } from "../functions/adminRecordsApiMock.js";
 
 function mockDataFetch() {

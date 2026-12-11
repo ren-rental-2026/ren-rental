@@ -5,7 +5,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Vehicles from "../../../src/pages/admin/vehicles/Vehicles";
-import reservationData from "../../../src/data/all-reservation-data.json";
+import reservationData from "../../../src/data/admin/fixtures/reservations.json";
 
 const availableVehicle = {
   id: "vehicle-1",
@@ -76,7 +76,7 @@ it("loads the local vehicle fixture without requesting the API when enabled", as
   vi.spyOn(Date, "now").mockReturnValue(Date.parse(booking.pickupAt));
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
-  await import("../../../src/data/admin-records-mock.js");
+  await import("../../../src/services/admin/records-mock.js");
   render(<Vehicles />);
 
   expect(

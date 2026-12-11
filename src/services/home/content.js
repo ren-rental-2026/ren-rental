@@ -8,8 +8,8 @@ import {
   PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/apiEndpoints.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../api-client.js";
-import { validateContentDocument } from "../../data/content-validation.js";
-import homeMock from "../../data/home-content/home-content-bundle.js";
+import { validateContentDocument } from "../../data/shared/validation/content-document-validation.js";
+import homeMock from "../../data/home/content/home-content-bundle.js";
 
 const MAX_HOME_ATTEMPTS = 3;
 const RETRY_DELAYS_MS = [200, 400];

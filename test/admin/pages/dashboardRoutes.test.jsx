@@ -5,7 +5,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import Dashboard from "../../../src/pages/admin/AdminDashboard";
-import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 vi.mock("../../../src/pages/admin/reservations/Reservations", () => ({
   default: () => <p>Reservations list</p>,
 }));

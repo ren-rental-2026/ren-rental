@@ -5,7 +5,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
-import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 
 describe("application routing shell", () => {
   beforeEach(() => {

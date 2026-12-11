@@ -2,9 +2,15 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import reservationsFixture from "../../../src/data/all-reservation-data.json";
-import invoicesFixture from "../../../src/data/billing-history-data.json";
-import entities from "../../../src/data/entities.json";
+import reservationsFixture from "../../../src/data/admin/fixtures/reservations.json";
+import invoicesFixture from "../../../src/data/admin/fixtures/invoices.json";
+import customersFixture from "../../../src/data/admin/fixtures/customers.json";
+import vehiclesFixture from "../../../src/data/admin/fixtures/vehicles.json";
+
+const entities = {
+  customers: customersFixture.customers,
+  vehicles: vehiclesFixture.vehicles,
+};
 
 const customers = new Map(
   entities.customers.map((customer) => [customer.customerId, customer]),

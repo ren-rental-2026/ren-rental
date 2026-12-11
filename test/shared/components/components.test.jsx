@@ -11,7 +11,7 @@ import AdminRecordsMonthPicker from "../../../src/pages/admin/shared/records/Adm
 import AdminRecordsSortPicker from "../../../src/pages/admin/shared/records/AdminRecordsSortPicker";
 import AdminSidebar from "../../../src/pages/admin/layout/AdminSidebar";
 import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
-import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import AdminHeader from "../../../src/pages/admin/layout/AdminHeader.jsx";
 import usePdfTitle from "../../../src/pages/admin/shared/use-pdf-title";
 import {

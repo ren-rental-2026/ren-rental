@@ -24,7 +24,7 @@ import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.j
 import { useAdminContent } from "../shared/admin-content-context.js";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import { getAdminInvoices } from "../../../services/admin/records.js";
-import { paymentMethodLabel } from "../../../data/payment-methods";
+import { paymentMethodLabel } from "../shared/payment-method-label.js";
 import { useState } from "react";
 import "./BillingHistory.scss";
 

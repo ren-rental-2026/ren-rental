@@ -3,19 +3,28 @@
  * GitHub: sathiskumar-c
  */
 import { describe, expect, it } from "vitest";
-import admin from "../../../src/data/admin-content/admin-content.json";
-import entities from "../../../src/data/entities.json";
-import home from "../../../src/data/home-content/home-content-bundle.js";
-import reservation from "../../../src/data/admin-content/reservation-content.json";
-import finance from "../../../src/data/admin-content/finance-ui.json";
-import { validateContentDocument } from "../../../src/data/content-validation";
+import admin from "../../../src/data/admin/content/admin-shell-content.json";
+import financeFixture from "../../../src/data/admin/fixtures/finance-ledger.json";
+import customers from "../../../src/data/admin/fixtures/customers.json";
+import vehicles from "../../../src/data/admin/fixtures/vehicles.json";
+import home from "../../../src/data/home/content/home-content-bundle.js";
+import reservation from "../../../src/data/admin/content/reservation-content.json";
+import finance from "../../../src/data/admin/content/finance-content.json";
+import { validateContentDocument } from "../../../src/data/shared/validation/content-document-validation.js";
+import { validateFinancePayload } from "../../../src/data/shared/validation/record-data-validation.js";
 
 describe("static data contracts", () => {
-  const documents = import.meta.glob("../../../src/data/*.json", {
-    eager: true,
-    import: "default",
-  });
-  it.each(Object.entries(documents))(
+  const adminContentDocuments = import.meta.glob(
+    "../../../src/data/admin/content/*.json",
+    { eager: true, import: "default" },
+  );
+  const adminFixtures = import.meta.glob(
+    "../../../src/data/admin/fixtures/*.json",
+    { eager: true, import: "default" },
+  );
+  const versionedDocuments = { ...adminContentDocuments, ...adminFixtures };
+
+  it.each(Object.entries(versionedDocuments))(
     "validates the versioned JSON envelope for %s",
     (_path, document) => {
       expect(document.schemaVersion).toBe(1);
@@ -23,33 +32,33 @@ describe("static data contracts", () => {
       expect(JSON.parse(JSON.stringify(document))).toEqual(document);
     },
   );
-  it.each(
-    Object.entries(documents).filter(
-      ([path]) =>
-        !/entities|all-reservation-data|billing-history-data/.test(path),
-    ),
-  )("validates content fields in %s", (path, document) => {
-    const name = path.split("/").at(-1).replace(".json", "");
-    expect(validateContentDocument(name, document)).toBe(document);
-  });
+
+  it.each(Object.entries(adminContentDocuments))(
+    "validates content fields in %s",
+    (path, document) => {
+      const name = path.split("/").at(-1).replace(".json", "");
+      expect(validateContentDocument(name, document)).toBe(document);
+    },
+  );
+
   it("rejects invalid content envelopes and missing required fields", () => {
-    expect(() => validateContentDocument("admin-content", null)).toThrow(
+    expect(() => validateContentDocument("admin-shell-content", null)).toThrow(
       "schema version",
     );
     expect(() =>
-      validateContentDocument("admin-content", { schemaVersion: 2 }),
+      validateContentDocument("admin-shell-content", { schemaVersion: 2 }),
     ).toThrow("schema version");
     expect(() =>
-      validateContentDocument("admin-content", { schemaVersion: 1 }),
+      validateContentDocument("admin-shell-content", { schemaVersion: 1 }),
     ).toThrow("content object");
     expect(() =>
-      validateContentDocument("all-reservation-ui", {
+      validateContentDocument("reservation-history-content", {
         schemaVersion: 1,
         ui: [],
       }),
     ).toThrow("content object");
     expect(() =>
-      validateContentDocument("admin-content", {
+      validateContentDocument("admin-shell-content", {
         schemaVersion: 1,
         content: { brandName: "" },
       }),
@@ -67,6 +76,11 @@ describe("static data contracts", () => {
       }),
     ).toEqual({ schemaVersion: 1, content: {} });
   });
+
+  it("validates the assembled Home content fallback", () => {
+    expect(validateContentDocument("home-content", home)).toBe(home);
+  });
+
   it("keeps the admin navigation internally consistent", () => {
     const paths = admin.content.navigationItems.map((item) => item.path);
     expect(new Set(paths).size).toBe(paths.length);
@@ -76,26 +90,26 @@ describe("static data contracts", () => {
   });
 
   it("validates the Finance screen copy in the admin content contract", () => {
-    expect(validateContentDocument("finance-ui", finance)).toBe(finance);
+    expect(validateContentDocument("finance-content", finance)).toBe(finance);
   });
 
-  it("rejects finance UI content when a required header label is blank", () => {
-    const invalidFinanceUi = structuredClone(finance);
-    invalidFinanceUi.ui.header.title = "  ";
+  it("rejects finance content when a required header label is blank", () => {
+    const invalidFinanceContent = structuredClone(finance);
+    invalidFinanceContent.ui.header.title = "  ";
     expect(() =>
-      validateContentDocument("finance-ui", invalidFinanceUi),
-    ).toThrow("finance-ui: invalid header fields");
+      validateContentDocument("finance-content", invalidFinanceContent),
+    ).toThrow("finance-content: invalid header fields");
   });
 
-  it("keeps shared entities uniquely addressable", () => {
+  it("keeps customer and vehicle fixtures uniquely addressable", () => {
     expect(
-      new Set(entities.customers.map((item) => item.customerId)).size,
-    ).toBe(entities.customers.length);
-    expect(new Set(entities.vehicles.map((item) => item.vehicleId)).size).toBe(
-      entities.vehicles.length,
+      new Set(customers.customers.map((item) => item.customerId)).size,
+    ).toBe(customers.customers.length);
+    expect(new Set(vehicles.vehicles.map((item) => item.vehicleId)).size).toBe(
+      vehicles.vehicles.length,
     );
-    expect(entities.vehicles).toHaveLength(1);
-    expect(entities.vehicles[0]).toMatchObject({
+    expect(vehicles.vehicles).toHaveLength(1);
+    expect(vehicles.vehicles[0]).toMatchObject({
       make: "Renault",
       model: "Triber",
       seatingCapacity: 7,
@@ -103,11 +117,11 @@ describe("static data contracts", () => {
   });
 
   it("contains the form configuration used by the intake screen", () => {
-    const { vehicles } = admin.content;
-    const vehicle = vehicles.find(
+    const { vehicles: adminVehicles } = admin.content;
+    const vehicle = adminVehicles.find(
       ({ vehicleId }) => vehicleId === reservation.content.defaultVehicleId,
     );
-    expect(vehicles).toHaveLength(1);
+    expect(adminVehicles).toHaveLength(1);
     expect(vehicle).toMatchObject({
       name: "Renault Triber - 2026 (7 Seater)",
       registrationNumber: "TN34MC7845",
@@ -117,5 +131,9 @@ describe("static data contracts", () => {
     expect(reservation.content.terrainProfiles.length).toBeGreaterThan(0);
     expect(reservation.content.paymentModes.length).toBeGreaterThan(0);
     expect(home.content.plans.length).toBeGreaterThan(0);
+  });
+
+  it("validates the local Finance fixture outside the CMS content contract", () => {
+    expect(validateFinancePayload(financeFixture)).toBe(financeFixture);
   });
 });

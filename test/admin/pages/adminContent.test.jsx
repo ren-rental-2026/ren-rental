@@ -6,7 +6,7 @@ import { render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../../../functions/api/v1/admin/content.js";
-import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import { CONTENT_API_BASE_URL } from "../../../src/services/api-client.js";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
 import { getAdminContent } from "../../../src/services/admin/content.js";

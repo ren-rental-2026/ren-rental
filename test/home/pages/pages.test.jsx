@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ConciergeWidget from "../../../src/components/ConciergeWidget";
 import Founders from "../../../src/pages/home/components/FoundersSection/FoundersSection";
 import Home from "../../../src/pages/home/Home";
-import homeContent from "../../../src/data/home-content/home-content-bundle.js";
+import homeContent from "../../../src/data/home/content/home-content-bundle.js";
 
 describe("public home pages", () => {
   beforeEach(() => vi.stubEnv("DEV", false));

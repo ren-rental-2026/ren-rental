@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 const REQUIRED_FIELDS = {
-  "admin-content": [
+  "admin-shell-content": [
     "brandName",
     "systemStatus",
     "navigationItems",
@@ -20,7 +20,7 @@ const REQUIRED_FIELDS = {
   ],
   "reservation-content": [
     "greeting",
-    "vehicle",
+    "defaultVehicleId",
     "reservation",
     "pricing",
     "terrainProfiles",
@@ -41,7 +41,7 @@ const REQUIRED_FIELDS = {
     "enquiryPopup",
     "callbackWidget",
   ],
-  "all-reservation-ui": [
+  "reservation-history-content": [
     "header",
     "search",
     "tabs",
@@ -50,7 +50,7 @@ const REQUIRED_FIELDS = {
     "actions",
     "copy",
   ],
-  "billing-history-ui": [
+  "billing-history-content": [
     "header",
     "search",
     "tabs",
@@ -59,7 +59,7 @@ const REQUIRED_FIELDS = {
     "actions",
     "copy",
   ],
-  "finance-ui": [
+  "finance-content": [
     "header",
     "accountSummary",
     "monthlySummary",
@@ -68,23 +68,22 @@ const REQUIRED_FIELDS = {
     "closing",
     "paymentModal",
   ],
-  "finance-data": [
-    "account",
-    "defaultMonth",
-    "defaultTransactionDate",
-    "months",
-    "transactions",
-  ],
+  "vehicles-content": ["heading", "description", "addVehicleButton"],
 };
+
+const UI_CONTENT_DOCUMENTS = new Set([
+  "reservation-history-content",
+  "billing-history-content",
+  "finance-content",
+  "vehicles-content",
+]);
 
 export function validateContentDocument(name, document) {
   if (!document || document.schemaVersion !== 1)
     throw new Error(`${name}: unsupported schema version`);
-  const section = name.endsWith("-ui")
+  const section = UI_CONTENT_DOCUMENTS.has(name)
     ? document.ui
-    : name === "finance-data"
-      ? document
-      : document.content;
+    : document.content;
   if (!section || typeof section !== "object" || Array.isArray(section))
     throw new Error(`${name}: missing content object`);
   for (const field of REQUIRED_FIELDS[name] || []) {
@@ -97,14 +96,14 @@ export function validateContentDocument(name, document) {
       throw new Error(`${name}: missing ${field}`);
   }
   if (
-    name === "finance-ui" &&
+    name === "finance-content" &&
     ["title", "description", "primaryActionLabel"].some(
       (field) =>
         typeof section.header[field] !== "string" ||
         section.header[field].trim() === "",
     )
   ) {
-    throw new Error("finance-ui: invalid header fields");
+    throw new Error("finance-content: invalid header fields");
   }
   return document;
 }

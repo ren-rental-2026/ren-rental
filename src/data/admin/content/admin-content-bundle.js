@@ -2,13 +2,13 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import admin from "./admin-content.json";
+import admin from "./admin-shell-content.json";
 import reservation from "./reservation-content.json";
 import billing from "./billing-content.json";
-import reservationHistory from "./all-reservation-ui.json";
-import billingHistory from "./billing-history-ui.json";
-import vehicles from "./vehicles-ui.json";
-import finance from "./finance-ui.json";
+import reservationHistory from "./reservation-history-content.json";
+import billingHistory from "./billing-history-content.json";
+import vehicles from "./vehicles-content.json";
+import finance from "./finance-content.json";
 
 export function getDefaultIntakeVehicle(content) {
   const { defaultVehicleId } = content.screens.reservation;

@@ -2,7 +2,17 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import entities from "./entities.json";
+import customersFixture from "../../admin/fixtures/customers.json";
+import vehiclesFixture from "../../admin/fixtures/vehicles.json";
+
+const entities = {
+  get customers() {
+    return customersFixture.customers;
+  },
+  get vehicles() {
+    return vehiclesFixture.vehicles;
+  },
+};
 
 const RESERVATION_STATUSES = new Set(["CONFIRMED", "COMPLETED", "CANCELLED"]);
 const INVOICE_STATUSES = new Set(["PAID", "PENDING", "OVERDUE"]);
@@ -62,8 +72,10 @@ function utcTimestampValue(value, path) {
 
 function validateEntities() {
   objectValue(entities, "entities");
-  if (entities.schemaVersion !== 1)
-    fail("entities.schemaVersion", "unsupported schema version");
+  if (customersFixture.schemaVersion !== 1)
+    fail("customers.schemaVersion", "unsupported schema version");
+  if (vehiclesFixture.schemaVersion !== 1)
+    fail("vehicles.schemaVersion", "unsupported schema version");
   if (!Array.isArray(entities.customers))
     fail("entities.customers", "expected an array");
   if (!Array.isArray(entities.vehicles))
@@ -272,5 +284,19 @@ export function validateBillingPayload(payload, relatedReservations) {
         );
     });
   }
+  return payload;
+}
+
+export function validateFinancePayload(payload) {
+  objectValue(payload, "finance payload");
+  if (payload.schemaVersion !== 1)
+    fail("finance schemaVersion", "unsupported schema version");
+  objectValue(payload.account, "finance.account");
+  stringValue(payload.defaultMonth, "finance.defaultMonth");
+  stringValue(payload.defaultTransactionDate, "finance.defaultTransactionDate");
+  if (!Array.isArray(payload.months))
+    fail("finance.months", "expected an array");
+  if (!Array.isArray(payload.transactions))
+    fail("finance.transactions", "expected an array");
   return payload;
 }

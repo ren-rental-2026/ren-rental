@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Home from "../../../src/pages/home/Home";
-import homeContent from "../../../src/data/home-content/home-content-bundle.js";
+import homeContent from "../../../src/data/home/content/home-content-bundle.js";
 import emailjs from "@emailjs/browser";
 
 vi.mock("@emailjs/browser", () => ({ default: { send: vi.fn() } }));

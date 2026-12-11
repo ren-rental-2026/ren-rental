@@ -3,13 +3,21 @@
  * GitHub: sathiskumar-c
  */
 import { describe, expect, it } from "vitest";
-import reservations from "../../../src/data/all-reservation-data.json";
-import billing from "../../../src/data/billing-history-data.json";
-import entities from "../../../src/data/entities.json";
+import reservations from "../../../src/data/admin/fixtures/reservations.json";
+import billing from "../../../src/data/admin/fixtures/invoices.json";
+import finance from "../../../src/data/admin/fixtures/finance-ledger.json";
+import customersFixture from "../../../src/data/admin/fixtures/customers.json";
+import vehiclesFixture from "../../../src/data/admin/fixtures/vehicles.json";
 import {
   validateBillingPayload,
+  validateFinancePayload,
   validateReservationsPayload,
-} from "../../../src/data/data-validation";
+} from "../../../src/data/shared/validation/record-data-validation.js";
+
+const entities = {
+  customers: customersFixture.customers,
+  vehicles: vehiclesFixture.vehicles,
+};
 
 function clone(value) {
   return structuredClone(value);
@@ -19,14 +27,16 @@ describe("mock data validation", () => {
   it.each(["customers", "vehicles"])(
     "rejects a malformed %s entity collection",
     (key) => {
-      const original = entities[key];
+      const fixture = key === "customers" ? customersFixture : vehiclesFixture;
+      const collectionName = key;
+      const original = fixture[collectionName];
       try {
-        entities[key] = {};
+        fixture[collectionName] = {};
         expect(() => validateReservationsPayload(reservations)).toThrow(
           `entities.${key}`,
         );
       } finally {
-        entities[key] = original;
+        fixture[collectionName] = original;
       }
     },
   );
@@ -34,6 +44,29 @@ describe("mock data validation", () => {
     expect(validateReservationsPayload(reservations)).toBe(reservations);
     expect(validateBillingPayload(billing)).toBe(billing);
     expect(validateBillingPayload(billing, reservations)).toBe(billing);
+    expect(validateFinancePayload(finance)).toBe(finance);
+  });
+
+  it.each([
+    [
+      "schema version",
+      (payload) => (payload.schemaVersion = 99),
+      "schemaVersion",
+    ],
+    [
+      "month collection",
+      (payload) => (payload.months = null),
+      "finance.months",
+    ],
+    [
+      "transaction collection",
+      (payload) => (payload.transactions = null),
+      "finance.transactions",
+    ],
+  ])("rejects an invalid Finance fixture %s", (_label, mutate, message) => {
+    const invalidFinance = clone(finance);
+    mutate(invalidFinance);
+    expect(() => validateFinancePayload(invalidFinance)).toThrow(message);
   });
 
   it("rejects duplicate identifiers and unsupported versions", () => {
@@ -58,14 +91,23 @@ describe("mock data validation", () => {
     } finally {
       entities.customers[1].customerId = original;
     }
-    const originalVersion = entities.schemaVersion;
+    const originalCustomerVersion = customersFixture.schemaVersion;
     try {
-      entities.schemaVersion = 99;
+      customersFixture.schemaVersion = 99;
       expect(() => validateReservationsPayload(reservations)).toThrow(
-        "schemaVersion",
+        "customers.schemaVersion",
       );
     } finally {
-      entities.schemaVersion = originalVersion;
+      customersFixture.schemaVersion = originalCustomerVersion;
+    }
+    const originalVehicleVersion = vehiclesFixture.schemaVersion;
+    try {
+      vehiclesFixture.schemaVersion = 99;
+      expect(() => validateReservationsPayload(reservations)).toThrow(
+        "vehicles.schemaVersion",
+      );
+    } finally {
+      vehiclesFixture.schemaVersion = originalVehicleVersion;
     }
     for (const [document, validate] of [
       [reservations, validateReservationsPayload],

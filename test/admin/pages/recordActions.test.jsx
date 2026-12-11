@@ -13,11 +13,11 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AllReservations from "../../../src/pages/admin/reservations/Reservations";
 import BillingHistory from "../../../src/pages/admin/billing/BillingHistory";
-import billing from "../../../src/data/billing-history-data.json";
-import reservationUi from "../../../src/data/admin-content/all-reservation-ui.json";
-import billingUi from "../../../src/data/admin-content/billing-history-ui.json";
-import reservations from "../../../src/data/all-reservation-data.json";
-import entityData from "../../../src/data/entities.json";
+import billing from "../../../src/data/admin/fixtures/invoices.json";
+import reservationUi from "../../../src/data/admin/content/reservation-history-content.json";
+import billingUi from "../../../src/data/admin/content/billing-history-content.json";
+import reservations from "../../../src/data/admin/fixtures/reservations.json";
+import customersFixture from "../../../src/data/admin/fixtures/customers.json";
 import { createAdminRecordsResponse } from "../functions/adminRecordsApiMock.js";
 
 beforeEach(() => {
@@ -412,7 +412,7 @@ it("renders the PDF with sparse legacy reservation values and unavailable dates"
     ({ reservationId }) => reservationId === "REN-8842",
   );
   const original = structuredClone(fixture);
-  const customer = entityData.customers.find(
+  const customer = customersFixture.customers.find(
     ({ customerId }) => customerId === fixture.customerId,
   );
   const originalCustomer = structuredClone(customer);

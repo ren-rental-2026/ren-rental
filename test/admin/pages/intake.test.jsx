@@ -14,8 +14,8 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
 import Billing from "../../../src/pages/admin/billing/BillIntake";
-import reservationContent from "../../../src/data/admin-content/reservation-content.json";
-import billingContent from "../../../src/data/admin-content/billing-content.json";
+import reservationContent from "../../../src/data/admin/content/reservation-content.json";
+import billingContent from "../../../src/data/admin/content/billing-content.json";
 import {
   createInvoiceInApi,
   createReservationInApi,
@@ -28,7 +28,7 @@ vi.mock("../../../src/services/admin/intake.js", () => ({
 }));
 
 vi.mock(
-  "../../../src/data/all-reservation-data.json",
+  "../../../src/data/admin/fixtures/reservations.json",
   async (importOriginal) => {
     const { default: data } = await importOriginal();
     return {

@@ -111,18 +111,16 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/settings` - Settings placeholder.
 - Legacy URLs such as `/admin/all-reservations`, `/admin/billing-history`, `/admin/billing`, and `/admin/setting` redirect to their canonical routes.
 - `src/pages/home/` - public landing page and its styles.
-- `src/services/home/content.js` - Home API request, validation, retries, and mock fallback.
-- `src/data/home-content.json` - Bundled Home content fallback.
+- `src/services/home/content.js` - Home API request, validation, retries, and explicit bundled-content access.
+- `src/data/home/content/` - Bundled Home content fragments and their fallback bundle.
 - `src/pages/admin/` - Admin screens grouped by feature, shared UI, and layout.
 - `src/styles/admin.css` - Shared Admin theme, form, modal, and print styles.
-- `src/data/billing-content.json` - Billing navigation, charge types, dispatch checks, billing schemes, and invoice links.
-- `src/data/reservation-content.json` - Reservation form copy, vehicle defaults, pricing options, and dispatch checks.
-- `src/data/entities.json` - Shared customer and vehicle records referenced by reservations and invoices.
-- `src/data/all-reservation-data.json` - Reservation sample data for local history, tests, and the reservation edit fallback.
-- `src/data/all-reservation-ui.json` - Reservation list labels, actions, and layout settings.
-- `src/data/billing-history-data.json` - Invoice sample data for local Billing History and tests.
-- `src/data/billing-history-ui.json` - Billing list labels, actions, and layout settings.
-- The JSON `content` and `ui` sections hold labels, form choices, and screen configuration. The `reservations`, `invoices`, `customers`, and `vehicles` arrays hold sample records. Sample records cover each month from March 2025 through November 2026 and are not operational history.
+- `src/data/admin/content/` - Bundled Admin content fallbacks, including navigation and screen copy/configuration.
+- `src/data/admin/fixtures/` - Local mock finance, reservation, invoice, customer, and vehicle records; not operational history.
+- `src/data/shared/validation/` - Separate CMS content-document and mock-record fixture validators.
+- `src/services/admin/records-mock.js` - Builds Admin mock API records from the local fixtures.
+- `src/pages/admin/shared/payment-method-label.js` - Resolves payment labels from the reservation content configuration.
+- The CMS content JSON is bundled fallback/configuration; live content is fetched through the API. Reservation, invoice, customer, vehicle, and finance fixture JSON is for local mock mode and tests only.
 - `public/` - static assets copied into the production build.
 
 In deployed builds, the admin history screens use paginated reservation and invoice API responses. The UI requests every page to preserve its existing client-side search, filters, summaries, sorting, and export behavior. The API returns related customer and vehicle records with each history item. Monetary values are whole rupees; invoice totals reconcile as subtotal plus tax minus discount.

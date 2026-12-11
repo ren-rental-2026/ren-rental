@@ -2,9 +2,10 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { reservations } from "./all-reservation-data.json";
-import { invoices } from "./billing-history-data.json";
-import { customers, vehicles } from "./entities.json";
+import { reservations } from "../../data/admin/fixtures/reservations.json";
+import { invoices } from "../../data/admin/fixtures/invoices.json";
+import { customers } from "../../data/admin/fixtures/customers.json";
+import { vehicles } from "../../data/admin/fixtures/vehicles.json";
 
 const customersById = new Map(
   customers.map((customer) => [customer.customerId, customer]),
