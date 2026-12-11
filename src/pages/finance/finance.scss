@@ -676,6 +676,7 @@
 }
 
 .finance-edit-button,
+.finance-delete-button,
 .finance-modal-close {
   display: inline-flex;
   width: 2rem;
@@ -700,6 +701,66 @@
     outline: 2px solid var(--finance-gold);
     outline-offset: 2px;
   }
+}
+
+.finance-delete-button {
+  color: rgba(248, 113, 113, 0.8);
+
+  &:hover {
+    background: rgba(248, 113, 113, 0.1);
+    color: var(--finance-red);
+  }
+}
+
+.finance-delete-content {
+  display: grid;
+  gap: 1rem;
+  padding: 2rem;
+}
+
+.finance-secondary-button {
+  min-height: 2.75rem;
+  border: 1px solid var(--finance-line);
+  border-radius: 0.25rem;
+  background: transparent;
+  padding: 0.625rem 1rem;
+  color: #e5e2e1;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--finance-surface-high);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.finance-delete-content h2 {
+  margin: 0;
+  color: #e5e2e1;
+  font-family: Sora, sans-serif;
+  font-size: 1.5rem;
+}
+
+.finance-delete-description {
+  margin: 0;
+  color: var(--finance-muted);
+  line-height: 1.6;
+}
+
+.finance-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.finance-delete-confirm {
+  background: var(--finance-red);
+  color: #160707;
 }
 
 .finance-empty-state {

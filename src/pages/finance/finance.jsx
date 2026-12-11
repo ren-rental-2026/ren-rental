@@ -18,6 +18,7 @@ import ApiErrorScreen from "../../components/ApiErrorScreen";
 import {
   completeFinanceMonth,
   createFinanceTransaction,
+  deleteFinanceTransaction,
   getFinanceLedger,
   updateFinanceTransaction,
 } from "../../services/getFinance.js";
@@ -357,7 +358,10 @@ export default function Finance() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [deletingTransaction, setDeletingTransaction] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const pendingTransactionRequestId = useRef("");
+  const loadedLedgerRef = useRef(null);
   const [formError, setFormError] = useState("");
   const [payment, setPayment] = useState({
     type: "Credit",
@@ -366,10 +370,15 @@ export default function Finance() {
     usage: "",
     amount: "",
   });
-  const loadLedger = useCallback(async (month, signal) => {
+  const loadLedger = useCallback(async (month, signal, requestRefreshKey) => {
     setLedgerError(null);
     try {
       const data = await getFinanceLedger(month, signal);
+      if (signal?.aborted) return;
+      loadedLedgerRef.current = {
+        month: data.selectedMonth,
+        refreshKey: requestRefreshKey,
+      };
       setLedger(data);
       if (!month) setSelectedMonth(data.selectedMonth);
     } catch (error) {
@@ -380,8 +389,18 @@ export default function Finance() {
   }, []);
 
   useEffect(() => {
+    if (
+      selectedMonth &&
+      loadedLedgerRef.current?.month === selectedMonth &&
+      loadedLedgerRef.current?.refreshKey === refreshKey
+    ) {
+      return;
+    }
+
     const controller = new AbortController();
-    Promise.resolve().then(() => loadLedger(selectedMonth, controller.signal));
+    Promise.resolve().then(() =>
+      loadLedger(selectedMonth, controller.signal, refreshKey),
+    );
     return () => controller.abort();
   }, [loadLedger, refreshKey, selectedMonth]);
 
@@ -536,6 +555,20 @@ export default function Finance() {
       setLedgerError(error);
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  async function deleteTransaction() {
+    if (!deletingTransaction || !ledger?.canCompleteMonth || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await deleteFinanceTransaction(deletingTransaction.id);
+      setDeletingTransaction(null);
+      refreshLedger();
+    } catch (error) {
+      setLedgerError(error);
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -757,21 +790,39 @@ export default function Finance() {
                           {formatRupees(transaction.amountRupees)}
                         </td>
                         <td className="text-right">
-                          {!isMonthClosed && (
-                            <button
-                              aria-label={`${copy.table.editTransaction}: ${transaction.usage}`}
-                              className="finance-edit-button"
-                              onClick={() => openEditModal(transaction)}
-                              title={copy.table.editTransaction}
-                              type="button"
-                            >
-                              <span
-                                className="material-symbols-outlined text-[18px]"
-                                aria-hidden="true"
+                          {ledger.canCompleteMonth && !isMonthClosed && (
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <button
+                                aria-label={`${copy.table.editTransaction}: ${transaction.usage}`}
+                                className="finance-edit-button"
+                                onClick={() => openEditModal(transaction)}
+                                title={copy.table.editTransaction}
+                                type="button"
                               >
-                                edit
-                              </span>
-                            </button>
+                                <span
+                                  className="material-symbols-outlined text-[18px]"
+                                  aria-hidden="true"
+                                >
+                                  edit
+                                </span>
+                              </button>
+                              <button
+                                aria-label={`${copy.table.deleteTransaction}: ${transaction.usage}`}
+                                className="finance-delete-button"
+                                onClick={() =>
+                                  setDeletingTransaction(transaction)
+                                }
+                                title={copy.table.deleteTransaction}
+                                type="button"
+                              >
+                                <span
+                                  className="material-symbols-outlined text-[18px]"
+                                  aria-hidden="true"
+                                >
+                                  delete
+                                </span>
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -833,6 +884,52 @@ export default function Finance() {
             setPayment={setPayment}
             isSaving={isSaving}
           />
+        )}
+        {deletingTransaction && (
+          <div className="finance-modal-backdrop">
+            <section
+              aria-labelledby="finance-delete-title"
+              aria-modal="true"
+              className="finance-payment-modal finance-delete-dialog"
+              role="alertdialog"
+            >
+              <div className="finance-modal-accent" />
+              <div className="finance-delete-content">
+                <p className="finance-modal-eyebrow">
+                  {copy.table.deleteTransaction}
+                </p>
+                <h2 id="finance-delete-title">
+                  {copy.table.deleteConfirmationTitle}
+                </h2>
+                <p className="finance-delete-description">
+                  {copy.table.deleteConfirmationMessage.replace(
+                    "{usage}",
+                    deletingTransaction.usage,
+                  )}
+                </p>
+                <div className="finance-delete-actions">
+                  <button
+                    className="finance-secondary-button"
+                    disabled={isDeleting}
+                    onClick={() => setDeletingTransaction(null)}
+                    type="button"
+                  >
+                    {copy.table.cancelDelete}
+                  </button>
+                  <button
+                    className="finance-primary-button finance-delete-confirm"
+                    disabled={isDeleting}
+                    onClick={deleteTransaction}
+                    type="button"
+                  >
+                    {isDeleting
+                      ? copy.table.deletingTransaction
+                      : copy.table.confirmDeleteTransaction}
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
         )}
         {isPreviewOpen && (
           <FinanceLedgerPreview
