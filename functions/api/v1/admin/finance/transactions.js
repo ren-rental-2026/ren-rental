@@ -2,14 +2,14 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { proxyAdminCollection } from "../../../_shared/admin-api-proxy.js";
+import { proxyAdminCollection } from "../../../../_shared/admin-api-proxy.js";
 
 export function onRequestPost({ env, request }) {
   return proxyAdminCollection({
     env,
     request,
-    resource: "reservations",
+    resource: "finance",
     method: "POST",
-    suffix: "/intake",
+    suffix: "/transactions",
   });
 }

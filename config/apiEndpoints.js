@@ -29,6 +29,17 @@ export const DATA_ENDPOINTS = Object.freeze({
   drafts: "/drafts",
 });
 
+// Same-origin Cloudflare Pages Function paths. These are the browser-facing
+// routes; Pages Functions continue proxying to the backend DATA_ENDPOINTS.
+export const PAGES_FUNCTION_ENDPOINTS = Object.freeze({
+  homeContent: "/public/content/home",
+  adminContent: "/admin/content",
+  vehicles: "/admin/vehicles",
+  reservations: "/admin/reservations",
+  invoices: "/admin/invoices",
+  finance: "/admin/finance",
+});
+
 // Expose only the content endpoints currently used by the public UI.
 export const PUBLIC_CONTENT_ROUTES = Object.freeze({
   home: `${API_BASE_PATH}${CONTENT_ENDPOINTS.home}`,

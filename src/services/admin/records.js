@@ -4,7 +4,7 @@
  */
 import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
-  DATA_ENDPOINTS,
+  PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/apiEndpoints.js";
 import { apiRequest } from "../../lib/api.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
@@ -139,7 +139,7 @@ async function getRecords(collection, signal, mapRecord) {
   }
 
   const records = await getAllRecords(
-    DATA_ENDPOINTS[collection],
+    PAGES_FUNCTION_ENDPOINTS[collection],
     collection,
     signal,
   );
@@ -183,7 +183,7 @@ async function updateReservationStatus(
   }
 
   const { data } = await apiRequest(
-    `${DATA_ENDPOINTS.reservations}/${encodeURIComponent(reservation.apiId)}/${action}`,
+    `${PAGES_FUNCTION_ENDPOINTS.reservations}/${encodeURIComponent(reservation.apiId)}/${action}`,
     {
       method: "PATCH",
       expectedStatus: 200,

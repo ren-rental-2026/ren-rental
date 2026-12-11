@@ -102,7 +102,7 @@ it("maps and submits all reservation intake fields", async () => {
   });
   await createReservationInApi(form, []);
   expect(apiRequest).toHaveBeenCalledWith(
-    "/reservations/intake",
+    "/admin/reservations/intake",
     expect.objectContaining({ method: "POST", expectedStatus: 201 }),
   );
 });
@@ -205,7 +205,7 @@ it("looks up the exact reservation and submits a normalized invoice intake", asy
   expect(invoice.reference).toBe("INV-2026-ABC12345");
   expect(apiRequest).toHaveBeenNthCalledWith(
     1,
-    "/reservations?search=RES-06122026-01012035-01",
+    "/admin/reservations?search=RES-06122026-01012035-01",
     expect.objectContaining({ method: "GET", expectedStatus: 200 }),
   );
   const [, options] = apiRequest.mock.calls[1];

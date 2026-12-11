@@ -5,7 +5,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { onRequestGet } from "../../../functions/api/v1/content/admin.js";
+import { onRequestGet } from "../../../functions/api/v1/admin/content.js";
 import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
 import { CONTENT_API_BASE_URL } from "../../../src/lib/api.js";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
@@ -41,7 +41,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
     await screen.findByRole("heading", { name: "Live bill" }),
   ).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledExactlyOnceWith(
-    `${CONTENT_API_BASE_URL}/content/admin`,
+    `${CONTENT_API_BASE_URL}${import.meta.env.VITE_CONTENT_API_ORIGIN ? "/content/admin" : "/admin/content"}`,
     expect.objectContaining({ method: "GET", credentials: "same-origin" }),
   );
 
@@ -274,7 +274,7 @@ it("forwards only the Access assertion to the bound Worker and marks responses n
       .fn()
       .mockResolvedValue(Response.json({ error: "Denied" }, { status: 403 })),
   };
-  const url = "https://ren-rental.pages.dev/api/v1/content/admin";
+  const url = "https://ren-rental.pages.dev/api/v1/admin/content";
   const env = { CONTENT_API: binding };
   const unauthenticated = await onRequestGet({
     env,
@@ -290,7 +290,9 @@ it("forwards only the Access assertion to the bound Worker and marks responses n
   expect(response.status).toBe(403);
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   const [upstream] = binding.fetch.mock.calls[0];
-  expect(upstream.url).toBe(url);
+  expect(upstream.url).toBe(
+    "https://ren-rental.pages.dev/api/v1/content/admin",
+  );
   expect(upstream.headers.get("Cf-Access-Jwt-Assertion")).toBe("assertion");
   expect(upstream.headers.has("Cookie")).toBe(false);
   expect(upstream.redirect).toBe("manual");

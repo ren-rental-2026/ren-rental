@@ -5,6 +5,7 @@
 import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
+  PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/apiEndpoints.js";
 import {
   getDefaultIntakeVehicle,
@@ -103,8 +104,12 @@ function withAdminContentFallbacks(data) {
 }
 
 export async function getAdminContent() {
+  const endpoint = import.meta.env.VITE_CONTENT_API_ORIGIN
+    ? CONTENT_ENDPOINTS.admin
+    : PAGES_FUNCTION_ENDPOINTS.adminContent;
+
   try {
-    const { data: responseData } = await apiRequest(CONTENT_ENDPOINTS.admin, {
+    const { data: responseData } = await apiRequest(endpoint, {
       method: "GET",
       baseUrl: CONTENT_API_BASE_URL,
       credentials: "same-origin",

@@ -2,7 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { DATA_ENDPOINTS } from "../../../config/apiEndpoints.js";
+import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/apiEndpoints.js";
 import { toIndiaTimestamp } from "../../components/calendarDateUtils.js";
 import { apiRequest } from "../../lib/api.js";
 import { displayReservationReference } from "../../pages/admin/shared/admin-form-utils.js";
@@ -57,7 +57,7 @@ export function createReservationIntakePayload(form, dispatchChecks) {
 }
 
 export async function createReservationInApi(form, dispatchChecks) {
-  return apiRequest(`${DATA_ENDPOINTS.reservations}/intake`, {
+  return apiRequest(`${PAGES_FUNCTION_ENDPOINTS.reservations}/intake`, {
     method: "POST",
     expectedStatus: 201,
     body: JSON.stringify(createReservationIntakePayload(form, dispatchChecks)),
@@ -67,7 +67,7 @@ export async function createReservationInApi(form, dispatchChecks) {
 async function findReservation(reference) {
   const query = new URLSearchParams({ search: reference });
   const response = await apiRequest(
-    `${DATA_ENDPOINTS.reservations}?${query.toString()}`,
+    `${PAGES_FUNCTION_ENDPOINTS.reservations}?${query.toString()}`,
     { method: "GET", expectedStatus: 200 },
   );
   const records = response?.data ?? [];
@@ -130,14 +130,17 @@ export async function createInvoiceInApi({
       : undefined,
     dispatchChecks,
   };
-  const response = await apiRequest(`${DATA_ENDPOINTS.invoices}/intake`, {
-    method: "POST",
-    expectedStatus: 201,
-    body: JSON.stringify({
-      requestId,
-      reservationId: reservation.id,
-      intake,
-    }),
-  });
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.invoices}/intake`,
+    {
+      method: "POST",
+      expectedStatus: 201,
+      body: JSON.stringify({
+        requestId,
+        reservationId: reservation.id,
+        intake,
+      }),
+    },
+  );
   return response.data;
 }

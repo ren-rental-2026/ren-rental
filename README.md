@@ -66,21 +66,21 @@ npm run preview
 
 ## Home content API
 
-API paths are grouped under `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/apiEndpoints.js`. Locally, set `VITE_CONTENT_API_ORIGIN` in the ignored `.env.local` file to call the content Worker directly from the browser. The Worker must allow `http://localhost:5173` in its `CORS_ORIGIN` setting. In Cloudflare Pages, leave `VITE_CONTENT_API_ORIGIN` unset so the browser uses the same-origin Pages Function; add a Service binding named `CONTENT_API` targeting `ren-rental-api` under the Pages project's Settings > Bindings, then redeploy. Set it for Production and any Preview environment that needs live content. For deployments without the service binding, `CONTENT_API_ORIGIN` can point to an API origin reachable by the Pages Function.
+Browser-facing Pages Function paths are grouped under `PAGES_FUNCTION_ENDPOINTS`; backend Worker resource paths remain in `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/apiEndpoints.js`. Locally, set `VITE_CONTENT_API_ORIGIN` in the ignored `.env.local` file to call the content Worker directly from the browser. The Worker must allow `http://localhost:5173` in its `CORS_ORIGIN` setting. In Cloudflare Pages, leave `VITE_CONTENT_API_ORIGIN` unset and keep `VITE_API_BASE_URL=/api/v1` so the browser uses the same-origin Pages Functions. Keep the existing Service binding named `CONTENT_API` targeting `ren-rental-api` under the Pages project's Settings > Bindings. Set it for Production and any Preview environment that needs live content. For deployments without the service binding, `CONTENT_API_ORIGIN` can point to an API origin reachable by the Pages Function.
 
-Home loads feature cards, rental plans, policy notes, and founder profiles from one `GET /api/v1/content/home` request. Local development calls the Worker origin directly so DevTools shows the actual API host. The shared Pages route at `functions/api/v1/content/[key].js` forwards production requests and permits only endpoints listed in `PUBLIC_CONTENT_ROUTES`. API paths and timeout stay in code because they are the same across environments.
+Home loads feature cards, rental plans, policy notes, and founder profiles from one `GET /api/v1/public/content/home` Pages Function request. Local development calls the Worker origin directly at its existing `/api/v1/content/home` endpoint; Vite rewrites the namespaced local route to that backend path. The Pages route at `functions/api/v1/public/content/[key].js` forwards production requests and permits only endpoints listed in `PUBLIC_CONTENT_ROUTES`.
 
 The Home API file in `src/services/home/content.js` defaults to `getDataFromMock = false`. Home tries the API first and uses the bundled JSON if the request fails, times out, or returns invalid content. To force the mock for Home, change the default on `getHomeContent` to `getDataFromMock = true`. For a single call, pass `getHomeContent({ getDataFromMock: true })`.
 
 ## Admin content
 
-Dashboard loads one protected `GET /api/v1/content/admin` response when it opens. The API assembles the Dashboard title, shared navigation and controls from `admin-content.json` and the display text from the Reservation, Billing, and history files. Page changes within Admin reuse that response. Direct links to other admin screens use bundled JSON until Dashboard is visited. If the API is unavailable or its document is incompatible, the screens use the matching bundled JSON.
+Dashboard loads one protected `GET /api/v1/admin/content` Pages Function request when it opens. It proxies to the API Worker's existing `/api/v1/content/admin` endpoint. The API assembles the Dashboard title, shared navigation and controls from `admin-content.json` and the display text from the Reservation, Billing, and history files. Page changes within Admin reuse that response. Direct links to other admin screens use bundled JSON until Dashboard is visited. If the API is unavailable or its document is incompatible, the screens use the matching bundled JSON.
 
 Set `VITE_USE_MOCK_ADMIN_RECORDS=true` in the ignored `.env.local` file and restart `npm run dev` to load All Reservations, Billing History, and My Vehicles from sample JSON on localhost. Set it to `false` or leave it unset to use the configured API locally. Deployed builds always use the API.
 
-In Cloudflare Pages, use the existing `CONTENT_API` service binding for admin content and record requests. Cloudflare Access must protect the admin pages and the admin API paths `/api/v1/content/admin`, `/api/v1/reservations`, `/api/v1/invoices`, and `/api/v1/vehicles` with the audience configured on the API Worker. Pages Functions forward the Access assertion over the service binding; the API validates the assertion and staff access. The existing UI record actions and intake submissions are separate write flows.
+In Cloudflare Pages, keep the existing `CONTENT_API` service binding for admin content and record requests. In Zero Trust > Access > Applications, ensure the Ren Rental app protects both `/admin/*` and `/api/v1/admin/*` with the same Access application audience accepted by the API Worker. Avoid creating a separate Access application unless the API Worker is updated to trust its audience too. If the current app protects the entire hostname, make `/api/v1/public/content/*` public or narrow the protected application paths so Home content remains public. Pages Functions forward the Access assertion over the service binding; the API validates the assertion and staff access. Admin Pages Function routes map to the API Worker's existing resource paths: `/api/v1/admin/content` maps to `/api/v1/content/admin`, while `/api/v1/admin/{vehicles,reservations,invoices,finance}/*` map to `/api/v1/{vehicles,reservations,invoices,finance}/*`. The existing UI record actions and intake submissions are separate write flows.
 
-My Vehicles uses the shared admin content for labels. It reads fleet records from `GET /api/v1/vehicles` in API mode and displays them in a read-only details popup. The estimated daily cost uses the most recent recorded daily booking rate and excludes extras. Specifications absent from the vehicle record are shown as not recorded. Deploy the API update before the UI.
+My Vehicles uses the shared admin content for labels. It reads fleet records from `GET /api/v1/admin/vehicles` through the Pages Function in API mode and displays them in a read-only details popup. The Pages Function forwards to the API Worker's existing `GET /api/v1/vehicles` route. The estimated daily cost uses the most recent recorded daily booking rate and excludes extras. Specifications absent from the vehicle record are shown as not recorded.
 
 ## Callback email setup
 
@@ -104,10 +104,10 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/reservations` - reservation records, filters, previews, and export.
 - `/admin/reservations/new` - reservation intake, draft saving, and trip pass preview.
 - `/admin/dashboard` - Admin landing page. `/admin` opens this page too.
-- `/admin/invoices` - Search, filter, preview, and export invoice records. The deployed endpoint is `GET /api/v1/invoices`.
+- `/admin/invoices` - Search, filter, preview, and export invoice records. The Pages Function route is `GET /api/v1/admin/invoices` and proxies to the API Worker's `/api/v1/invoices` route.
 - `/admin/invoices/new` - Bill intake and invoice preview.
 - `/admin/finance` - Monthly finance ledger and payments.
-- `/admin/vehicles` - Search and filter the active fleet by availability using `GET /api/v1/vehicles`.
+- `/admin/vehicles` - Search and filter the active fleet by availability using `GET /api/v1/admin/vehicles` through the Pages Function.
 - `/admin/settings` - Settings placeholder.
 - Legacy URLs such as `/admin/all-reservations`, `/admin/billing-history`, `/admin/billing`, and `/admin/setting` redirect to their canonical routes.
 - `src/pages/home/` - public landing page and its styles.

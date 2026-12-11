@@ -5,6 +5,7 @@
 import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
+  PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/apiEndpoints.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../../lib/api.js";
 import { validateContentDocument } from "../../data/content-validation.js";
@@ -254,11 +255,15 @@ function waitBeforeRetry(delay, signal) {
 export async function getHomeContent({ signal, getDataFromMock = false } = {}) {
   if (getDataFromMock) return homeMock.content;
 
+  const endpoint = import.meta.env.VITE_CONTENT_API_ORIGIN
+    ? CONTENT_ENDPOINTS.home
+    : PAGES_FUNCTION_ENDPOINTS.homeContent;
+
   for (let attempt = 0; attempt < MAX_HOME_ATTEMPTS; attempt += 1) {
     signal?.throwIfAborted();
     const timeout = AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS);
     try {
-      const { data, error } = await apiRequest(CONTENT_ENDPOINTS.home, {
+      const { data, error } = await apiRequest(endpoint, {
         method: "GET",
         baseUrl: CONTENT_API_BASE_URL,
         credentials: "omit",

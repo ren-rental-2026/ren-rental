@@ -3,15 +3,15 @@
  * GitHub: sathiskumar-c
  */
 import { describe, expect, it, vi } from "vitest";
-import { onRequestGet as onGetInvoices } from "../../../functions/api/v1/invoices.js";
-import { onRequestGet as onGetReservations } from "../../../functions/api/v1/reservations.js";
-import { onRequestGet as onGetVehicles } from "../../../functions/api/v1/vehicles.js";
-import { onRequestGet as onGetFinance } from "../../../functions/api/v1/finance.js";
-import { onRequestPost as onPostReservationIntake } from "../../../functions/api/v1/reservations/intake.js";
-import { onRequestPost as onPostInvoiceIntake } from "../../../functions/api/v1/invoices/intake.js";
-import { onRequestPatch as onCompleteReservation } from "../../../functions/api/v1/reservations/[id]/status.js";
-import { onRequestPatch as onCancelReservation } from "../../../functions/api/v1/reservations/[id]/cancellation.js";
-import { onRequestDelete as onDeleteFinanceTransaction } from "../../../functions/api/v1/finance/transactions/[id].js";
+import { onRequestGet as onGetInvoices } from "../../../functions/api/v1/admin/invoices.js";
+import { onRequestGet as onGetReservations } from "../../../functions/api/v1/admin/reservations.js";
+import { onRequestGet as onGetVehicles } from "../../../functions/api/v1/admin/vehicles.js";
+import { onRequestGet as onGetFinance } from "../../../functions/api/v1/admin/finance.js";
+import { onRequestPost as onPostReservationIntake } from "../../../functions/api/v1/admin/reservations/intake.js";
+import { onRequestPost as onPostInvoiceIntake } from "../../../functions/api/v1/admin/invoices/intake.js";
+import { onRequestPatch as onCompleteReservation } from "../../../functions/api/v1/admin/reservations/[id]/status.js";
+import { onRequestPatch as onCancelReservation } from "../../../functions/api/v1/admin/reservations/[id]/cancellation.js";
+import { onRequestDelete as onDeleteFinanceTransaction } from "../../../functions/api/v1/admin/finance/transactions/[id].js";
 
 function request(path, withAccess = true) {
   return new Request(`https://ren-rental.pages.dev/api/v1/${path}`, {
@@ -23,7 +23,7 @@ function request(path, withAccess = true) {
 
 describe("admin record Pages proxies", () => {
   it("forwards authenticated finance transaction DELETE requests to the API binding", async () => {
-    const path = "/api/v1/finance/transactions/transaction-id";
+    const path = "/api/v1/admin/finance/transactions/transaction-id";
     const fetch = vi
       .fn()
       .mockResolvedValue(new Response(null, { status: 204 }));
@@ -40,7 +40,9 @@ describe("admin record Pages proxies", () => {
     const [forwarded] = fetch.mock.calls[0];
 
     expect(response.status).toBe(204);
-    expect(new URL(forwarded.url).pathname).toBe(path);
+    expect(new URL(forwarded.url).pathname).toBe(
+      "/api/v1/finance/transactions/transaction-id",
+    );
     expect(forwarded.method).toBe("DELETE");
     expect(forwarded.headers.get("Cf-Access-Jwt-Assertion")).toBe(
       "test-access-assertion",
@@ -53,7 +55,7 @@ describe("admin record Pages proxies", () => {
   ])(
     "forwards authenticated reservation PATCH requests to %s",
     async (action, handler, payload) => {
-      const path = "/api/v1/reservations/record-id/" + action;
+      const path = "/api/v1/admin/reservations/record-id/" + action;
       const fetch = vi.fn().mockResolvedValue(Response.json({ data: payload }));
       const response = await handler({
         env: { CONTENT_API: { fetch } },
@@ -69,7 +71,9 @@ describe("admin record Pages proxies", () => {
       });
       const [forwarded] = fetch.mock.calls[0];
       expect(response.ok).toBe(true);
-      expect(new URL(forwarded.url).pathname).toBe(path);
+      expect(new URL(forwarded.url).pathname).toBe(
+        "/api/v1/reservations/record-id/" + action,
+      );
       expect(forwarded.method).toBe("PATCH");
       expect(forwarded.headers.get("Content-Type")).toBe("application/json");
       expect(forwarded.headers.get("Cf-Access-Jwt-Assertion")).toBe(
@@ -79,12 +83,17 @@ describe("admin record Pages proxies", () => {
     },
   );
   it.each([
-    ["reservations?page=2&pageSize=100", onGetReservations],
-    ["invoices?page=1&pageSize=100", onGetInvoices],
-    ["vehicles?page=1&pageSize=100", onGetVehicles],
+    [
+      "admin/reservations?page=2&pageSize=100",
+      "reservations",
+      onGetReservations,
+    ],
+    ["admin/invoices?page=1&pageSize=100", "invoices", onGetInvoices],
+    ["admin/vehicles?page=1&pageSize=100", "vehicles", onGetVehicles],
+    ["admin/finance?month=2026-12", "finance", onGetFinance],
   ])(
     "forwards authenticated %s requests to the API binding",
-    async (path, handler) => {
+    async (path, upstreamPath, handler) => {
       const upstream = Response.json({
         data: [],
         pagination: { totalPages: 0 },
@@ -100,7 +109,7 @@ describe("admin record Pages proxies", () => {
       expect(fetch).toHaveBeenCalledOnce();
       const forwardedRequest = fetch.mock.calls[0][0];
       expect(new URL(forwardedRequest.url).pathname).toBe(
-        `/api/v1/${path.split("?")[0]}`,
+        `/api/v1/${upstreamPath}`,
       );
       expect(new URL(forwardedRequest.url).search).toBe(
         `?${path.split("?")[1]}`,
@@ -115,7 +124,7 @@ describe("admin record Pages proxies", () => {
     const fetch = vi.fn();
     const response = await onGetReservations({
       env: { CONTENT_API: { fetch } },
-      request: request("reservations", false),
+      request: request("admin/reservations", false),
     });
 
     expect(response.status).toBe(401);
@@ -127,9 +136,14 @@ describe("admin record Pages proxies", () => {
     const fetch = vi.fn().mockResolvedValue(Response.json({ data: {} }));
     const response = await onGetFinance({
       env: { CONTENT_API: { fetch } },
-      request: new Request("https://ren-rental.pages.dev/api/v1/finance", {
-        headers: { Cookie: `CF_AppSession=session; CF_Authorization=${token}` },
-      }),
+      request: new Request(
+        "https://ren-rental.pages.dev/api/v1/admin/finance",
+        {
+          headers: {
+            Cookie: `CF_AppSession=session; CF_Authorization=${token}`,
+          },
+        },
+      ),
     });
 
     expect(response.status).toBe(200);
@@ -139,11 +153,15 @@ describe("admin record Pages proxies", () => {
   });
 
   it.each([
-    ["reservations/intake", onPostReservationIntake],
-    ["invoices/intake", onPostInvoiceIntake],
+    [
+      "admin/reservations/intake",
+      "reservations/intake",
+      onPostReservationIntake,
+    ],
+    ["admin/invoices/intake", "invoices/intake", onPostInvoiceIntake],
   ])(
     "forwards the authenticated %s POST body to the API intake route",
-    async (path, handler) => {
+    async (path, upstreamPath, handler) => {
       const fetch = vi
         .fn()
         .mockResolvedValue(Response.json({ data: {} }, { status: 201 }));
@@ -165,7 +183,9 @@ describe("admin record Pages proxies", () => {
       });
       const forwardedRequest = fetch.mock.calls[0][0];
       expect(response.status).toBe(201);
-      expect(new URL(forwardedRequest.url).pathname).toBe(`/api/v1/${path}`);
+      expect(new URL(forwardedRequest.url).pathname).toBe(
+        `/api/v1/${upstreamPath}`,
+      );
       expect(forwardedRequest.method).toBe("POST");
       expect(await forwardedRequest.text()).toBe(body);
       expect(forwardedRequest.headers.get("Cf-Access-Jwt-Assertion")).toBe(

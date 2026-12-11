@@ -100,6 +100,7 @@ describe("API client", () => {
 
   it("returns content data and forwards request options", async () => {
     vi.stubEnv("VITE_API_BASE_URL", "/api/v1");
+    vi.stubEnv("VITE_CONTENT_API_ORIGIN", "");
     fetch.mockResolvedValue({
       ok: true,
       status: 200,
@@ -111,7 +112,7 @@ describe("API client", () => {
     await expect(getContent("home", options)).resolves.toEqual({
       title: "Home",
     });
-    expect(fetch).toHaveBeenCalledWith("/api/v1/content/home", {
+    expect(fetch).toHaveBeenCalledWith("/api/v1/public/content/home", {
       ...options,
       method: "GET",
       credentials: "include",

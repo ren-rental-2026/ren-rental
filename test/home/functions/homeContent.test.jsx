@@ -4,7 +4,7 @@
  */
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { onRequestGet } from "../../../functions/api/v1/content/[key].js";
+import { onRequestGet } from "../../../functions/api/v1/public/content/[key].js";
 import fallback from "../../../src/data/home-content/home-content-bundle.js";
 import {
   getHomeContent,
@@ -12,7 +12,7 @@ import {
 } from "../../../src/services/home/content.js";
 import { useHomeContent } from "../../../src/pages/home/use-home-content.js";
 
-const HOME_CONTENT_URL = `${import.meta.env.VITE_CONTENT_API_ORIGIN || ""}/api/v1/content/home`;
+const HOME_CONTENT_URL = `${import.meta.env.VITE_CONTENT_API_ORIGIN || ""}/api/v1${import.meta.env.VITE_CONTENT_API_ORIGIN ? "/content/home" : "/public/content/home"}`;
 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn());
@@ -54,7 +54,9 @@ it("uses the API Worker service binding when both upstreams are configured", asy
   };
   const response = await onRequestGet({
     params: { key: "home" },
-    request: new Request("https://ren-rental.pages.dev/api/v1/content/home"),
+    request: new Request(
+      "https://ren-rental.pages.dev/api/v1/public/content/home",
+    ),
     env: {
       CONTENT_API: binding,
       CONTENT_API_ORIGIN: "https://api.example.test",

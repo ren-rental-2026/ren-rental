@@ -48,10 +48,14 @@ export async function apiRequest(
 }
 
 export async function getContent(key, options) {
-  return (
-    await apiRequest(`${CONTENT_PATH}/${key}`, {
-      method: "GET",
-      ...options,
-    })
-  ).data;
+  const directContentOrigin = Boolean(import.meta.env.VITE_CONTENT_API_ORIGIN);
+  const endpoint = directContentOrigin
+    ? `${CONTENT_PATH}/${key}`
+    : `/public${CONTENT_PATH}/${key}`;
+  const { data } = await apiRequest(endpoint, {
+    ...(directContentOrigin && { baseUrl: CONTENT_API_BASE_URL }),
+    method: "GET",
+    ...options,
+  });
+  return data;
 }

@@ -4,7 +4,7 @@
  */
 import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
-  DATA_ENDPOINTS,
+  PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/apiEndpoints.js";
 import financeMockData from "../../data/finance-data.json";
 import { apiRequest } from "../../lib/api.js";
@@ -121,12 +121,15 @@ function financeSignal(signal) {
 export async function getFinanceLedger(month, signal) {
   if (isLocalMockAdminRecords()) return getMockLedger(month);
   const query = month ? `?month=${encodeURIComponent(month)}` : "";
-  const response = await apiRequest(`${DATA_ENDPOINTS.finance}${query}`, {
-    method: "GET",
-    expectedStatus: 200,
-    cache: "no-store",
-    signal: financeSignal(signal),
-  });
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.finance}${query}`,
+    {
+      method: "GET",
+      expectedStatus: 200,
+      cache: "no-store",
+      signal: financeSignal(signal),
+    },
+  );
   return response.data;
 }
 
@@ -148,11 +151,14 @@ export async function createFinanceTransaction(transaction) {
     financeMockData.transactions.push(row);
     return row;
   }
-  const response = await apiRequest(`${DATA_ENDPOINTS.finance}/transactions`, {
-    method: "POST",
-    expectedStatus: 201,
-    body: JSON.stringify(transaction),
-  });
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.finance}/transactions`,
+    {
+      method: "POST",
+      expectedStatus: 201,
+      body: JSON.stringify(transaction),
+    },
+  );
   return response.data;
 }
 
@@ -180,7 +186,7 @@ export async function updateFinanceTransaction(id, transaction) {
     return { ...row };
   }
   const response = await apiRequest(
-    `${DATA_ENDPOINTS.finance}/transactions/${encodeURIComponent(id)}`,
+    `${PAGES_FUNCTION_ENDPOINTS.finance}/transactions/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
       expectedStatus: 200,
@@ -205,7 +211,7 @@ export async function deleteFinanceTransaction(id) {
     return financeMockData.transactions.splice(index, 1)[0];
   }
   await apiRequest(
-    `${DATA_ENDPOINTS.finance}/transactions/${encodeURIComponent(id)}`,
+    `${PAGES_FUNCTION_ENDPOINTS.finance}/transactions/${encodeURIComponent(id)}`,
     { method: "DELETE", expectedStatus: 204 },
   );
 }
@@ -227,7 +233,7 @@ export async function completeFinanceMonth(month) {
     return { completedMonth: month, nextMonth };
   }
   const response = await apiRequest(
-    `${DATA_ENDPOINTS.finance}/months/${encodeURIComponent(month)}/complete`,
+    `${PAGES_FUNCTION_ENDPOINTS.finance}/months/${encodeURIComponent(month)}/complete`,
     {
       method: "POST",
       expectedStatus: 200,

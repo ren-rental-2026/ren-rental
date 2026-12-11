@@ -13,7 +13,17 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     server: {
       proxy: {
-        "/api": env.VITE_API_PROXY_TARGET || "http://localhost:4000",
+        "/api": {
+          target: env.VITE_API_PROXY_TARGET || "http://localhost:4000",
+          rewrite: (path) =>
+            path
+              .replace("/api/v1/public/content", "/api/v1/content")
+              .replace("/api/v1/admin/content", "/api/v1/content/admin")
+              .replace(
+                /\/api\/v1\/admin\/(vehicles|reservations|invoices|finance)(?=\/|\?|$)/,
+                "/api/v1/$1",
+              ),
+        },
       },
     },
   };

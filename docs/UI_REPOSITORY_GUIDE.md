@@ -76,7 +76,7 @@ Navigation uses `history.pushState`, `history.replaceState`, and `popstate`. Eac
 ### Home content load
 
 1. `Home` calls `useHomeContent()`.
-2. `getHomeContent()` requests `GET /api/v1/content/home`, validates the document and its nested feature, plan, founder and copy structures.
+2. `getHomeContent()` requests `GET /api/v1/public/content/home` through the Pages Function in production, or the API Worker's `GET /api/v1/content/home` directly when `VITE_CONTENT_API_ORIGIN` is set; it validates the document and its nested feature, plan, founder and copy structures.
 3. It retries transient failures up to three total attempts, with 200 ms and 400 ms waits; the request timeout is four seconds.
 4. The normal Home hook does not ask for mock data. A failed/invalid response blocks Home with `ApiErrorScreen`; user-triggered retry starts a new request.
 
@@ -105,7 +105,7 @@ Bundled content is under `src/data/home-content/` and assembled by `home-content
 - Shows a blocking `ApiErrorScreen` with Retry and Back to public site if required admin content cannot load.
 - Dashboard and Settings currently render title/description placeholder surfaces; they are not operational analytics/settings implementations.
 
-`getAdminContent()` requests `GET /api/v1/content/admin`, checks `schemaVersion`, checks the returned structure against bundled content, and checks that a default intake vehicle can be resolved. If the reservation-history or billing-history screen and its header exist but its description is missing/blank, `getAdminContent.js` fills that description from the matching bundled UI JSON before validating. A missing screen/header is still invalid. During local development only, a failed or incompatible response falls back to bundled admin content. In production it propagates the error to the blocking screen.
+`getAdminContent()` requests `GET /api/v1/admin/content` through the Pages Function in production, or the API Worker's `GET /api/v1/content/admin` directly when `VITE_CONTENT_API_ORIGIN` is set. It checks `schemaVersion`, checks the returned structure against bundled content, and checks that a default intake vehicle can be resolved. If the reservation-history or billing-history screen and its header exist but its description is missing/blank, it fills that description from the matching bundled UI JSON before validating. A missing screen/header is still invalid. During local development only, a failed or incompatible response falls back to bundled admin content. In production it propagates the error to the blocking screen.
 
 Admin content source files under `src/data/admin-content/` define navigation, copy, page configuration, defaults, rates, validation prompts, payment/billing choices, checklists, actions and UI labels. They do not themselves represent live customers, reservations, invoices or fleet inventory.
 
@@ -142,7 +142,7 @@ currency, dispatchChecks[]
 
 1. Staff submit the intake form.
 2. `createReservationIntakePayload()` in `src/services/admin/intake.js` builds the JSON body and omits only `undefined` optional fields; nullable optional amounts remain `null` where the form supplies no value.
-3. `createReservationInApi()` sends `POST /api/v1/reservations/intake` and expects HTTP `201`.
+3. `createReservationInApi()` sends `POST /api/v1/admin/reservations/intake` through the Pages Function and expects HTTP `201`.
 4. On success, the returned reference and vehicle snapshot update the form. The reservation preview opens and the print dialog is triggered. The shared React `ReservationPdfDocument.jsx` is the rendered document used for the intake PDF and reservation-history PDF.
 5. Browser print supports printing or “Save as PDF.” The PDF is generated client-side; the UI does not upload a PDF to the API/database.
 
@@ -161,8 +161,8 @@ Errors from POST intake do not offer automatic Retry, because blindly repeating 
 
 On invoice submission, `createInvoiceInApi()` in `src/services/admin/intake.js`:
 
-1. Looks up the referenced reservation via `GET /api/v1/reservations?search=...` and requires a unique exact/display-reference match.
-2. Sends the invoice intake body to `POST /api/v1/invoices/intake` with the matched API reservation ID and invoice reference; expects HTTP `201`.
+1. Looks up the referenced reservation via `GET /api/v1/admin/reservations?search=...` and requires a unique exact/display-reference match.
+2. Sends the invoice intake body to `POST /api/v1/admin/invoices/intake` with the matched API reservation ID and invoice reference; expects HTTP `201`.
 3. The invoice preview uses UI-rendered data and browser printing. It does not store a PDF in the database.
 
 Billing form state includes: `customerName`, `customerPhone`, `customerEmail`, `createdBy`, `referredBy`, `billTo`, `bookingId`, `vehicle`, `vehicleVariant`, `billingScheme`, `pickupDate`, `pickupTime`, `returnDate`, `returnTime`, `dailyRate`, `extraHourRate`, `odometerStart`, `odometerReturn`, `includedDistance`, `perKmRate`, `packageAmount`, `tollCharges`, `fuelCharges`, `driverCharges`, `cleaningCharges`, `lateReturnCharges`, `damageCharges`, `discount`, `gstRate`, `advancePaid`, `returnPaid`, `securityDeposit`, and `paymentMode`. Custom charges and dispatch checks are held separately in component state.
@@ -196,9 +196,9 @@ The UI can pre-check an existing invoice on its recovery/retry path before creat
 
 - Route: `/admin/finance`; the page key is `finance`. `App.jsx` maps the route explicitly. The Finance navigation item and breadcrumb are in `src/data/admin-content/admin-content.json`.
 - The visible page label is **Finance**. The page uses the shared `AdminRecordsHeader` (breadcrumb, title, description and action), `AdminRecordsSummary` cards, `AdminRecordsFilters`, and `AdminRecordsMonthPicker`; the transaction table and payment modal are Finance-specific.
-- `src/data/admin-content/finance-ui.json` supplies Finance headings, descriptions, labels, and Credit/Debit category choices. The API serves this as `screens.finance` through `GET /api/v1/content/admin`.
-- The page loads the ledger from `GET /api/v1/finance`; the API is authoritative for account balances, month summaries, and transaction rows.
-- Staff can filter by month/type, search usage/category/date, create transactions with `POST /api/v1/finance/transactions`, edit open-month transactions with `PATCH /api/v1/finance/transactions/:id`, and close the active month with `POST /api/v1/finance/months/:month/complete`.
+- `src/data/admin-content/finance-ui.json` supplies Finance headings, descriptions, labels, and Credit/Debit category choices. The Pages Function serves this as `screens.finance` through `GET /api/v1/admin/content`, proxying to the API Worker's `/api/v1/content/admin`.
+- The page loads the ledger from `GET /api/v1/admin/finance`; the Pages Function proxies to the API Worker's `/api/v1/finance` route, which is authoritative for account balances, month summaries, and transaction rows.
+- Staff can filter by month/type, search usage/category/date, create transactions with `POST /api/v1/admin/finance/transactions`, edit/delete open-month transactions with `PATCH`/`DELETE /api/v1/admin/finance/transactions/:id`, and close the active month with `POST /api/v1/admin/finance/months/:month/complete`. The Pages Functions forward these to their existing API Worker paths under `/api/v1/finance`.
 - Closed months are read-only and retain their stored closing balance. Only the active open month accepts changes; completing it creates the next month from that closing balance. Future months are unavailable until then.
 - `src/data/finance-data.json` supplies the explicit local Finance mock and remains the fixture used by Finance tests; it is not loaded in live API mode.
 - In local development only, when `VITE_USE_MOCK_ADMIN_RECORDS="true"` and the host is loopback, Finance uses this fixture through the same explicit mock-mode gate as reservations and billing history. Mock edits and month closes live only in memory.
@@ -206,24 +206,24 @@ The UI can pre-check an existing invoice on its recovery/retry path before creat
 
 ### My Vehicles
 
-- Fetches `GET /api/v1/vehicles` in live mode; local mock mode can supply fixture vehicles.
+- Fetches `GET /api/v1/admin/vehicles` through the Pages Function in live mode (proxied to the API Worker's `/api/v1/vehicles`); local mock mode can supply fixture vehicles.
 - Search and availability tabs filter a read-only card grid. Detail opens `VehicleDetailsDialog`.
 - Daily rate comes from the vehicle record (e.g. `dailyRateRupees`); missing/null values display as “Rate unavailable.” This page does not provide an operational API vehicle editor.
 
 ## 10. Data and persistence map
 
-| Data                       | Where it comes from                                          | Persistence/meaning                                                      |
-| -------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| Public Home content        | `GET /api/v1/content/home`; fixture bundle exists            | Content/configuration, not customer records                              |
-| Admin screen content       | `GET /api/v1/content/admin`; dev-only fallback bundle        | UI text/configuration/defaults                                           |
-| Fleet                      | `GET /api/v1/vehicles`; mock fixtures in eligible local mode | API is the operational source in live mode                               |
-| Reservations               | `GET /api/v1/reservations`; created by intake POST           | API response drives live history; localStorage mock data is browser-only |
-| Invoices                   | `GET /api/v1/invoices`; created by invoice-intake POST       | API response drives live history; mock data is browser-only              |
-| Finance UI copy/categories | `GET /api/v1/content/admin` → `screens.finance`              | Versioned static admin content from the API repo                         |
-| Finance ledger             | Finance API; explicit local fixture in mock mode             | API/PostgreSQL in live mode; local mock is memory-only                   |
-| Reservation/Billing drafts | Browser `localStorage`                                       | Device/browser only; not submitted until intake action                   |
-| Intake PDF                 | React document + browser print                               | Generated in browser; not sent/stored by UI                              |
-| Callback request           | EmailJS + WhatsApp launch                                    | Separate from reservation/invoice API records                            |
+| Data                       | Where it comes from                                                | Persistence/meaning                                                      |
+| -------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Public Home content        | `GET /api/v1/public/content/home`; fixture bundle exists           | Content/configuration, not customer records                              |
+| Admin screen content       | `GET /api/v1/admin/content`; dev-only fallback bundle              | UI text/configuration/defaults                                           |
+| Fleet                      | `GET /api/v1/admin/vehicles`; mock fixtures in eligible local mode | API response drives live fleet display                                   |
+| Reservations               | `GET /api/v1/admin/reservations`; created by intake POST           | API response drives live history; localStorage mock data is browser-only |
+| Invoices                   | `GET /api/v1/admin/invoices`; created by invoice-intake POST       | API response drives live history; mock data is browser-only              |
+| Finance UI copy/categories | `GET /api/v1/admin/content` → `screens.finance`                    | Versioned static admin content from the API repo                         |
+| Finance ledger             | Finance API; explicit local fixture in mock mode                   | API/PostgreSQL in live mode; local mock is memory-only                   |
+| Reservation/Billing drafts | Browser `localStorage`                                             | Device/browser only; not submitted until intake action                   |
+| Intake PDF                 | React document + browser print                                     | Generated in browser; not sent/stored by UI                              |
+| Callback request           | EmailJS + WhatsApp launch                                          | Separate from reservation/invoice API records                            |
 
 Mock admin records are used only if all conditions hold: Vite development build, `VITE_USE_MOCK_ADMIN_RECORDS="true"`, and loopback hostname (`localhost`, `127.0.0.1`, or `[::1]`). A deployed build always uses API records. Restart Vite after changing `.env.local` values.
 
@@ -231,21 +231,25 @@ Mock admin records are used only if all conditions hold: Vite development build,
 
 UI endpoint constants live in `config/apiEndpoints.js`; the fetch wrapper lives in `src/lib/api.js`.
 
-| Browser path                            | Method(s) in UI proxy | UI consumer                                        |
-| --------------------------------------- | --------------------- | -------------------------------------------------- |
-| `/api/v1/content/home`                  | GET                   | Public Home content                                |
-| `/api/v1/content/admin`                 | GET                   | Admin content/configuration                        |
-| `/api/v1/vehicles`                      | GET                   | Admin fleet list                                   |
-| `/api/v1/reservations`                  | GET                   | Reservations history; billing reservation lookup   |
-| `/api/v1/reservations/intake`           | POST                  | Reservation creation                               |
-| `/api/v1/reservations/:id/status`       | PATCH                 | Mark reservation completed                         |
-| `/api/v1/reservations/:id/cancellation` | PATCH                 | Cancel reservation                                 |
-| `/api/v1/invoices`                      | GET                   | Billing History; invoice duplicate/recovery lookup |
-| `/api/v1/invoices/intake`               | POST                  | Invoice creation                                   |
+| Pages Function browser path                    | Backend Worker path                      | Method(s)    | Audience / UI consumer                           |
+| ---------------------------------------------- | ---------------------------------------- | ------------ | ------------------------------------------------ |
+| `/api/v1/public/content/home`                  | `/api/v1/content/home`                   | GET          | Public Home content                              |
+| `/api/v1/admin/content`                        | `/api/v1/content/admin`                  | GET          | Admin content/configuration                      |
+| `/api/v1/admin/vehicles`                       | `/api/v1/vehicles`                       | GET          | Admin fleet list                                 |
+| `/api/v1/admin/reservations`                   | `/api/v1/reservations`                   | GET          | Reservations history; billing reservation lookup |
+| `/api/v1/admin/reservations/intake`            | `/api/v1/reservations/intake`            | POST         | Reservation creation                             |
+| `/api/v1/admin/reservations/:id/status`        | `/api/v1/reservations/:id/status`        | PATCH        | Mark reservation completed                       |
+| `/api/v1/admin/reservations/:id/cancellation`  | `/api/v1/reservations/:id/cancellation`  | PATCH        | Cancel reservation                               |
+| `/api/v1/admin/invoices`                       | `/api/v1/invoices`                       | GET          | Billing History; invoice lookup                  |
+| `/api/v1/admin/invoices/intake`                | `/api/v1/invoices/intake`                | POST         | Invoice creation                                 |
+| `/api/v1/admin/finance`                        | `/api/v1/finance`                        | GET          | Finance ledger                                   |
+| `/api/v1/admin/finance/transactions`           | `/api/v1/finance/transactions`           | POST         | Register payment                                 |
+| `/api/v1/admin/finance/transactions/:id`       | `/api/v1/finance/transactions/:id`       | PATCH/DELETE | Edit/delete open-month transaction               |
+| `/api/v1/admin/finance/months/:month/complete` | `/api/v1/finance/months/:month/complete` | POST         | Complete the active finance month                |
 
-Shared-call note: **every admin screen first depends on the admin shell’s `GET /content/admin` content load**. The list above shows the page-specific data/API calls after that shell succeeds. Finance ledger reads and writes use `/api/v1/finance`. Dashboard and Settings have no page-specific operational record call today. Public callback email/WhatsApp actions are external integrations, not rows in Ren Rental’s API.
+Shared-call note: **every admin screen first depends on the admin shell’s `GET /api/v1/admin/content` content load**. The list above shows the page-specific data/API calls after that shell succeeds. Finance ledger reads and writes use `/api/v1/admin/finance`. Dashboard and Settings have no page-specific operational record call today. Public callback email/WhatsApp actions are external integrations, not rows in Ren Rental’s API.
 
-Pages Function files are thin method handlers. Admin record routes call `proxyAdminCollection()` which allow-lists resource names, requires the Cloudflare Access assertion, forwards the request/body/query over `env.CONTENT_API`, disables caching, and applies a 15-second timeout. Public content `[key].js` permits only the `PUBLIC_CONTENT_ROUTES` allow-list (currently Home), proxies via Service binding or configured origin and caches successful content briefly. These functions are in the UI deployment repository; the API Worker and database are separate.
+Pages Function files are thin method handlers grouped by audience. Admin routes call `proxyAdminCollection()`, which allow-lists resource names, requires the Cloudflare Access assertion, forwards the request/body/query over `env.CONTENT_API`, disables caching, and applies a 15-second timeout. Public content `[key].js` permits only the `PUBLIC_CONTENT_ROUTES` allow-list (currently Home), proxies via Service binding or configured origin and caches successful content briefly. Vite rewrites the new browser paths to existing backend resource paths during local development. These functions are in the UI deployment repository; the API Worker and database are separate.
 
 `apiRequest()` includes credentials by default, sets JSON content type for requests with bodies, expects JSON responses, and throws errors carrying `status`, `requestId`, and `code`. `ApiErrorScreen` maps known stable codes through `src/config/api-error-messages.js`; it shows HTTP status/reference and safe UI-authored descriptions, not the raw backend error message.
 

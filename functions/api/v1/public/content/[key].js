@@ -5,7 +5,7 @@
 import {
   CONTENT_REQUEST_TIMEOUT_MS,
   PUBLIC_CONTENT_ROUTES,
-} from "../../../../config/apiEndpoints.js";
+} from "../../../../../config/apiEndpoints.js";
 
 export async function onRequestGet({ params, request, env = {} }) {
   if (!Object.hasOwn(PUBLIC_CONTENT_ROUTES, params.key)) {
