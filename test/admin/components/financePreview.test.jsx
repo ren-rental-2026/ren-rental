@@ -4,7 +4,7 @@
  */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import FinanceLedgerPreview from "../../../src/pages/finance/FinanceLedgerPreview";
+import FinanceLedgerPreview from "../../../src/pages/admin/finance/FinanceLedgerPreview";
 import financeUi from "../../../src/data/admin-content/finance-ui.json";
 
 const copy = {

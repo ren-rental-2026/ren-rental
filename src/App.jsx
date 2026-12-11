@@ -4,8 +4,8 @@
  */
 import "./App.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Home from "./pages/home/home";
-import AdminDashboard from "./pages/admin/admin-dashboard";
+import Home from "./pages/home/Home.jsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import LoadingScreen from "./components/LoadingScreen";
 import adminContent from "./data/admin-content/admin-content.json";
 import {
@@ -18,10 +18,10 @@ const ADMIN_PAGE_BY_PATH = Object.fromEntries(
   adminContent.content.navigationItems.map((item) => [item.path, item.page]),
 );
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.finance] = "finance";
-ADMIN_PAGE_BY_PATH[ADMIN_PATHS.reservations] = "all-reservations";
-ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newReservation] = "reservations";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.reservations] = "reservations";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newReservation] = "reservation-intake";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.invoices] = "billing-history";
-ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newInvoice] = "billing";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newInvoice] = "bill-intake";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.settings] = "settings";
 const ADMIN_ENTRY_PATH = ADMIN_PATHS.dashboard;
 

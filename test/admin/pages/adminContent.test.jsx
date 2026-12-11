@@ -8,7 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../../../functions/api/v1/content/admin.js";
 import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
 import { CONTENT_API_BASE_URL } from "../../../src/lib/api.js";
-import AdminDashboard from "../../../src/pages/admin/admin-dashboard.jsx";
+import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
 import { getAdminContent } from "../../../src/services/admin/content.js";
 
 afterEach(() => {
@@ -36,7 +36,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
     );
   vi.stubGlobal("fetch", fetch);
 
-  const { rerender } = render(<AdminDashboard activePage="billing" />);
+  const { rerender } = render(<AdminDashboard activePage="bill-intake" />);
   expect(
     await screen.findByRole("heading", { name: "Live bill" }),
   ).toBeInTheDocument();
@@ -49,7 +49,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   expect(
     await screen.findByRole("heading", { name: "Live Admin Dashboard" }),
   ).toBeInTheDocument();
-  rerender(<AdminDashboard activePage="reservations" />);
+  rerender(<AdminDashboard activePage="reservation-intake" />);
   expect(
     await screen.findByRole("heading", { name: "Live reservation" }),
   ).toBeInTheDocument();
@@ -64,7 +64,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
     screen.getByRole("heading", { name: "Live Admin Dashboard" }),
   ).toBeInTheDocument();
 
-  rerender(<AdminDashboard activePage="billing" />);
+  rerender(<AdminDashboard activePage="bill-intake" />);
   expect(
     await screen.findByRole("heading", { name: "Live bill" }),
   ).toBeInTheDocument();
@@ -77,7 +77,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
     fetch.mock.calls.filter(([url]) => url.endsWith("/content/admin")),
   ).toHaveLength(1);
 
-  await import("../../../src/pages/vehicles/vehicles");
+  await import("../../../src/pages/admin/vehicles/Vehicles");
   rerender(<AdminDashboard activePage="vehicles" />);
   expect(
     await screen.findByRole("heading", { name: "Live vehicle fleet" }),

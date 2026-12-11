@@ -4,8 +4,8 @@
  */
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import AdminBreadcrumbs from "../../../src/pages/admin/AdminBreadcrumbs.jsx";
-import { AdminContentContext } from "../../../src/pages/admin/admin-content-context.js";
+import AdminBreadcrumbs from "../../../src/pages/admin/layout/AdminBreadcrumbs.jsx";
+import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
 
 it("renders a single current breadcrumb without a separator", () => {
   const content = {

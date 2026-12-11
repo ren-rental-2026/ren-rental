@@ -5,7 +5,7 @@
 import { DATA_ENDPOINTS } from "../../../config/apiEndpoints.js";
 import { toIndiaTimestamp } from "../../components/calendarDateUtils.js";
 import { apiRequest } from "../../lib/api.js";
-import { displayReservationReference } from "../../pages/admin/admin-form-utils.js";
+import { displayReservationReference } from "../../pages/admin/shared/admin-form-utils.js";
 
 const toAmount = (value) => (value === "" || value == null ? 0 : Number(value));
 const optionalAmount = (value) =>

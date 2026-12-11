@@ -7,13 +7,13 @@ import { describe, expect, it, vi } from "vitest";
 import CalendarDatePicker from "../../../src/components/CalendarDatePicker";
 import LoadingScreen from "../../../src/components/LoadingScreen";
 import { InstagramIcon, WhatsAppIcon } from "../../../src/components/Icons";
-import AdminRecordsMonthPicker from "../../../src/pages/admin-records/AdminRecordsMonthPicker";
-import AdminRecordsSortPicker from "../../../src/pages/admin-records/AdminRecordsSortPicker";
-import AdminSidebar from "../../../src/pages/admin/admin-sidebar";
-import { AdminContentContext } from "../../../src/pages/admin/admin-content-context.js";
+import AdminRecordsMonthPicker from "../../../src/pages/admin/shared/records/AdminRecordsMonthPicker";
+import AdminRecordsSortPicker from "../../../src/pages/admin/shared/records/AdminRecordsSortPicker";
+import AdminSidebar from "../../../src/pages/admin/layout/AdminSidebar";
+import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
 import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";
-import AdminHeader from "../../../src/pages/admin/AdminHeader.jsx";
-import usePdfTitle from "../../../src/pages/admin/usePdfTitle";
+import AdminHeader from "../../../src/pages/admin/layout/AdminHeader.jsx";
+import usePdfTitle from "../../../src/pages/admin/shared/use-pdf-title";
 import {
   DateTimeField,
   DropdownField,
@@ -26,8 +26,8 @@ import {
   SectionCard,
   SectionHeader,
   SummaryRow,
-} from "../../../src/pages/admin/admin-form-components";
-import ReservationGreeting from "../../../src/pages/reservations/ReservationGreeting";
+} from "../../../src/pages/admin/shared/AdminFormComponents";
+import ReservationGreeting from "../../../src/pages/admin/reservations/ReservationGreeting";
 import {
   AdminRecordActions,
   AdminRecordsFilters,
@@ -35,7 +35,7 @@ import {
   AdminRecordsSummary,
   AdminRecordsTable,
   AdminRecordStatus,
-} from "../../../src/pages/admin-records/admin-records-components";
+} from "../../../src/pages/admin/shared/records/AdminRecordsComponents";
 
 function PdfTitleProbe({ open, date }) {
   usePdfTitle(open, "Reservation", date);

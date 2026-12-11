@@ -6,11 +6,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 const { useHomeContent } = vi.hoisted(() => ({ useHomeContent: vi.fn() }));
-vi.mock("../../../src/pages/home/useHomeContent.js", () => ({
+vi.mock("../../../src/pages/home/use-home-content.js", () => ({
   useHomeContent,
 }));
 
-const { default: Home } = await import("../../../src/pages/home/home.jsx");
+const { default: Home } = await import("../../../src/pages/home/Home.jsx");
 
 it("shows the blocking error popup when the Home API fails", () => {
   const retry = vi.fn();

@@ -9,7 +9,7 @@ const { getHomeContent } = vi.hoisted(() => ({ getHomeContent: vi.fn() }));
 vi.mock("../../../src/services/home/content.js", () => ({ getHomeContent }));
 
 const { useHomeContent } =
-  await import("../../../src/pages/home/useHomeContent.js");
+  await import("../../../src/pages/home/use-home-content.js");
 
 beforeEach(() => getHomeContent.mockReset());
 

@@ -5,7 +5,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import financeUi from "../../../src/data/admin-content/finance-ui.json";
-import Finance from "../../../src/pages/finance/finance.jsx";
+import Finance from "../../../src/pages/admin/finance/Finance.jsx";
 
 const finance = vi.hoisted(() => ({
   getFinanceLedger: vi.fn(),

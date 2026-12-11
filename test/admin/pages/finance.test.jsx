@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import financeUi from "../../../src/data/admin-content/finance-ui.json";
 import financeData from "../../../src/data/finance-data.json";
 import * as financeService from "../../../src/services/admin/finance.js";
-import Finance from "../../../src/pages/finance/finance";
+import Finance from "../../../src/pages/admin/finance/Finance";
 
 vi.mock("../../../src/services/admin/records-mode.js", () => ({
   isLocalMockAdminRecords: () => true,

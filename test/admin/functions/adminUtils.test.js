@@ -8,7 +8,7 @@ import {
   formatSelectedTime,
   toAmount,
   toTimeParts,
-} from "../../../src/pages/admin/admin-form-utils";
+} from "../../../src/pages/admin/shared/admin-form-utils";
 import {
   formatRecordCurrency,
   formatRecordDate,
@@ -17,7 +17,7 @@ import {
   getMonthOptions,
   parseCurrency,
   parseDisplayDate,
-} from "../../../src/pages/admin-records/admin-records-utils";
+} from "../../../src/pages/admin/shared/records/admin-records-utils";
 
 describe("admin form utilities", () => {
   it("parses positive amounts and rejects invalid amounts", () => {

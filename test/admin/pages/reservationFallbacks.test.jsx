@@ -67,7 +67,7 @@ vi.mock(
 
 it("opens an incomplete historical reservation using safe defaults", async () => {
   const Reservations = (
-    await import("../../../src/pages/reservations/reservations")
+    await import("../../../src/pages/admin/reservations/ReservationIntake")
   ).default;
   const id = fixture.reservations[0].reservationId;
   render(<Reservations reservationId={id} />);

@@ -36,7 +36,7 @@
       {
         "id": "all-reservations",
         "path": "/admin/reservations",
-        "page": "all-reservations",
+        "page": "reservations",
         "icon": "calendar_month",
         "label": "Reservations",
         "section": "fleetOperations",
@@ -46,7 +46,7 @@
       {
         "id": "reservations",
         "path": "/admin/reservations/new",
-        "page": "reservations",
+        "page": "reservation-intake",
         "icon": "add_circle",
         "label": "New Reservation",
         "section": "fleetOperations",
@@ -86,7 +86,7 @@
       {
         "id": "billing",
         "path": "/admin/invoices/new",
-        "page": "billing",
+        "page": "bill-intake",
         "icon": "request_quote",
         "label": "Generate Bill",
         "section": "financialTerminal",

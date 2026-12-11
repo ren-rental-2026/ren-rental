@@ -4,7 +4,7 @@
  */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import Vehicles from "../../../src/pages/vehicles/vehicles";
+import Vehicles from "../../../src/pages/admin/vehicles/Vehicles";
 import reservationData from "../../../src/data/all-reservation-data.json";
 
 const availableVehicle = {

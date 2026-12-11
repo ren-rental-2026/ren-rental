@@ -10,7 +10,7 @@ import {
   getHomeContent,
   parseHomeContent,
 } from "../../../src/services/home/content.js";
-import { useHomeContent } from "../../../src/pages/home/useHomeContent.js";
+import { useHomeContent } from "../../../src/pages/home/use-home-content.js";
 
 const HOME_CONTENT_URL = `${import.meta.env.VITE_CONTENT_API_ORIGIN || ""}/api/v1/content/home`;
 

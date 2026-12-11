@@ -1,0 +1,161 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+.ed-navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 100;
+  display: flex;
+  // justify-content: space-between;
+  align-items: center;
+  padding: 16px var(--ed-px-desktop);
+  background: transparent;
+  backdrop-filter: blur(60px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 50px rgba(212, 175, 55, 0.05);
+  transition: background 0.3s ease;
+
+  &--scrolled {
+    background: rgba(19, 19, 19, 0.92);
+  }
+}
+
+.ed-nav-links {
+  display: flex;
+  gap: 48px;
+  flex-grow: 1;
+  justify-content: center;
+  max-width: 75% !important;
+}
+
+.ed-nav-link {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ed-on-surface-variant);
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
+
+  &:hover {
+    color: var(--ed-on-surface);
+    transform: scale(1.05);
+  }
+
+  &--active {
+    color: var(--ed-primary);
+    border-bottom: 2px solid var(--ed-primary);
+    padding-bottom: 4px;
+  }
+}
+
+.ed-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ed-nav-icon {
+  color: var(--ed-on-surface-variant);
+  cursor: pointer;
+  transition: color 0.3s;
+  font-family: "Material Symbols Outlined";
+
+  &:hover {
+    color: var(--ed-primary);
+  }
+}
+
+.ed-btn-book {
+  background: var(--ed-primary);
+  color: var(--ed-on-primary);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 12px 32px;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.3s;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+}
+
+.ed-btn-enquiry {
+  background: transparent;
+  border: 1px solid var(--ed-primary);
+  color: var(--ed-primary);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 10px 28px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.3s;
+
+  &:hover {
+    background: var(--ed-primary);
+    color: var(--ed-on-primary);
+    transform: scale(1.05);
+  }
+}
+
+@media (max-width: 992px) {
+  .ed-nav-links {
+    display: none;
+  }
+}
+
+@media (min-width: 577px) and (max-width: 992px) {
+  .ed-nav-actions {
+    min-width: 99px;
+    position: absolute;
+    right: 100px;
+  }
+}
+
+@media (min-width: 993px) and (max-width: 1400px) {
+  .ed-nav-actions {
+    min-width: 99px;
+    position: absolute;
+    right: 175px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ed-navbar {
+    padding: 24px 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ed-nav-links,
+  .ed-nav-actions .ed-nav-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .ed-navbar .ed-logo {
+    font-size: 13.5px;
+  }
+  .ed-navbar {
+    box-sizing: border-box;
+    padding: 12px 22.5px !important;
+    justify-content: space-between;
+  }
+  .ed-nav-actions {
+    position: static;
+    gap: 18px;
+  }
+  .ed-navbar .ed-btn-enquiry {
+    font-size: 9px;
+    padding: 7.5px 21px;
+  }
+}

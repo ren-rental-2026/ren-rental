@@ -100,20 +100,21 @@ Submitting starts the email request and opens WhatsApp with the same request det
 ## Main routes and source folders
 
 - `/` - public rental landing page.
-- `/admin/login` - admin login screen, opened by tapping the landing-page logo five times within ten seconds.
-- `/admin/reservations` - reservation creation, draft saving, and trip pass preview. Intake records are still saved in the current browser.
+- Admin access opens by tapping the landing-page logo five times within ten seconds; the admin entry route is `/admin/dashboard`.
+- `/admin/reservations` - reservation records, filters, previews, and export.
+- `/admin/reservations/new` - reservation intake, draft saving, and trip pass preview.
 - `/admin/dashboard` - Admin landing page. `/admin` opens this page too.
-- `/admin/billing` - Billing & Invoices workspace.
-- `/admin/all-reservations` - Search, filter, preview, and export reservation records. The deployed endpoint is `GET /api/v1/reservations`.
+- `/admin/invoices` - Search, filter, preview, and export invoice records. The deployed endpoint is `GET /api/v1/invoices`.
+- `/admin/invoices/new` - Bill intake and invoice preview.
+- `/admin/finance` - Monthly finance ledger and payments.
 - `/admin/vehicles` - Search and filter the active fleet by availability using `GET /api/v1/vehicles`.
-- `/admin/billing-history` - Search, filter, preview, and export invoice records. The deployed endpoint is `GET /api/v1/invoices`.
-- `/admin/setting` - Settings placeholder.
+- `/admin/settings` - Settings placeholder.
+- Legacy URLs such as `/admin/all-reservations`, `/admin/billing-history`, `/admin/billing`, and `/admin/setting` redirect to their canonical routes.
 - `src/pages/home/` - public landing page and its styles.
 - `src/services/home/content.js` - Home API request, validation, retries, and mock fallback.
 - `src/data/home-content.json` - Bundled Home content fallback.
-- `src/pages/admin/` - admin login and its styles.
-- `src/pages/reservations/` - reservation form, preview, and reservation content.
-- `src/pages/billing/` - billing form, bill preview, and print styles.
+- `src/pages/admin/` - Admin screens grouped by feature, shared UI, and layout.
+- `src/styles/admin.css` - Shared Admin theme, form, modal, and print styles.
 - `src/data/billing-content.json` - Billing navigation, charge types, dispatch checks, billing schemes, and invoice links.
 - `src/data/reservation-content.json` - Reservation form copy, vehicle defaults, pricing options, and dispatch checks.
 - `src/data/entities.json` - Shared customer and vehicle records referenced by reservations and invoices.

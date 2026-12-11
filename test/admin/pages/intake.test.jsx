@@ -12,8 +12,8 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import Reservations from "../../../src/pages/reservations/reservations";
-import Billing from "../../../src/pages/billing/billing";
+import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
+import Billing from "../../../src/pages/admin/billing/BillIntake";
 import reservationContent from "../../../src/data/admin-content/reservation-content.json";
 import billingContent from "../../../src/data/admin-content/billing-content.json";
 import {
@@ -50,7 +50,7 @@ vi.mock(
 // Test the forms' date/time contract independently of the calendar, which has
 // its own interaction tests. This also allows invalid API/input values.
 vi.mock(
-  "../../../src/pages/admin/admin-form-components",
+  "../../../src/pages/admin/shared/AdminFormComponents",
   async (importOriginal) => ({
     ...(await importOriginal()),
     DateTimeField: ({ label, date, time, onDateChange, onTimeChange }) => (

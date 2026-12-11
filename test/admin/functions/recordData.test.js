@@ -6,7 +6,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import useAdminRecordsData, {
   useAdminRecordsPagination,
-} from "../../../src/pages/admin-records/use-admin-records-data";
+} from "../../../src/pages/admin/shared/records/use-admin-records-data";
 
 describe("admin record data hooks", () => {
   it("paginates records and resets to the first page when page size changes", () => {

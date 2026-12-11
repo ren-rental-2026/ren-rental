@@ -27,7 +27,7 @@ it.each([
 it.each([
   [
     "/admin/reservations/REN%201/edit",
-    { page: "reservations", reservationId: "REN 1" },
+    { page: "reservation-intake", reservationId: "REN 1" },
   ],
   [
     "/admin/invoices/reservation/REN-1",
@@ -36,7 +36,7 @@ it.each([
   ["/admin/invoices/INV-1", { page: "billing-history", invoiceId: "INV-1" }],
   [
     "/admin/reservations/REN-1",
-    { page: "all-reservations", reservationPreviewId: "REN-1" },
+    { page: "reservations", reservationPreviewId: "REN-1" },
   ],
   ["/admin/invoices/", { page: undefined }],
   ["/admin/invoices/new", { page: undefined }],

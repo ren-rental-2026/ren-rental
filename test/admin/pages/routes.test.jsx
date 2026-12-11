@@ -5,7 +5,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../../../src/App";
-vi.mock("../../../src/pages/home/home", () => ({
+vi.mock("../../../src/pages/home/Home", () => ({
   default: ({ onAdminOpen }) => (
     <>
       <h1>Public home</h1>
@@ -13,7 +13,7 @@ vi.mock("../../../src/pages/home/home", () => ({
     </>
   ),
 }));
-vi.mock("../../../src/pages/admin/admin-dashboard", () => ({
+vi.mock("../../../src/pages/admin/AdminDashboard", () => ({
   default: (props) => (
     <>
       <output>
@@ -39,7 +39,7 @@ afterEach(() => {
 it.each([
   [
     "/admin/reservations/REN%20TEST/edit",
-    { page: "reservations", reservationId: "REN TEST" },
+    { page: "reservation-intake", reservationId: "REN TEST" },
     "/admin/reservations/REN%20TEST/edit",
   ],
   [

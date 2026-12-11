@@ -53,7 +53,7 @@ export function getAdminRoute(path, pageByPath) {
   );
   if (reservationEdit) {
     return {
-      page: "reservations",
+      page: "reservation-intake",
       reservationId: decodeURIComponent(reservationEdit[1]),
     };
   }
@@ -88,7 +88,7 @@ export function getAdminRoute(path, pageByPath) {
       !reservationId.includes("/")
     ) {
       return {
-        page: "all-reservations",
+        page: "reservations",
         reservationPreviewId: decodeURIComponent(reservationId),
       };
     }

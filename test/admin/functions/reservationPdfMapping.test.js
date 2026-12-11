@@ -7,7 +7,7 @@ import {
   reservationToPdfForm,
   reservationToPdfTotals,
   vehicleDisplayName,
-} from "../../../src/pages/admin-records/reservationPdfData.js";
+} from "../../../src/pages/admin/reservations/reservation-pdf-data.js";
 
 describe("reservation PDF data adapters", () => {
   it("formats vehicle names with available fields only", () => {

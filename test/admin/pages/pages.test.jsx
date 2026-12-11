@@ -10,12 +10,12 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import AllReservations from "../../../src/pages/admin-records/all-reservation";
-import BillingHistory from "../../../src/pages/admin-records/billing-history";
-import Billing from "../../../src/pages/billing/billing";
-import Reservations from "../../../src/pages/reservations/reservations";
-import AdminDashboard from "../../../src/pages/admin/admin-dashboard";
-import { AdminContentContext } from "../../../src/pages/admin/admin-content-context.js";
+import AllReservations from "../../../src/pages/admin/reservations/Reservations";
+import BillingHistory from "../../../src/pages/admin/billing/BillingHistory";
+import Billing from "../../../src/pages/admin/billing/BillIntake";
+import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
+import AdminDashboard from "../../../src/pages/admin/AdminDashboard";
+import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
 import reservationDataJson from "../../../src/data/all-reservation-data.json";
 import reservationUi from "../../../src/data/admin-content/all-reservation-ui.json";
 import { localAdminContent } from "../../../src/data/admin-content/admin-content-bundle.js";

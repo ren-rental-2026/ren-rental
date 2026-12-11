@@ -49,16 +49,16 @@
 | `/admin` or `/admin/`                     | Admin Dashboard           | Normalizes to `/admin/dashboard`                                                    |
 | `/admin/dashboard`                        | Dashboard                 | Admin content must load; page currently shows the dashboard title/placeholder       |
 | `/admin/vehicles`                         | My Vehicles               | Search/filter fleet and open a read-only vehicle detail dialog                      |
-| `/admin/reservations`                     | New Reservation           | Reservation intake form, preview and print/save PDF                                 |
-| `/admin/reservations/edit/:reservationId` | Reservation edit route    | Loads a saved/mock record when available; real API edit is explicitly not connected |
-| `/admin/all-reservations`                 | Reservations              | Reservation history, filters, summary, details, status actions and CSV export       |
-| `/admin/billing`                          | Generate Bill             | Invoice intake, calculations, preview and print/save PDF                            |
-| `/admin/billing-history`                  | Billing History           | Invoice history, filters, summary, invoice preview/print and CSV export             |
-| `/admin/billing-history/reservation/:id`  | Billing History deep link | Opens the invoice associated with a reservation reference when found                |
+| `/admin/reservations/:reservationId/edit` | Reservation edit route    | Loads a saved/mock record when available; real API edit is explicitly not connected |
+| `/admin/reservations`                     | Reservations              | Reservation history, filters, summary, details, status actions and CSV export       |
+| `/admin/reservations/new`                 | New Reservation           | Reservation intake, calculations, preview and trip pass PDF                         |
+| `/admin/invoices/new`                     | Generate Bill             | Invoice intake, calculations, preview and print/save PDF                            |
+| `/admin/invoices`                         | Billing History           | Invoice history, filters, summary, invoice preview/print and CSV export             |
+| `/admin/invoices/reservation/:id`         | Billing History deep link | Opens the invoice associated with a reservation reference when found                |
 | `/admin/finance`                          | Finance                   | API-backed monthly account summary, ledger and printable statement preview          |
-| `/admin/setting`                          | Settings                  | Placeholder content from admin configuration                                        |
+| `/admin/settings`                         | Settings                  | Placeholder content from admin configuration                                        |
 
-There are **12 route spellings/patterns** in the table (including `/admin` and `/admin/`, which normalize to the same Dashboard route). `App.jsx` reads the standard admin route/page map from bundled `src/data/admin-content/admin-content.json`; Finance is explicitly mapped at `/admin/finance`. The sidebar gets Finance navigation from the loaded admin content response. The two parameterized routes are matched explicitly. Unknown `/admin/...` paths fall back to public Home and replace the URL with `/`.
+The listed paths are the canonical routes; legacy aliases are normalized in `admin-routes.js`. `App.jsx` reads the admin route/page map from bundled `src/data/admin-content/admin-content.json`; Finance is explicitly mapped at `/admin/finance`. Unknown `/admin/...` paths fall back to public Home and replace the URL with `/`.
 
 Navigation uses `history.pushState`, `history.replaceState`, and `popstate`. Each in-app transition briefly sets the page `inert`/`aria-busy` and displays `LoadingScreen`; this is a 1.5 second navigation animation, not an API loading indicator.
 
@@ -96,7 +96,7 @@ Bundled content is under `src/data/home-content/` and assembled by `home-content
 
 ## 6. Shared admin shell and content
 
-`src/pages/admin/admin-dashboard.jsx` owns the admin frame:
+`src/pages/admin/AdminDashboard.jsx` owns the admin frame:
 
 - Fetches admin content once per shell lifecycle and retains the pending Promise in a ref.
 - Provides content through `AdminContentContext` to child screens.
@@ -113,7 +113,7 @@ Admin content source files under `src/data/admin-content/` define navigation, co
 
 ### Form fields and calculations
 
-`src/pages/reservations/reservations.jsx` builds its defaults and labels from admin content. The intake collects customer identity/contact, vehicle, creator/referrer, responsible party, self-drive, pickup/return date/time and locations, destination, terrain, billing scheme/rates, planned distance, payment/advance/deposit and dispatch-check selections. It validates required fields, date order, phone formats and payment amount consistency before sending.
+`src/pages/admin/reservations/ReservationIntake.jsx` builds its defaults and labels from admin content. The intake collects customer identity/contact, vehicle, creator/referrer, responsible party, self-drive, pickup/return date/time and locations, destination, terrain, billing scheme/rates, planned distance, payment/advance/deposit and dispatch-check selections. It validates required fields, date order, phone formats and payment amount consistency before sending.
 
 The date helpers convert local India date/time inputs to ISO timestamps using `Asia/Kolkata`. The estimate is computed in the browser from the selected billing scheme, duration/rates, terrain surcharge, deposit and advance. API validation remains authoritative.
 
@@ -157,7 +157,7 @@ Errors from POST intake do not offer automatic Retry, because blindly repeating 
 
 ## 8. Billing/invoice flow
 
-`src/pages/billing/billing.jsx` is an admin invoice intake form driven by admin content. It calculates rental duration, billing scheme, rates, toll/fuel/driver/cleaning/late/damage/custom charges, discount, GST, payment allocations and balance. It has browser-local draft support under `ren-rental-billing-draft`.
+`src/pages/admin/billing/BillIntake.jsx` is an admin invoice intake form driven by admin content. It calculates rental duration, billing scheme, rates, toll/fuel/driver/cleaning/late/damage/custom charges, discount, GST, payment allocations and balance. It has browser-local draft support under `ren-rental-billing-draft`.
 
 On invoice submission, `createInvoiceInApi()` in `src/services/admin/intake.js`:
 
@@ -173,7 +173,7 @@ The UI can pre-check an existing invoice on its recovery/retry path before creat
 
 ## 9. Admin records screens
 
-### Reservations (history screen; internal page key `all-reservations`)
+### Reservations (history screen; internal page key `reservations`)
 
 - Loads reservation records through `getAdminReservations()`; the UI expects the endpoint response to contain a `data` array. The current client makes one collection request and does not loop through API pages. The UI hook handles unmount abort and retry.
 - Maps the API object to a UI view model in `getAdminRecords.js`, including API ID/reference, customer/vehicle snapshots, attribution, timestamps, status, itinerary, pricing, driver and payment fields.
@@ -259,33 +259,33 @@ Pages Function files are thin method handlers. Admin record routes call `proxyAd
 | `src/components/CalendarDatePicker.jsx` + `calendarDateUtils.js` | Accessible date selection and India-time conversion helpers                                               |
 | `src/components/VehicleCard.jsx`                                 | Shared vehicle card presentation                                                                          |
 | `src/components/Icons.jsx`                                       | Shared icon primitives                                                                                    |
-| `src/pages/admin/admin-sidebar.jsx`                              | Config-driven admin navigation                                                                            |
-| `src/pages/admin/AdminBreadcrumbs.jsx`                           | Config-driven admin breadcrumb trails                                                                     |
-| `src/pages/admin/admin-form-components.jsx`                      | Shared form, field, card and action primitives                                                            |
-| `src/pages/admin-records/admin-records-components.jsx`           | Shared history header, summary, filters, table, actions and empty states                                  |
+| `src/pages/admin/layout/AdminSidebar.jsx`                        | Config-driven admin navigation                                                                            |
+| `src/pages/admin/layout/AdminBreadcrumbs.jsx`                    | Config-driven admin breadcrumb trails                                                                     |
+| `src/pages/admin/shared/AdminFormComponents.jsx`                 | Shared form, field, card and action primitives                                                            |
+| `src/pages/admin/shared/records/AdminRecordsComponents.jsx`      | Shared history header, summary, filters, table, actions and empty states                                  |
 | `AdminRecordsMonthPicker.jsx`, `AdminRecordsSortPicker.jsx`      | History period/sort controls                                                                              |
-| `src/pages/finance/finance.jsx` + `finance.scss`                 | API-backed Finance summaries, ledger filters/table, payment modal and month close                         |
-| `src/pages/finance/FinanceLedgerPreview.jsx`                     | Reusable full-month statement preview and browser print/save-as-PDF flow                                  |
+| `src/pages/admin/finance/Finance.jsx` + `Finance.scss`           | API-backed Finance summaries, ledger filters/table, payment modal and month close                         |
+| `src/pages/admin/finance/FinanceLedgerPreview.jsx`               | Reusable full-month statement preview and browser print/save-as-PDF flow                                  |
 | `src/data/admin-content/finance-ui.json`                         | Finance page copy and payment category choices; API source is `src/content/admin-content/finance-ui.json` |
 | `src/data/finance-data.json`                                     | Local mock account/month/transaction fixtures; not AEM content                                            |
-| `src/pages/reservations/ReservationPdfDocument.jsx`              | Shared print-styled reservation/trip-pass document                                                        |
-| `src/pages/reservations/ReservationGreeting.jsx`                 | Reservation preview greeting/copy                                                                         |
-| `src/pages/vehicles/VehicleDetailsDialog.jsx`                    | Fleet record detail dialog                                                                                |
+| `src/pages/admin/reservations/ReservationPdfDocument.jsx`        | Shared print-styled reservation/trip-pass document                                                        |
+| `src/pages/admin/reservations/ReservationGreeting.jsx`           | Reservation preview greeting/copy                                                                         |
+| `src/pages/admin/vehicles/VehicleDetailsDialog.jsx`              | Fleet record detail dialog                                                                                |
 | `src/services/home/content.js`                                   | Home content fetch/retry/schema validation                                                                |
 | `src/services/admin/content.js`                                  | Admin content fetch/shape validation/dev fallback/default vehicle resolution                              |
 | `src/services/admin/records.js`                                  | API record fetch, record-to-UI mapping, status PATCH operations                                           |
 | `src/services/admin/finance.js`                                  | Finance ledger fetch, transaction create/edit, and month completion API calls                             |
 | `src/services/admin/intake.js`                                   | Reservation/invoice payload building and POST submission                                                  |
 | `src/services/admin/records-mode.js`                             | Exact local mock-mode gate                                                                                |
-| `src/pages/admin-records/use-admin-records-data.js`              | Data loading, abort/retry and client pagination hooks                                                     |
+| `src/pages/admin/shared/records/use-admin-records-data.js`       | Data loading, abort/retry and client pagination hooks                                                     |
 | `src/data/content-validation.js`, `data-validation.js`           | Shared validation for content and record fixtures                                                         |
 | `src/data/payment-methods.js`                                    | Payment method labels/conversion                                                                          |
 
 ## 13. Styling and visual conventions
 
 - Admin screens primarily use Tailwind utility classes and shared theme names.
-- `src/pages/billing/billing.css` is the shared Tailwind CSS v4 entry/theme file imported by the admin shell. It defines the dark Ren Rental palette, gold primary, surface/text/error colors, font roles and shared form/modal/print styling. It also imports Inter, Sora and Material Symbols from Google Fonts.
-- Larger page-specific layouts use Sass: `home.scss`, `founders.scss`, `admin-sidebar.scss`, `vehicles.scss`, `all-reservation.scss`, `_admin-records-shared.scss`, `billing-history.scss`, `finance.scss`, `concierge-widget.scss`.
+- `src/styles/admin.css` is the shared Tailwind CSS v4 entry/theme file imported by the admin shell. It defines the dark Ren Rental palette, gold primary, surface/text/error colors, font roles and shared form/modal/print styling. It also imports Inter, Sora and Material Symbols from Google Fonts.
+- Larger page and section layouts use colocated Sass: `Home.scss`, the Home section styles, `AdminSidebar.scss`, `Vehicles.scss`, `Reservations.scss`, `_admin-records-shared.scss`, `BillingHistory.scss`, `Finance.scss`, and `concierge-widget.scss`.
 - Other component-level CSS is colocated (`App.css`, `api-error-screen.css`, `loading-screen.css`, `vehicle-card.css`).
 - The common admin visual language is near-black surfaces, gold borders/highlights, compact uppercase labels, responsive cards/tables, Material Symbols and print-specific overrides.
 - Reservation, Billing History, and Finance descriptions and page labels live in their respective admin UI JSON and are served by the API. The shared admin header renders configured descriptions below each title.

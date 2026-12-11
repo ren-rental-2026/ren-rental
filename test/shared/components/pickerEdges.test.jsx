@@ -5,10 +5,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import Calendar from "../../../src/components/CalendarDatePicker";
-import { DateTimeField } from "../../../src/pages/admin/admin-form-components";
-import Month from "../../../src/pages/admin-records/AdminRecordsMonthPicker";
-import Sort from "../../../src/pages/admin-records/AdminRecordsSortPicker";
-import { AdminRecordsTable } from "../../../src/pages/admin-records/admin-records-components";
+import { DateTimeField } from "../../../src/pages/admin/shared/AdminFormComponents";
+import Month from "../../../src/pages/admin/shared/records/AdminRecordsMonthPicker";
+import Sort from "../../../src/pages/admin/shared/records/AdminRecordsSortPicker";
+import { AdminRecordsTable } from "../../../src/pages/admin/shared/records/AdminRecordsComponents";
 afterEach(() => vi.restoreAllMocks());
 const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
 it("opens the calendar at the selected date, navigates back and chooses today", () => {

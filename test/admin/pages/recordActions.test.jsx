@@ -11,8 +11,8 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import AllReservations from "../../../src/pages/admin-records/all-reservation";
-import BillingHistory from "../../../src/pages/admin-records/billing-history";
+import AllReservations from "../../../src/pages/admin/reservations/Reservations";
+import BillingHistory from "../../../src/pages/admin/billing/BillingHistory";
 import billing from "../../../src/data/billing-history-data.json";
 import reservationUi from "../../../src/data/admin-content/all-reservation-ui.json";
 import billingUi from "../../../src/data/admin-content/billing-history-ui.json";

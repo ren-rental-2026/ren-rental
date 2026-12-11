@@ -1,0 +1,133 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+.ed-concierge-section {
+  padding: var(--ed-section-gap) var(--ed-px-desktop);
+  background: var(--ed-bg);
+}
+
+.ed-concierge-card {
+  display: flex;
+  gap: 64px;
+  align-items: center;
+  padding: 64px;
+  border-radius: 16px;
+  border: none !important;
+}
+
+.ed-concierge-img {
+  flex: 1;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 125px 10px 125px 10px;
+  }
+}
+
+.ed-concierge-info {
+  flex: 1;
+
+  h2 {
+    font-size: 40px;
+    line-height: 1;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    margin-top: 8px;
+    color: white;
+  }
+}
+
+.ed-contact-box {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.ed-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.ed-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ed-surface-container);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ed-primary);
+  flex-shrink: 0;
+
+  .material-symbols-outlined {
+    font-size: 24px;
+  }
+}
+
+.ed-contact-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--ed-on-surface-variant);
+  margin-bottom: 4px;
+}
+
+.ed-contact-value {
+  font-family: "Sora", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ed-primary);
+  margin: 0 !important;
+}
+
+.ed-contact-address {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 8px !important;
+  color: #f2ca50;
+}
+
+.ed-concierge-btns {
+  display: flex;
+  gap: 16px;
+  margin-top: 48px;
+}
+
+@media (max-width: 1024px) {
+  .ed-concierge-card {
+    flex-direction: column;
+    padding: 40px;
+  }
+  .ed-concierge-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    flex: unset;
+  }
+}
+
+@media (max-width: 767px) {
+  .ed-concierge-info h2 {
+    font-size: 40px;
+  }
+  .ed-contact-value {
+    font-size: 24px;
+  }
+  .ed-concierge-btns {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 576px) {
+  .ed-concierge-section {
+    padding: 44px 28px !important;
+  }
+}
