@@ -126,6 +126,9 @@ const draft = (key) => JSON.parse(localStorage.getItem(key));
 
 it("renders unset invoice values for every scheme and marks checked items verified", () => {
   render(<Billing portalRoot={document.body} />);
+  expect(
+    screen.getByText(billingContent.content.displayText.page.headerStatus),
+  ).toBeInTheDocument();
   for (const scheme of billingContent.content.billingSchemes) {
     click(new RegExp(scheme.label));
     click(/Preview/i);
@@ -263,8 +266,10 @@ it("keeps one reservation reference when preview is opened twice before renderin
     fireEvent.click(button);
     fireEvent.click(button);
   });
-  expect(screen.getByRole("dialog")).toHaveTextContent(/\d{8}_\d{8}/);
-  expect(screen.getByRole("dialog")).not.toHaveTextContent(/\d{8}_\d{8}_\d+/);
+  expect(screen.getByRole("dialog")).toHaveTextContent(/RES-\d{8}-\d{8}/);
+  expect(screen.getByRole("dialog")).not.toHaveTextContent(
+    /RES-\d{8}-\d{8}-\d+/,
+  );
 });
 
 it("creates an ID on direct submit, replaces invalid storage containers and clears an earlier return date", () => {
@@ -282,7 +287,7 @@ it("creates an ID on direct submit, replaces invalid storage containers and clea
   });
   fireEvent.submit(document.querySelector("form"));
   expect(draft("ren-rental-reservations")[0].reservationId).toMatch(
-    /^\d{8}_\d{8}_\d{2,}$/,
+    /^RES-\d{8}-\d{8}-\d{2,}$/,
   );
 });
 
@@ -327,7 +332,7 @@ it("creates a reservation, stores calculated totals, prints, and resets without 
 it("submits new reservations to the API outside local mock mode and reports API failures", async () => {
   vi.stubEnv("DEV", false);
   vi.mocked(createReservationInApi).mockResolvedValue({
-    data: { id: "saved", reference: "06122026_01012035_01" },
+    data: { id: "saved", reference: "RES-06122026-01012035-01" },
   });
   render(<Reservations />);
   selectReservationParty();
@@ -379,7 +384,7 @@ it("prints the vehicle details returned by the API", async () => {
   vi.stubEnv("DEV", false);
   vi.mocked(createReservationInApi).mockResolvedValue({
     data: {
-      reference: "06122026_01012035_01",
+      reference: "RES-06122026-01012035-01",
       vehicleName: "Renault Triber RXT (2026)",
       vehicleRegistrationNumber: "TN 34 MC 7845",
     },
@@ -397,7 +402,7 @@ it("prints the vehicle details returned by the API", async () => {
 it("persists a billing intake before opening the invoice preview and keeps failed submissions visible", async () => {
   vi.stubEnv("DEV", false);
   vi.mocked(createInvoiceInApi).mockResolvedValue({
-    reference: "INV-2035-TEST0001",
+    reference: "BILL-01012035-02012035-01",
   });
   render(<Billing portalRoot={document.body} />);
   selectBillingParty();
@@ -453,15 +458,14 @@ it("edits a saved reservation in place and returns to the list", () => {
 });
 
 it.each(["bad json", "{}", "[]"])(
-  "loads a mock reservation despite storage containing %s",
+  "loads a new reservation form despite storage containing %s",
   (stored) => {
     localStorage.setItem("ren-rental-reservations", stored);
     render(<Reservations reservationId="REN-8840" />);
     expect(document.querySelector('[name="customerName"]')).not.toHaveValue("");
-    fireEvent.submit(document.querySelector("form"));
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Pickup date cannot be in the past",
-    );
+    expect(
+      screen.queryByText("Pickup date cannot be in the past"),
+    ).not.toBeInTheDocument();
   },
 );
 

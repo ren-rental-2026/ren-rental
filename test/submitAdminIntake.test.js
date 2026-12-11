@@ -9,52 +9,38 @@ vi.mock("../src/lib/api.js", () => ({ apiRequest }));
 
 const {
   createInvoiceInApi,
-  createInvoiceReference,
   createReservationInApi,
   createReservationIntakePayload,
 } = await import("../src/services/submitAdminIntake.js");
 
 beforeEach(() => apiRequest.mockReset());
 
-it("recovers an already saved invoice without creating another on retry", async () => {
-  const invoice = { reference: "INV-2035-TEST0001" };
-  apiRequest.mockResolvedValue({ data: [invoice] });
-  await expect(
-    createInvoiceInApi({ reference: invoice.reference, retry: true }),
-  ).resolves.toEqual(invoice);
-  expect(apiRequest).toHaveBeenCalledExactlyOnceWith(
-    "/invoices?search=INV-2035-TEST0001",
-    { cache: "no-store", expectedStatus: 200 },
-  );
-});
-
-it("creates the invoice when a retry lookup finds no previously saved invoice", async () => {
+it("sends the stable request ID for API-side bill retry protection", async () => {
+  const requestId = "11111111-1111-4111-8111-111111111111";
+  const invoice = { reference: "BILL-01012027-01012027-01" };
   apiRequest
-    .mockResolvedValueOnce({ data: [] })
     .mockResolvedValueOnce({
       data: [{ id: "reservation-id", reference: "RR-1" }],
     })
-    .mockResolvedValueOnce({ data: { reference: "INV-RETRY" } });
+    .mockResolvedValueOnce({ data: invoice });
 
   await expect(
     createInvoiceInApi({
       form: { bookingId: "RR-1" },
       customCharges: [],
       dispatchChecks: [],
-      reference: "INV-RETRY",
-      retry: true,
+      requestId,
     }),
-  ).resolves.toEqual({ reference: "INV-RETRY" });
+  ).resolves.toEqual(invoice);
 
-  expect(apiRequest).toHaveBeenCalledTimes(3);
-  expect(apiRequest).toHaveBeenNthCalledWith(1, "/invoices?search=INV-RETRY", {
-    cache: "no-store",
-    expectedStatus: 200,
+  expect(apiRequest).toHaveBeenCalledTimes(2);
+  const [, options] = apiRequest.mock.calls[1];
+  expect(options).toMatchObject({ method: "POST", expectedStatus: 201 });
+  expect(JSON.parse(options.body)).toMatchObject({
+    requestId,
+    reservationId: "reservation-id",
   });
-  expect(apiRequest.mock.calls[2][1]).toMatchObject({
-    method: "POST",
-    expectedStatus: 201,
-  });
+  expect(JSON.parse(options.body)).not.toHaveProperty("reference");
 });
 
 it("maps and submits all reservation intake fields", async () => {
@@ -112,7 +98,7 @@ it("maps and submits all reservation intake fields", async () => {
   expect(payload.perKmRateRupees).toBeNull();
   expect(payload).not.toHaveProperty("vehicleName");
   apiRequest.mockResolvedValue({
-    data: { id: "reservation-id", reference: "06122026_01012035_01" },
+    data: { id: "reservation-id", reference: "RES-06122026-01012035-01" },
   });
   await createReservationInApi(form, []);
   expect(apiRequest).toHaveBeenCalledWith(
@@ -171,7 +157,7 @@ it("looks up the exact reservation and submits a normalized invoice intake", asy
         { id: "other-id", reference: "RR-OTHER" },
         {
           id: "reservation-id",
-          reference: "RR-2026-TEST0001",
+          reference: "RES-06122026-01012035-01",
           paymentMethod: "UPI",
         },
       ],
@@ -179,7 +165,7 @@ it("looks up the exact reservation and submits a normalized invoice intake", asy
     .mockResolvedValueOnce({ data: { reference: "INV-2026-ABC12345" } });
   const invoice = await createInvoiceInApi({
     form: {
-      bookingId: "RR-2026-TEST0001",
+      bookingId: "RES-06122026-01012035-01",
       createdBy: "9432",
       referredBy: "booked-from-web",
       billTo: "OWNER",
@@ -214,20 +200,21 @@ it("looks up the exact reservation and submits a normalized invoice intake", asy
       { label: "Incomplete", amount: "" },
     ],
     dispatchChecks: ["fuel-level-verified"],
-    reference: "INV-2026-ABC12345",
+    requestId: "22222222-2222-4222-8222-222222222222",
   });
   expect(invoice.reference).toBe("INV-2026-ABC12345");
   expect(apiRequest).toHaveBeenNthCalledWith(
     1,
-    "/reservations?search=RR-2026-TEST0001",
+    "/reservations?search=RES-06122026-01012035-01",
     expect.objectContaining({ method: "GET", expectedStatus: 200 }),
   );
   const [, options] = apiRequest.mock.calls[1];
   const sent = JSON.parse(options.body);
   expect(sent).toMatchObject({
-    reference: "INV-2026-ABC12345",
+    requestId: "22222222-2222-4222-8222-222222222222",
     reservationId: "reservation-id",
   });
+  expect(sent).not.toHaveProperty("reference");
   expect(sent.intake).toMatchObject({
     billingScheme: "PACKAGE",
     billTo: "OWNER",
@@ -262,7 +249,7 @@ it("includes billing attribution when selected and maps kilometre billing", asyn
     },
     customCharges: [],
     dispatchChecks: [],
-    reference: "INV-TEST",
+    requestId: "33333333-3333-4333-8333-333333333333",
   });
   const sent = JSON.parse(apiRequest.mock.calls[1][1].body);
   expect(sent.intake).toMatchObject({
@@ -281,7 +268,7 @@ it("fails clearly if the entered reservation reference is absent", async () => {
       form: { bookingId: "MISSING" },
       customCharges: [],
       dispatchChecks: [],
-      reference: "INV-TEST",
+      requestId: "44444444-4444-4444-8444-444444444444",
     }),
   ).rejects.toThrow("Reservation reference was not found.");
 });
@@ -293,19 +280,19 @@ it("fails clearly when the reservations response has no data collection", async 
       form: { bookingId: "MISSING" },
       customCharges: [],
       dispatchChecks: [],
-      reference: "INV-TEST",
+      requestId: "55555555-5555-4555-8555-555555555555",
     }),
   ).rejects.toThrow("Reservation reference was not found.");
 });
 
 it("resolves a short reservation reference only when it identifies one booking", async () => {
-  const first = { id: "first", reference: "09122026_12122026_01" };
-  const second = { id: "second", reference: "09122026_12122026_02" };
+  const first = { id: "first", reference: "RES-09122026-12122026-01" };
+  const second = { id: "second", reference: "RES-09122026-12122026-02" };
   const bill = {
-    form: { bookingId: "09122026_12122026" },
+    form: { bookingId: "RES-09122026-12122026" },
     customCharges: [],
     dispatchChecks: [],
-    reference: "INV-TEST",
+    requestId: "66666666-6666-4666-8666-666666666666",
   };
   apiRequest.mockResolvedValueOnce({ data: [first, second] });
   await expect(createInvoiceInApi(bill)).rejects.toThrow(/use the full ID/i);
@@ -318,8 +305,4 @@ it("resolves a short reservation reference only when it identifies one booking",
   expect(JSON.parse(apiRequest.mock.calls[2][1].body).reservationId).toBe(
     "second",
   );
-});
-
-it("creates an invoice reference with the expected prefix", () => {
-  expect(createInvoiceReference()).toMatch(/^INV-\d{4}-[A-F0-9]{8}$/);
 });

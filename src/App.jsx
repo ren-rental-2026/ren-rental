@@ -12,6 +12,7 @@ import adminContent from "./data/admin-content/admin-content.json";
 const ADMIN_PAGE_BY_PATH = Object.fromEntries(
   adminContent.content.navigationItems.map((item) => [item.path, item.page]),
 );
+ADMIN_PAGE_BY_PATH["/admin/finance"] = "finance";
 const ADMIN_ENTRY_PATH = "/admin/dashboard";
 
 function getAdminRoute(path) {
@@ -103,7 +104,11 @@ function App() {
 
   return (
     <>
-      <div inert={isNavigating} aria-busy={isNavigating}>
+      <div
+        className={activePath.startsWith("/admin") ? "admin-app" : undefined}
+        inert={isNavigating}
+        aria-busy={isNavigating}
+      >
         {page}
       </div>
       <LoadingScreen active={isNavigating} />

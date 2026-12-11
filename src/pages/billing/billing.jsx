@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
 import { useAdminContent } from "../admin/admin-content-context.js";
 import { getDefaultIntakeVehicle } from "../../data/admin-content/admin-content-bundle.js";
-import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
+import AdminHeader from "../admin/AdminHeader.jsx";
 import {
   formatSelectedDate,
   toIndiaTimestamp,
@@ -33,10 +33,7 @@ import {
   toAmount,
 } from "../admin/admin-form-utils";
 import { isLocalMockAdminRecords } from "../../services/admin-records-mode.js";
-import {
-  createInvoiceInApi,
-  createInvoiceReference,
-} from "../../services/submitAdminIntake.js";
+import { createInvoiceInApi } from "../../services/submitAdminIntake.js";
 
 function createBillingForm(defaultVehicle) {
   return {
@@ -98,7 +95,7 @@ export default function Billing({ portalRoot }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionFailure, setSubmissionFailure] = useState(null);
   const [invoiceReference, setInvoiceReference] = useState("");
-  const pendingInvoiceReference = useRef("");
+  const pendingInvoiceRequestId = useRef("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   usePdfTitle(isBillPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
@@ -273,10 +270,9 @@ export default function Billing({ portalRoot }) {
       return;
     }
 
-    const reference =
-      pendingInvoiceReference.current || createInvoiceReference();
-    pendingInvoiceReference.current = reference;
-    await saveInvoice({ form, customCharges, dispatchChecks, reference });
+    const requestId = pendingInvoiceRequestId.current || crypto.randomUUID();
+    pendingInvoiceRequestId.current = requestId;
+    await saveInvoice({ form, customCharges, dispatchChecks, requestId });
   };
 
   const saveInvoice = async (submission) => {
@@ -286,7 +282,7 @@ export default function Billing({ portalRoot }) {
       const invoice = await createInvoiceInApi(submission);
       setSubmissionFailure(null);
       setInvoiceReference(invoice.reference);
-      pendingInvoiceReference.current = "";
+      pendingInvoiceRequestId.current = "";
       setPrintAfterPreview(true);
       setIsBillPreviewOpen(true);
     } catch (error) {
@@ -330,27 +326,35 @@ export default function Billing({ portalRoot }) {
         />
       )}
       <div className="billing-form-layout flex w-full flex-col">
-        <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
-          <div className="flex flex-col gap-1.5">
-            <AdminBreadcrumbs trail="billing" />
-            <div className="admin-page-title-row mt-0.5 flex items-center gap-2.5">
-              <div className="h-5 w-1.5 rounded-full bg-primary" />
-              <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
-                {displayText.page.title}
-              </h1>
+        <AdminHeader
+          breadcrumbTrail="billing"
+          showBadge={false}
+          strongDivider
+          header={{
+            title: displayText.page.title,
+            description: displayText.page.description,
+          }}
+          trailingContent={
+            <div
+              className="admin-page-status flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 shadow-sm md:self-auto"
+              style={{
+                borderRadius: 2,
+                width: 152,
+                height: 44,
+                boxSizing: "border-box",
+              }}
+            >
+              <span className="material-symbols-outlined text-primary">
+                verified
+              </span>
+              <span className="font-label-caps text-[10px] uppercase tracking-wider text-primary">
+                {displayText.page.headerStatus}
+              </span>
             </div>
-            <p className="max-w-2xl text-[13px] text-on-surface-variant">
-              {displayText.page.description}
-            </p>
-          </div>
-          <div className="admin-page-status flex items-center gap-3 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 shadow-sm md:self-auto">
-            <span className="material-symbols-outlined text-primary">
-              verified
-            </span>
-          </div>
-        </div>
+          }
+        />
 
-        <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
           <div className="flex flex-col gap-gutter lg:col-span-8">
             <SectionCard className="relative gap-5">
               <SectionHeader

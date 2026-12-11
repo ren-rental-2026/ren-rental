@@ -10,6 +10,7 @@ import { InstagramIcon, WhatsAppIcon } from "../src/components/Icons";
 import AdminRecordsMonthPicker from "../src/pages/admin-records/AdminRecordsMonthPicker";
 import AdminRecordsSortPicker from "../src/pages/admin-records/AdminRecordsSortPicker";
 import AdminSidebar from "../src/pages/admin/admin-sidebar";
+import AdminHeader from "../src/pages/admin/AdminHeader.jsx";
 import usePdfTitle from "../src/pages/admin/usePdfTitle";
 import {
   DateTimeField,
@@ -306,6 +307,7 @@ describe("shared UI components", () => {
             },
           ]}
         />
+        <AdminRecordsSummary columns={5} cards={[]} />
         <AdminRecordsFilters
           search={{ id: "search", placeholder: "Search" }}
           query=""
@@ -358,12 +360,51 @@ describe("shared UI components", () => {
     expect(handlers.cancel).toHaveBeenCalledWith("REN-1");
   });
 
+  it("renders configurable admin header actions with their selected styles", () => {
+    const secondaryAction = vi.fn();
+    const primaryAction = vi.fn();
+    render(
+      <AdminHeader
+        breadcrumbTrail="finance"
+        header={{ title: "Finance" }}
+        actions={[
+          {
+            label: "Secondary action",
+            variant: "secondary",
+            className: "custom-secondary-action",
+            onClick: secondaryAction,
+          },
+          {
+            id: "primary",
+            label: "Primary action",
+            variant: "primary",
+            className: "custom-primary-action",
+            onClick: primaryAction,
+          },
+        ]}
+      />,
+    );
+
+    const secondaryButton = screen.getByRole("button", {
+      name: "Secondary action",
+    });
+    const primaryButton = screen.getByRole("button", {
+      name: "Primary action",
+    });
+    expect(secondaryButton).toHaveClass("custom-secondary-action");
+    expect(primaryButton).toHaveClass("custom-primary-action");
+    fireEvent.click(secondaryButton);
+    fireEvent.click(primaryButton);
+    expect(secondaryAction).toHaveBeenCalledOnce();
+    expect(primaryAction).toHaveBeenCalledOnce();
+  });
+
   it("renders sidebar, greeting, and updates PDF title", async () => {
     window.history.replaceState({}, "", "/admin/billing-history");
     const onNavigate = vi.fn();
     render(<AdminSidebar menuOpen onNavigate={onNavigate} />);
     expect(screen.getAllByText("Ren Rental").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("link", { name: /All Reservations/i }));
+    fireEvent.click(screen.getByRole("link", { name: /Reservations/i }));
     expect(onNavigate).toHaveBeenCalledWith("/admin/all-reservations");
     fireEvent.click(screen.getByRole("link", { name: /Billing History/i }), {
       ctrlKey: true,
@@ -387,5 +428,36 @@ describe("shared UI components", () => {
     expect(screen.getByText(/Reservation confirmed/i)).toBeInTheDocument();
     render(<PdfTitleProbe open date="bad" />);
     await waitFor(() => expect(document.title).toContain("Date not selected"));
+  });
+
+  it("renders Finance navigation from shared admin content", () => {
+    render(<AdminSidebar menuOpen onNavigate={vi.fn()} />);
+    expect(
+      document.querySelectorAll('#admin-sidebar a[href="/admin/finance"]'),
+    ).toHaveLength(1);
+  });
+
+  it("renders the compact records header layout", () => {
+    const onCreate = vi.fn();
+    const { container } = render(
+      <AdminRecordsHeader
+        breadcrumbTrail="finance"
+        compact
+        header={{
+          title: "Finance",
+          description: "Monthly ledger",
+          createLabel: "Register",
+        }}
+        onCreate={onCreate}
+        showBadge={false}
+        showExport={false}
+      />,
+    );
+    expect(screen.getByText("Monthly ledger")).toBeVisible();
+    expect(
+      container.querySelector('[class*="lg:items-center"]'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Register" }));
+    expect(onCreate).toHaveBeenCalledOnce();
   });
 });

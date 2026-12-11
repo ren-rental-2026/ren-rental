@@ -29,6 +29,7 @@ beforeEach(() => {
   );
 });
 it.each([
+  ["finance", undefined, "Finance"],
   ["all-reservations", undefined, "Reservations list"],
   ["billing-history", undefined, "Receipt list"],
   ["billing-history", "REN-1", "Receipt REN-1"],

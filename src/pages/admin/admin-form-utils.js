@@ -35,5 +35,7 @@ export function formatSelectedTime(time, placeholder = "Select time") {
   return `${hour}:${String(minute).padStart(2, "0")} ${period}`;
 }
 export function displayReservationReference(reference) {
-  return reference.replace(/^(\d{8}_\d{8})_\d+$/, "$1");
+  return reference
+    .replace(/^(RES-\d{8}-\d{8})-\d+$/, "$1")
+    .replace(/^(\d{8}_\d{8})_\d+$/, "$1");
 }

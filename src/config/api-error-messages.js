@@ -129,7 +129,7 @@ export const API_ERROR_MESSAGES = {
   ),
   VEHICLE_ALREADY_ACTIVE: shared("This vehicle is already active."),
   VEHICLE_UNAVAILABLE: shared(
-    "This vehicle isn’t available for those dates. Choose another vehicle or dates.",
+    "This vehicle isn’t currently active in the rental fleet. Please contact Ren Rental support before submitting again.",
   ),
 };
 

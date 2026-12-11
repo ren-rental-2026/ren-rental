@@ -61,12 +61,14 @@ describe("admin and public page flows", () => {
     const onNavigate = vi.fn();
     render(<AllReservations onNavigate={onNavigate} />);
     expect(
-      await screen.findByRole("heading", { name: "All Reservations" }),
+      await screen.findByRole("heading", { name: "Reservations" }),
     ).toBeInTheDocument();
     expect(screen.getByText("1 Vehicle")).toBeInTheDocument();
     expect(screen.getByText("13")).toBeInTheDocument();
     expect(screen.getByText("Komarapalayam")).toBeInTheDocument();
     expect(screen.getByText("Currently held")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "New Reservation" }));
+    expect(onNavigate).toHaveBeenCalledWith("/admin/reservations");
     fireEvent.change(screen.getByPlaceholderText(/Filter by reservation/i), {
       target: { value: "REN-8843" },
     });
@@ -143,6 +145,8 @@ describe("admin and public page flows", () => {
     expect(
       (await screen.findAllByText("Billing History")).length,
     ).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Create Invoice" }));
+    expect(onNavigate).toHaveBeenCalledWith("/admin/billing");
     expect(screen.getAllByText("INV-ED-2026-1049").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByTitle("Close Preview"));
     fireEvent.click(screen.getAllByTitle("View Invoice")[0]);
@@ -221,7 +225,9 @@ describe("admin and public page flows", () => {
     unmount();
 
     render(<Billing />);
-    expect(await screen.findByText(/Billing/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Generate Final Bill" }),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Bill Created By" }));
     expect(
       screen.getByRole("option", { name: "Gopikannan G · 1901" }),
