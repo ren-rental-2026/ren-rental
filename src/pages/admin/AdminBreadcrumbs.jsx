@@ -17,7 +17,9 @@ export default function AdminBreadcrumbs({
     ...Object.fromEntries(navigationItems.map(({ id, label }) => [id, label])),
     ...navigation.labels,
   };
-  const items = navigation.breadcrumbTrails[trail];
+  const items =
+    navigation.breadcrumbTrails[trail] ??
+    (trail === "dashboard" ? ["admin", "dashboard"] : []);
 
   return (
     <nav aria-label={navigation.breadcrumbLabel} className={className}>

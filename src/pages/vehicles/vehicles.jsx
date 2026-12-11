@@ -12,7 +12,7 @@ import {
 } from "../admin-records/admin-records-components";
 import useAdminRecordsData from "../admin-records/use-admin-records-data";
 import { useAdminContent } from "../admin/admin-content-context.js";
-import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
+import AdminHeader from "../admin/AdminHeader.jsx";
 import { formatContentMessage, formatMoney } from "../admin/admin-form-utils";
 import VehicleDetailsDialog from "./VehicleDetailsDialog";
 import "./vehicles.scss";
@@ -89,19 +89,18 @@ export default function Vehicles() {
 
   return (
     <section className="admin-records-page admin-vehicles">
-      <header className="flex flex-col items-start gap-4 border-b border-outline-variant/20 py-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <AdminBreadcrumbs trail="vehicles" />
-          <h1 className="font-headline-md text-headline-md font-semibold tracking-tight text-on-surface">
-            {copy.heading}
-          </h1>
-          <p className="text-sm text-on-surface-variant">{copy.description}</p>
-        </div>
-        <AdminRecordsCreateButton
-          label={copy.addVehicleButton.label}
-          icon={copy.addVehicleButton.icon}
-        />
-      </header>
+      <AdminHeader
+        breadcrumbTrail="vehicles"
+        header={{ title: copy.heading, description: copy.description }}
+        actions={[]}
+        showBadge={false}
+        trailingContent={
+          <AdminRecordsCreateButton
+            label={copy.addVehicleButton.label}
+            icon={copy.addVehicleButton.icon}
+          />
+        }
+      />
       {error ? (
         <ApiErrorScreen error={error} onRetry={retry} />
       ) : vehicles ? (

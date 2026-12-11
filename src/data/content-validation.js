@@ -59,12 +59,32 @@ const REQUIRED_FIELDS = {
     "actions",
     "copy",
   ],
+  "finance-ui": [
+    "header",
+    "accountSummary",
+    "monthlySummary",
+    "filters",
+    "table",
+    "closing",
+    "paymentModal",
+  ],
+  "finance-data": [
+    "account",
+    "defaultMonth",
+    "defaultTransactionDate",
+    "months",
+    "transactions",
+  ],
 };
 
 export function validateContentDocument(name, document) {
   if (!document || document.schemaVersion !== 1)
     throw new Error(`${name}: unsupported schema version`);
-  const section = name.endsWith("-ui") ? document.ui : document.content;
+  const section = name.endsWith("-ui")
+    ? document.ui
+    : name === "finance-data"
+      ? document
+      : document.content;
   if (!section || typeof section !== "object" || Array.isArray(section))
     throw new Error(`${name}: missing content object`);
   for (const field of REQUIRED_FIELDS[name] || []) {
@@ -75,6 +95,16 @@ export function validateContentDocument(name, document) {
       (Array.isArray(value) && value.length === 0)
     )
       throw new Error(`${name}: missing ${field}`);
+  }
+  if (
+    name === "finance-ui" &&
+    ["title", "description", "primaryActionLabel"].some(
+      (field) =>
+        typeof section.header[field] !== "string" ||
+        section.header[field].trim() === "",
+    )
+  ) {
+    throw new Error("finance-ui: invalid header fields");
   }
   return document;
 }

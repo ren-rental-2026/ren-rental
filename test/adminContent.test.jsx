@@ -91,6 +91,7 @@ it.each([
   (document) => (document.schemaVersion = 2),
   (document) => (document.content.shared = null),
   (document) => (document.content.screens = []),
+  (document) => (document.content.screens = null),
   (document) => (document.content.navigationItems = {}),
   (document) => (document.content.navigationItems = []),
   (document) => (document.content.navigationItems[0].label = false),
@@ -105,6 +106,102 @@ it.each([
     expect(await getAdminContent()).toBe(localAdminContent.content);
   },
 );
+
+it("fills blank reservation and billing history descriptions from bundled content", async () => {
+  vi.stubEnv("DEV", false);
+  const data = structuredClone(localAdminContent);
+  data.content.screens.reservationHistory.header.description = "  ";
+  delete data.content.screens.billingHistory.header.description;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+
+  const content = await getAdminContent();
+  expect(content.screens.reservationHistory.header.description).toBe(
+    localAdminContent.content.screens.reservationHistory.header.description,
+  );
+  expect(content.screens.billingHistory.header.description).toBe(
+    localAdminContent.content.screens.billingHistory.header.description,
+  );
+});
+
+it("uses bundled content when the API envelope has no content object", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ data: { schemaVersion: 1 } })),
+  );
+  expect(await getAdminContent()).toBe(localAdminContent.content);
+});
+
+it("uses bundled content when the screens collection is absent", async () => {
+  const data = structuredClone(localAdminContent);
+  data.content.screens = null;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  expect(await getAdminContent()).toBe(localAdminContent.content);
+});
+
+it("uses bundled content when the pages collection is absent", async () => {
+  const data = structuredClone(localAdminContent);
+  data.content.pages = null;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+
+  expect(await getAdminContent()).toBe(localAdminContent.content);
+});
+
+it("fills omitted admin page fields from bundled copy", async () => {
+  vi.stubEnv("DEV", true);
+  const data = structuredClone(localAdminContent);
+  delete data.content.pages.settings;
+  for (const field of ["description", "headerStatus", "headerIcon"]) {
+    data.content.pages.dashboard[field] = "";
+  }
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  const content = await getAdminContent();
+  expect(content.pages.dashboard).toMatchObject({
+    description: localAdminContent.content.pages.dashboard.description,
+    headerStatus: localAdminContent.content.pages.dashboard.headerStatus,
+    headerIcon: localAdminContent.content.pages.dashboard.headerIcon,
+  });
+});
+
+it("preserves non-empty descriptions supplied by the admin content API", async () => {
+  vi.stubEnv("DEV", false);
+  const data = structuredClone(localAdminContent);
+  data.content.screens.reservationHistory.header.description =
+    "API reservation copy";
+  data.content.screens.billingHistory.header.description = "API billing copy";
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+
+  const content = await getAdminContent();
+  expect(content.screens.reservationHistory.header.description).toBe(
+    "API reservation copy",
+  );
+  expect(content.screens.billingHistory.header.description).toBe(
+    "API billing copy",
+  );
+});
+
+it("accepts a finite API rate when the local content reference is nullable", async () => {
+  const pricing = localAdminContent.content.screens.reservation.pricing;
+  const originalRate = pricing.dailyRate;
+  pricing.dailyRate = null;
+  try {
+    const data = structuredClone(localAdminContent);
+    data.content.screens.reservation.pricing.dailyRate = 4500;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+
+    const content = await getAdminContent();
+    expect(content.screens.reservation.pricing.dailyRate).toBe(4500);
+  } finally {
+    pricing.dailyRate = originalRate;
+  }
+});
+
+it("keeps an incompatible API response invalid when its screens object is absent", async () => {
+  const data = structuredClone(localAdminContent);
+  data.content.screens = null;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+
+  expect(await getAdminContent()).toBe(localAdminContent.content);
+});
 
 it("uses bundled text if the API refuses access or returns an error envelope", async () => {
   const fetch = vi

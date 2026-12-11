@@ -46,15 +46,72 @@ function matchesContent(value, reference) {
   return typeof value === typeof reference;
 }
 
+function withAdminContentFallbacks(data) {
+  const content = data?.content;
+  if (!content) return data;
+
+  const screens = content.screens || {};
+  const pages = content.pages || {};
+  const screenIds = ["reservationHistory", "billingHistory"];
+  const nextScreens = { ...screens };
+  const nextPages = { ...pages };
+  let didUpdate = false;
+
+  for (const screenId of screenIds) {
+    const header = screens[screenId]?.header;
+    const fallbackDescription =
+      localAdminContent.content.screens[screenId].header.description;
+    if (
+      !header ||
+      (typeof header.description === "string" && header.description.trim())
+    ) {
+      continue;
+    }
+
+    nextScreens[screenId] = {
+      ...screens[screenId],
+      header: { ...header, description: fallbackDescription },
+    };
+    didUpdate = true;
+  }
+
+  for (const pageId of ["dashboard", "settings"]) {
+    const page = pages[pageId];
+    const fallbackPage = localAdminContent.content.pages[pageId];
+    if (!page || !fallbackPage) continue;
+
+    const nextPage = { ...page };
+    for (const field of ["description", "headerStatus", "headerIcon"]) {
+      if (nextPage[field] == null || nextPage[field] === "") {
+        nextPage[field] = fallbackPage[field];
+        didUpdate = true;
+      }
+    }
+    nextPages[pageId] = nextPage;
+  }
+
+  return didUpdate
+    ? {
+        ...data,
+        content: {
+          ...content,
+          ...(content.screens && { screens: nextScreens }),
+          pages: nextPages,
+        },
+      }
+    : data;
+}
+
 export async function getAdminContent() {
   try {
-    const { data } = await apiRequest(CONTENT_ENDPOINTS.admin, {
+    const { data: responseData } = await apiRequest(CONTENT_ENDPOINTS.admin, {
       method: "GET",
       baseUrl: CONTENT_API_BASE_URL,
       credentials: "same-origin",
       expectedStatus: 200,
       signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
     });
+    const data = withAdminContentFallbacks(responseData);
     if (
       data?.schemaVersion === localAdminContent.schemaVersion &&
       matchesContent(data, localAdminContent) &&

@@ -2,125 +2,33 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
-
-export function AdminRecordsCreateButton({ label, icon, onClick }) {
-  return (
-    <button
-      type="button"
-      className="flex items-center gap-2 rounded bg-gradient-to-r from-primary via-primary-container to-primary-fixed-dim px-4 py-2.5 text-xs font-semibold tracking-wide text-on-primary shadow-sm transition-all duration-200 hover:shadow-[0_0_20px_rgba(242,202,80,0.3)]"
-      onClick={onClick}
-    >
-      <span
-        className="material-symbols-outlined text-[16px]"
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-      <span>{label}</span>
-    </button>
-  );
-}
-
-export function AdminRecordsHeader({
-  header,
-  breadcrumbTrail,
-  exportLedger,
-  onNavigate,
-}) {
-  const {
-    title,
-    badge,
-    badgeTone,
-    exportLabel,
-    createLabel,
-    createIcon,
-    createPath,
-  } = header;
-  return (
-    <>
-      {/* Top Ambient Glow */}
-      <div className="relative w-full">
-        <div className="absolute -top-12 left-1/3 w-96 h-40 bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
-        <div className="absolute -top-8 right-1/4 w-80 h-32 bg-primary-container/5 rounded-full blur-[90px] pointer-events-none"></div>
-      </div>
-      {/* Header Section */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 py-6 border-b border-outline-variant/20">
-        <div className="flex flex-col gap-2">
-          {/* Breadcrumb */}
-          <AdminBreadcrumbs
-            trail={breadcrumbTrail}
-            className="flex items-center gap-2"
-            itemClassName="font-label-caps text-outline text-[10px] tracking-[0.2em] uppercase"
-            separatorClassName="text-outline-variant text-[10px]"
-            currentClassName="font-label-caps text-primary text-[10px] tracking-[0.2em] uppercase font-bold"
-          />
-          <div className="flex items-center gap-4 flex-wrap">
-            <h1 className="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">
-              {Array.isArray(title) ? (
-                <>
-                  {title[0]}{" "}
-                  <span className="font-normal text-primary text-xl font-headline-md tracking-normal">
-                    &amp;
-                  </span>{" "}
-                  {title[1]}
-                </>
-              ) : (
-                title
-              )}
-            </h1>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high/80 text-on-surface-variant">
-              <span
-                className={
-                  badgeTone === "emerald"
-                    ? "w-1.5 h-1.5 rounded-full bg-emerald-400"
-                    : "w-1.5 h-1.5 rounded-full bg-primary"
-                }
-              ></span>
-              <span className="font-label-caps text-[10px] tracking-wider uppercase text-outline">
-                {badge}
-              </span>
-            </div>
-          </div>
-        </div>
-        {/* Action Buttons */}
-        <div className="flex items-center gap-3">
-          <button
-            className="group flex items-center gap-2 px-4 py-2.5 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface text-xs font-medium tracking-wide transition-all duration-200 shadow-sm"
-            onClick={() => {
-              exportLedger();
-            }}
-          >
-            <span className="material-symbols-outlined text-[16px] text-outline group-hover:text-on-surface transition-colors">
-              file_download
-            </span>
-            <span>{exportLabel}</span>
-          </button>
-          <AdminRecordsCreateButton
-            label={createLabel}
-            icon={createIcon}
-            onClick={() => onNavigate(createPath)}
-          />
-        </div>
-      </div>
-    </>
-  );
-}
+export {
+  AdminCreateButton as AdminRecordsCreateButton,
+  default as AdminRecordsHeader,
+} from "../admin/AdminHeader.jsx";
 const cardTones = {
   primary: { text: "text-primary", hover: "group-hover:bg-primary/10" },
   emerald: { text: "text-emerald-400", hover: "group-hover:bg-emerald-400/10" },
   amber: { text: "text-amber-400", hover: "group-hover:bg-amber-400/10" },
   rose: { text: "text-rose-400", hover: "group-hover:bg-rose-400/10" },
 };
-export function AdminRecordsSummary({ cards }) {
+export function AdminRecordsSummary({ cards, columns = 4 }) {
+  const gridColumns =
+    {
+      3: "xl:grid-cols-3",
+      4: "xl:grid-cols-4",
+    }[columns] || "xl:grid-cols-4";
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+    <div
+      className={`grid grid-cols-1 sm:grid-cols-2 ${gridColumns} gap-4 mt-6`}
+    >
       {cards.map((card) => {
         const tone = cardTones[card.tone || "primary"];
         return (
           <div
             key={card.label}
-            className="relative overflow-hidden rounded bg-surface-container-low p-5 flex flex-col justify-between group hover:bg-surface-container transition-all duration-300"
+            className="relative overflow-hidden rounded-[1px] bg-surface-container-low p-5 flex flex-col justify-between group hover:bg-surface-container transition-all duration-300"
           >
             <div className="flex items-start justify-between">
               <div className="flex flex-col">
@@ -135,7 +43,9 @@ export function AdminRecordsSummary({ cards }) {
                       {card.currency}
                     </span>
                   )}
-                  <span className="text-[20px] font-semibold text-on-surface font-headline-md">
+                  <span
+                    className={`text-[20px] font-semibold font-headline-md ${card.valueClass || "text-on-surface"}`}
+                  >
                     {card.value}
                   </span>
                 </div>
@@ -151,35 +61,42 @@ export function AdminRecordsSummary({ cards }) {
                 </span>
               </div>
             </div>
-            <div className="flex items-center justify-between mt-4 pt-3 border-t border-outline-variant/15 text-[11px]">
-              {card.dot ? (
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span className={`${tone.text} font-medium tracking-wide`}>
-                    {card.left}
+            {(card.left || card.right) && (
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-outline-variant/15 text-[11px]">
+                {card.left &&
+                  (card.dot ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                      <span
+                        className={`${tone.text} font-medium tracking-wide`}
+                      >
+                        {card.left}
+                      </span>
+                    </div>
+                  ) : (
+                    <span
+                      className={
+                        card.tone
+                          ? `${tone.text} font-medium`
+                          : "text-outline text-xs"
+                      }
+                    >
+                      {card.left}
+                    </span>
+                  ))}
+                {card.right && (
+                  <span
+                    className={
+                      card.tone
+                        ? "text-outline text-xs"
+                        : "text-primary font-medium tracking-wide"
+                    }
+                  >
+                    {card.right}
                   </span>
-                </div>
-              ) : (
-                <span
-                  className={
-                    card.tone
-                      ? `${tone.text} font-medium`
-                      : "text-outline text-xs"
-                  }
-                >
-                  {card.left}
-                </span>
-              )}
-              <span
-                className={
-                  card.tone
-                    ? "text-outline text-xs"
-                    : "text-primary font-medium tracking-wide"
-                }
-              >
-                {card.right}
-              </span>
-            </div>
+                )}
+              </div>
+            )}
           </div>
         );
       })}
@@ -228,9 +145,11 @@ export function AdminRecordsFilters({
               onClick={() => setStatus(value)}
             >
               {label}{" "}
-              <span className="text-[10px] opacity-75 font-label-caps">
-                ({count})
-              </span>
+              {count != null && (
+                <span className="text-[10px] opacity-75 font-label-caps">
+                  ({count})
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -251,7 +170,7 @@ export function AdminRecordsTable({
   pagination,
 }) {
   return (
-    <div className="mt-4 rounded bg-surface-container-lowest overflow-hidden shadow-xl">
+    <div className="mt-4 rounded-[1px] bg-surface-container-lowest overflow-hidden shadow-xl">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse" id={table.id}>
           <thead>

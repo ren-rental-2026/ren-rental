@@ -6,11 +6,11 @@ import ApiErrorScreen from "../../components/ApiErrorScreen";
 import {
   AdminRecordActions,
   AdminRecordsFilters,
-  AdminRecordsHeader,
   AdminRecordStatus,
   AdminRecordsSummary,
   AdminRecordsTable,
 } from "./admin-records-components";
+import AdminHeader from "../admin/AdminHeader.jsx";
 import useAdminRecordsData, {
   useAdminRecordsPagination,
 } from "./use-admin-records-data";
@@ -312,11 +312,25 @@ function BillingHistoryContent({ invoices, initialReservationId, onNavigate }) {
       }}
     >
       <div className="flex flex-col w-full pb-16">
-        <AdminRecordsHeader
+        <AdminHeader
           breadcrumbTrail="billingHistory"
           header={header}
-          exportLedger={exportLedger}
-          onNavigate={onNavigate}
+          actions={[
+            {
+              id: "export-billing-history",
+              icon: "file_download",
+              label: header.exportLabel,
+              variant: "secondary",
+              onClick: exportLedger,
+            },
+            {
+              id: "create-bill",
+              icon: header.createIcon,
+              label: header.createLabel,
+              variant: "primary",
+              onClick: () => onNavigate(header.createPath),
+            },
+          ]}
         />
         <AdminRecordsSummary cards={summaryCards} />
         <AdminRecordsFilters

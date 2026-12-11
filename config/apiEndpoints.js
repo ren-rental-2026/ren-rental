@@ -25,6 +25,7 @@ export const DATA_ENDPOINTS = Object.freeze({
   vehicles: "/vehicles",
   reservations: "/reservations",
   invoices: "/invoices",
+  finance: "/finance",
   drafts: "/drafts",
 });
 

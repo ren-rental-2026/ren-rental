@@ -24,6 +24,7 @@ export default function AdminRecordsMonthPicker({
   value,
   onChange,
   title,
+  allowAll = true,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
@@ -161,20 +162,22 @@ export default function AdminRecordsMonthPicker({
               );
             })}
           </div>
-          <div className="admin-records-month-picker-footer">
-            <button
-              aria-pressed={value === "ALL"}
-              className="admin-records-month-picker-all"
-              onClick={() => {
-                onChange("ALL");
-                setIsOpen(false);
-              }}
-              type="button"
-            >
-              All Months
-            </button>
-            <span>Month-based records</span>
-          </div>
+          {allowAll && (
+            <div className="admin-records-month-picker-footer">
+              <button
+                aria-pressed={value === "ALL"}
+                className="admin-records-month-picker-all"
+                onClick={() => {
+                  onChange("ALL");
+                  setIsOpen(false);
+                }}
+                type="button"
+              >
+                All Months
+              </button>
+              <span>Month-based records</span>
+            </div>
+          )}
         </div>
       )}
     </div>

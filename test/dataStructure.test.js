@@ -7,6 +7,7 @@ import admin from "../src/data/admin-content/admin-content.json";
 import entities from "../src/data/entities.json";
 import home from "../src/data/home-content/home-content-bundle.js";
 import reservation from "../src/data/admin-content/reservation-content.json";
+import finance from "../src/data/admin-content/finance-ui.json";
 import { validateContentDocument } from "../src/data/content-validation";
 
 describe("static data contracts", () => {
@@ -72,6 +73,18 @@ describe("static data contracts", () => {
     expect(
       admin.content.navigationItems.every((item) => item.id && item.icon),
     ).toBe(true);
+  });
+
+  it("validates the Finance screen copy in the admin content contract", () => {
+    expect(validateContentDocument("finance-ui", finance)).toBe(finance);
+  });
+
+  it("rejects finance UI content when a required header label is blank", () => {
+    const invalidFinanceUi = structuredClone(finance);
+    invalidFinanceUi.ui.header.title = "  ";
+    expect(() =>
+      validateContentDocument("finance-ui", invalidFinanceUi),
+    ).toThrow("finance-ui: invalid header fields");
   });
 
   it("keeps shared entities uniquely addressable", () => {

@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "_meta": {
+    "author": "Sathis Kumar Chandran",
+    "source": "Owner supplied finance ledger screenshots",
+    "mode": "local-development-mock"
+  },
+  "account": {
+    "holderName": "Sathis Kumar C",
+    "bankName": "Indian Overseas Bank (IOB)",
+    "accountLabel": "Primary Fleet",
+    "minimumBalanceRupees": 510
+  },
+  "defaultMonth": "2026-12",
+  "defaultTransactionDate": "2026-12-11",
+  "months": [
+    {
+      "month": "2026-10",
+      "openingBalanceRupees": 2509.48,
+      "isClosed": true
+    },
+    {
+      "month": "2026-11",
+      "openingBalanceRupees": 5199.23,
+      "isClosed": true
+    },
+    {
+      "month": "2026-12",
+      "openingBalanceRupees": 3987.23,
+      "isClosed": false
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "date": "2026-10-05",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Boopathy - EMI",
+      "amountRupees": 3400
+    },
+    {
+      "id": 2,
+      "date": "2026-10-05",
+      "type": "Credit",
+      "category": "Owners",
+      "usage": "Boopathy - Rent",
+      "amountRupees": 1300
+    },
+    {
+      "id": 3,
+      "date": "2026-10-05",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Gopi - EMI",
+      "amountRupees": 3400
+    },
+    {
+      "id": 4,
+      "date": "2026-10-07",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Dhina - EMI",
+      "amountRupees": 3400
+    },
+    {
+      "id": 5,
+      "date": "2026-10-07",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Ajith - EMI",
+      "amountRupees": 3400
+    },
+    {
+      "id": 6,
+      "date": "2026-10-07",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Sathis - EMI",
+      "amountRupees": 3400
+    },
+    {
+      "id": 7,
+      "date": "2026-10-12",
+      "type": "Credit",
+      "category": "Owners",
+      "usage": "Dhina - Rent",
+      "amountRupees": 300
+    },
+    {
+      "id": 8,
+      "date": "2026-10-14",
+      "type": "Credit",
+      "category": "Owners",
+      "usage": "Ajith - Rent",
+      "amountRupees": 100
+    },
+    {
+      "id": 9,
+      "date": "2026-10-26",
+      "type": "Credit",
+      "category": "Owners",
+      "usage": "Customer - Rent",
+      "amountRupees": 2500
+    },
+    {
+      "id": 10,
+      "date": "2026-10-30",
+      "type": "Credit",
+      "category": "Owners",
+      "usage": "Boopathy - Rent",
+      "amountRupees": 300
+    },
+    {
+      "id": 11,
+      "date": "2026-10-30",
+      "type": "Credit",
+      "category": "Owners",
+      "usage": "Gopi - Rent",
+      "amountRupees": 1000
+    },
+    {
+      "id": 12,
+      "date": "2026-10-08",
+      "type": "Debit",
+      "category": "EMI Amount",
+      "usage": "Monthly EMI",
+      "amountRupees": 19772
+    },
+    {
+      "id": 13,
+      "date": "2026-10-08",
+      "type": "Debit",
+      "category": "Bank Charges / Tax",
+      "usage": "SMS charges",
+      "amountRupees": 33.93
+    },
+    {
+      "id": 14,
+      "date": "2026-11-01",
+      "type": "Credit",
+      "category": "Interest",
+      "usage": "Interest",
+      "amountRupees": 60
+    },
+    {
+      "id": 15,
+      "date": "2026-11-03",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Sathis - EMI",
+      "amountRupees": 3300
+    },
+    {
+      "id": 16,
+      "date": "2026-11-04",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Gopi - Toll",
+      "amountRupees": 100
+    },
+    {
+      "id": 17,
+      "date": "2026-11-04",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Gopi - EMI",
+      "amountRupees": 3300
+    },
+    {
+      "id": 18,
+      "date": "2026-11-04",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Boopathy - EMI",
+      "amountRupees": 3300
+    },
+    {
+      "id": 19,
+      "date": "2026-11-04",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Dhina - EMI",
+      "amountRupees": 3300
+    },
+    {
+      "id": 20,
+      "date": "2026-11-04",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Ajith - EMI",
+      "amountRupees": 3300
+    },
+    {
+      "id": 21,
+      "date": "2026-11-09",
+      "type": "Credit",
+      "category": "Customer",
+      "usage": "Logapriyan - Rent",
+      "amountRupees": 2000
+    },
+    {
+      "id": 22,
+      "date": "2026-11-09",
+      "type": "Credit",
+      "category": "Customer",
+      "usage": "Logapriyan - Rent",
+      "amountRupees": 600
+    },
+    {
+      "id": 23,
+      "date": "2026-11-01",
+      "type": "Debit",
+      "category": "Monthly Parking",
+      "usage": "Car Parking",
+      "amountRupees": 700
+    },
+    {
+      "id": 24,
+      "date": "2026-11-06",
+      "type": "Debit",
+      "category": "EMI Amount",
+      "usage": "Monthly EMI",
+      "amountRupees": 19772
+    },
+    {
+      "id": 25,
+      "date": "2026-12-02",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Gopi - EMI",
+      "amountRupees": 3300
+    },
+    {
+      "id": 26,
+      "date": "2026-12-04",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Ajith - EMI",
+      "amountRupees": 3200
+    },
+    {
+      "id": 27,
+      "date": "2026-12-04",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Ajith - Toll",
+      "amountRupees": 100
+    },
+    {
+      "id": 28,
+      "date": "2026-12-05",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Boopathy - EMI",
+      "amountRupees": 3300
+    },
+    {
+      "id": 29,
+      "date": "2026-12-06",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Sathis & Dhina - EMI",
+      "amountRupees": 6600
+    },
+    {
+      "id": 30,
+      "date": "2026-12-08",
+      "type": "Credit",
+      "category": "EMI Amount",
+      "usage": "Pavish - EMI",
+      "amountRupees": 4600
+    },
+    {
+      "id": 31,
+      "date": "2026-12-06",
+      "type": "Debit",
+      "category": "EMI Amount",
+      "usage": "Monthly EMI",
+      "amountRupees": 19772
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import AdminSidebar from "./admin-sidebar";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { getAdminContent } from "../../services/getAdminContent.js";
 import { AdminContentContext } from "./admin-content-context.js";
-import AdminBreadcrumbs from "./AdminBreadcrumbs";
+import AdminHeader, { AdminHeaderStatus } from "./AdminHeader.jsx";
 import "../billing/billing.css";
 import LoadingScreen from "../../components/LoadingScreen";
 import ApiErrorScreen from "../../components/ApiErrorScreen";
@@ -17,6 +17,7 @@ const BillingHistory = lazy(() => import("../admin-records/billing-history"));
 const Billing = lazy(() => import("../billing/billing"));
 const Reservations = lazy(() => import("../reservations/reservations"));
 const Vehicles = lazy(() => import("../vehicles/vehicles"));
+const Finance = lazy(() => import("../finance/finance"));
 
 export default function AdminDashboard({
   activePage,
@@ -69,10 +70,22 @@ export default function AdminDashboard({
   const adminContent = contentState.content;
   const { pages: adminPageDetails, navigation } = adminContent;
   const page = isDashboard ? (
-    <div className="rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm">
-      <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
-        {adminPageDetails.dashboard.title}
-      </h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <AdminHeader
+        breadcrumbTrail="dashboard"
+        header={{
+          title: adminPageDetails.dashboard.title,
+          description: adminPageDetails.dashboard.description,
+        }}
+        actions={[]}
+        trailingContent={
+          <AdminHeaderStatus
+            icon={adminPageDetails.dashboard.headerIcon}
+            label={adminPageDetails.dashboard.headerStatus}
+          />
+        }
+        showBadge={false}
+      />
     </div>
   ) : activePage === "all-reservations" ? (
     <AllReservations onNavigate={onNavigate} />
@@ -92,17 +105,25 @@ export default function AdminDashboard({
       onNavigate={onNavigate}
       reservationId={reservationId}
     />
+  ) : activePage === "finance" ? (
+    <Finance />
   ) : (
     <div className="flex w-full flex-col gap-gutter">
-      <div className="rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm">
-        <AdminBreadcrumbs
-          trail="settings"
-          className="mb-2 flex items-center gap-2 font-label-caps text-[11px] uppercase tracking-wider text-on-surface-variant"
-        />
-        <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
-          {adminPageDetails[activePage].title}
-        </h1>
-      </div>
+      <AdminHeader
+        breadcrumbTrail="settings"
+        header={{
+          title: adminPageDetails[activePage].title,
+          description: adminPageDetails[activePage].description,
+        }}
+        actions={[]}
+        trailingContent={
+          <AdminHeaderStatus
+            icon={adminPageDetails[activePage].headerIcon}
+            label={adminPageDetails[activePage].headerStatus}
+          />
+        }
+        showBadge={false}
+      />
       <SectionCard className="gap-2">
         <h2 className="text-[16px] font-semibold text-on-surface">
           {adminPageDetails[activePage].title}

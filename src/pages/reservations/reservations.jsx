@@ -8,13 +8,12 @@ import { createPortal } from "react-dom";
 import usePdfTitle from "../admin/usePdfTitle";
 import ReservationPdfDocument from "./ReservationPdfDocument";
 import { useAdminContent } from "../admin/admin-content-context.js";
-import AdminBreadcrumbs from "../admin/AdminBreadcrumbs";
+import AdminHeader from "../admin/AdminHeader.jsx";
 import { paymentMethodLabel } from "../../data/payment-methods";
 import allReservationData from "../../data/all-reservation-data.json";
 import { getDefaultIntakeVehicle } from "../../data/admin-content/admin-content-bundle.js";
 import entities from "../../data/entities.json";
 import {
-  toDateString,
   toIndiaFormDateTime,
   toIndiaTimestamp,
 } from "../../components/calendarDateUtils";
@@ -64,7 +63,7 @@ function createReservationId(pickupDate) {
     .format(new Date())
     .replaceAll("/", "");
   const tripDate = formatDate(pickupDate);
-  const sequenceKey = `${bookingDate}_${tripDate}`;
+  const sequenceKey = `${bookingDate}-${tripDate}`;
   let nextNumber;
   try {
     const storedSequences = JSON.parse(
@@ -80,7 +79,7 @@ function createReservationId(pickupDate) {
     fallbackReservationSequence += 1;
     nextNumber = fallbackReservationSequence;
   }
-  return `${sequenceKey}_${String(nextNumber).padStart(2, "0")}`;
+  return `RES-${sequenceKey}-${String(nextNumber).padStart(2, "0")}`;
 }
 
 function createReservationForm(defaultVehicle, defaultRates) {
@@ -258,7 +257,6 @@ export default function Reservations({ onNavigate, reservationId }) {
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   const [pdfMode, setPdfMode] = useState(false);
   usePdfTitle(isPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
-  const today = toDateString(new Date());
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionFailure, setSubmissionFailure] = useState(null);
@@ -397,10 +395,6 @@ export default function Reservations({ onNavigate, reservationId }) {
     updateDropdownField("selfDrive", checked);
 
   const updateDate = (field, value) => {
-    if (value && value < toDateString(new Date())) {
-      setNotice(displayText.messages.pastDate);
-      return;
-    }
     setForm((current) => {
       const next = { ...current, [field]: value };
       if (
@@ -495,10 +489,6 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const createReservation = async (event) => {
     event.preventDefault();
-    if (form.pickupDate && form.pickupDate < toDateString(new Date())) {
-      setNotice(displayText.messages.pastPickupDate);
-      return;
-    }
     if (!duration.valid) {
       setNotice(displayText.messages.invalidSchedule);
       return;
@@ -620,36 +610,39 @@ export default function Reservations({ onNavigate, reservationId }) {
         />
       )}
       <form className="flex w-full flex-col" onSubmit={createReservation}>
-        <div className="admin-page-intro mb-6 flex flex-col justify-between gap-4 rounded-DEFAULT border border-primary/20 bg-surface-container-lowest/40 p-5 shadow-sm md:flex-row md:items-center">
-          <div className="flex flex-col gap-1.5">
-            <AdminBreadcrumbs
-              trail={isEditMode ? "editReservation" : "newReservation"}
-            />
-            <div className="admin-page-title-row mt-0.5 flex items-center gap-2.5">
-              <div className="h-5 w-1.5 rounded-full bg-primary" />
-              <h1 className="text-[22px] font-semibold tracking-wide text-on-surface">
+        <AdminHeader
+          breadcrumbTrail={isEditMode ? "editReservation" : "newReservation"}
+          showBadge={false}
+          strongDivider
+          header={{
+            title: isEditMode
+              ? displayText.page.editTitle
+              : displayText.page.createTitle,
+            description: displayText.page.description,
+          }}
+          trailingContent={
+            <span
+              className="admin-page-status flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary md:self-auto"
+              style={{
+                borderRadius: 2,
+                minWidth: 152,
+                height: 44,
+                boxSizing: "border-box",
+              }}
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                verified_user
+              </span>
+              <span className="reservation-status-label">
                 {isEditMode
-                  ? displayText.page.editTitle
-                  : displayText.page.createTitle}
-              </h1>
-            </div>
-            <p className="max-w-2xl text-[13px] text-on-surface-variant">
-              {displayText.page.description}
-            </p>
-          </div>
-          <span className="admin-page-status flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary md:self-auto">
-            <span className="material-symbols-outlined text-[18px]">
-              verified_user
+                  ? displayText.page.editStatus
+                  : displayText.page.createStatus}
+              </span>
             </span>
-            <span className="reservation-status-label">
-              {isEditMode
-                ? displayText.page.editStatus
-                : displayText.page.createStatus}
-            </span>
-          </span>
-        </div>
+          }
+        />
 
-        <div className="grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
           <div className="flex flex-col gap-gutter lg:col-span-8">
             <SectionCard className="gap-5">
               <SectionHeader
@@ -773,7 +766,6 @@ export default function Reservations({ onNavigate, reservationId }) {
                 <DateTimeField
                   date={form.pickupDate}
                   label={displayText.fields.pickupDateTime.label}
-                  minDate={today}
                   onDateChange={(value) => updateDate("pickupDate", value)}
                   onTimeChange={(value) => updateTime("pickupTime", value)}
                   time={form.pickupTime}
@@ -781,7 +773,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                 <DateTimeField
                   date={form.returnDate}
                   label={displayText.fields.returnDateTime.label}
-                  minDate={form.pickupDate > today ? form.pickupDate : today}
+                  minDate={form.pickupDate || undefined}
                   onDateChange={(value) => updateDate("returnDate", value)}
                   onTimeChange={(value) => updateTime("returnTime", value)}
                   time={form.returnTime}

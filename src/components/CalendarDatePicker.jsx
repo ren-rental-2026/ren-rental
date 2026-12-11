@@ -19,9 +19,12 @@ export default function CalendarDatePicker({
   isOpen,
   onOpenChange,
   minDate = "",
+  maxDate = "",
   id,
   describedBy,
   portal = false,
+  formatDate = formatSelectedDate,
+  calendarIcon = "calendar_month",
   labels = {},
 }) {
   const pickerRef = useRef(null);
@@ -180,7 +183,9 @@ export default function CalendarDatePicker({
       <div className="billing-calendar-grid">
         {calendarDays.map(
           ({ date: calendarDate, dateString, isCurrentMonth }) => {
-            const isBeforeMinimum = minDate && dateString < minDate;
+            const isOutsideDateRange =
+              (minDate && dateString < minDate) ||
+              (maxDate && dateString > maxDate);
             return (
               <button
                 aria-label={new Intl.DateTimeFormat("en-IN", {
@@ -195,7 +200,7 @@ export default function CalendarDatePicker({
                 ]
                   .filter(Boolean)
                   .join(" ")}
-                disabled={isBeforeMinimum}
+                disabled={isOutsideDateRange}
                 key={dateString}
                 onClick={() => selectDate(calendarDate)}
                 type="button"
@@ -209,7 +214,9 @@ export default function CalendarDatePicker({
       <div className="billing-calendar-footer">
         <button
           className="billing-picker-text-button"
-          disabled={minDate > today}
+          disabled={Boolean(
+            (minDate && today < minDate) || (maxDate && today > maxDate),
+          )}
           onClick={() => selectDate(new Date())}
           type="button"
         >
@@ -244,9 +251,9 @@ export default function CalendarDatePicker({
         aria-describedby={describedBy}
         type="button"
       >
-        <span className="material-symbols-outlined">calendar_month</span>
+        <span className="material-symbols-outlined">{calendarIcon}</span>
         <span className={date ? "" : "is-placeholder"}>
-          {formatSelectedDate(date, labels.placeholder)}
+          {formatDate(date, labels.placeholder)}
         </span>
         <span className="material-symbols-outlined billing-picker-chevron">
           expand_more

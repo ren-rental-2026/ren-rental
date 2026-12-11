@@ -57,6 +57,11 @@ html:has([aria-modal="true"]:not(.hidden))::-webkit-scrollbar {
   height: 0 !important;
 }
 
+.admin-app button,
+.billing-page button {
+  border-radius: 1px !important;
+}
+
 .modal-scroll-content {
   scrollbar-width: thin;
   scrollbar-color: #b58b27 rgba(255, 255, 255, 0.08);

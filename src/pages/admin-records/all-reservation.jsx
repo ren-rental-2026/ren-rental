@@ -6,11 +6,11 @@ import ApiErrorScreen from "../../components/ApiErrorScreen";
 import {
   AdminRecordActions,
   AdminRecordsFilters,
-  AdminRecordsHeader,
   AdminRecordStatus,
   AdminRecordsSummary,
   AdminRecordsTable,
 } from "./admin-records-components";
+import AdminHeader from "../admin/AdminHeader.jsx";
 import useAdminRecordsData, {
   useAdminRecordsPagination,
 } from "./use-admin-records-data";
@@ -201,6 +201,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
     sortOptions,
     table,
   } = ui;
+  const cancelAction = ui.actions.find(({ id }) => id === "cancel");
   const [statusOverrides, setStatusOverrides] = useState({});
   const [isUpdating, setIsUpdating] = useState(false);
   const updateInProgress = useRef(false);
@@ -283,6 +284,7 @@ function AllReservationsContent({ reservations, onNavigate }) {
   const [sort, setSort] = useState(sortOptions[0].value);
   const [selected, setSelected] = useState(null);
   const [cancelId, setCancelId] = useState(null);
+  const [completionId, setCompletionId] = useState(null);
   const selectedReservation = reservationRows.find(
     (reservation) => reservation.reservationId === selected,
   );
@@ -401,18 +403,33 @@ function AllReservationsContent({ reservations, onNavigate }) {
         if (event.key === "Escape") {
           setSelected(null);
           setCancelId(null);
+          setCompletionId(null);
         }
       }}
     >
       <div className="flex flex-col w-full pb-16">
-        <AdminRecordsHeader
+        <AdminHeader
           breadcrumbTrail="reservationHistory"
           header={{
             ...header,
             badge: `${reservationRows.length} reservations`,
           }}
-          exportLedger={exportLedger}
-          onNavigate={onNavigate}
+          actions={[
+            {
+              id: "export-reservations",
+              icon: "file_download",
+              label: header.exportLabel,
+              variant: "secondary",
+              onClick: exportLedger,
+            },
+            {
+              id: "create-reservation",
+              icon: header.createIcon,
+              label: header.createLabel,
+              variant: "primary",
+              onClick: () => onNavigate(header.createPath),
+            },
+          ]}
         />
         <AdminRecordsSummary cards={cards} />
         <AdminRecordsFilters
@@ -523,6 +540,69 @@ function AllReservationsContent({ reservations, onNavigate }) {
             </div>
           </div>
         </div>
+        <div
+          className={
+            "fixed inset-0 z-50 flex items-center justify-center bg-surface-container-lowest/80 backdrop-blur-md p-4" +
+            (!completionId ? " hidden" : "")
+          }
+          id="complete-confirm-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="complete-modal-title"
+          aria-describedby="complete-modal-description"
+        >
+          <div className="w-full max-w-md bg-surface-container-low rounded-DEFAULT p-6 shadow-xl flex flex-col gap-4">
+            <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[20px]">
+                task_alt
+              </span>
+            </div>
+            <div>
+              <h3
+                className="font-headline-md text-[18px] text-on-surface font-semibold"
+                id="complete-modal-title"
+              >
+                {copy.completionTitle}
+              </h3>
+              <p
+                className="text-xs text-outline mt-1"
+                id="complete-modal-description"
+              >
+                {copy.completionPrompt}
+                {completionId}
+                {copy.completionConsequences}
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-3 pt-3">
+              <button
+                className="px-4 py-2 rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors"
+                onClick={() => setCompletionId(null)}
+                type="button"
+              >
+                {copy.keepReservation}
+              </button>
+              <button
+                className="px-4 py-2 rounded-DEFAULT bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-60"
+                disabled={isUpdating}
+                onClick={() => {
+                  const reservation = reservationRows.find(
+                    (row) => row.reservationId === completionId,
+                  );
+                  setCompletionId(null);
+                  if (reservation) {
+                    void updateReservation(
+                      reservation,
+                      markAdminReservationCompleted,
+                    );
+                  }
+                }}
+                type="button"
+              >
+                {isUpdating ? copy.savingStatus : copy.confirmCompletion}
+              </button>
+            </div>
+          </div>
+        </div>
         {/* Micro Interaction Handler Scripts */}
       </div>
       {selectedReservation &&
@@ -556,14 +636,22 @@ function AllReservationsContent({ reservations, onNavigate }) {
                   </p>
                 </div>
                 <div className="billing-invoice-toolbar-actions reservation-preview-actions">
-                  <button
-                    aria-label={copy.closeDetails}
-                    className="billing-invoice-close"
-                    onClick={() => setSelected(null)}
-                    type="button"
-                  >
-                    {reservation.displayText.actions.closePreview}
-                  </button>
+                  {selectedReservation.status === "CONFIRMED" && (
+                    <button
+                      aria-label="Edit reservation"
+                      className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                      onClick={() => {
+                        setSelected(null);
+                        editReservation(selectedReservation.reservationId);
+                      }}
+                      title="Edit reservation"
+                      type="button"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        edit
+                      </span>
+                    </button>
+                  )}
                   <button
                     aria-label={copy.downloadReservation}
                     className="billing-invoice-print"
@@ -582,31 +670,13 @@ function AllReservationsContent({ reservations, onNavigate }) {
                   </button>
                   {selectedReservation.status === "CONFIRMED" && (
                     <button
-                      aria-label="Edit reservation"
-                      className="p-2 rounded border border-outline-variant/30 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
-                      onClick={() => {
-                        setSelected(null);
-                        editReservation(selectedReservation.reservationId);
-                      }}
-                      title="Edit reservation"
-                      type="button"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">
-                        edit
-                      </span>
-                    </button>
-                  )}
-                  {selectedReservation.status === "CONFIRMED" && (
-                    <button
                       aria-label="Mark as completed"
                       className="inline-flex items-center gap-1.5 rounded bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:cursor-wait disabled:opacity-60 transition-colors"
                       disabled={isUpdating}
-                      onClick={() =>
-                        updateReservation(
-                          selectedReservation,
-                          markAdminReservationCompleted,
-                        )
-                      }
+                      onClick={() => {
+                        setCompletionId(selectedReservation.reservationId);
+                        setSelected(null);
+                      }}
                       title="Mark as completed"
                       type="button"
                     >
@@ -627,6 +697,37 @@ function AllReservationsContent({ reservations, onNavigate }) {
                       Trip completed
                     </span>
                   )}
+                  {selectedReservation.status === "CONFIRMED" &&
+                    cancelAction && (
+                      <button
+                        aria-label={cancelAction.ariaLabel}
+                        className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                        onClick={() => {
+                          setCancelId(selectedReservation.reservationId);
+                          setSelected(null);
+                        }}
+                        title={cancelAction.title}
+                        type="button"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">
+                          {cancelAction.icon}
+                        </span>
+                      </button>
+                    )}
+                  <button
+                    aria-label={copy.closeDetails}
+                    className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                    onClick={() => setSelected(null)}
+                    type="button"
+                    title={copy.closeDetails}
+                  >
+                    <span
+                      className="material-symbols-outlined text-[18px]"
+                      aria-hidden="true"
+                    >
+                      close
+                    </span>
+                  </button>
                 </div>
               </div>
               <ReservationPdfDocument
