@@ -297,9 +297,9 @@ Pages Function files are thin method handlers grouped by audience. Admin routes 
 ## 13. Styling and visual conventions
 
 - Admin screens primarily use Tailwind utility classes and shared theme names.
-- `src/styles/admin.css` is the shared Tailwind CSS v4 entry/theme file imported by the admin shell. It defines the dark Ren Rental palette, gold primary, surface/text/error colors, font roles and shared form/modal/print styling. It also imports Inter, Sora and Material Symbols from Google Fonts.
-- Larger page and section layouts use colocated Sass: `Home.scss`, the Home section styles, `AdminSidebar.scss`, `Vehicles.scss`, `Reservations.scss`, `_admin-records-shared.scss`, `BillingHistory.scss`, `Finance.scss`, and `ConciergeWidget.scss`.
-- Component-level Sass is colocated in its component folder (`ApiErrorScreen.scss`, `CalendarDatePicker.scss`, `LoadingScreen.scss`, `VehicleCard.scss`); `App.css` contains shared application styles.
+- `src/styles/admin.css` is the admin shell's Tailwind CSS v4 theme/base entry. It defines the Ren Rental design tokens, imports the shared fonts, and keeps admin-wide base/reset rules.
+- Admin page styles are colocated with their owners: `AdminDashboard.scss`, `AdminSidebar.scss`, `AdminHeader.scss`, `BillIntake.scss`, `BillingHistory.scss`, `ReservationIntake.scss`, `ReservationGreeting.scss`, `Reservations.scss`, `Vehicles.scss`, and `Finance.scss`.
+- Shared Admin styles are in `AdminFormComponents.scss`, `AdminDocumentPreview.scss`, `AdminIntakeActions.scss`, and `_admin-records-shared.scss`. Home styles remain colocated with `Home.scss` and its sections; shared component Sass includes `ApiErrorScreen.scss`, `CalendarDatePicker.scss`, `LoadingScreen.scss`, and `VehicleCard.scss`. `App.css` contains app-wide styles.
 - The common admin visual language is near-black surfaces, gold borders/highlights, compact uppercase labels, responsive cards/tables, Material Symbols and print-specific overrides.
 - Reservation, Billing History, and Finance descriptions and page labels live in their respective admin UI JSON and are served by the API. The shared admin header renders configured descriptions below each title.
 - Finance deliberately reuses the shared admin-record header, summary cards, search/type filters and month picker, while keeping its own ledger table and payment modal. This keeps the Finance page aligned with the history screens.

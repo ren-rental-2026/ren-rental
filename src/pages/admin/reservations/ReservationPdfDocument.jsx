@@ -8,7 +8,7 @@ import {
   formatSelectedDate,
   toIndiaTimestamp,
 } from "../../../utils/date-time.js";
-import "../../../styles/admin.css";
+import "../shared/AdminDocumentPreview.scss";
 import { useAdminContent } from "../shared/admin-content-context.js";
 import {
   InvoiceCard,

@@ -40,6 +40,7 @@ import {
   vehicleDisplayName,
 } from "./reservation-pdf-data.js";
 import "./Reservations.scss";
+import "../shared/AdminDocumentPreview.scss";
 
 function reservationCustomer(reservation) {
   return reservation.customerSnapshot;

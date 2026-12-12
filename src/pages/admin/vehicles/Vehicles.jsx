@@ -17,7 +17,7 @@ import {
   formatContentMessage,
   formatMoney,
 } from "../shared/admin-form-utils.js";
-import VehicleDetailsDialog from "./VehicleDetailsDialog";
+import VehicleDetailsDialog from "./VehicleDetailsDialog.jsx";
 import "./Vehicles.scss";
 
 function vehicleTitle({ make, model, variant, modelYear }) {

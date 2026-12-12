@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useAdminContent } from "../shared/admin-content-context.js";
+import "./ReservationGreeting.scss";
 import { formatSelectedDate } from "../../../utils/date-time.js";
 import {
   displayReservationReference,

@@ -12,7 +12,7 @@ import {
 import AdminHeader from "../layout/AdminHeader.jsx";
 import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.jsx";
 import { DropdownField } from "../shared/AdminFormComponents.jsx";
-import FinanceLedgerPreview from "./FinanceLedgerPreview";
+import FinanceLedgerPreview from "./FinanceLedgerPreview.jsx";
 import LoadingScreen from "../../../components/LoadingScreen/LoadingScreen.jsx";
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import {

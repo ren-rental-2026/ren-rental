@@ -36,3 +36,21 @@
     padding-right: 12px;
   }
 }
+
+@media screen and (max-width: 576px) {
+  .admin-sidebar {
+    width: min(288px, 85vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    overflow-y: auto;
+  }
+
+  .admin-sidebar--open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .admin-sidebar > div:first-child > div:first-child {
+    padding-left: 64px;
+  }
+}

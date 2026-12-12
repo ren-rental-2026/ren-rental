@@ -1,0 +1,30 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+
+@media screen and (max-width: 576px) {
+  .billing-form-layout,
+  .billing-form-layout .grid > *,
+  .billing-form-layout input,
+  .billing-form-layout select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .billing-form-layout .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .billing-form-layout .grid > * {
+    grid-column: auto;
+  }
+
+  .billing-form-layout section {
+    padding: 16px;
+  }
+
+  .billing-form-layout .sticky {
+    position: static;
+  }
+}

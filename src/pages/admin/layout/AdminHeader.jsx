@@ -2,7 +2,8 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import AdminBreadcrumbs from "./AdminBreadcrumbs";
+import AdminBreadcrumbs from "./AdminBreadcrumbs.jsx";
+import "./AdminHeader.scss";
 
 export function AdminHeaderStatus({ icon, label }) {
   return (

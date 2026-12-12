@@ -6,7 +6,7 @@ import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.js
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../shared/use-pdf-title.js";
-import ReservationPdfDocument from "./ReservationPdfDocument";
+import ReservationPdfDocument from "./ReservationPdfDocument.jsx";
 import { useAdminContent } from "../shared/admin-content-context.js";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
@@ -36,6 +36,9 @@ import {
 } from "../shared/admin-form-utils.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import { createReservationInApi } from "../../../services/admin/intake.js";
+import "./ReservationIntake.scss";
+import "../shared/AdminDocumentPreview.scss";
+import "../shared/AdminIntakeActions.scss";
 
 const customersById = new Map(
   customerFixture.customers.map((customer) => [customer.customerId, customer]),

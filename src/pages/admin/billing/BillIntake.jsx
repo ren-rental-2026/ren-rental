@@ -34,6 +34,9 @@ import {
 } from "../shared/admin-form-utils.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import { createInvoiceInApi } from "../../../services/admin/intake.js";
+import "./BillIntake.scss";
+import "../shared/AdminDocumentPreview.scss";
+import "../shared/AdminIntakeActions.scss";
 
 function createBillingForm(defaultVehicle) {
   return {

@@ -8,6 +8,7 @@ import { getAdminContent } from "../../services/admin/content.js";
 import { AdminContentContext } from "./shared/admin-content-context.js";
 import AdminHeader, { AdminHeaderStatus } from "./layout/AdminHeader.jsx";
 import "../../styles/admin.css";
+import "./AdminDashboard.scss";
 import LoadingScreen from "../../components/LoadingScreen/LoadingScreen.jsx";
 import ApiErrorScreen from "../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import { SectionCard } from "./shared/AdminFormComponents.jsx";
