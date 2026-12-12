@@ -318,3 +318,26 @@ it("forwards only the Access assertion to the bound Worker and marks responses n
   expect(upstream.headers.has("Cookie")).toBe(false);
   expect(upstream.redirect).toBe("manual");
 });
+
+it("uses the Cloudflare Access cookie when the Pages request has no assertion header", async () => {
+  const binding = {
+    fetch: vi
+      .fn()
+      .mockResolvedValue(Response.json({ data: localAdminContent })),
+  };
+  const response = await onRequestGet({
+    env: { CONTENT_API: binding },
+    request: new Request("https://ren-rental.pages.dev/api/v1/admin/content", {
+      headers: {
+        Cookie: "CF_AppSession=session; CF_Authorization=signed-cookie-token",
+      },
+    }),
+  });
+
+  expect(response.status).toBe(200);
+  const [upstream] = binding.fetch.mock.calls[0];
+  expect(upstream.headers.get("Cf-Access-Jwt-Assertion")).toBe(
+    "signed-cookie-token",
+  );
+  expect(upstream.headers.has("Cookie")).toBe(false);
+});

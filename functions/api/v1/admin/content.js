@@ -7,11 +7,12 @@ import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
 } from "../../../../config/api-endpoints.js";
+import { getAccessAssertion } from "../../../_shared/admin-api-proxy.js";
 
 const headers = { "Cache-Control": "no-store" };
 
 export async function onRequestGet({ env, request }) {
-  const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  const assertion = getAccessAssertion(request);
   if (!assertion) {
     return Response.json(
       { error: { message: "Cloudflare sign-in is required." } },
