@@ -4,14 +4,12 @@
  */
 import { describe, expect, it } from "vitest";
 import admin from "../../../src/data/admin/content/admin-shell-content.json";
-import financeFixture from "../../../src/data/admin/fixtures/finance-ledger.json";
 import customers from "../../../src/data/admin/fixtures/customers.json";
 import vehicles from "../../../src/data/admin/fixtures/vehicles.json";
 import home from "../../../src/data/home/content/home-content-bundle.js";
 import reservation from "../../../src/data/admin/content/reservation-content.json";
 import finance from "../../../src/data/admin/content/finance-content.json";
 import { validateContentDocument } from "../../../src/data/shared/validation/content-document-validation.js";
-import { validateFinancePayload } from "../../../src/data/shared/validation/record-data-validation.js";
 
 describe("static data contracts", () => {
   const adminContentDocuments = import.meta.glob(
@@ -131,9 +129,5 @@ describe("static data contracts", () => {
     expect(reservation.content.terrainProfiles.length).toBeGreaterThan(0);
     expect(reservation.content.paymentModes.length).toBeGreaterThan(0);
     expect(home.content.plans.length).toBeGreaterThan(0);
-  });
-
-  it("validates the local Finance fixture outside the CMS content contract", () => {
-    expect(validateFinancePayload(financeFixture)).toBe(financeFixture);
   });
 });

@@ -18,7 +18,7 @@ import reservationUi from "../../../src/data/admin/content/reservation-history-c
 import billingUi from "../../../src/data/admin/content/billing-history-content.json";
 import reservations from "../../../src/data/admin/fixtures/reservations.json";
 import customersFixture from "../../../src/data/admin/fixtures/customers.json";
-import { createAdminRecordsResponse } from "../functions/adminRecordsApiMock.js";
+import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
 
 beforeEach(() => {
   vi.stubEnv("DEV", false);

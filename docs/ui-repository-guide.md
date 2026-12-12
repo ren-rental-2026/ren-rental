@@ -290,7 +290,7 @@ Pages Function files are thin method handlers grouped by audience. Admin routes 
 | `src/services/admin/records-mode.js`                                                   | Exact local mock-mode gate                                                                    |
 | `src/pages/admin/shared/records/use-admin-records-data.js`                             | Data loading, abort/retry and client pagination hooks                                         |
 | `src/data/shared/validation/content-document-validation.js`                            | CMS content document validation                                                               |
-| `src/data/shared/validation/record-data-validation.js`                                 | Mock record fixture validation                                                                |
+| `test/admin/helpers/record-data-validation.js`                                         | Admin record fixture validation used by tests                                                 |
 | `src/pages/admin/shared/payment-method-label.js`                                       | Payment method labels resolved from Admin content                                             |
 | `src/services/admin/records-mock.js`                                                   | Converts local record fixtures into mock API responses                                        |
 

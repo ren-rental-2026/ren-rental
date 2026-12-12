@@ -2,8 +2,8 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import customersFixture from "../../admin/fixtures/customers.json";
-import vehiclesFixture from "../../admin/fixtures/vehicles.json";
+import customersFixture from "../../../src/data/admin/fixtures/customers.json";
+import vehiclesFixture from "../../../src/data/admin/fixtures/vehicles.json";
 
 const entities = {
   get customers() {

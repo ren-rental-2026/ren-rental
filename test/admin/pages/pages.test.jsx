@@ -19,7 +19,7 @@ import { AdminContentContext } from "../../../src/pages/admin/shared/admin-conte
 import reservationDataJson from "../../../src/data/admin/fixtures/reservations.json";
 import reservationUi from "../../../src/data/admin/content/reservation-history-content.json";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
-import { createAdminRecordsResponse } from "../functions/adminRecordsApiMock.js";
+import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
 
 function mockDataFetch() {
   vi.stubGlobal(

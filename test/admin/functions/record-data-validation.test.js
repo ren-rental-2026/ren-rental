@@ -12,7 +12,7 @@ import {
   validateBillingPayload,
   validateFinancePayload,
   validateReservationsPayload,
-} from "../../../src/data/shared/validation/record-data-validation.js";
+} from "../helpers/record-data-validation.js";
 
 const entities = {
   customers: customersFixture.customers,
