@@ -1,0 +1,147 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+// ============================================================
+// EliteDrive.scss — scoped BEM-style with ed- prefix
+// ============================================================
+
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
+
+:root {
+  --ed-primary: #f2ca50;
+  --ed-primary-dark: #d4af37;
+  --ed-on-primary: #3c2f00;
+  --ed-bg: #131313;
+  --ed-surface: #1c1b1b;
+  --ed-surface-container: #201f1f;
+  --ed-on-surface: #e5e2e1;
+  --ed-on-surface-variant: #d0c5af;
+  --ed-outline: #4d4635;
+  --ed-glass: rgba(26, 26, 26, 0.6);
+  --ed-px-desktop: 80px;
+  --ed-px-mobile: 24px;
+  --ed-section-gap: 80px;
+}
+
+.ed-root {
+  background-color: var(--ed-bg);
+  color: var(--ed-on-surface);
+  font-family: "Inter", sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Sora", sans-serif;
+  }
+}
+
+.ed-text-glow {
+  color: var(--ed-primary);
+  text-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+}
+
+.ed-metallic-gradient {
+  background: linear-gradient(135deg, #f2ca50 0%, #d4af37 50%, #f2ca50 100%);
+}
+
+.ed-glass-panel {
+  background: var(--ed-glass);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ed-logo {
+  font-family: "Sora", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ed-primary);
+  letter-spacing: -1px;
+}
+
+.ed-btn-primary {
+  background: var(--ed-primary);
+  color: var(--ed-on-primary);
+  padding: 12px 24px;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 12px;
+  border: none;
+  cursor: pointer;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 50px rgba(212, 175, 55, 0.5);
+  }
+}
+
+.ed-btn-outline {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  color: white;
+  padding: 16px 40px;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.ed-section-header {
+  text-align: center;
+  margin-bottom: 80px;
+
+  h2 {
+    font-size: 38px;
+    color: white;
+    margin-bottom: 16px;
+  }
+
+  p {
+    font-size: 14px;
+    color: var(--ed-on-surface-variant);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+}
+
+.ed-bento-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ed-primary);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --ed-px-desktop: 24px;
+  }
+}
+
+@media (max-width: 576px) {
+  .ed-section-header h2 {
+    font-size: 26px !important;
+  }
+}

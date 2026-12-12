@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "content": {
+    "brandName": "Ren Rental",
+    "vehicles": [
+      {
+        "vehicleId": "renault-triber-2026",
+        "name": "Renault Triber - 2026 (7 Seater)",
+        "make": "Renault",
+        "model": "Triber",
+        "modelYear": 2026,
+        "registrationNumber": "TN34MC7845",
+        "seatCount": 7,
+        "engine": "1.0L Turbo Dual VVT",
+        "transmission": "Manual",
+        "airConditioning": "Dual Blower AC",
+        "power": "84 HP",
+        "imageUrl": "/images/renault-triber.png"
+      }
+    ],
+    "systemStatus": {
+      "label": "System status: Secured",
+      "icon": "lock"
+    },
+    "navigationItems": [
+      {
+        "id": "dashboard",
+        "path": "/admin/dashboard",
+        "page": "dashboard",
+        "icon": "dashboard",
+        "label": "Dashboard",
+        "section": "dashboard",
+        "sectionLabel": "Dashboard",
+        "sortOrder": 0
+      },
+      {
+        "id": "all-reservations",
+        "path": "/admin/reservations",
+        "page": "reservations",
+        "icon": "calendar_month",
+        "label": "Reservations",
+        "section": "fleetOperations",
+        "sectionLabel": "Fleet Operations",
+        "sortOrder": 1
+      },
+      {
+        "id": "reservations",
+        "path": "/admin/reservations/new",
+        "page": "reservation-intake",
+        "icon": "add_circle",
+        "label": "New Reservation",
+        "section": "fleetOperations",
+        "sectionLabel": "Fleet Operations",
+        "sortOrder": 2
+      },
+      {
+        "id": "vehicles",
+        "path": "/admin/vehicles",
+        "page": "vehicles",
+        "icon": "directions_car",
+        "label": "My Vehicles",
+        "section": "dashboard",
+        "sectionLabel": "Dashboard",
+        "sortOrder": 3
+      },
+      {
+        "id": "finance",
+        "path": "/admin/finance",
+        "page": "finance",
+        "icon": "account_balance",
+        "label": "Finance",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 3.5
+      },
+      {
+        "id": "billing-history",
+        "path": "/admin/invoices",
+        "page": "billing-history",
+        "icon": "receipt_long",
+        "label": "Billing History",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 4
+      },
+      {
+        "id": "billing",
+        "path": "/admin/invoices/new",
+        "page": "bill-intake",
+        "icon": "request_quote",
+        "label": "Generate Bill",
+        "section": "financialTerminal",
+        "sectionLabel": "Financial",
+        "sortOrder": 5
+      },
+      {
+        "id": "settings",
+        "path": "/admin/settings",
+        "page": "settings",
+        "icon": "tune",
+        "label": "Settings",
+        "section": "systemConfig",
+        "sectionLabel": "Settings",
+        "sortOrder": 6
+      }
+    ],
+    "pages": {
+      "dashboard": {
+        "title": "Admin Dashboard",
+        "description": "Review reservation activity, fleet availability, and day-to-day rental operations.",
+        "headerStatus": "Operations Overview",
+        "headerIcon": "space_dashboard"
+      },
+      "reservations": {
+        "title": "Reservations",
+        "description": "Create and manage vehicle reservations."
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Review administrative settings and workspace preferences.",
+        "headerStatus": "System Settings",
+        "headerIcon": "tune"
+      }
+    },
+    "navigation": {
+      "breadcrumbLabel": "Breadcrumb",
+      "labels": {
+        "admin": "Admin",
+        "reservationArea": "Reservations",
+        "fleetArea": "Fleet Operations",
+        "rentals": "Rentals",
+        "billingArea": "Billing",
+        "financialArea": "Financial",
+        "finance": "Finance",
+        "editReservation": "Edit Reservation"
+      },
+      "breadcrumbTrails": {
+        "newReservation": ["dashboard", "reservationArea", "reservations"],
+        "editReservation": ["dashboard", "reservationArea", "editReservation"],
+        "billing": ["dashboard", "rentals", "billing"],
+        "reservationHistory": ["admin", "reservationArea", "all-reservations"],
+        "billingHistory": ["admin", "billingArea", "billing-history"],
+        "finance": ["admin", "financialArea", "finance"],
+        "vehicles": ["admin", "fleetArea", "vehicles"],
+        "settings": ["dashboard", "settings"]
+      },
+      "menu": {
+        "open": "Open navigation",
+        "close": "Close navigation",
+        "backToPublicSite": "BACK TO PUBLIC SITE"
+      },
+      "header": {
+        "securityClearance": "SECURITY CLEARANCE",
+        "staffLabel": "Ren Team",
+        "timeZoneLabel": "IST"
+      }
+    },
+    "shared": {
+      "intake": {
+        "reservationCreatedByLabel": "Reservation Created By",
+        "billCreatedByLabel": "Bill Created By",
+        "reservationTakenByLabel": "Who Is Taking the Car?",
+        "billResponsiblePartyLabel": "Bill To",
+        "responsiblePartyPlaceholder": "Select customer or owner",
+        "responsiblePartyRequired": "Choose whether the customer or owner is responsible.",
+        "reservationAttributionRequired": "Select who created this record and its referral source.",
+        "referredByLabel": "Referred By",
+        "createdByPlaceholder": "Select founder",
+        "referredByPlaceholder": "Select referral source",
+        "createdByOptions": [
+          { "value": "4648", "label": "Ajith S · 4648" },
+          { "value": "6826", "label": "Boopathy K · 6826" },
+          { "value": "6002", "label": "Dhinakaran R · 6002" },
+          { "value": "1901", "label": "Gopikannan G · 1901" },
+          { "value": "8981", "label": "Pavish · 8981" },
+          { "value": "9432", "label": "Sathis Kumar Chandran · 9432" }
+        ],
+        "referredByOptions": [
+          { "value": "4648", "label": "Ajith S · 4648" },
+          { "value": "6826", "label": "Boopathy K · 6826" },
+          { "value": "6002", "label": "Dhinakaran R · 6002" },
+          { "value": "1901", "label": "Gopikannan G · 1901" },
+          { "value": "8981", "label": "Pavish · 8981" },
+          {
+            "value": "9432",
+            "label": "Sathis Kumar Chandran · 9432"
+          },
+          { "value": "booked-from-web", "label": "Booked from web" }
+        ],
+        "responsiblePartyOptions": [
+          { "value": "CUSTOMER", "label": "Customer" },
+          { "value": "OWNER", "label": "Owner" }
+        ]
+      },
+      "formControls": {
+        "sectionPrefix": "SECTION",
+        "moneyPlaceholder": "0",
+        "emptyValue": "—",
+        "datePicker": {
+          "placeholder": "Select date",
+          "eyebrow": "SELECT DATE",
+          "previousMonth": "Previous month",
+          "nextMonth": "Next month",
+          "today": "Today",
+          "clear": "Clear",
+          "chooseDatePrefix": "Choose",
+          "chooseDateSuffix": "date",
+          "dialogSuffix": "calendar"
+        },
+        "timePicker": {
+          "placeholder": "Select time",
+          "eyebrow": "SELECT TIME",
+          "triggerLabel": "Choose {field} time",
+          "dialogLabel": "{field} time picker",
+          "hourLabel": "Hour",
+          "minuteLabel": "Minute",
+          "periodLabel": "Period",
+          "hourHeading": "HOUR",
+          "minuteHeading": "MINUTE",
+          "periodHeading": "PERIOD",
+          "cancel": "Cancel",
+          "done": "Done"
+        },
+        "pdfFile": {
+          "title": "{documentTitle} - ren rental - {date}",
+          "missingDate": "Date not selected"
+        }
+      }
+    }
+  }
+}

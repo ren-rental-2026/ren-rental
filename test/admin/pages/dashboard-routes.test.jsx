@@ -1,0 +1,58 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import Dashboard from "../../../src/pages/admin/AdminDashboard";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
+vi.mock("../../../src/pages/admin/reservations/Reservations", () => ({
+  default: () => <p>Reservations list</p>,
+}));
+vi.mock("../../../src/pages/admin/billing/BillingHistory", () => ({
+  default: ({ initialReservationId }) => (
+    <p>Receipt {initialReservationId || "list"}</p>
+  ),
+}));
+vi.mock("../../../src/pages/admin/billing/BillIntake", () => ({
+  default: ({ portalRoot }) => (
+    <p>Billing {portalRoot ? "ready" : "loading"}</p>
+  ),
+}));
+vi.mock("../../../src/pages/admin/reservations/ReservationIntake", () => ({
+  default: ({ reservationId }) => <p>Intake {reservationId || "new"}</p>,
+}));
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+  );
+});
+it.each([
+  ["finance", undefined, "Finance"],
+  ["reservations", undefined, "Reservations list"],
+  ["billing-history", undefined, "Receipt list"],
+  ["billing-history", "REN-1", "Receipt REN-1"],
+  ["bill-intake", undefined, "Billing ready"],
+  ["reservation-intake", undefined, "Intake new"],
+  ["reservation-intake", "REN-1", "Intake REN-1"],
+])("loads %s (%s) and dismisses navigation", async (activePage, id, text) => {
+  render(
+    <Dashboard
+      activePage={activePage}
+      reservationId={id}
+      invoiceReservationId={id}
+      onNavigate={vi.fn()}
+    />,
+  );
+  expect(await screen.findByText(text)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+  fireEvent.keyDown(document.querySelector(".billing-page"), { key: "Tab" });
+  expect(
+    screen.getAllByRole("button", { name: "Close navigation" }),
+  ).toHaveLength(2);
+  fireEvent.keyDown(document.querySelector(".billing-page"), { key: "Escape" });
+  expect(
+    screen.getByRole("button", { name: "Open navigation" }),
+  ).toBeInTheDocument();
+});

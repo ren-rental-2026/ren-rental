@@ -1,0 +1,139 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+.ed-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ed-popup-content {
+  position: relative;
+  background: linear-gradient(135deg, var(--ed-bg) 0%, var(--ed-surface) 100%);
+  border: 2px solid var(--ed-primary);
+  border-radius: 16px;
+  padding: 48px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow:
+    0 0 60px rgba(212, 175, 55, 0.2),
+    0 10px 40px rgba(0, 0, 0, 0.5);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.ed-popup-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: var(--ed-primary);
+  font-size: 36px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: rotate(90deg);
+  }
+}
+
+.ed-popup-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.ed-popup-subtitle {
+  font-size: 16px;
+  color: var(--ed-on-surface-variant);
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.ed-popup-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ed-popup-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  .material-symbols-outlined {
+    font-size: 24px;
+  }
+}
+
+.ed-popup-btn-call {
+  background: var(--ed-primary);
+  color: var(--ed-on-primary);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(242, 202, 80, 0.3);
+  }
+}
+
+.ed-popup-btn-whatsapp {
+  background: #25d366;
+  color: white;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(37, 211, 102, 0.3);
+  }
+}
+
+@media (max-width: 576px) {
+  .ed-popup-title {
+    font-size: 28px !important;
+  }
+  .ed-popup-subtitle {
+    font-size: 14px !important;
+  }
+  .ed-popup-content {
+    padding: 28px !important;
+  }
+}

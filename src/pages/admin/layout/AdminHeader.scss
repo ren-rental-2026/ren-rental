@@ -1,0 +1,59 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+
+@media screen and (max-width: 576px) {
+  .admin-page-intro {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 15px;
+  }
+
+  .admin-page-intro > div:first-child {
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .admin-page-intro nav {
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 8px;
+    line-height: 1.4;
+  }
+
+  .admin-page-title-row {
+    gap: 7px;
+  }
+
+  .admin-page-title-row > div:first-child {
+    width: 4px;
+    height: 16px;
+    flex: 0 0 4px;
+  }
+
+  .admin-page-title-row h1 {
+    font-size: 17px;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .admin-page-intro p {
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .admin-page-status {
+    flex: 0 0 auto;
+    align-self: center;
+    gap: 0;
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  .admin-page-status .material-symbols-outlined {
+    font-size: 18px;
+  }
+}

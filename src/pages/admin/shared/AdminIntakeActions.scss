@@ -1,0 +1,44 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+
+@media screen and (max-width: 576px) {
+  .reservation-actions,
+  .billing-actions {
+    position: static;
+    width: 100%;
+    padding: 12px;
+    gap: 10px;
+    background: #1c1b1b;
+  }
+
+  .reservation-actions > div,
+  .billing-actions > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 10px;
+  }
+
+  .reservation-actions > div:last-child,
+  .billing-actions > div:last-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reservation-actions button,
+  .billing-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: center;
+    padding: 10px 8px;
+    border-radius: 12px;
+  }
+
+  .reservation-actions [role="status"],
+  .billing-actions [aria-live] {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,30 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+
+@media screen and (max-width: 576px) {
+  .reservation-greeting {
+    padding: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .reservation-greeting-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .reservation-greeting-heading > div,
+  .reservation-greeting-heading > div > div {
+    min-width: 0;
+  }
+
+  .reservation-greeting-heading > span {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .reservation-greeting svg {
+    flex-shrink: 0;
+  }
+}

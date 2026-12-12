@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "customers": [
+    {
+      "customerId": "CUS-0001",
+      "fullName": "Vikramaditya Singhania",
+      "phoneNumber": "+91 98401 22849",
+      "email": "vikramaditya.singhania@example.com"
+    },
+    {
+      "customerId": "CUS-0002",
+      "fullName": "Ananya Sundaram",
+      "phoneNumber": "+91 94440 18231",
+      "email": "ananya.sundaram@example.com"
+    },
+    {
+      "customerId": "CUS-0003",
+      "fullName": "Rajesh Kannan",
+      "phoneNumber": "+91 98842 55190",
+      "email": "rajesh.kannan@example.com"
+    },
+    {
+      "customerId": "CUS-0004",
+      "fullName": "Priya Narayanan",
+      "phoneNumber": "+91 97890 33412",
+      "email": "priya.narayanan@example.com"
+    },
+    {
+      "customerId": "CUS-0005",
+      "fullName": "Karthik Raja",
+      "phoneNumber": "+91 99620 44198",
+      "email": "karthik.raja@example.com"
+    },
+    {
+      "customerId": "CUS-0006",
+      "fullName": "Aditi Sharma",
+      "phoneNumber": "+91 9100000000",
+      "email": "aditi.sharma@example.com"
+    },
+    {
+      "customerId": "CUS-0007",
+      "fullName": "Meera Iyer",
+      "phoneNumber": "+91 9100007919",
+      "email": "meera.iyer@example.com"
+    },
+    {
+      "customerId": "CUS-0008",
+      "fullName": "Arjun Krishnan",
+      "phoneNumber": "+91 9100015838",
+      "email": "arjun.krishnan@example.com"
+    },
+    {
+      "customerId": "CUS-0009",
+      "fullName": "Nisha Raman",
+      "phoneNumber": "+91 9100023757",
+      "email": "nisha.raman@example.com"
+    },
+    {
+      "customerId": "CUS-0010",
+      "fullName": "Kavya Menon",
+      "phoneNumber": "+91 9100031676",
+      "email": "kavya.menon@example.com"
+    },
+    {
+      "customerId": "CUS-0011",
+      "fullName": "Rahul Nair",
+      "phoneNumber": "+91 9100039595",
+      "email": "rahul.nair@example.com"
+    },
+    {
+      "customerId": "CUS-0012",
+      "fullName": "Divya Subramanian",
+      "phoneNumber": "+91 9100047514",
+      "email": "divya.subramanian@example.com"
+    },
+    {
+      "customerId": "CUS-0013",
+      "fullName": "Sanjay Kumar",
+      "phoneNumber": "+91 9100055433",
+      "email": "sanjay.kumar@example.com"
+    },
+    {
+      "customerId": "CUS-0014",
+      "fullName": "Priya Reddy",
+      "phoneNumber": "+91 9100063352",
+      "email": "priya.reddy@example.com"
+    },
+    {
+      "customerId": "CUS-0015",
+      "fullName": "Vikram Rao",
+      "phoneNumber": "+91 9100071271",
+      "email": "vikram.rao@example.com"
+    },
+    {
+      "customerId": "CUS-0016",
+      "fullName": "Ananya Das",
+      "phoneNumber": "+91 9100079190",
+      "email": "ananya.das@example.com"
+    },
+    {
+      "customerId": "CUS-0017",
+      "fullName": "Karthik Balaji",
+      "phoneNumber": "+91 9100087109",
+      "email": "karthik.balaji@example.com"
+    },
+    {
+      "customerId": "CUS-0018",
+      "fullName": "Sneha Joseph",
+      "phoneNumber": "+91 9100095028",
+      "email": "sneha.joseph@example.com"
+    },
+    {
+      "customerId": "CUS-0019",
+      "fullName": "Rohit Anand",
+      "phoneNumber": "+91 9100102947",
+      "email": "rohit.anand@example.com"
+    },
+    {
+      "customerId": "CUS-0020",
+      "fullName": "Deepa Mohan",
+      "phoneNumber": "+91 9100110866",
+      "email": "deepa.mohan@example.com"
+    },
+    {
+      "customerId": "CUS-0021",
+      "fullName": "Harish Babu",
+      "phoneNumber": "+91 9100118785",
+      "email": "harish.babu@example.com"
+    },
+    {
+      "customerId": "CUS-0022",
+      "fullName": "Lakshmi Narayan",
+      "phoneNumber": "+91 9100126704",
+      "email": "lakshmi.narayan@example.com"
+    },
+    {
+      "customerId": "CUS-0023",
+      "fullName": "Ravi Shankar",
+      "phoneNumber": "+91 9100134623",
+      "email": "ravi.shankar@example.com"
+    },
+    {
+      "customerId": "CUS-0024",
+      "fullName": "Pooja Sekar",
+      "phoneNumber": "+91 9100142542",
+      "email": "pooja.sekar@example.com"
+    },
+    {
+      "customerId": "CUS-0025",
+      "fullName": "Manoj Pillai",
+      "phoneNumber": "+91 9100150461",
+      "email": "manoj.pillai@example.com"
+    },
+    {
+      "customerId": "CUS-0026",
+      "fullName": "Deepa Krishnan",
+      "phoneNumber": "+91 98411 77290",
+      "email": "deepa.krishnan@example.com"
+    }
+  ]
+}

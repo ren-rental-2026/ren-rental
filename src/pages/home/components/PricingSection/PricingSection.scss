@@ -1,0 +1,217 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+.ed-investment {
+  padding: var(--ed-section-gap) var(--ed-px-desktop);
+  background: var(--ed-surface-container);
+}
+
+.ed-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.ed-pricing-card {
+  padding: 40px;
+  border-radius: 16px;
+  text-align: left;
+  position: relative;
+
+  &--featured {
+    background: var(--ed-bg);
+    border: 2px solid var(--ed-primary);
+    box-shadow: 0 0 60px rgba(212, 175, 55, 0.15);
+    transform: scale(1.05);
+    z-index: 10;
+  }
+}
+
+.ed-featured-badge {
+  position: absolute;
+  top: 0;
+  right: 40px;
+  transform: translateY(-50%);
+  background: var(--ed-primary);
+  color: var(--ed-on-primary);
+  padding: 4px 16px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ed-card-type {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  color: white;
+}
+
+.ed-card-subtitle {
+  font-size: 10px;
+  color: var(--ed-on-surface-variant);
+  letter-spacing: 0.1em;
+  margin-bottom: 40px;
+  text-transform: uppercase;
+
+  &--featured {
+    color: var(--ed-primary);
+  }
+}
+
+.ed-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.ed-price-val {
+  font-family: "Sora", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: white;
+
+  .ed-pricing-card--featured & {
+    font-size: 44px;
+  }
+}
+
+.ed-price-unit {
+  color: var(--ed-on-surface-variant);
+  font-size: 16px;
+}
+
+.ed-feature-list {
+  list-style: none;
+  margin-bottom: 48px;
+  padding: 0;
+}
+
+.ed-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ed-on-surface-variant);
+  margin-bottom: 16px;
+  font-size: 14px;
+
+  .ed-pricing-card--featured & {
+    color: white;
+  }
+
+  .material-symbols-outlined {
+    color: var(--ed-primary);
+    font-size: 18px;
+  }
+}
+
+.ed-btn-select {
+  width: 100%;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 226, 225, 0.2);
+  background: transparent;
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.3s;
+
+  &:hover {
+    background: rgba(229, 226, 225, 0.05);
+  }
+}
+
+.ed-btn-reserve {
+  width: 100%;
+  padding: 20px;
+  border-radius: 8px;
+  color: var(--ed-on-primary);
+  border: none;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.3s,
+    filter 0.3s;
+
+  &:hover {
+    transform: scale(1.02);
+    filter: brightness(1.1);
+  }
+}
+
+.ed-policy-notes-container {
+  margin-top: 60px;
+  text-align: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.ed-policy-note {
+  text-align: center;
+  flex: 1;
+}
+
+.ed-policy-note-text {
+  font-family: "Sora", sans-serif;
+  font-size: 10px;
+  color: var(--ed-on-surface-variant);
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.ed-policy-note-asterisk {
+  color: var(--ed-primary);
+  font-weight: 700;
+}
+
+.ed-policy-note-icon {
+  color: var(--ed-primary);
+  font-size: 18px;
+}
+
+@media (max-width: 1024px) {
+  .ed-pricing-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .ed-pricing-card {
+    width: 70% !important;
+  }
+  .ed-pricing-card--featured {
+    transform: scale(1);
+    margin: 20px 0;
+    width: 80% !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .ed-pricing-grid {
+    grid-template-columns: 1fr;
+  }
+  .ed-pricing-card--featured {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 576px) {
+  .ed-policy-notes-container {
+    display: flex;
+    flex-direction: column;
+    margin-top: 40px;
+  }
+  .ed-investment {
+    padding: 44px 28px !important;
+  }
+}

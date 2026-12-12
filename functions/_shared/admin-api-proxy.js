@@ -6,7 +6,7 @@ import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
   API_BASE_PATH,
   DATA_ENDPOINTS,
-} from "../../config/apiEndpoints.js";
+} from "../../config/api-endpoints.js";
 
 const responseHeaders = {
   "Cache-Control": "no-store",
