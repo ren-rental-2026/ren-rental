@@ -10,7 +10,7 @@ import {
   toDateString,
   toLocalDate,
   WEEKDAYS,
-} from "./calendarDateUtils";
+} from "../../utils/date-time.js";
 
 export default function CalendarDatePicker({
   label,

@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useId } from "react";
-import "./loading-screen.css";
+import "./LoadingScreen.scss";
 
 export default function LoadingScreen({ active = true }) {
   const instanceId = useId();

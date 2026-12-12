@@ -4,9 +4,12 @@
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import CalendarDatePicker from "../../../src/components/CalendarDatePicker";
-import LoadingScreen from "../../../src/components/LoadingScreen";
-import { InstagramIcon, WhatsAppIcon } from "../../../src/components/Icons";
+import CalendarDatePicker from "../../../src/components/CalendarDatePicker/CalendarDatePicker.jsx";
+import LoadingScreen from "../../../src/components/LoadingScreen/LoadingScreen.jsx";
+import {
+  InstagramIcon,
+  WhatsAppIcon,
+} from "../../../src/components/SocialIcons/SocialIcons.jsx";
 import AdminRecordsMonthPicker from "../../../src/pages/admin/shared/records/AdminRecordsMonthPicker";
 import AdminRecordsSortPicker from "../../../src/pages/admin/shared/records/AdminRecordsSortPicker";
 import AdminSidebar from "../../../src/pages/admin/layout/AdminSidebar";

@@ -22,18 +22,21 @@ vi.mock("../../../src/services/admin/finance.js", () => ({
   completeFinanceMonth: finance.completeFinanceMonth,
 }));
 
-vi.mock("../../../src/components/CalendarDatePicker", () => ({
-  default: ({ date, id, onDateChange, formatDate }) => (
-    <button
-      aria-label="Choose transaction date"
-      id={id}
-      onClick={() => onDateChange(finance.calendarDate)}
-      type="button"
-    >
-      {formatDate ? formatDate(date, "Choose date") : date || "Choose date"}
-    </button>
-  ),
-}));
+vi.mock(
+  "../../../src/components/CalendarDatePicker/CalendarDatePicker.jsx",
+  () => ({
+    default: ({ date, id, onDateChange, formatDate }) => (
+      <button
+        aria-label="Choose transaction date"
+        id={id}
+        onClick={() => onDateChange(finance.calendarDate)}
+        type="button"
+      >
+        {formatDate ? formatDate(date, "Choose date") : date || "Choose date"}
+      </button>
+    ),
+  }),
+);
 
 const ledger = {
   account: {

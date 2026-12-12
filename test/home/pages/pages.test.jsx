@@ -10,7 +10,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ConciergeWidget from "../../../src/components/ConciergeWidget";
+import ConciergeWidget from "../../../src/pages/home/components/ConciergeWidget/ConciergeWidget.jsx";
 import Founders from "../../../src/pages/home/components/FoundersSection/FoundersSection";
 import Home from "../../../src/pages/home/Home";
 import homeContent from "../../../src/data/home/content/home-content-bundle.js";

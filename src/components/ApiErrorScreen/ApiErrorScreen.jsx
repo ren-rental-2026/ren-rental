@@ -3,33 +3,20 @@
  * GitHub: sathiskumar-c
  */
 import { useEffect, useId, useRef, useState } from "react";
-import { contact } from "../data/home/content/contact.json";
-import { getApiErrorDescription } from "../config/api-error-messages.js";
-import "./api-error-screen.css";
+import { InstagramIcon, WhatsAppIcon } from "../SocialIcons/SocialIcons.jsx";
+import { contact } from "../../data/home/content/contact.json";
+import { getApiErrorDescription } from "./api-error-messages.js";
+import "./ApiErrorScreen.scss";
 
 function statusOf(error) {
   const status = Number(error?.status ?? error?.statusCode);
   return Number.isInteger(status) && status >= 400 ? status : null;
 }
 
-function ContactIcon({ type }) {
-  if (type === "email")
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M3 5h18v14H3zM3 6l9 7 9-7" />
-      </svg>
-    );
-  if (type === "whatsapp")
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M20.4 3.6A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.6 4.2 1.6 6L0 24l6.3-1.7a12 12 0 0 0 5.7 1.5h.1c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.3-6.1-3.6-8.3ZM12.1 21.7a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.3-.4a9.8 9.8 0 1 1 8.4 4.6Zm5.4-7.3c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-.9 1.2-.4.2-.7.1a8.2 8.2 0 0 1-2.5-1.5 9.4 9.4 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.5.2-.4c.1-.2 0-.4 0-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.8 1.2 3 2 3.1 5 4.4c.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.3-.2-.6-.4Z" />
-      </svg>
-    );
+function EmailIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle className="api-error-icon-fill" cx="18" cy="6" r="1" />
+      <path d="M3 5h18v14H3zM3 6l9 7 9-7" />
     </svg>
   );
 }
@@ -174,7 +161,7 @@ export default function ApiErrorScreen({
                 href="mailto:ren.rental.2026@gmail.com"
                 title="Email"
               >
-                <ContactIcon type="email" />
+                <EmailIcon />
               </a>
               <a
                 aria-label="WhatsApp Ren Rental"
@@ -183,7 +170,7 @@ export default function ApiErrorScreen({
                 target="_blank"
                 title="WhatsApp"
               >
-                <ContactIcon type="whatsapp" />
+                <WhatsAppIcon size={19} />
               </a>
               <a
                 aria-label="Ren Rental on Instagram"
@@ -192,7 +179,7 @@ export default function ApiErrorScreen({
                 target="_blank"
                 title="Instagram"
               >
-                <ContactIcon type="instagram" />
+                <InstagramIcon size={19} />
               </a>
             </nav>
           )}

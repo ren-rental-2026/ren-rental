@@ -10,23 +10,26 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import ConciergeWidget from "../../../src/components/ConciergeWidget";
+import ConciergeWidget from "../../../src/pages/home/components/ConciergeWidget/ConciergeWidget.jsx";
 import homeContent from "../../../src/data/home/content/home-content-bundle.js";
 const callbackCopy = homeContent.content.callbackWidget;
 const vehicleName = homeContent.content.hero.vehicleName;
 const countryCallingCode = homeContent.content.contact.countryCallingCode;
-vi.mock("../../../src/components/CalendarDatePicker", () => ({
-  default: ({ date, onDateChange, onOpenChange }) => (
-    <>
-      <input
-        aria-label="Travel date"
-        value={date}
-        onChange={(e) => onDateChange(e.target.value)}
-      />
-      <button onClick={() => onOpenChange(true)}>Open date</button>
-    </>
-  ),
-}));
+vi.mock(
+  "../../../src/components/CalendarDatePicker/CalendarDatePicker.jsx",
+  () => ({
+    default: ({ date, onDateChange, onOpenChange }) => (
+      <>
+        <input
+          aria-label="Travel date"
+          value={date}
+          onChange={(e) => onDateChange(e.target.value)}
+        />
+        <button onClick={() => onOpenChange(true)}>Open date</button>
+      </>
+    ),
+  }),
+);
 afterEach(() => vi.restoreAllMocks());
 function fill(onSubmit) {
   render(

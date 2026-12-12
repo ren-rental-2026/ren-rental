@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useAdminContent } from "../shared/admin-content-context.js";
-import { formatSelectedDate } from "../../../components/calendarDateUtils";
+import { formatSelectedDate } from "../../../utils/date-time.js";
 import {
   displayReservationReference,
   formatSelectedTime,

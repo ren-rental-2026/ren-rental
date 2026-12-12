@@ -4,7 +4,7 @@
  */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import Calendar from "../../../src/components/CalendarDatePicker";
+import Calendar from "../../../src/components/CalendarDatePicker/CalendarDatePicker.jsx";
 import { DateTimeField } from "../../../src/pages/admin/shared/AdminFormComponents";
 import Month from "../../../src/pages/admin/shared/records/AdminRecordsMonthPicker";
 import Sort from "../../../src/pages/admin/shared/records/AdminRecordsSortPicker";

@@ -16,29 +16,33 @@ import emailjs from "@emailjs/browser";
 
 vi.mock("@emailjs/browser", () => ({ default: { send: vi.fn() } }));
 // Delivery integration is tested here; real widget validation is tested separately.
-vi.mock("../../../src/components/ConciergeWidget", () => ({
-  default: ({ onSubmit }) => (
-    <button
-      onClick={async () => {
-        try {
-          const result = await onSubmit({
-            travelDate: "2035-01-01",
-            mobile: "9876543210",
-            name: document.querySelector("output")?.dataset.name ?? "Guest",
-            email:
-              document.querySelector("output")?.dataset.email ??
-              "guest@example.com",
-          });
-          document.querySelector("output").textContent = JSON.stringify(result);
-        } catch (error) {
-          document.querySelector("output").textContent = error.message;
-        }
-      }}
-    >
-      Send test request
-    </button>
-  ),
-}));
+vi.mock(
+  "../../../src/pages/home/components/ConciergeWidget/ConciergeWidget.jsx",
+  () => ({
+    default: ({ onSubmit }) => (
+      <button
+        onClick={async () => {
+          try {
+            const result = await onSubmit({
+              travelDate: "2035-01-01",
+              mobile: "9876543210",
+              name: document.querySelector("output")?.dataset.name ?? "Guest",
+              email:
+                document.querySelector("output")?.dataset.email ??
+                "guest@example.com",
+            });
+            document.querySelector("output").textContent =
+              JSON.stringify(result);
+          } catch (error) {
+            document.querySelector("output").textContent = error.message;
+          }
+        }}
+      >
+        Send test request
+      </button>
+    ),
+  }),
+);
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",

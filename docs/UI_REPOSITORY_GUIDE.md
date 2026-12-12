@@ -22,8 +22,11 @@
 ├── public/                         # Static images, icons, brochure assets
 ├── src/
 │   ├── App.jsx / App.css           # Router, shared global styling
-│   ├── components/                 # Reusable UI, date picker, error/loading, cards
-│   ├── config/                     # Stable API error-code-to-copy map
+│   ├── components/                 # Shared UI grouped by component
+│   │   ├── ApiErrorScreen/
+│   │   ├── CalendarDatePicker/
+│   │   ├── LoadingScreen/
+│   │   └── SocialIcons/
 │   ├── data/
 │   │   ├── home/content/           # Bundled Home content fallback
 │   │   ├── admin/content/          # Bundled Admin content fallback
@@ -36,7 +39,8 @@
 │   │   ├── api-client.js           # Shared fetch wrapper and response/error handling
 │   │   ├── admin/                  # Admin API services and local records mock adapter
 │   │   └── home/                   # Public Home content service
-│   └── styles/                     # Shared application styles
+│   ├── styles/                     # Shared application styles
+│   └── utils/date-time.js          # Shared date/time formatting and conversion
 ├── scripts/check-dependencies.js   # Dependency audit/outdated check helper
 ├── docs/                           # Project guides
 ├── package.json                    # Scripts and dependencies
@@ -253,48 +257,49 @@ Shared-call note: **every admin screen first depends on the admin shell’s `GET
 
 Pages Function files are thin method handlers grouped by audience. Admin routes call `proxyAdminCollection()`, which allow-lists resource names, requires the Cloudflare Access assertion, forwards the request/body/query over `env.CONTENT_API`, disables caching, and applies a 15-second timeout. Public content `[key].js` permits only the `PUBLIC_CONTENT_ROUTES` allow-list (currently Home), proxies via Service binding or configured origin and caches successful content briefly. Vite rewrites the new browser paths to existing backend resource paths during local development. These functions are in the UI deployment repository; the API Worker and database are separate.
 
-`apiRequest()` includes credentials by default, sets JSON content type for requests with bodies, expects JSON responses, and throws errors carrying `status`, `requestId`, and `code`. `ApiErrorScreen` maps known stable codes through `src/config/api-error-messages.js`; it shows HTTP status/reference and safe UI-authored descriptions, not the raw backend error message.
+`apiRequest()` includes credentials by default, sets JSON content type for requests with bodies, expects JSON responses, and throws errors carrying `status`, `requestId`, and `code`. `ApiErrorScreen` maps known stable codes through `src/components/ApiErrorScreen/api-error-messages.js`; it shows HTTP status/reference and safe UI-authored descriptions, not the raw backend error message.
 
 ## 12. UI component and service catalog
 
-| File/component                                                   | Responsibility                                                                                |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `src/components/ApiErrorScreen.jsx`                              | Shared modal/inline API error presentation, retry/back/contact actions                        |
-| `src/components/LoadingScreen.jsx`                               | Navigation and lazy-load visual state                                                         |
-| `src/components/ConciergeWidget.jsx`                             | Public callback form and date/contact interaction                                             |
-| `src/components/CalendarDatePicker.jsx` + `calendarDateUtils.js` | Accessible date selection and India-time conversion helpers                                   |
-| `src/components/VehicleCard.jsx`                                 | Shared vehicle card presentation                                                              |
-| `src/components/Icons.jsx`                                       | Shared icon primitives                                                                        |
-| `src/pages/admin/layout/AdminSidebar.jsx`                        | Config-driven admin navigation                                                                |
-| `src/pages/admin/layout/AdminBreadcrumbs.jsx`                    | Config-driven admin breadcrumb trails                                                         |
-| `src/pages/admin/shared/AdminFormComponents.jsx`                 | Shared form, field, card and action primitives                                                |
-| `src/pages/admin/shared/records/AdminRecordsComponents.jsx`      | Shared history header, summary, filters, table, actions and empty states                      |
-| `AdminRecordsMonthPicker.jsx`, `AdminRecordsSortPicker.jsx`      | History period/sort controls                                                                  |
-| `src/pages/admin/finance/Finance.jsx` + `Finance.scss`           | API-backed Finance summaries, ledger filters/table, payment modal and month close             |
-| `src/pages/admin/finance/FinanceLedgerPreview.jsx`               | Reusable full-month statement preview and browser print/save-as-PDF flow                      |
-| `src/data/admin/content/finance-content.json`                    | Bundled Finance page copy fallback; API source is `src/content/admin-content/finance-ui.json` |
-| `src/data/admin/fixtures/finance-ledger.json`                    | Local mock account/month/transaction fixtures; not live ledger data                           |
-| `src/pages/admin/reservations/ReservationPdfDocument.jsx`        | Shared print-styled reservation/trip-pass document                                            |
-| `src/pages/admin/reservations/ReservationGreeting.jsx`           | Reservation preview greeting/copy                                                             |
-| `src/pages/admin/vehicles/VehicleDetailsDialog.jsx`              | Fleet record detail dialog                                                                    |
-| `src/services/home/content.js`                                   | Home content fetch/retry/schema validation                                                    |
-| `src/services/admin/content.js`                                  | Admin content fetch/shape validation/dev fallback/default vehicle resolution                  |
-| `src/services/admin/records.js`                                  | API record fetch, record-to-UI mapping, status PATCH operations                               |
-| `src/services/admin/finance.js`                                  | Finance ledger fetch, transaction create/edit, and month completion API calls                 |
-| `src/services/admin/intake.js`                                   | Reservation/invoice payload building and POST submission                                      |
-| `src/services/admin/records-mode.js`                             | Exact local mock-mode gate                                                                    |
-| `src/pages/admin/shared/records/use-admin-records-data.js`       | Data loading, abort/retry and client pagination hooks                                         |
-| `src/data/shared/validation/content-document-validation.js`      | CMS content document validation                                                               |
-| `src/data/shared/validation/record-data-validation.js`           | Mock record fixture validation                                                                |
-| `src/pages/admin/shared/payment-method-label.js`                 | Payment method labels resolved from Admin content                                             |
-| `src/services/admin/records-mock.js`                             | Converts local record fixtures into mock API responses                                        |
+| File/component                                                    | Responsibility                                                                                |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/components/ApiErrorScreen/ApiErrorScreen.jsx`                | Shared modal/inline API error presentation, retry/back/contact actions                        |
+| `src/components/LoadingScreen/LoadingScreen.jsx`                  | Navigation and lazy-load visual state                                                         |
+| `src/pages/home/components/ConciergeWidget/ConciergeWidget.jsx`   | Public callback form and date/contact interaction                                             |
+| `src/components/CalendarDatePicker/CalendarDatePicker.jsx`        | Accessible date selection                                                                     |
+| `src/utils/date-time.js`                                          | Shared date formatting and India-time conversion helpers                                      |
+| `src/pages/admin/vehicles/components/VehicleCard/VehicleCard.jsx` | Admin fleet vehicle card presentation                                                         |
+| `src/components/SocialIcons/SocialIcons.jsx`                      | Shared social icon primitives                                                                 |
+| `src/pages/admin/layout/AdminSidebar.jsx`                         | Config-driven admin navigation                                                                |
+| `src/pages/admin/layout/AdminBreadcrumbs.jsx`                     | Config-driven admin breadcrumb trails                                                         |
+| `src/pages/admin/shared/AdminFormComponents.jsx`                  | Shared form, field, card and action primitives                                                |
+| `src/pages/admin/shared/records/AdminRecordsComponents.jsx`       | Shared history header, summary, filters, table, actions and empty states                      |
+| `AdminRecordsMonthPicker.jsx`, `AdminRecordsSortPicker.jsx`       | History period/sort controls                                                                  |
+| `src/pages/admin/finance/Finance.jsx` + `Finance.scss`            | API-backed Finance summaries, ledger filters/table, payment modal and month close             |
+| `src/pages/admin/finance/FinanceLedgerPreview.jsx`                | Reusable full-month statement preview and browser print/save-as-PDF flow                      |
+| `src/data/admin/content/finance-content.json`                     | Bundled Finance page copy fallback; API source is `src/content/admin-content/finance-ui.json` |
+| `src/data/admin/fixtures/finance-ledger.json`                     | Local mock account/month/transaction fixtures; not live ledger data                           |
+| `src/pages/admin/reservations/ReservationPdfDocument.jsx`         | Shared print-styled reservation/trip-pass document                                            |
+| `src/pages/admin/reservations/ReservationGreeting.jsx`            | Reservation preview greeting/copy                                                             |
+| `src/pages/admin/vehicles/VehicleDetailsDialog.jsx`               | Fleet record detail dialog                                                                    |
+| `src/services/home/content.js`                                    | Home content fetch/retry/schema validation                                                    |
+| `src/services/admin/content.js`                                   | Admin content fetch/shape validation/dev fallback/default vehicle resolution                  |
+| `src/services/admin/records.js`                                   | API record fetch, record-to-UI mapping, status PATCH operations                               |
+| `src/services/admin/finance.js`                                   | Finance ledger fetch, transaction create/edit, and month completion API calls                 |
+| `src/services/admin/intake.js`                                    | Reservation/invoice payload building and POST submission                                      |
+| `src/services/admin/records-mode.js`                              | Exact local mock-mode gate                                                                    |
+| `src/pages/admin/shared/records/use-admin-records-data.js`        | Data loading, abort/retry and client pagination hooks                                         |
+| `src/data/shared/validation/content-document-validation.js`       | CMS content document validation                                                               |
+| `src/data/shared/validation/record-data-validation.js`            | Mock record fixture validation                                                                |
+| `src/pages/admin/shared/payment-method-label.js`                  | Payment method labels resolved from Admin content                                             |
+| `src/services/admin/records-mock.js`                              | Converts local record fixtures into mock API responses                                        |
 
 ## 13. Styling and visual conventions
 
 - Admin screens primarily use Tailwind utility classes and shared theme names.
 - `src/styles/admin.css` is the shared Tailwind CSS v4 entry/theme file imported by the admin shell. It defines the dark Ren Rental palette, gold primary, surface/text/error colors, font roles and shared form/modal/print styling. It also imports Inter, Sora and Material Symbols from Google Fonts.
-- Larger page and section layouts use colocated Sass: `Home.scss`, the Home section styles, `AdminSidebar.scss`, `Vehicles.scss`, `Reservations.scss`, `_admin-records-shared.scss`, `BillingHistory.scss`, `Finance.scss`, and `concierge-widget.scss`.
-- Other component-level CSS is colocated (`App.css`, `api-error-screen.css`, `loading-screen.css`, `vehicle-card.css`).
+- Larger page and section layouts use colocated Sass: `Home.scss`, the Home section styles, `AdminSidebar.scss`, `Vehicles.scss`, `Reservations.scss`, `_admin-records-shared.scss`, `BillingHistory.scss`, `Finance.scss`, and `ConciergeWidget.scss`.
+- Component-level Sass is colocated in its component folder (`ApiErrorScreen.scss`, `LoadingScreen.scss`, `VehicleCard.scss`); `App.css` contains shared application styles.
 - The common admin visual language is near-black surfaces, gold borders/highlights, compact uppercase labels, responsive cards/tables, Material Symbols and print-specific overrides.
 - Reservation, Billing History, and Finance descriptions and page labels live in their respective admin UI JSON and are served by the API. The shared admin header renders configured descriptions below each title.
 - Finance deliberately reuses the shared admin-record header, summary cards, search/type filters and month picker, while keeping its own ledger table and payment modal. This keeps the Finance page aligned with the history screens.

@@ -10,7 +10,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import ApiErrorScreen from "../../../src/components/ApiErrorScreen.jsx";
+import ApiErrorScreen from "../../../src/components/ApiErrorScreen/ApiErrorScreen.jsx";
 
 const apiError = {
   code: "INTERNAL_SERVER_ERROR",

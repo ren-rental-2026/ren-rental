@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAdminContent } from "../shared/admin-content-context.js";
-import CalendarDatePicker from "../../../components/CalendarDatePicker";
+import CalendarDatePicker from "../../../components/CalendarDatePicker/CalendarDatePicker.jsx";
 import {
   AdminRecordsFilters,
   AdminRecordsSummary,
@@ -13,8 +13,8 @@ import AdminHeader from "../layout/AdminHeader.jsx";
 import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.jsx";
 import { DropdownField } from "../shared/AdminFormComponents.jsx";
 import FinanceLedgerPreview from "./FinanceLedgerPreview";
-import LoadingScreen from "../../../components/LoadingScreen";
-import ApiErrorScreen from "../../../components/ApiErrorScreen";
+import LoadingScreen from "../../../components/LoadingScreen/LoadingScreen.jsx";
+import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import {
   completeFinanceMonth,
   createFinanceTransaction,

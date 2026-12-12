@@ -6,7 +6,7 @@ import "./App.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Home from "./pages/home/Home.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
-import LoadingScreen from "./components/LoadingScreen";
+import LoadingScreen from "./components/LoadingScreen/LoadingScreen.jsx";
 import adminContent from "./data/admin/content/admin-shell-content.json";
 import {
   ADMIN_PATHS,

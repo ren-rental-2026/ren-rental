@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/apiEndpoints.js";
-import { toIndiaTimestamp } from "../../components/calendarDateUtils.js";
+import { toIndiaTimestamp } from "../../utils/date-time.js";
 import { apiRequest } from "../api-client.js";
 import { displayReservationReference } from "../../pages/admin/shared/admin-form-utils.js";
 

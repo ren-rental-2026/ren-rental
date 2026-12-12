@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useEffect, useRef, useState } from "react";
-import CalendarDatePicker from "../../../components/CalendarDatePicker";
+import CalendarDatePicker from "../../../components/CalendarDatePicker/CalendarDatePicker.jsx";
 import { useAdminContent } from "./admin-content-context.js";
 import {
   formatContentMessage,

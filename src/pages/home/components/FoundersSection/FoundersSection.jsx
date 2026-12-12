@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import "./FoundersSection.scss";
-import { InstagramIcon } from "../../../../components/Icons.jsx";
+import { InstagramIcon } from "../../../../components/SocialIcons/SocialIcons.jsx";
 
 export default function Founders({ content }) {
   if (!content) return null;

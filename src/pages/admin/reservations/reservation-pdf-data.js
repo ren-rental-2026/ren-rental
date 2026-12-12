@@ -2,7 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { toIndiaFormDateTime } from "../../../components/calendarDateUtils";
+import { toIndiaFormDateTime } from "../../../utils/date-time.js";
 
 export function vehicleDisplayName(vehicle) {
   if (vehicle?.name) return vehicle.name;

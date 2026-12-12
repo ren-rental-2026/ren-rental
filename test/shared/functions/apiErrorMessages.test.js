@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { describe, expect, it } from "vitest";
-import { getApiErrorDescription } from "../../../src/config/api-error-messages.js";
+import { getApiErrorDescription } from "../../../src/components/ApiErrorScreen/api-error-messages.js";
 
 describe("API error descriptions", () => {
   it.each([

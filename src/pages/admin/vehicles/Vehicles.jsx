@@ -2,9 +2,9 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import ApiErrorScreen from "../../../components/ApiErrorScreen";
+import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import { useState } from "react";
-import VehicleCard from "../../../components/VehicleCard";
+import VehicleCard from "./components/VehicleCard/VehicleCard.jsx";
 import { getAdminVehicles } from "../../../services/admin/records.js";
 import {
   AdminRecordsCreateButton,

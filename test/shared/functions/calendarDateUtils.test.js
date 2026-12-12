@@ -10,7 +10,7 @@ import {
   toIndiaFormDateTime,
   toIndiaTimestamp,
   toLocalDate,
-} from "../../../src/components/calendarDateUtils";
+} from "../../../src/utils/date-time.js";
 
 describe("calendar date utilities", () => {
   it("exposes the expected week order", () => {

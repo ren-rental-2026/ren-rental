@@ -2,7 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import ApiErrorScreen from "../../../components/ApiErrorScreen";
+import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import {
   AdminRecordActions,
   AdminRecordsFilters,

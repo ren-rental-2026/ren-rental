@@ -3,8 +3,8 @@
  * GitHub: sathiskumar-c
  */
 import { useCallback, useEffect, useState } from "react";
-import CalendarDatePicker from "./CalendarDatePicker";
-import "./concierge-widget.scss";
+import CalendarDatePicker from "../../../../components/CalendarDatePicker/CalendarDatePicker.jsx";
+import "./ConciergeWidget.scss";
 
 const MOBILE_INPUT_PATTERN = /^\d{0,10}$/;
 const MOBILE_PATTERN = /^[6-9]\d{9}$/;
