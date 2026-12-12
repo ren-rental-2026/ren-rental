@@ -218,11 +218,11 @@
     box-shadow: 0 0 0 1px #d4af37;
   }
 
-  .billing-date-picker {
+  .date-picker {
     width: 100%;
   }
 
-  .billing-datetime-trigger {
+  .date-time-trigger {
     width: 100%;
     height: 41px;
     padding: 0 12px;
@@ -239,17 +239,17 @@
     }
   }
 
-  .billing-datetime-trigger > .material-symbols-outlined:first-child {
+  .date-time-trigger > .material-symbols-outlined:first-child {
     color: #d4af37;
     font-size: 17px;
   }
 
-  .billing-datetime-trigger > span:nth-child(2) {
+  .date-time-trigger > span:nth-child(2) {
     flex: 1;
   }
 
-  .billing-datetime-trigger .is-placeholder,
-  .billing-picker-chevron {
+  .date-time-trigger .is-placeholder,
+  .date-time-picker-chevron {
     color: #9ca3af;
   }
 }
@@ -267,9 +267,9 @@ body .rr-concierge-widget__calendar-popover {
   padding: 13px;
 }
 
-body .rr-concierge-widget__calendar-popover .billing-calendar-day,
-body .rr-concierge-widget__calendar-popover .billing-calendar-nav,
-body .rr-concierge-widget__calendar-popover .billing-picker-text-button {
+body .rr-concierge-widget__calendar-popover .calendar-picker-day,
+body .rr-concierge-widget__calendar-popover .calendar-picker-nav,
+body .rr-concierge-widget__calendar-popover .date-time-picker-text-button {
   appearance: none;
   border: 0;
   background: transparent;
@@ -277,12 +277,12 @@ body .rr-concierge-widget__calendar-popover .billing-picker-text-button {
   font: inherit;
 }
 
-body .rr-concierge-widget__calendar-popover .billing-calendar-day:hover {
+body .rr-concierge-widget__calendar-popover .calendar-picker-day:hover {
   background: rgba(242, 202, 80, 0.12);
   color: #f2ca50;
 }
 
-body .rr-concierge-widget__calendar-popover .billing-calendar-day.is-selected {
+body .rr-concierge-widget__calendar-popover .calendar-picker-day.is-selected {
   background: linear-gradient(145deg, #f3d567, #c99f27);
   box-shadow:
     0 3px 10px rgba(212, 175, 55, 0.2),
@@ -293,22 +293,24 @@ body .rr-concierge-widget__calendar-popover .billing-calendar-day.is-selected {
 
 body
   .rr-concierge-widget__calendar-popover
-  .billing-calendar-day.is-today:not(.is-selected) {
+  .calendar-picker-day.is-today:not(.is-selected) {
   box-shadow: inset 0 0 0 1px rgba(242, 202, 80, 0.58);
   color: #f2ca50;
 }
 
-body .rr-concierge-widget__calendar-popover .billing-calendar-day:disabled {
+body .rr-concierge-widget__calendar-popover .calendar-picker-day:disabled {
   cursor: not-allowed;
   opacity: 0.38;
 }
 
-body .rr-concierge-widget__calendar-popover .billing-calendar-nav:hover {
+body .rr-concierge-widget__calendar-popover .calendar-picker-nav:hover {
   background: rgba(242, 202, 80, 0.1);
   color: #f2ca50;
 }
 
-body .rr-concierge-widget__calendar-popover .billing-picker-text-button:hover {
+body
+  .rr-concierge-widget__calendar-popover
+  .date-time-picker-text-button:hover {
   background: rgba(242, 202, 80, 0.09);
   color: #f2ca50;
 }

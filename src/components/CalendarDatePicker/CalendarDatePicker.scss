@@ -1,0 +1,195 @@
+.date-time-picker-chevron {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #8d877b;
+  font-size: 18px;
+}
+
+.date-time-picker-popover {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 10px);
+  width: min(19rem, calc(100vw - 2rem));
+  padding: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse at 10% 0%,
+      rgba(212, 175, 55, 0.1),
+      transparent 52%
+    ),
+    linear-gradient(145deg, #1b1a18 0%, #10100f 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 4px 14px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  color: #e5e2e1;
+  animation: date-time-picker-appear 140ms ease-out;
+}
+
+.calendar-picker-popover {
+  left: 0;
+}
+
+.calendar-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.calendar-picker-heading h3 {
+  margin: 3px 0 0;
+  color: #f4f0e5;
+  font-family: Sora, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.date-time-picker-eyebrow {
+  color: #b7a669;
+  font-family: Inter, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.calendar-picker-navigation {
+  display: flex;
+  gap: 6px;
+}
+
+.calendar-picker-nav {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(212, 175, 55, 0.17) !important;
+  border-radius: 9px;
+  color: #c9c3b4;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.calendar-picker-nav:hover {
+  border-color: rgba(242, 202, 80, 0.48) !important;
+  background: rgba(242, 202, 80, 0.1);
+  color: #f2ca50;
+}
+
+.calendar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.calendar-picker-weekdays {
+  margin-bottom: 5px;
+  color: #8d877b;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calendar-picker-weekdays span {
+  padding: 6px 0;
+}
+
+.calendar-picker-day {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  min-width: 0;
+  place-items: center;
+  border-radius: 9px;
+  color: #d3cec2;
+  font-size: 12px;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.calendar-picker-day:not(:disabled):hover {
+  background: rgba(242, 202, 80, 0.12);
+  color: #f2ca50;
+}
+
+.calendar-picker-day:disabled,
+.calendar-picker-footer .date-time-picker-text-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.calendar-picker-day.is-outside-month {
+  color: #5e5a52;
+}
+
+.calendar-picker-day.is-today:not(.is-selected) {
+  box-shadow: inset 0 0 0 1px rgba(242, 202, 80, 0.58);
+  color: #f2ca50;
+}
+
+.calendar-picker-day.is-selected {
+  background: linear-gradient(145deg, #f3d567, #c99f27);
+  box-shadow:
+    0 3px 10px rgba(212, 175, 55, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  color: #211a08;
+  font-weight: 700;
+}
+
+.calendar-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 175, 55, 0.14);
+}
+
+.date-time-picker-text-button {
+  padding: 6px 8px !important;
+  border-radius: 7px;
+  color: #c6b679;
+  font-size: 11px;
+  font-weight: 600;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.date-time-picker-text-button:hover {
+  background: rgba(242, 202, 80, 0.09);
+  color: #f2ca50;
+}
+
+.calendar-picker-nav:focus-visible,
+.calendar-picker-day:focus-visible,
+.date-time-picker-text-button:focus-visible {
+  outline: 2px solid #f2ca50;
+  outline-offset: 2px;
+}
+
+@keyframes date-time-picker-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 420px) {
+  .date-time-picker-popover {
+    padding: 13px;
+  }
+}

@@ -6,7 +6,7 @@ import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
   PAGES_FUNCTION_ENDPOINTS,
-} from "../../../config/apiEndpoints.js";
+} from "../../../config/api-endpoints.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../api-client.js";
 import { validateContentDocument } from "../../data/shared/validation/content-document-validation.js";
 import homeMock from "../../data/home/content/home-content-bundle.js";

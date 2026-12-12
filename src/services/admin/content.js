@@ -6,7 +6,7 @@ import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
   PAGES_FUNCTION_ENDPOINTS,
-} from "../../../config/apiEndpoints.js";
+} from "../../../config/api-endpoints.js";
 import {
   getDefaultIntakeVehicle,
   localAdminContent,

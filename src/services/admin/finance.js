@@ -5,7 +5,7 @@
 import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
   PAGES_FUNCTION_ENDPOINTS,
-} from "../../../config/apiEndpoints.js";
+} from "../../../config/api-endpoints.js";
 import financeMockData from "../../data/admin/fixtures/finance-ledger.json";
 import { apiRequest } from "../api-client.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";

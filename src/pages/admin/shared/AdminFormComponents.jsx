@@ -151,7 +151,7 @@ export function DropdownField({
           <span className={selectedOption ? "" : "is-placeholder"}>
             {selectedOption?.label ?? placeholder}
           </span>
-          <span className="material-symbols-outlined billing-picker-chevron">
+          <span className="material-symbols-outlined date-time-picker-chevron">
             expand_more
           </span>
         </button>
@@ -264,7 +264,7 @@ export function DateTimeField({
         {label}
       </span>
       <div
-        className={`billing-datetime-field${activePicker ? " has-open-picker" : ""}`}
+        className={`date-time-field${activePicker ? " has-open-picker" : ""}`}
         ref={pickerRef}
       >
         <CalendarDatePicker
@@ -276,7 +276,7 @@ export function DateTimeField({
           onOpenChange={(isOpen) => setActivePicker(isOpen ? "date" : null)}
           minDate={minDate}
         />
-        <span className="billing-datetime-divider" aria-hidden="true" />
+        <span className="date-time-divider" aria-hidden="true" />
         <button
           aria-expanded={activePicker === "time"}
           aria-haspopup="dialog"
@@ -286,7 +286,7 @@ export function DateTimeField({
               field: label.toLowerCase(),
             },
           )}
-          className={`billing-datetime-trigger billing-time-trigger${activePicker === "time" ? " is-active" : ""}`}
+          className={`date-time-trigger time-picker-trigger${activePicker === "time" ? " is-active" : ""}`}
           onClick={openTimePicker}
           type="button"
         >
@@ -294,7 +294,7 @@ export function DateTimeField({
           <span className={time ? "" : "is-placeholder"}>
             {formatSelectedTime(time, formControls.timePicker.placeholder)}
           </span>
-          <span className="material-symbols-outlined billing-picker-chevron">
+          <span className="material-symbols-outlined date-time-picker-chevron">
             expand_more
           </span>
         </button>
@@ -307,12 +307,12 @@ export function DateTimeField({
                 field: label,
               },
             )}
-            className="billing-picker-popover billing-time-popover"
+            className="date-time-picker-popover time-picker-popover"
             role="dialog"
           >
-            <div className="billing-time-heading">
+            <div className="time-picker-heading">
               <div>
-                <span className="billing-picker-eyebrow">
+                <span className="date-time-picker-eyebrow">
                   {formControls.timePicker.eyebrow}
                 </span>
                 <h3>
@@ -329,19 +329,19 @@ export function DateTimeField({
               </div>
               <span className="material-symbols-outlined">schedule</span>
             </div>
-            <div className="billing-time-columns">
+            <div className="time-picker-columns">
               <div
                 aria-label={formControls.timePicker.hourLabel}
-                className="billing-time-column"
+                className="time-picker-column"
               >
-                <span className="billing-time-column-label">
+                <span className="time-picker-column-label">
                   {formControls.timePicker.hourHeading}
                 </span>
-                <div className="billing-time-options">
+                <div className="time-picker-options">
                   {HOURS.map((hour) => (
                     <button
                       aria-pressed={draftTime.hour === hour}
-                      className={`billing-time-option${draftTime.hour === hour ? " is-selected" : ""}`}
+                      className={`time-picker-option${draftTime.hour === hour ? " is-selected" : ""}`}
                       key={hour}
                       onClick={() =>
                         setDraftTime((current) => ({ ...current, hour }))
@@ -355,16 +355,16 @@ export function DateTimeField({
               </div>
               <div
                 aria-label={formControls.timePicker.minuteLabel}
-                className="billing-time-column"
+                className="time-picker-column"
               >
-                <span className="billing-time-column-label">
+                <span className="time-picker-column-label">
                   {formControls.timePicker.minuteHeading}
                 </span>
-                <div className="billing-time-options">
+                <div className="time-picker-options">
                   {MINUTES.map((minute) => (
                     <button
                       aria-pressed={draftTime.minute === minute}
-                      className={`billing-time-option${draftTime.minute === minute ? " is-selected" : ""}`}
+                      className={`time-picker-option${draftTime.minute === minute ? " is-selected" : ""}`}
                       key={minute}
                       onClick={() =>
                         setDraftTime((current) => ({ ...current, minute }))
@@ -378,16 +378,16 @@ export function DateTimeField({
               </div>
               <div
                 aria-label={formControls.timePicker.periodLabel}
-                className="billing-time-column"
+                className="time-picker-column"
               >
-                <span className="billing-time-column-label">
+                <span className="time-picker-column-label">
                   {formControls.timePicker.periodHeading}
                 </span>
-                <div className="billing-time-periods">
+                <div className="time-picker-periods">
                   {["AM", "PM"].map((period) => (
                     <button
                       aria-pressed={draftTime.period === period}
-                      className={`billing-time-option${draftTime.period === period ? " is-selected" : ""}`}
+                      className={`time-picker-option${draftTime.period === period ? " is-selected" : ""}`}
                       key={period}
                       onClick={() =>
                         setDraftTime((current) => ({ ...current, period }))
@@ -400,16 +400,16 @@ export function DateTimeField({
                 </div>
               </div>
             </div>
-            <div className="billing-time-footer">
+            <div className="time-picker-footer">
               <button
-                className="billing-picker-text-button"
+                className="date-time-picker-text-button"
                 onClick={() => setActivePicker(null)}
                 type="button"
               >
                 {formControls.timePicker.cancel}
               </button>
               <button
-                className="billing-time-done"
+                className="time-picker-done"
                 onClick={selectTime}
                 type="button"
               >

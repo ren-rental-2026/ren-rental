@@ -11,6 +11,7 @@ import {
   toLocalDate,
   WEEKDAYS,
 } from "../../utils/date-time.js";
+import "./CalendarDatePicker.scss";
 
 export default function CalendarDatePicker({
   label,
@@ -147,19 +148,19 @@ export default function CalendarDatePicker({
   const popover = (
     <div
       aria-label={`${label} ${copy.dialogSuffix}`}
-      className={`billing-picker-popover billing-calendar-popover${portal ? " rr-concierge-widget__calendar-popover" : ""}`}
+      className={`date-time-picker-popover calendar-picker-popover${portal ? " rr-concierge-widget__calendar-popover" : ""}`}
       ref={popoverRef}
       role="dialog"
     >
-      <div className="billing-calendar-heading">
+      <div className="calendar-picker-heading">
         <div>
-          <span className="billing-picker-eyebrow">{copy.eyebrow}</span>
+          <span className="date-time-picker-eyebrow">{copy.eyebrow}</span>
           <h3>{monthLabel}</h3>
         </div>
-        <div className="billing-calendar-navigation">
+        <div className="calendar-picker-navigation">
           <button
             aria-label={copy.previousMonth}
-            className="billing-calendar-nav"
+            className="calendar-picker-nav"
             onClick={() => changeMonth(-1)}
             type="button"
           >
@@ -167,7 +168,7 @@ export default function CalendarDatePicker({
           </button>
           <button
             aria-label={copy.nextMonth}
-            className="billing-calendar-nav"
+            className="calendar-picker-nav"
             onClick={() => changeMonth(1)}
             type="button"
           >
@@ -175,12 +176,12 @@ export default function CalendarDatePicker({
           </button>
         </div>
       </div>
-      <div className="billing-calendar-grid billing-calendar-weekdays">
+      <div className="calendar-picker-grid calendar-picker-weekdays">
         {WEEKDAYS.map((weekday) => (
           <span key={weekday}>{weekday}</span>
         ))}
       </div>
-      <div className="billing-calendar-grid">
+      <div className="calendar-picker-grid">
         {calendarDays.map(
           ({ date: calendarDate, dateString, isCurrentMonth }) => {
             const isOutsideDateRange =
@@ -193,7 +194,7 @@ export default function CalendarDatePicker({
                 }).format(calendarDate)}
                 aria-pressed={date === dateString}
                 className={[
-                  "billing-calendar-day",
+                  "calendar-picker-day",
                   isCurrentMonth ? "" : "is-outside-month",
                   date === dateString ? "is-selected" : "",
                   today === dateString ? "is-today" : "",
@@ -211,9 +212,9 @@ export default function CalendarDatePicker({
           },
         )}
       </div>
-      <div className="billing-calendar-footer">
+      <div className="calendar-picker-footer">
         <button
-          className="billing-picker-text-button"
+          className="date-time-picker-text-button"
           disabled={Boolean(
             (minDate && today < minDate) || (maxDate && today > maxDate),
           )}
@@ -224,7 +225,7 @@ export default function CalendarDatePicker({
         </button>
         {date && (
           <button
-            className="billing-picker-text-button"
+            className="date-time-picker-text-button"
             onClick={() => {
               onDateChange("");
               onOpenChange(false);
@@ -239,13 +240,13 @@ export default function CalendarDatePicker({
   );
 
   return (
-    <div className="billing-date-picker" ref={pickerRef}>
+    <div className="date-picker" ref={pickerRef}>
       <button
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label={`${copy.chooseDatePrefix} ${label.toLowerCase()} ${copy.chooseDateSuffix}`}
         aria-required={Boolean(minDate)}
-        className={`billing-datetime-trigger billing-date-trigger${isOpen ? " is-active" : ""}`}
+        className={`date-time-trigger date-picker-trigger${isOpen ? " is-active" : ""}`}
         id={id}
         onClick={toggleCalendar}
         aria-describedby={describedBy}
@@ -255,7 +256,7 @@ export default function CalendarDatePicker({
         <span className={date ? "" : "is-placeholder"}>
           {formatDate(date, labels.placeholder)}
         </span>
-        <span className="material-symbols-outlined billing-picker-chevron">
+        <span className="material-symbols-outlined date-time-picker-chevron">
           expand_more
         </span>
       </button>

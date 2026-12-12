@@ -6,7 +6,7 @@ import {
   API_BASE_PATH,
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
-} from "../../../../config/apiEndpoints.js";
+} from "../../../../config/api-endpoints.js";
 
 const headers = { "Cache-Control": "no-store" };
 

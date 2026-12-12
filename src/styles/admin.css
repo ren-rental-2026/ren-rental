@@ -168,7 +168,7 @@
   opacity: 1;
 }
 
-.billing-datetime-field {
+.date-time-field {
   position: relative;
   display: flex;
   min-width: 0;
@@ -190,23 +190,23 @@
     box-shadow 160ms ease;
 }
 
-.billing-page section:has(.billing-datetime-field.has-open-picker) {
+.billing-page section:has(.date-time-field.has-open-picker) {
   position: relative;
   z-index: 35;
 }
 
-.billing-datetime-field.has-open-picker {
+.date-time-field.has-open-picker {
   z-index: 1;
 }
 
-.billing-datetime-field:focus-within {
+.date-time-field:focus-within {
   border-color: rgba(242, 202, 80, 0.65);
   box-shadow:
     0 0 0 3px rgba(242, 202, 80, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.billing-datetime-trigger {
+.date-time-trigger {
   display: flex;
   min-width: 0;
   height: 40px;
@@ -223,39 +223,39 @@
   width: 100% !important;
 }
 
-.billing-datetime-trigger:hover,
-.billing-datetime-trigger.is-active {
+.date-time-trigger:hover,
+.date-time-trigger.is-active {
   background: rgba(242, 202, 80, 0.09);
   color: #f2ca50;
 }
 
-.billing-datetime-trigger > .material-symbols-outlined:first-child {
+.date-time-trigger > .material-symbols-outlined:first-child {
   flex: 0 0 auto;
   color: #f2ca50;
   font-size: 19px;
 }
 
-.billing-date-trigger {
+.date-picker-trigger {
   flex: 1 1 0;
 }
 
-.billing-date-picker {
+.date-picker {
   position: relative;
   min-width: 0;
   flex: 1 1 0;
 }
 
-.billing-time-trigger {
+.time-picker-trigger {
   flex: 0 1 9rem;
 }
 
-.billing-datetime-trigger > span:nth-child(2) {
+.date-time-trigger > span:nth-child(2) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.billing-datetime-trigger .is-placeholder {
+.date-time-trigger .is-placeholder {
   color: #8d877b;
 }
 
@@ -337,63 +337,27 @@
   color: #f2ca50;
 }
 
-.billing-picker-chevron {
-  flex: 0 0 auto;
-  margin-left: auto;
-  color: #8d877b;
-  font-size: 18px;
-}
-
-.billing-datetime-divider {
+.date-time-divider {
   width: 1px;
   height: 24px;
   flex: 0 0 auto;
   background: rgba(212, 175, 55, 0.18);
 }
 
-.billing-picker-popover {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 10px);
-  width: min(19rem, calc(100vw - 2rem));
-  padding: 16px;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 16px;
-  background:
-    radial-gradient(
-      ellipse at 10% 0%,
-      rgba(212, 175, 55, 0.1),
-      transparent 52%
-    ),
-    linear-gradient(145deg, #1b1a18 0%, #10100f 100%);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.72),
-    0 4px 14px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.055);
-  color: #e5e2e1;
-  animation: billing-picker-appear 140ms ease-out;
-}
-
-.billing-calendar-popover {
-  left: 0;
-}
-
-.billing-time-popover {
+.time-picker-popover {
   right: 0;
   width: min(20rem, calc(100vw - 2rem));
 }
 
-.billing-calendar-heading,
-.billing-time-heading {
+.time-picker-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
-.billing-calendar-heading h3,
-.billing-time-heading h3 {
+.time-picker-heading h3 {
   margin: 3px 0 0;
   color: #f4f0e5;
   font-family: Sora, sans-serif;
@@ -402,138 +366,12 @@
   letter-spacing: -0.02em;
 }
 
-.billing-picker-eyebrow {
-  color: #b7a669;
-  font-family: Inter, sans-serif;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-}
-
-.billing-calendar-navigation {
-  display: flex;
-  gap: 6px;
-}
-
-.billing-calendar-nav {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid rgba(212, 175, 55, 0.17) !important;
-  border-radius: 9px;
-  color: #c9c3b4;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease,
-    color 140ms ease;
-}
-
-.billing-calendar-nav:hover {
-  border-color: rgba(242, 202, 80, 0.48) !important;
-  background: rgba(242, 202, 80, 0.1);
-  color: #f2ca50;
-}
-
-.billing-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
-}
-
-.billing-calendar-weekdays {
-  margin-bottom: 5px;
-  color: #8d877b;
-  font-size: 10px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.billing-calendar-weekdays span {
-  padding: 6px 0;
-}
-
-.billing-calendar-day {
-  position: relative;
-  display: grid;
-  aspect-ratio: 1;
-  min-width: 0;
-  place-items: center;
-  border-radius: 9px;
-  color: #d3cec2;
-  font-size: 12px;
-  transition:
-    background-color 140ms ease,
-    color 140ms ease,
-    box-shadow 140ms ease;
-}
-
-.billing-calendar-day:not(:disabled):hover {
-  background: rgba(242, 202, 80, 0.12);
-  color: #f2ca50;
-}
-
-.billing-calendar-day:disabled,
-.billing-calendar-footer .billing-picker-text-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.38;
-}
-
-.billing-calendar-day.is-outside-month {
-  color: #5e5a52;
-}
-
-.billing-calendar-day.is-today:not(.is-selected) {
-  box-shadow: inset 0 0 0 1px rgba(242, 202, 80, 0.58);
-  color: #f2ca50;
-}
-
-.billing-calendar-day.is-selected {
-  background: linear-gradient(145deg, #f3d567, #c99f27);
-  box-shadow:
-    0 3px 10px rgba(212, 175, 55, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  color: #211a08;
-  font-weight: 700;
-}
-
-.billing-calendar-footer,
-.billing-time-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 13px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(212, 175, 55, 0.14);
-}
-
-.billing-picker-text-button {
-  padding: 6px 8px !important;
-  border-radius: 7px;
-  color: #c6b679;
-  font-size: 11px;
-  font-weight: 600;
-  transition:
-    background-color 140ms ease,
-    color 140ms ease;
-}
-
-.billing-picker-text-button:hover {
-  background: rgba(242, 202, 80, 0.09);
-  color: #f2ca50;
-}
-
-.billing-time-heading {
-  margin-bottom: 12px;
-}
-
-.billing-time-heading > .material-symbols-outlined {
+.time-picker-heading > .material-symbols-outlined {
   color: #f2ca50;
   font-size: 21px;
 }
 
-.billing-time-columns {
+.time-picker-columns {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) 54px;
   gap: 9px;
@@ -543,14 +381,14 @@
   background: rgba(0, 0, 0, 0.22);
 }
 
-.billing-time-column {
+.time-picker-column {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 6px;
 }
 
-.billing-time-column-label {
+.time-picker-column-label {
   color: #777166;
   font-size: 8px;
   font-weight: 700;
@@ -558,7 +396,7 @@
   text-align: center;
 }
 
-.billing-time-options {
+.time-picker-options {
   display: grid;
   max-height: 176px;
   grid-auto-rows: 32px;
@@ -568,18 +406,18 @@
   overscroll-behavior: contain;
 }
 
-.billing-time-column[aria-label="Minute"] .billing-time-options {
+.time-picker-column[aria-label="Minute"] .time-picker-options {
   grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 
-.billing-time-periods {
+.time-picker-periods {
   display: flex;
   min-height: 176px;
   flex-direction: column;
   gap: 4px;
 }
 
-.billing-time-option {
+.time-picker-option {
   display: grid;
   min-width: 0;
   place-items: center;
@@ -592,19 +430,19 @@
     color 120ms ease;
 }
 
-.billing-time-option:hover {
+.time-picker-option:hover {
   background: rgba(242, 202, 80, 0.1);
   color: #f2ca50;
 }
 
-.billing-time-option.is-selected {
+.time-picker-option.is-selected {
   background: rgba(242, 202, 80, 0.16);
   box-shadow: inset 0 0 0 1px rgba(242, 202, 80, 0.28);
   color: #f2ca50;
   font-weight: 700;
 }
 
-.billing-time-done {
+.time-picker-done {
   padding: 8px 14px !important;
   border: 1px solid rgba(242, 202, 80, 0.36) !important;
   border-radius: 8px;
@@ -621,56 +459,48 @@
     border-color 140ms ease;
 }
 
-.billing-time-done:hover {
+.time-picker-done:hover {
   border-color: rgba(242, 202, 80, 0.65) !important;
   background: rgba(242, 202, 80, 0.24) !important;
 }
 
-.billing-datetime-trigger:focus-visible,
+.time-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 175, 55, 0.14);
+}
+
+.date-time-trigger:focus-visible,
 .admin-dropdown-trigger:focus-visible,
 .admin-dropdown-option:focus-visible,
-.billing-calendar-nav:focus-visible,
-.billing-calendar-day:focus-visible,
-.billing-time-option:focus-visible,
-.billing-picker-text-button:focus-visible,
-.billing-time-done:focus-visible {
+.time-picker-option:focus-visible,
+.time-picker-done:focus-visible {
   outline: 2px solid #f2ca50;
   outline-offset: 2px;
 }
 
-@keyframes billing-picker-appear {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (max-width: 420px) {
-  .billing-datetime-field {
+  .date-time-field {
     gap: 4px;
     padding: 6px;
   }
 
-  .billing-datetime-trigger {
+  .date-time-trigger {
     gap: 6px;
     padding: 0 5px;
     font-size: 11px;
   }
 
-  .billing-date-trigger {
+  .date-picker-trigger {
     flex-basis: 0;
   }
 
-  .billing-time-trigger {
+  .time-picker-trigger {
     flex-basis: 7.5rem;
-  }
-
-  .billing-picker-popover {
-    padding: 13px;
   }
 }
 

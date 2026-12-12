@@ -984,7 +984,7 @@
 }
 
 .finance-payment-category .admin-dropdown-trigger,
-.finance-payment-date .billing-datetime-trigger {
+.finance-payment-date .date-time-trigger {
   height: 3.375rem;
   border-color: rgba(77, 70, 53, 0.5);
   border-radius: 1rem;
@@ -996,33 +996,33 @@
 
 .finance-payment-category .admin-dropdown-trigger:hover,
 .finance-payment-category .admin-dropdown-trigger.is-active,
-.finance-payment-date .billing-datetime-trigger:hover,
-.finance-payment-date .billing-datetime-trigger.is-active {
+.finance-payment-date .date-time-trigger:hover,
+.finance-payment-date .date-time-trigger.is-active {
   border-color: rgba(242, 202, 80, 0.65);
   background: rgba(242, 202, 80, 0.055);
 }
 
-.finance-payment-date .billing-date-picker,
-.finance-payment-date .billing-date-trigger {
+.finance-payment-date .date-picker,
+.finance-payment-date .date-picker-trigger {
   width: 100%;
 }
 
-.finance-payment-date .billing-date-trigger > span:first-child {
+.finance-payment-date .date-picker-trigger > span:first-child {
   order: 2;
   margin-left: auto;
   color: var(--finance-muted);
   font-size: 1.2rem;
 }
 
-.finance-payment-date .billing-date-trigger > span:nth-child(2) {
+.finance-payment-date .date-picker-trigger > span:nth-child(2) {
   order: 1;
 }
 
-.finance-payment-date .billing-date-trigger .billing-picker-chevron {
+.finance-payment-date .date-picker-trigger .date-time-picker-chevron {
   display: none;
 }
 
-.finance-payment-category .billing-picker-chevron {
+.finance-payment-category .date-time-picker-chevron {
   color: #d4af37;
   font-size: 1.25rem;
 }
