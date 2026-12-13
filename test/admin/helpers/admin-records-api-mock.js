@@ -2,7 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import reservationsFixture from "../../../src/data/admin/fixtures/reservations.json";
+import reservationsFixture from "../../../src/data/admin/fixtures/reservation-details.json";
 import invoicesFixture from "../../../src/data/admin/fixtures/invoices.json";
 import customersFixture from "../../../src/data/admin/fixtures/customers.json";
 import vehiclesFixture from "../../../src/data/admin/fixtures/vehicles.json";
@@ -48,6 +48,7 @@ function toApiReservation(record) {
       emergencyPhone: record.driver.emergencyContact,
     },
     status: record.status,
+    activeInvoice: record.activeInvoice || null,
     createdBy: record.createdBy,
     referredBy: record.referredBy,
     takenBy: record.takenBy,
@@ -120,9 +121,19 @@ export function createAdminRecordsResponse(
   } = {},
 ) {
   const pathname = new URL(String(url), "http://localhost").pathname;
+  const reservationId = pathname.match(/\/reservations\/([^/]+)$/)?.[1];
   const records = pathname.endsWith("/invoices")
     ? invoices.map(toApiInvoice)
-    : reservations.map(toApiReservation);
+    : reservationId
+      ? toApiReservation(
+          reservations.find(
+            (reservation) =>
+              reservation.reservationId === decodeURIComponent(reservationId) ||
+              `db-${reservation.reservationId}` ===
+                decodeURIComponent(reservationId),
+          ),
+        )
+      : reservations.map(toApiReservation);
   const pageSize = 100;
 
   return {

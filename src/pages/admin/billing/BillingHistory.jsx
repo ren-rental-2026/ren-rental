@@ -22,9 +22,8 @@ import {
 } from "../shared/records/admin-records-utils.js";
 import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.jsx";
 import { useAdminContent } from "../shared/admin-content-context.js";
-import { ADMIN_PATHS } from "../admin-routes.js";
+import { ADMIN_PATHS, getInvoicePath } from "../admin-routes.js";
 import { getAdminInvoices } from "../../../services/admin/records.js";
-import { paymentMethodLabel } from "../shared/payment-method-label.js";
 import { useState } from "react";
 import "./BillingHistory.scss";
 
@@ -143,11 +142,7 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
     </tr>
   );
 }
-export default function BillingHistory({
-  initialInvoiceId,
-  initialReservationId,
-  onNavigate,
-}) {
+export default function BillingHistory({ onNavigate }) {
   const { content, error, retry } = useAdminRecordsData(getAdminInvoices);
   const [dismissedError, setDismissedError] = useState(null);
 
@@ -155,12 +150,7 @@ export default function BillingHistory({
 
   return (
     <>
-      <BillingHistoryContent
-        invoices={content ?? []}
-        initialInvoiceId={initialInvoiceId}
-        initialReservationId={initialReservationId}
-        onNavigate={onNavigate}
-      />
+      <BillingHistoryContent invoices={content ?? []} onNavigate={onNavigate} />
       {error && dismissedError !== error && (
         <ApiErrorScreen
           error={error}
@@ -171,44 +161,13 @@ export default function BillingHistory({
     </>
   );
 }
-function BillingHistoryContent({
-  invoices,
-  initialInvoiceId,
-  initialReservationId,
-  onNavigate,
-}) {
-  const {
-    reservation: { paymentModes },
-    billingHistory: ui,
-  } = useAdminContent().screens;
+function BillingHistoryContent({ invoices, onNavigate }) {
+  const adminContent = useAdminContent();
+  const { billingHistory: ui } = adminContent.screens;
   const { copy, header, search: searchConfig, table } = ui;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
-  const [selected, setSelected] = useState(() => {
-    if (initialInvoiceId) {
-      return (
-        invoices.find((item) => item.invoiceId === initialInvoiceId)
-          ?.invoiceId || initialInvoiceId
-      );
-    }
-    if (!initialReservationId) return null;
-    return (
-      invoices.find((item) => item.reservationId === initialReservationId)
-        ?.invoiceId || null
-    );
-  });
-
-  function closeInvoicePreview() {
-    setSelected(null);
-    if (initialInvoiceId || initialReservationId) {
-      onNavigate(ADMIN_PATHS.invoices);
-    }
-  }
-
-  const data = invoices.find((invoice) => invoice.invoiceId === selected);
-  const linkedReservation = data?.reservationSnapshot;
-  const linkedVehicle = data?.vehicleSnapshot;
   const monthOptions = getMonthOptions(
     invoices.map((invoice) => invoice.issuedAt),
   );
@@ -298,13 +257,11 @@ function BillingHistoryContent({
     return card;
   });
   function printInvoice(id) {
-    setSelected(id);
-    window.setTimeout(() => window.print(), 100);
+    onNavigate(getInvoicePath(id), { printOnOpen: true });
   }
 
   function openInvoice(id) {
-    setSelected(id);
-    onNavigate(`${ADMIN_PATHS.invoices}/${encodeURIComponent(id)}`);
+    onNavigate(getInvoicePath(id));
   }
   function exportLedger() {
     const csv = [
@@ -332,14 +289,7 @@ function BillingHistoryContent({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <section
-      className="admin-records-page billing-history"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          closeInvoicePreview();
-        }
-      }}
-    >
+    <section className="admin-records-page billing-history">
       <div className="flex flex-col w-full pb-16">
         <AdminHeader
           breadcrumbTrail="billingHistory"
@@ -404,264 +354,6 @@ function BillingHistoryContent({
             />
           )}
         />
-        {/* Interactive Tax Invoice Modal */}
-        <div
-          className={
-            "fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md transition-opacity duration-300 p-4 overflow-y-auto overscroll-contain" +
-            (!selected ? " hidden" : "")
-          }
-          id="invoiceModal"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) closeInvoicePreview();
-          }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="modal-scroll-content relative w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-2xl p-6 sm:p-8 transform scale-95 transition-transform duration-300 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
-            id="modalCard"
-          >
-            {/* Top Modal Header Tools */}
-            <div className="flex items-center justify-between border-b border-outline-variant/20 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
-                  <span className="material-symbols-outlined text-[18px]">
-                    verified
-                  </span>
-                </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-on-surface uppercase tracking-wider font-label-caps">
-                    {copy.fiscalReceiptTaxInvoice}
-                  </h2>
-                  <span
-                    className="text-[10px] text-outline font-body-md"
-                    id="modalInvoiceId"
-                  >
-                    {selected}
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  className="p-2 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
-                  onClick={() => {
-                    window.print();
-                  }}
-                  title={copy.printInvoice}
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    print
-                  </span>
-                </button>
-                <button
-                  className="p-2 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
-                  onClick={() => {
-                    window.print();
-                  }}
-                  title={copy.downloadDocument}
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    download
-                  </span>
-                </button>
-                <button
-                  className="p-2 rounded hover:bg-surface-container text-outline hover:text-on-surface transition-colors"
-                  onClick={() => {
-                    closeInvoicePreview();
-                  }}
-                  title={copy.closePreview}
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    close
-                  </span>
-                </button>
-              </div>
-            </div>
-            {/* Printable Invoice Document Body */}
-            <div className="mt-6 flex flex-col gap-6" id="printableArea">
-              {/* Company & Client Dual Strip */}
-              <div className="flex flex-col sm:flex-row justify-between gap-6 pb-6 border-b border-outline-variant/15">
-                <div className="flex flex-col">
-                  <span className="font-headline-md font-bold tracking-widest text-on-surface text-base uppercase">
-                    {copy.companyBrand}
-                  </span>
-                  <span className="text-[11px] text-primary font-medium tracking-wide">
-                    {copy.companyName}
-                  </span>
-                  <span className="text-[11px] text-outline mt-1">
-                    {copy.companyRegistration}
-                  </span>
-                  <span className="text-[11px] text-outline font-body-md">
-                    {copy.companyGstin}
-                  </span>
-                  <span className="text-[11px] text-outline">
-                    {copy.companyAddress}
-                  </span>
-                </div>
-                <div className="flex flex-col sm:text-right">
-                  <span className="font-label-caps text-[10px] text-outline uppercase tracking-widest">
-                    {copy.billedToClientEntity}
-                  </span>
-                  <span
-                    className="font-medium text-on-surface text-sm mt-0.5"
-                    id="modalClientName"
-                  >
-                    {data && invoiceCustomer(data)?.fullName}
-                  </span>
-                  <span
-                    className="text-[11px] text-outline font-body-md"
-                    id="modalClientPhone"
-                  >
-                    {data && invoiceCustomer(data)?.phoneNumber}
-                  </span>
-                  <span className="text-[11px] text-outline font-body-md">
-                    {data
-                      ? `${copy.reservationLabel || "Reservation"} #${data.reservationId}`
-                      : ""}
-                  </span>
-                </div>
-              </div>
-              {/* Meta Details Box */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded bg-surface-container-low text-xs">
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.invoiceDate}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {data ? formatRecordDate(data.issuedAt) : ""}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.paymentMode}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {linkedReservation?.payment?.method
-                      ? paymentMethodLabel(
-                          linkedReservation.payment.method,
-                          paymentModes,
-                        )
-                      : "Not available"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.fleetCategory}
-                  </span>
-                  <span className="font-medium text-on-surface text-[11px] mt-0.5 block">
-                    {linkedVehicle
-                      ? `${linkedVehicle.make} ${linkedVehicle.model} ${linkedVehicle.variant}`
-                      : "Not available"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-label-caps text-outline block">
-                    {copy.status}
-                  </span>
-                  <span
-                    className={`font-medium text-[11px] mt-0.5 block bg-transparent ${invoiceStyles[data?.status]?.textColor || ""}`}
-                  >
-                    {data?.status || ""}
-                  </span>
-                </div>
-              </div>
-              {/* Invoice Breakdown Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-outline-variant/20 text-outline uppercase font-label-caps text-[9px] tracking-wider">
-                      <th className="py-2.5 font-semibold">
-                        {copy.serviceDescription}
-                      </th>
-                      <th className="py-2.5 font-semibold text-right">
-                        {copy.unitsDistance}
-                      </th>
-                      <th className="py-2.5 font-semibold text-right">
-                        {copy.amount}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-outline-variant/10 font-body-md text-on-surface text-[11px]">
-                    {data?.lineItems.map((item, index) => (
-                      <tr key={`${data.invoiceId}-${index}`}>
-                        <td className="py-2.5">
-                          <div className="font-medium">{item.description}</div>
-                        </td>
-                        <td className="py-2.5 text-right font-body-md text-outline">
-                          {item.quantity}
-                        </td>
-                        <td className="py-2.5 text-right font-body-md font-medium">
-                          {formatRecordCurrency(
-                            item.amountInRupees,
-                            data.currency,
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {/* Invoice total */}
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pt-4 border-t border-outline-variant/15">
-                {/* Total Calculation */}
-                <div className="w-full flex flex-col gap-1.5 text-xs">
-                  <div className="flex justify-between text-outline text-[11px]">
-                    <span>Subtotal</span>
-                    <span>
-                      {data &&
-                        formatRecordCurrency(
-                          data.subtotalInRupees,
-                          data.currency,
-                        )}
-                    </span>
-                  </div>
-                  {data?.taxAmountInRupees > 0 && (
-                    <div className="flex justify-between text-outline text-[11px]">
-                      <span>Tax</span>
-                      <span>
-                        {formatRecordCurrency(
-                          data.taxAmountInRupees,
-                          data.currency,
-                        )}
-                      </span>
-                    </div>
-                  )}
-                  {data?.discountAmountInRupees > 0 && (
-                    <div className="flex justify-between text-outline text-[11px]">
-                      <span>Discount</span>
-                      <span>
-                        -
-                        {formatRecordCurrency(
-                          data.discountAmountInRupees,
-                          data.currency,
-                        )}
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center pt-2 border-t border-outline-variant/20 mt-1">
-                    <span className="font-semibold text-on-surface uppercase tracking-wider font-label-caps text-[11px]">
-                      {data?.status === "PAID" ? "Total Paid" : "Invoice Total"}
-                    </span>
-                    <span
-                      className="font-body-md text-base font-bold text-primary"
-                      id="modalTotalAmount"
-                    >
-                      {data &&
-                        formatRecordCurrency(
-                          data.totalAmountInRupees,
-                          data.currency,
-                        )}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              {/* Footer Terms */}
-              <div className="text-[9px] text-outline text-center pt-2 border-t border-outline-variant/10">
-                {copy.invoiceTerms}
-              </div>
-            </div>
-          </div>
-        </div>
         {/* Notification Toast Container */}
         <div
           className="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none"

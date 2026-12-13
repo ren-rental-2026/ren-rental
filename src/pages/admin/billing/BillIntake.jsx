@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
+import LoadingScreen from "../../../components/LoadingScreen/LoadingScreen.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../shared/use-pdf-title.js";
@@ -33,50 +34,37 @@ import {
   toAmount,
 } from "../shared/admin-form-utils.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
+import {
+  getAdminInvoiceById,
+  getAdminReservationById,
+  getAdminInvoicesForReservation,
+  getAdminReservations,
+} from "../../../services/admin/records.js";
 import { createInvoiceInApi } from "../../../services/admin/intake.js";
+import {
+  ADMIN_PATHS,
+  getInvoicePath,
+  getInvoiceReference,
+} from "../admin-routes.js";
+import {
+  createBillingForm,
+  getBillingValidationNotice,
+  reservationBillingForm,
+  savedInvoiceBillingData,
+} from "./billing-form-mappers.js";
+import ReservationPickerModal from "./components/ReservationPickerModal/ReservationPickerModal.jsx";
 import "./BillIntake.scss";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
 
-function createBillingForm(defaultVehicle) {
-  return {
-    customerName: "",
-    customerPhone: "",
-    customerEmail: "",
-    createdBy: "",
-    referredBy: "",
-    billTo: "",
-    bookingId: "",
-    vehicle: defaultVehicle.name,
-    vehicleVariant: "",
-    billingScheme: "day",
-    pickupDate: "",
-    pickupTime: "",
-    returnDate: "",
-    returnTime: "",
-    dailyRate: "",
-    extraHourRate: "",
-    odometerStart: "",
-    odometerReturn: "",
-    includedDistance: "",
-    perKmRate: "",
-    packageAmount: "",
-    tollCharges: "",
-    fuelCharges: "",
-    driverCharges: "",
-    cleaningCharges: "",
-    lateReturnCharges: "",
-    damageCharges: "",
-    discount: "",
-    gstRate: "",
-    advancePaid: "",
-    returnPaid: "",
-    securityDeposit: "",
-    paymentMode: "",
-  };
-}
-
-export default function Billing({ portalRoot }) {
+export default function Billing({
+  onNavigate,
+  onReturn,
+  portalRoot,
+  invoiceId = "",
+  invoiceReservationId = "",
+  reservationReference = "",
+}) {
   const adminContent = useAdminContent();
   const defaultVehicle = getDefaultIntakeVehicle(adminContent);
   const { billing, reservation } = adminContent.screens;
@@ -92,16 +80,197 @@ export default function Billing({ portalRoot }) {
     (mode) => mode.id !== "not-paid",
   );
   const [form, setForm] = useState(() => createBillingForm(defaultVehicle));
+  const initialReservationReference = useRef(reservationReference);
+  const initialInvoiceId = useRef(invoiceId);
+  const initialInvoiceReservationId = useRef(invoiceReservationId);
+  const [reservationContext, setReservationContext] = useState({
+    status: "loading",
+    reservations: [],
+    error: null,
+  });
+  const [reservationContextRetry, setReservationContextRetry] = useState(0);
+  const [isReservationPickerOpen, setIsReservationPickerOpen] = useState(true);
+  const [selectedReservation, setSelectedReservation] = useState(null);
+  const [isLoadingReservationDetails, setIsLoadingReservationDetails] =
+    useState(false);
+  const [reservationPickerNotice, setReservationPickerNotice] = useState("");
+  const [existingBillPath, setExistingBillPath] = useState("");
   const [customCharges, setCustomCharges] = useState([]);
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionFailure, setSubmissionFailure] = useState(null);
+  const [invoicePreviewError, setInvoicePreviewError] = useState(null);
+  const [invoicePreviewStatus, setInvoicePreviewStatus] = useState(
+    invoiceId || invoiceReservationId ? "loading" : "idle",
+  );
+  const [savedInvoice, setSavedInvoice] = useState(null);
   const [invoiceReference, setInvoiceReference] = useState("");
   const pendingInvoiceRequestId = useRef("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   usePdfTitle(isBillPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadReservationContext() {
+      try {
+        const requestedInvoiceId = initialInvoiceId.current;
+        if (requestedInvoiceId) {
+          const invoice = await getAdminInvoiceById(
+            requestedInvoiceId,
+            controller.signal,
+          );
+          if (controller.signal.aborted) return;
+          let reservationDetails = invoice.reservationSnapshot;
+          if (!reservationDetails && invoice.reservationId) {
+            reservationDetails = await getAdminReservationById(
+              invoice.reservationId,
+              controller.signal,
+            );
+          }
+          if (controller.signal.aborted) return;
+          if (!reservationDetails) {
+            throw new Error("The invoice is missing its reservation details.");
+          }
+
+          const savedData = savedInvoiceBillingData(
+            invoice,
+            reservationDetails,
+            defaultVehicle,
+          );
+          setReservationContext({
+            status: "loaded",
+            reservations: [],
+            error: null,
+          });
+          setSelectedReservation(reservationDetails);
+          setSavedInvoice(invoice);
+          setInvoiceReference(invoice.invoiceId);
+          setForm(savedData.form);
+          setCustomCharges(savedData.customCharges);
+          setDispatchChecks(savedData.dispatchChecks);
+          setIsReservationPickerOpen(false);
+          setIsBillPreviewOpen(true);
+          setPrintAfterPreview(Boolean(window.history.state?.printOnOpen));
+          setInvoicePreviewError(null);
+          setInvoicePreviewStatus("loaded");
+          return;
+        }
+
+        const invoiceReservationReference = initialInvoiceReservationId.current;
+        if (invoiceReservationReference) {
+          const invoices = await getAdminInvoicesForReservation(
+            invoiceReservationReference,
+            controller.signal,
+          );
+          if (controller.signal.aborted) return;
+          const invoice = invoices.find(
+            (item) => item.reservationId === invoiceReservationReference,
+          );
+          if (!invoice) {
+            throw new Error(
+              `No active bill was found for ${invoiceReservationReference}.`,
+            );
+          }
+          onNavigate?.(getInvoicePath(invoice.invoiceId), { replace: true });
+          setInvoicePreviewError(null);
+          return;
+        }
+
+        const reservations = await getAdminReservations(controller.signal);
+        if (controller.signal.aborted) return;
+        setReservationContext({
+          status: "loaded",
+          reservations,
+          error: null,
+        });
+
+        if (!initialReservationReference.current) return;
+        const found = reservations.find(
+          (item) =>
+            item.reference === initialReservationReference.current ||
+            item.displayReference === initialReservationReference.current,
+        );
+        if (!found) {
+          setReservationPickerNotice(
+            "That reservation could not be found. Select a completed reservation below.",
+          );
+          setExistingBillPath("");
+          setIsReservationPickerOpen(true);
+          return;
+        }
+
+        const existingInvoice = found.activeInvoice;
+        if (existingInvoice) {
+          setReservationPickerNotice(
+            `${found.reference} already has an active bill. Open it or choose another reservation.`,
+          );
+          const invoiceReference = getInvoiceReference(existingInvoice);
+          setExistingBillPath(
+            invoiceReference
+              ? getInvoicePath(invoiceReference)
+              : `${ADMIN_PATHS.invoices}/reservation/${encodeURIComponent(found.reference)}`,
+          );
+          setIsReservationPickerOpen(true);
+          return;
+        }
+        if (found.status !== "COMPLETED") {
+          setReservationPickerNotice(
+            "A bill can be created after the trip is marked completed. Choose a completed reservation below.",
+          );
+          setExistingBillPath("");
+          setIsReservationPickerOpen(true);
+          return;
+        }
+
+        const reservationDetails = await getAdminReservationById(
+          found.apiId || found.reservationId,
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
+        setSelectedReservation(reservationDetails);
+        setForm(reservationBillingForm(reservationDetails, defaultVehicle));
+        setCustomCharges([]);
+        setDispatchChecks([]);
+        setReservationPickerNotice("");
+        setExistingBillPath("");
+        setIsReservationPickerOpen(false);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (initialInvoiceId.current || initialInvoiceReservationId.current) {
+          setInvoicePreviewError(error);
+          setInvoicePreviewStatus("error");
+        } else {
+          setReservationContext({
+            status: "error",
+            reservations: [],
+            error,
+          });
+        }
+      }
+    }
+
+    void loadReservationContext();
+    return () => controller.abort();
+  }, [defaultVehicle, onNavigate, reservationContextRetry]);
+
+  const eligibleReservations = useMemo(
+    () =>
+      reservationContext.reservations.filter(
+        (reservation) =>
+          reservation.status === "COMPLETED" && !reservation.activeInvoice,
+      ),
+    [reservationContext.reservations],
+  );
+
+  const isReservationPickerVisible =
+    !invoiceId &&
+    !invoiceReservationId &&
+    (isReservationPickerOpen ||
+      (reservationReference &&
+        reservationReference !== selectedReservation?.reference) ||
+      (!reservationReference && Boolean(selectedReservation)));
 
   useEffect(() => {
     if (!isBillPreviewOpen) return undefined;
@@ -220,6 +389,38 @@ export default function Billing({ portalRoot }) {
       balanceDue: Math.max(0, grossTotal - totalPaid),
     };
   }, [chargeTypes, customCharges, duration, form]);
+  const previewTotals = useMemo(() => {
+    if (!savedInvoice) return totals;
+    const hasSnapshot = Boolean(savedInvoice.intakeSnapshot);
+    const subtotal = savedInvoice.subtotalInRupees;
+    const discount = savedInvoice.discountAmountInRupees;
+    const grossTotal = savedInvoice.totalAmountInRupees;
+    const gst = savedInvoice.taxAmountInRupees;
+    const totalPaid = savedInvoice.paidAmountInRupees;
+
+    return {
+      ...totals,
+      baseAmount: hasSnapshot ? totals.baseAmount : subtotal,
+      additionalCharges: hasSnapshot ? totals.additionalCharges : 0,
+      subtotal,
+      discount,
+      taxableBase: subtotal - discount,
+      gst,
+      grossTotal,
+      advancePaid: hasSnapshot
+        ? totals.advancePaid
+        : Math.min(totals.advancePaid, totalPaid),
+      returnPaid: hasSnapshot
+        ? totals.returnPaid
+        : Math.max(0, totalPaid - totals.advancePaid),
+      totalPaid,
+      balanceDue: Math.max(0, grossTotal - totalPaid),
+    };
+  }, [savedInvoice, totals]);
+  const previewDiscountPercentage =
+    previewTotals.subtotal > 0
+      ? (previewTotals.discount / previewTotals.subtotal) * 100
+      : 0;
   const discountPercentage =
     totals.subtotal > 0 ? (totals.discount / totals.subtotal) * 100 : 0;
 
@@ -228,7 +429,11 @@ export default function Billing({ portalRoot }) {
   };
 
   const handleReset = () => {
-    setForm(createBillingForm(defaultVehicle));
+    setForm(
+      selectedReservation
+        ? reservationBillingForm(selectedReservation, defaultVehicle)
+        : createBillingForm(defaultVehicle),
+    );
     setCustomCharges([]);
     setDispatchChecks([]);
     setNotice("");
@@ -252,19 +457,17 @@ export default function Billing({ portalRoot }) {
   };
 
   const handleGenerateBill = async () => {
-    if (!form.createdBy || !form.referredBy) {
-      setNotice(intake.reservationAttributionRequired);
+    if (!selectedReservation) {
+      setIsReservationPickerOpen(true);
       return;
     }
-    if (!form.billTo) {
-      setNotice(intake.responsiblePartyRequired);
-      return;
-    }
-    if (
-      (toAmount(form.advancePaid) > 0 || toAmount(form.returnPaid) > 0) &&
-      !form.paymentMode
-    ) {
-      setNotice(displayText.messages.paymentMethodRequired);
+    const validationNotice = getBillingValidationNotice(
+      form,
+      intake,
+      displayText,
+    );
+    if (validationNotice) {
+      setNotice(validationNotice);
       return;
     }
     if (isLocalMockAdminRecords()) {
@@ -298,6 +501,10 @@ export default function Billing({ portalRoot }) {
   const closeBillPreview = () => {
     setPrintAfterPreview(false);
     setIsBillPreviewOpen(false);
+    if (invoiceId || invoiceReservationId) {
+      if (onReturn) onReturn(ADMIN_PATHS.invoices);
+      else onNavigate?.(ADMIN_PATHS.invoices);
+    }
   };
 
   const handlePreviewPrint = () => {
@@ -319,8 +526,95 @@ export default function Billing({ portalRoot }) {
     ]);
   };
 
+  const handleReservationContinue = async (selected) => {
+    // c8 ignore next -- The picker disables Continue until a row is selected.
+    if (!selected) return;
+    setIsLoadingReservationDetails(true);
+    setReservationPickerNotice("");
+    try {
+      const details = await getAdminReservationById(
+        selected.apiId || selected.reservationId,
+      );
+      if (details.status !== "COMPLETED")
+        throw new Error("Only completed reservations can be billed.");
+      if (details.activeInvoice) {
+        const invoiceReference = getInvoiceReference(details.activeInvoice);
+        setExistingBillPath(
+          invoiceReference
+            ? getInvoicePath(invoiceReference)
+            : `${ADMIN_PATHS.invoices}/reservation/${encodeURIComponent(details.reference)}`,
+        );
+        throw new Error(`${details.reference} already has an active bill.`);
+      }
+      setSelectedReservation(details);
+      setSavedInvoice(null);
+      setForm(reservationBillingForm(details, defaultVehicle));
+      setCustomCharges([]);
+      setDispatchChecks([]);
+      setExistingBillPath("");
+      setIsReservationPickerOpen(false);
+      onNavigate?.(
+        `${ADMIN_PATHS.newInvoice}?reservation=${encodeURIComponent(details.reference)}`,
+      );
+    } catch (error) {
+      setReservationPickerNotice(error.message);
+    } finally {
+      setIsLoadingReservationDetails(false);
+    }
+  };
+
+  const closeReservationPicker = (path) => {
+    onNavigate?.(path || ADMIN_PATHS.invoices);
+  };
+
+  const retryReservationContext = () => {
+    setInvoicePreviewError(null);
+    setInvoicePreviewStatus(
+      invoiceId || invoiceReservationId ? "loading" : "idle",
+    );
+    setIsBillPreviewOpen(false);
+    setReservationContext({
+      status: "loading",
+      reservations: [],
+      error: null,
+    });
+    setReservationContextRetry((count) => count + 1);
+  };
+
   return (
     <>
+      {(invoiceId || invoiceReservationId) &&
+        invoicePreviewStatus === "loading" &&
+        !invoicePreviewError && <LoadingScreen />}
+      {invoicePreviewError && (
+        <ApiErrorScreen
+          blocking
+          error={invoicePreviewError}
+          onBack={() => closeBillPreview()}
+          onRetry={retryReservationContext}
+        />
+      )}
+      {isReservationPickerVisible &&
+        portalRoot &&
+        createPortal(
+          <ReservationPickerModal
+            error={
+              reservationContext.status === "error"
+                ? reservationContext.error?.message ||
+                  "Reservations could not be loaded. Check your connection and try again."
+                : ""
+            }
+            existingBillPath={existingBillPath}
+            isLoading={reservationContext.status === "loading"}
+            isContinuing={isLoadingReservationDetails}
+            notice={reservationPickerNotice}
+            onCancel={closeReservationPicker}
+            onContinue={handleReservationContinue}
+            onRetry={retryReservationContext}
+            reservations={eligibleReservations}
+          />,
+          document.body,
+        )}
       {submissionFailure && (
         <ApiErrorScreen
           error={submissionFailure.error}
@@ -328,7 +622,9 @@ export default function Billing({ portalRoot }) {
           onClose={() => setSubmissionFailure(null)}
         />
       )}
-      <div className="billing-form-layout flex w-full flex-col">
+      <div
+        className={`billing-form-layout flex w-full flex-col${invoiceId || invoiceReservationId ? " hidden" : ""}`}
+      >
         <AdminHeader
           breadcrumbTrail="billing"
           showBadge={false}
@@ -356,6 +652,36 @@ export default function Billing({ portalRoot }) {
             </div>
           }
         />
+
+        {selectedReservation && (
+          <section className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-DEFAULT border border-primary/25 bg-surface-container-low px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="material-symbols-outlined text-[20px] text-primary">
+                link
+              </span>
+              <div className="min-w-0">
+                <p className="font-label-caps text-[9px] uppercase tracking-widest text-on-surface-variant">
+                  Linked reservation
+                </p>
+                <p className="truncate text-[12px] font-semibold text-on-surface">
+                  {selectedReservation.reference} · {form.customerName} ·{" "}
+                  {form.vehicle}
+                </p>
+              </div>
+            </div>
+            <button
+              className="shrink-0 rounded-DEFAULT border border-primary/30 px-3 py-2 font-label-caps text-[10px] font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
+              onClick={() => {
+                setReservationPickerNotice("");
+                setExistingBillPath("");
+                setIsReservationPickerOpen(true);
+              }}
+              type="button"
+            >
+              Change reservation
+            </button>
+          </section>
+        )}
 
         <div className="mt-6 grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
           <div className="flex flex-col gap-gutter lg:col-span-8">
@@ -397,6 +723,7 @@ export default function Billing({ portalRoot }) {
                   name="customerName"
                   onChange={updateField}
                   placeholder={displayText.fields.customerName.placeholder}
+                  readOnly={Boolean(selectedReservation)}
                   required
                   value={form.customerName}
                 />
@@ -405,6 +732,7 @@ export default function Billing({ portalRoot }) {
                   name="customerPhone"
                   onChange={updateField}
                   placeholder={displayText.fields.customerPhone.placeholder}
+                  readOnly={Boolean(selectedReservation)}
                   required
                   type="tel"
                   value={form.customerPhone}
@@ -414,6 +742,7 @@ export default function Billing({ portalRoot }) {
                   name="bookingId"
                   onChange={updateField}
                   placeholder={displayText.fields.bookingId.placeholder}
+                  readOnly={Boolean(selectedReservation)}
                   required
                   value={form.bookingId}
                 />
@@ -422,6 +751,7 @@ export default function Billing({ portalRoot }) {
                   name="vehicle"
                   onChange={updateField}
                   placeholder={displayText.fields.vehicle.placeholder}
+                  readOnly={Boolean(selectedReservation)}
                   required
                   value={form.vehicle}
                 />
@@ -1153,7 +1483,11 @@ export default function Billing({ portalRoot }) {
                       {new Intl.DateTimeFormat("en-IN", {
                         dateStyle: "medium",
                         timeStyle: "short",
-                      }).format(new Date())}
+                      }).format(
+                        savedInvoice?.issuedAt
+                          ? new Date(savedInvoice.issuedAt)
+                          : new Date(),
+                      )}
                     </small>
                   </div>
                 </header>
@@ -1280,7 +1614,7 @@ export default function Billing({ portalRoot }) {
                             />
                             <InvoiceField
                               label={displayText.preview.summary.durationCharge}
-                              value={formatMoney(totals.baseAmount)}
+                              value={formatMoney(previewTotals.baseAmount)}
                             />
                           </>
                         )}
@@ -1313,14 +1647,15 @@ export default function Billing({ portalRoot }) {
                               value={formatContentMessage(
                                 displayText.preview.distance,
                                 {
-                                  distance: totals.distance,
-                                  chargeableDistance: totals.extraDistance,
+                                  distance: previewTotals.distance,
+                                  chargeableDistance:
+                                    previewTotals.extraDistance,
                                 },
                               )}
                             />
                             <InvoiceField
                               label={displayText.preview.summary.distanceCharge}
-                              value={formatMoney(totals.baseAmount)}
+                              value={formatMoney(previewTotals.baseAmount)}
                             />
                           </>
                         )}
@@ -1336,7 +1671,7 @@ export default function Billing({ portalRoot }) {
                             />
                             <InvoiceField
                               label={displayText.preview.summary.packageCharge}
-                              value={formatMoney(totals.baseAmount)}
+                              value={formatMoney(previewTotals.baseAmount)}
                             />
                           </>
                         )}
@@ -1377,11 +1712,11 @@ export default function Billing({ portalRoot }) {
                       <div className="billing-invoice-fields">
                         <InvoiceField
                           label={displayText.preview.fields.advancePayment}
-                          value={formatMoney(totals.advancePaid)}
+                          value={formatMoney(previewTotals.advancePaid)}
                         />
                         <InvoiceField
                           label={displayText.summary.returnPaid}
-                          value={formatMoney(totals.returnPaid)}
+                          value={formatMoney(previewTotals.returnPaid)}
                         />
                         <InvoiceField
                           label={displayText.preview.fields.securityDeposit}
@@ -1400,22 +1735,22 @@ export default function Billing({ portalRoot }) {
                       <div className="billing-invoice-lines">
                         <InvoiceRow
                           label={displayText.summary.baseRental}
-                          value={formatMoney(totals.baseAmount)}
+                          value={formatMoney(previewTotals.baseAmount)}
                         />
                         <InvoiceRow
                           label={displayText.summary.additionalCharges}
-                          value={formatMoney(totals.additionalCharges)}
+                          value={formatMoney(previewTotals.additionalCharges)}
                         />
                         <InvoiceRow
                           label={displayText.summary.subtotal}
-                          value={formatMoney(totals.subtotal)}
+                          value={formatMoney(previewTotals.subtotal)}
                           emphasis
                         />
                         <InvoiceRow
                           label={displayText.summary.discount}
-                          value={`-${formatMoney(totals.discount)}`}
+                          value={`-${formatMoney(previewTotals.discount)}`}
                         />
-                        {toAmount(form.gstRate) > 0 && (
+                        {previewTotals.gst > 0 && (
                           <InvoiceRow
                             label={formatContentMessage(
                               displayText.summary.gst,
@@ -1423,12 +1758,12 @@ export default function Billing({ portalRoot }) {
                                 rate: toAmount(form.gstRate),
                               },
                             )}
-                            value={formatMoney(totals.gst)}
+                            value={formatMoney(previewTotals.gst)}
                           />
                         )}
                         <InvoiceRow
                           label={displayText.summary.grossTotal}
-                          value={formatMoney(totals.grossTotal)}
+                          value={formatMoney(previewTotals.grossTotal)}
                           emphasis
                         />
                       </div>
@@ -1438,26 +1773,26 @@ export default function Billing({ portalRoot }) {
                         </span>
                         <InvoiceRow
                           label={displayText.summary.advancePaid}
-                          value={`-${formatMoney(totals.advancePaid)}`}
+                          value={`-${formatMoney(previewTotals.advancePaid)}`}
                         />
                         <InvoiceRow
                           label={displayText.summary.returnPaid}
-                          value={`-${formatMoney(totals.returnPaid)}`}
+                          value={`-${formatMoney(previewTotals.returnPaid)}`}
                         />
                         <InvoiceRow
                           label={displayText.summary.totalPaid}
-                          value={formatMoney(totals.totalPaid)}
+                          value={formatMoney(previewTotals.totalPaid)}
                           emphasis
                         />
                         <InvoiceRow
                           label={displayText.summary.balanceDue}
-                          value={formatMoney(totals.balanceDue)}
+                          value={formatMoney(previewTotals.balanceDue)}
                           emphasis
                         />
                       </div>
                       <div className="billing-invoice-total">
                         <span>{displayText.summary.totalBill}</span>
-                        <strong>{formatMoney(totals.grossTotal)}</strong>
+                        <strong>{formatMoney(previewTotals.grossTotal)}</strong>
                       </div>
                     </InvoiceCard>
 
@@ -1467,9 +1802,9 @@ export default function Billing({ portalRoot }) {
                         title={displayText.preview.sections.discount}
                       />
                       <div className="billing-invoice-discount-total">
-                        <strong>{formatMoney(totals.discount)}</strong>
+                        <strong>{formatMoney(previewTotals.discount)}</strong>
                         <span>
-                          {discountPercentage.toFixed(1)}
+                          {previewDiscountPercentage.toFixed(1)}
                           {displayText.discount.savedSuffix}
                         </span>
                       </div>
@@ -1477,10 +1812,10 @@ export default function Billing({ portalRoot }) {
                         label={formatContentMessage(
                           displayText.discount.applied,
                           {
-                            percentage: discountPercentage.toFixed(1),
+                            percentage: previewDiscountPercentage.toFixed(1),
                           },
                         )}
-                        value={`-${formatMoney(totals.discount)}`}
+                        value={`-${formatMoney(previewTotals.discount)}`}
                       />
                     </InvoiceCard>
 

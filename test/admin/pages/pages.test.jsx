@@ -16,7 +16,7 @@ import Billing from "../../../src/pages/admin/billing/BillIntake";
 import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard";
 import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
-import reservationDataJson from "../../../src/data/admin/fixtures/reservations.json";
+import reservationDataJson from "../../../src/data/admin/fixtures/reservation-details.json";
 import reservationUi from "../../../src/data/admin/content/reservation-history-content.json";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
@@ -37,7 +37,7 @@ describe("admin page flows", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders local reservation and invoice fixtures without making API requests", async () => {
+  it("renders local reservation and invoice lists without API requests", async () => {
     vi.stubEnv("DEV", true);
     vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
     const fetchRecords = vi.fn();
@@ -47,7 +47,7 @@ describe("admin page flows", () => {
     expect(await screen.findByText("REN-8842")).toBeInTheDocument();
     unmount();
 
-    render(<BillingHistory initialReservationId="REN-8842" />);
+    render(<BillingHistory onNavigate={vi.fn()} />);
     expect(await screen.findAllByText("INV-ED-2026-1049")).not.toHaveLength(0);
     expect(fetchRecords).not.toHaveBeenCalled();
   });
@@ -79,9 +79,9 @@ describe("admin page flows", () => {
       screen.getByRole("button", { name: /Edit reservation REN-8843/i }),
     );
     expect(onNavigate).toHaveBeenCalledWith(
-      "/admin/reservations/REN-8843/edit",
+      "/admin/reservations/db-REN-8843/edit",
     );
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it("keeps unknown summary card configuration unchanged", async () => {
@@ -129,25 +129,20 @@ describe("admin page flows", () => {
     expect(await screen.findAllByText("API Vehicle Name")).not.toHaveLength(0);
   });
 
-  it("loads billing history, opens a receipt, and supports initial reservation selection", async () => {
+  it("loads billing history and routes invoice viewing to the shared bill page", async () => {
     mockDataFetch();
     const onNavigate = vi.fn();
-    render(
-      <BillingHistory
-        initialReservationId="REN-8842"
-        onNavigate={onNavigate}
-      />,
-    );
+    render(<BillingHistory onNavigate={onNavigate} />);
     expect(
       (await screen.findAllByText("Billing History")).length,
     ).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Create Invoice" }));
     expect(onNavigate).toHaveBeenCalledWith("/admin/invoices/new");
     expect(screen.getAllByText("INV-ED-2026-1049").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByTitle("Close Preview"));
     fireEvent.click(screen.getAllByTitle("View Invoice")[0]);
-    expect(await screen.findByText("Invoice")).toBeInTheDocument();
-    fireEvent.click(screen.getByTitle("Close Preview"));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      "/admin/invoices/INV-ED-2026-1049",
+    );
     const monthButton = screen.getByRole("button", {
       name: /Choose billing period/i,
     });

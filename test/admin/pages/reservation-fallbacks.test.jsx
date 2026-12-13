@@ -4,7 +4,7 @@
  */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import fixture from "../../../src/data/admin/fixtures/reservations.json";
+import fixture from "../../../src/data/admin/fixtures/reservation-details.json";
 
 vi.mock("../../../src/data/admin/fixtures/customers.json", () => ({
   default: { schemaVersion: 1, customers: [] },
@@ -13,7 +13,7 @@ vi.mock("../../../src/data/admin/fixtures/vehicles.json", () => ({
   default: { schemaVersion: 1, vehicles: [] },
 }));
 vi.mock(
-  "../../../src/data/admin/fixtures/reservations.json",
+  "../../../src/data/admin/fixtures/reservation-details.json",
   async (importOriginal) => {
     const original = await importOriginal();
     return {

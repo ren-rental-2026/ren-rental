@@ -44,8 +44,13 @@ it.each([
   ],
   [
     "/admin/invoices/reservation/REN-1",
-    { page: "billing-history", invoiceReservationId: "REN-1" },
+    { page: "bill-intake", invoiceReservationId: "REN-1" },
     "/admin/invoices/reservation/REN-1",
+  ],
+  [
+    "/admin/invoices/INV-1",
+    { page: "bill-intake", invoiceId: "INV-1" },
+    "/admin/invoices/INV-1",
   ],
 ])(
   "decodes deep link %s without affecting new-intake navigation",

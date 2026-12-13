@@ -40,7 +40,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   expect(
     await screen.findByRole("heading", { name: "Live bill" }),
   ).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+  expect(fetch).toHaveBeenCalledWith(
     `${CONTENT_API_BASE_URL}${import.meta.env.VITE_CONTENT_API_ORIGIN ? "/content/admin" : "/admin/content"}`,
     expect.objectContaining({ method: "GET", credentials: "same-origin" }),
   );

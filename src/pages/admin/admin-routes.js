@@ -24,6 +24,18 @@ export const ADMIN_NAVIGATION_PATHS = Object.freeze({
   settings: ADMIN_PATHS.settings,
 });
 
+export function getInvoiceReference(activeInvoice) {
+  if (typeof activeInvoice === "string") return activeInvoice;
+  if (!activeInvoice || typeof activeInvoice !== "object") return "";
+  return (
+    activeInvoice.reference || activeInvoice.invoiceId || activeInvoice.id || ""
+  );
+}
+
+export function getInvoicePath(invoiceId) {
+  return `${ADMIN_PATHS.invoices}/${encodeURIComponent(invoiceId)}`;
+}
+
 export function canonicalizeAdminPath(path) {
   const reservationEdit = path.match(/^\/admin\/reservations\/edit\/([^/]+)$/);
   if (reservationEdit) {
@@ -63,7 +75,7 @@ export function getAdminRoute(path, pageByPath) {
   );
   if (reservationInvoice) {
     return {
-      page: "billing-history",
+      page: "bill-intake",
       invoiceReservationId: decodeURIComponent(reservationInvoice[1]),
     };
   }
@@ -72,7 +84,7 @@ export function getAdminRoute(path, pageByPath) {
     const invoiceId = canonicalPath.slice(`${ADMIN_PATHS.invoices}/`.length);
     if (invoiceId && invoiceId !== "new" && !invoiceId.includes("/")) {
       return {
-        page: "billing-history",
+        page: "bill-intake",
         invoiceId: decodeURIComponent(invoiceId),
       };
     }

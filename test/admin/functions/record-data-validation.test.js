@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { describe, expect, it } from "vitest";
-import reservations from "../../../src/data/admin/fixtures/reservations.json";
+import reservations from "../../../src/data/admin/fixtures/reservation-details.json";
 import billing from "../../../src/data/admin/fixtures/invoices.json";
 import finance from "../../../src/data/admin/fixtures/finance-ledger.json";
 import customersFixture from "../../../src/data/admin/fixtures/customers.json";

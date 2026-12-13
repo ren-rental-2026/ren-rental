@@ -623,24 +623,3 @@
     }
   }
 }
-@media print {
-  body:has(.billing-history) * {
-    visibility: hidden;
-  }
-  body:has(.billing-history) #printableArea,
-  body:has(.billing-history) #printableArea * {
-    visibility: visible;
-  }
-  body:has(.billing-history) #invoiceModal {
-    position: absolute;
-    inset: 0;
-    padding: 0;
-    background: white;
-  }
-  body:has(.billing-history) #modalCard {
-    transform: none;
-    overflow: visible;
-    max-height: none;
-    width: 100%;
-  }
-}

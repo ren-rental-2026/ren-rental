@@ -26,6 +26,8 @@ export default function AdminDashboard({
   activePage,
   invoiceId,
   invoiceReservationId,
+  reservationReference,
+  onReturn,
   onBack,
   onNavigate,
   reservationId,
@@ -101,14 +103,22 @@ export default function AdminDashboard({
   ) : activePage === "vehicles" ? (
     <Vehicles />
   ) : activePage === "billing-history" ? (
-    <BillingHistory
-      key={invoiceId || invoiceReservationId || "billing-history"}
-      initialInvoiceId={invoiceId}
-      initialReservationId={invoiceReservationId}
-      onNavigate={onNavigate}
-    />
+    <BillingHistory onNavigate={onNavigate} />
   ) : activePage === "bill-intake" ? (
-    <BillIntake portalRoot={portalRoot} />
+    <BillIntake
+      key={
+        invoiceId ||
+        invoiceReservationId ||
+        reservationReference ||
+        "new-invoice-intake"
+      }
+      invoiceId={invoiceId}
+      invoiceReservationId={invoiceReservationId}
+      onNavigate={onNavigate}
+      onReturn={onReturn}
+      portalRoot={portalRoot}
+      reservationReference={reservationReference}
+    />
   ) : activePage === "reservation-intake" ? (
     <ReservationIntake
       key={reservationId || "new-reservation"}

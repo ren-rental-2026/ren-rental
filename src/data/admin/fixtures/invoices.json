@@ -23,27 +23,6 @@
       "discountAmountInRupees": 0
     },
     {
-      "invoiceId": "INV-ED-2026-1048",
-      "reservationId": "REN-8843",
-      "customerId": "CUS-0002",
-      "status": "PENDING",
-      "issuedAt": "2026-11-05T18:30:00.000Z",
-      "dueAt": "2026-11-07T18:30:00.000Z",
-      "currency": "INR",
-      "lineItems": [
-        {
-          "description": "Vehicle rental",
-          "quantity": 1,
-          "unitAmountInRupees": 7500,
-          "amountInRupees": 7500
-        }
-      ],
-      "totalAmountInRupees": 7500,
-      "subtotalInRupees": 7500,
-      "taxAmountInRupees": 0,
-      "discountAmountInRupees": 0
-    },
-    {
       "invoiceId": "INV-ED-2026-1047",
       "reservationId": "REN-8840",
       "customerId": "CUS-0003",

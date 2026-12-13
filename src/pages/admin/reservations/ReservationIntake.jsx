@@ -11,14 +11,10 @@ import { useAdminContent } from "../shared/admin-content-context.js";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { paymentMethodLabel } from "../shared/payment-method-label.js";
-import allReservationData from "../../../data/admin/fixtures/reservations.json";
+import allReservationData from "../../../data/admin/fixtures/reservation-details.json";
 import { getDefaultIntakeVehicle } from "../../../data/admin/content/admin-content-bundle.js";
-import customerFixture from "../../../data/admin/fixtures/customers.json";
-import vehicleFixture from "../../../data/admin/fixtures/vehicles.json";
-import {
-  toIndiaFormDateTime,
-  toIndiaTimestamp,
-} from "../../../utils/date-time.js";
+import { reservationToForm } from "./reservation-form-mapper.js";
+import { toIndiaTimestamp } from "../../../utils/date-time.js";
 import {
   DateTimeField,
   DropdownField,
@@ -35,17 +31,12 @@ import {
   toAmount,
 } from "../shared/admin-form-utils.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
+import { getAdminReservationById } from "../../../services/admin/records.js";
 import { createReservationInApi } from "../../../services/admin/intake.js";
 import "./ReservationIntake.scss";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
 
-const customersById = new Map(
-  customerFixture.customers.map((customer) => [customer.customerId, customer]),
-);
-const vehiclesById = new Map(
-  vehicleFixture.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
-);
 let fallbackReservationSequence = 0;
 
 function createReservationId(pickupDate) {
@@ -121,64 +112,6 @@ function createReservationForm(defaultVehicle, defaultRates) {
   };
 }
 
-function toRupeeInput(amountInRupees) {
-  return amountInRupees == null ? "" : String(amountInRupees);
-}
-
-function displayVehicleName(vehicle) {
-  return [
-    vehicle.make,
-    vehicle.model,
-    vehicle.variant,
-    `(${vehicle.modelYear})`,
-  ]
-    .filter(Boolean)
-    .join(" ");
-}
-
-function reservationToForm(reservation, initialForm) {
-  const customer = customersById.get(reservation.customerId);
-  const vehicle = vehiclesById.get(reservation.vehicleId);
-  const pickup = toIndiaFormDateTime(reservation.pickupAt);
-  const returnTrip = toIndiaFormDateTime(reservation.returnAt);
-
-  return {
-    ...initialForm,
-    customerName: customer?.fullName || "",
-    customerPhone: customer?.phoneNumber?.replace(/\D/g, "").slice(-10) || "",
-    customerEmail: customer?.email || "",
-    createdBy: reservation.createdBy || "",
-    referredBy: reservation.referredBy || "",
-    takenBy: reservation.takenBy || "CUSTOMER",
-    governmentId: reservation.driver?.governmentId || "",
-    emergencyContact: reservation.driver?.emergencyContact || "",
-    selfDrive: reservation.selfDrive ?? true,
-    pickupDate: pickup.date,
-    pickupTime: pickup.time,
-    returnDate: returnTrip.date,
-    returnTime: returnTrip.time,
-    pickupLocation:
-      reservation.itinerary?.pickupLocation || initialForm.pickupLocation,
-    destination: reservation.itinerary?.destination || "",
-    terrain: reservation.itinerary?.terrain || "highway",
-    vehicleName: vehicle
-      ? displayVehicleName(vehicle)
-      : initialForm.vehicleName,
-    vehicleRegistration:
-      vehicle?.registrationNumber || initialForm.vehicleRegistration,
-    billingScheme: reservation.pricing?.billingScheme || "day",
-    perKmRate: toRupeeInput(reservation.pricing?.perKmRateInRupees),
-    plannedDistance: String(reservation.itinerary?.plannedDistanceKm || ""),
-    packageAmount: toRupeeInput(reservation.pricing?.packageAmountInRupees),
-    advancePaid: toRupeeInput(reservation.payment?.advancePaidInRupees),
-    securityDeposit: toRupeeInput(reservation.payment?.securityDepositInRupees),
-    paymentMode:
-      reservation.payment?.method?.toLowerCase() ||
-      (reservation.payment?.collectionPlan === "AT_PICKUP" ? "not-paid" : ""),
-    reservationId: reservation.reservationId,
-  };
-}
-
 function getSavedReservation(reservationId) {
   try {
     const saved = JSON.parse(
@@ -251,7 +184,10 @@ export default function Reservations({ onNavigate, reservationId }) {
     dispatchChecks: reservationDispatchChecks,
   } = reservation;
   const { billingSchemes } = billing;
-  const initialForm = createReservationForm(defaultVehicle, defaultRates);
+  const initialForm = useMemo(
+    () => createReservationForm(defaultVehicle, defaultRates),
+    [defaultVehicle, defaultRates],
+  );
   const isEditMode = Boolean(reservationId);
   const [form, setForm] = useState(() =>
     getInitialReservationForm(reservationId, initialForm),
@@ -270,6 +206,21 @@ export default function Reservations({ onNavigate, reservationId }) {
   const paymentMenuRef = useRef(null);
   const isConfirmed = confirmedSnapshot === JSON.stringify(form);
   const { selfRental } = displayText;
+
+  useEffect(() => {
+    if (!reservationId) return undefined;
+    const controller = new AbortController();
+    getAdminReservationById(reservationId, controller.signal)
+      .then((record) => {
+        if (controller.signal.aborted) return;
+        setForm(reservationToForm(record, initialForm));
+        setDispatchChecks(record.dispatchChecks);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setSubmissionFailure({ error });
+      });
+    return () => controller.abort();
+  }, [reservationId, initialForm]);
 
   const requiredFields = [
     form.customerName.trim(),

@@ -31,9 +31,9 @@ it.each([
   ],
   [
     "/admin/invoices/reservation/REN-1",
-    { page: "billing-history", invoiceReservationId: "REN-1" },
+    { page: "bill-intake", invoiceReservationId: "REN-1" },
   ],
-  ["/admin/invoices/INV-1", { page: "billing-history", invoiceId: "INV-1" }],
+  ["/admin/invoices/INV-1", { page: "bill-intake", invoiceId: "INV-1" }],
   [
     "/admin/reservations/REN-1",
     { page: "reservations", reservationPreviewId: "REN-1" },

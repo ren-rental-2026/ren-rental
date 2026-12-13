@@ -25,13 +25,20 @@ import {
 import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.jsx";
 import AdminRecordsSortPicker from "../shared/records/AdminRecordsSortPicker.jsx";
 import { useAdminContent } from "../shared/admin-content-context.js";
-import { ADMIN_PATHS } from "../admin-routes.js";
 import {
+  ADMIN_PATHS,
+  getInvoicePath,
+  getInvoiceReference,
+} from "../admin-routes.js";
+import { reservationEditPath } from "./reservations-utils.js";
+import {
+  getAdminReservationById,
+  getAdminInvoicesForReservation,
   getAdminReservations,
   markAdminReservationCompleted,
   cancelAdminReservation,
 } from "../../../services/admin/records.js";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ReservationPdfDocument from "./ReservationPdfDocument.jsx";
 import {
@@ -290,11 +297,110 @@ function AllReservationsContent({
   const [month, setMonth] = useState("ALL");
   const [sort, setSort] = useState(sortOptions[0].value);
   const [selected, setSelected] = useState(initialReservationId || null);
+  const [reservationDetail, setReservationDetail] = useState(null);
   const [cancelId, setCancelId] = useState(null);
   const [completionId, setCompletionId] = useState(null);
-  const selectedReservation = reservationRows.find(
-    (reservation) => reservation.reservationId === selected,
+  const selectedReservationRow = reservationRows.find(
+    (reservation) =>
+      reservation.reservationId === selected || reservation.apiId === selected,
   );
+  const selectedReservationRequestId =
+    selectedReservationRow?.apiId || selectedReservationRow?.reservationId;
+  useEffect(() => {
+    if (!selectedReservationRequestId) return undefined;
+    const controller = new AbortController();
+    getAdminReservationById(selectedReservationRequestId, controller.signal)
+      .then(setReservationDetail)
+      .catch((error) => {
+        if (!controller.signal.aborted) setCompletionError(error);
+      });
+    return () => controller.abort();
+  }, [selectedReservationRequestId]);
+  const selectedReservation =
+    selectedReservationRow &&
+    reservationDetail?.reservationId === selectedReservationRow.reservationId
+      ? {
+          ...reservationDetail,
+          status: selectedReservationRow.status,
+          activeInvoice: selectedReservationRow.activeInvoice,
+          updatedAt: selectedReservationRow.updatedAt,
+        }
+      : selectedReservationRow;
+  const selectedReservationReference =
+    selectedReservation?.reference || selectedReservation?.reservationId || "";
+  const activeInvoiceReference = getInvoiceReference(
+    selectedReservation?.activeInvoice,
+  );
+  const [invoiceLookup, setInvoiceLookup] = useState({
+    requestKey: "",
+    status: "idle",
+    invoice: null,
+  });
+  const [invoiceLookupRetry, setInvoiceLookupRetry] = useState(0);
+  const invoiceLookupRequestKey = [
+    selectedReservationReference,
+    selectedReservation?.status,
+    activeInvoiceReference,
+    invoiceLookupRetry,
+  ].join(":");
+  useEffect(() => {
+    if (
+      !selectedReservationReference ||
+      selectedReservation?.status !== "COMPLETED" ||
+      activeInvoiceReference
+    ) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    getAdminInvoicesForReservation(
+      selectedReservationReference,
+      controller.signal,
+    ).then(
+      (invoices) => {
+        if (controller.signal.aborted) return;
+        const invoice = invoices.find(
+          (item) =>
+            item.reservationId === selectedReservationReference &&
+            item.status !== "VOID",
+        );
+        setInvoiceLookup({
+          requestKey: invoiceLookupRequestKey,
+          status: "loaded",
+          invoice: invoice || null,
+        });
+      },
+      (error) => {
+        if (controller.signal.aborted) return;
+        setInvoiceLookup({
+          requestKey: invoiceLookupRequestKey,
+          status: "error",
+          invoice: null,
+          error,
+        });
+      },
+    );
+    return () => controller.abort();
+  }, [
+    activeInvoiceReference,
+    invoiceLookupRetry,
+    invoiceLookupRequestKey,
+    selectedReservation?.status,
+    selectedReservationReference,
+  ]);
+  const isInvoiceLookupCurrent =
+    invoiceLookup.requestKey === invoiceLookupRequestKey;
+  const selectedReservationInvoice =
+    selectedReservation?.activeInvoice ||
+    (isInvoiceLookupCurrent ? invoiceLookup.invoice : null);
+  const invoiceLookupStatus =
+    !selectedReservationReference || selectedReservation?.status !== "COMPLETED"
+      ? "idle"
+      : activeInvoiceReference
+        ? "loaded"
+        : isInvoiceLookupCurrent
+          ? invoiceLookup.status
+          : "loading";
   const monthOptions = getMonthOptions(
     reservationRows.map((reservation) => reservation.pickupAt),
   );
@@ -336,9 +442,7 @@ function AllReservationsContent({
   );
 
   function editReservation(reservationId) {
-    onNavigate(
-      `${ADMIN_PATHS.reservations}/${encodeURIComponent(reservationId)}/edit`,
-    );
+    onNavigate(reservationEditPath(reservationRows, reservationId));
   }
 
   function viewReservation(reservationId) {
@@ -364,6 +468,11 @@ function AllReservationsContent({
         ...current,
         [reservation.reservationId]: updated.status,
       }));
+      setReservationDetail((current) =>
+        current?.reservationId === updated.reservationId
+          ? { ...current, ...updated }
+          : current,
+      );
     } catch (error) {
       setCompletionError(error);
     } finally {
@@ -386,8 +495,39 @@ function AllReservationsContent({
   }
 
   function viewReservationReceipt(reservationId) {
+    const reservation = reservationRows.find(
+      (row) => row.reservationId === reservationId,
+    );
+    const invoiceReference = getInvoiceReference(reservation?.activeInvoice);
     onNavigate(
-      `${ADMIN_PATHS.invoices}/reservation/${encodeURIComponent(reservationId)}`,
+      invoiceReference
+        ? getInvoicePath(invoiceReference)
+        : `${ADMIN_PATHS.invoices}/reservation/${encodeURIComponent(reservationId)}`,
+    );
+  }
+
+  function handleSelectedBillAction() {
+    if (invoiceLookupStatus === "loading") return;
+    if (invoiceLookupStatus === "error") {
+      setInvoiceLookupRetry((count) => count + 1);
+      return;
+    }
+
+    const invoiceReference = getInvoiceReference(selectedReservationInvoice);
+    if (invoiceReference) {
+      onNavigate(getInvoicePath(invoiceReference));
+      return;
+    }
+
+    if (selectedReservationInvoice) {
+      onNavigate(
+        `${ADMIN_PATHS.invoices}/reservation/${encodeURIComponent(selectedReservationReference)}`,
+      );
+      return;
+    }
+
+    onNavigate(
+      `${ADMIN_PATHS.newInvoice}?reservation=${encodeURIComponent(selectedReservationReference)}`,
     );
   }
 
@@ -563,7 +703,7 @@ function AllReservationsContent({
         </div>
         <div
           className={
-            "fixed inset-0 z-50 flex items-center justify-center bg-surface-container-lowest/80 backdrop-blur-md p-4" +
+            "fixed inset-0 z-[110] flex items-center justify-center bg-surface-container-lowest/80 backdrop-blur-md p-4" +
             (!completionId ? " hidden" : "")
           }
           id="complete-confirm-modal"
@@ -660,7 +800,7 @@ function AllReservationsContent({
                   {selectedReservation.status === "CONFIRMED" && (
                     <button
                       aria-label="Edit reservation"
-                      className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                      className="order-4 p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
                       onClick={() => {
                         setSelected(null);
                         editReservation(selectedReservation.reservationId);
@@ -675,7 +815,7 @@ function AllReservationsContent({
                   )}
                   <button
                     aria-label={copy.downloadReservation}
-                    className="billing-invoice-print"
+                    className="order-2 billing-invoice-print"
                     disabled={isReservationPdfPrinting}
                     onClick={printSelectedReservationPdf}
                     type="button"
@@ -692,11 +832,10 @@ function AllReservationsContent({
                   {selectedReservation.status === "CONFIRMED" && (
                     <button
                       aria-label="Mark as completed"
-                      className="inline-flex items-center gap-1.5 rounded bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:cursor-wait disabled:opacity-60 transition-colors"
+                      className="order-1 inline-flex h-[38px] items-center gap-1.5 rounded bg-emerald-500/10 px-3 text-[11px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 disabled:cursor-wait disabled:opacity-60"
                       disabled={isUpdating}
                       onClick={() => {
                         setCompletionId(selectedReservation.reservationId);
-                        closeReservationPreview();
                       }}
                       title="Mark as completed"
                       type="button"
@@ -708,21 +847,49 @@ function AllReservationsContent({
                     </button>
                   )}
                   {selectedReservation.status === "COMPLETED" && (
-                    <span className="reservation-completed-badge" role="status">
+                    <>
                       <span
-                        className="material-symbols-outlined"
-                        aria-hidden="true"
+                        className="order-1 reservation-completed-badge"
+                        role="status"
                       >
-                        check_circle
+                        <span
+                          className="material-symbols-outlined"
+                          aria-hidden="true"
+                        >
+                          check_circle
+                        </span>
+                        Trip completed
                       </span>
-                      Trip completed
-                    </span>
+                      <button
+                        className="order-3 billing-invoice-print"
+                        disabled={invoiceLookupStatus === "loading"}
+                        onClick={handleSelectedBillAction}
+                        type="button"
+                      >
+                        <span className="material-symbols-outlined">
+                          {invoiceLookupStatus === "loading"
+                            ? "progress_activity"
+                            : invoiceLookupStatus === "error"
+                              ? "refresh"
+                              : selectedReservationInvoice
+                                ? "receipt_long"
+                                : "post_add"}
+                        </span>
+                        {invoiceLookupStatus === "loading"
+                          ? "Checking bill…"
+                          : invoiceLookupStatus === "error"
+                            ? "Retry bill check"
+                            : selectedReservationInvoice
+                              ? "View bill"
+                              : "Create bill"}
+                      </button>
+                    </>
                   )}
                   {selectedReservation.status === "CONFIRMED" &&
                     cancelAction && (
                       <button
                         aria-label={cancelAction.ariaLabel}
-                        className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                        className="order-5 p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
                         onClick={() => {
                           setCancelId(selectedReservation.reservationId);
                           closeReservationPreview();
@@ -737,7 +904,7 @@ function AllReservationsContent({
                     )}
                   <button
                     aria-label={copy.closeDetails}
-                    className="p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                    className="order-6 inline-flex h-[38px] w-[38px] items-center justify-center text-outline transition-colors hover:bg-surface-container hover:text-on-surface"
                     onClick={closeReservationPreview}
                     type="button"
                     title={copy.closeDetails}
@@ -755,7 +922,7 @@ function AllReservationsContent({
                 form={reservationToPdfForm(selectedReservation)}
                 confirmed
                 pdfMode={isReservationPdfPrinting}
-                dispatchChecks={selectedReservation.dispatchChecks || []}
+                dispatchChecks={selectedReservation.dispatchChecks}
                 totalsOverride={reservationToPdfTotals(selectedReservation)}
               />
             </div>

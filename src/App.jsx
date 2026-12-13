@@ -26,18 +26,26 @@ ADMIN_PAGE_BY_PATH[ADMIN_PATHS.settings] = "settings";
 const ADMIN_ENTRY_PATH = ADMIN_PATHS.dashboard;
 
 function App() {
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [currentLocation, setCurrentLocation] = useState(
+    () => `${window.location.pathname}${window.location.search}`,
+  );
+  const locationUrl = new URL(currentLocation, window.location.origin);
+  const currentPath = locationUrl.pathname;
+  const currentSearch = locationUrl.search;
   const activePath =
     currentPath === "/admin" || currentPath === "/admin/"
       ? ADMIN_ENTRY_PATH
       : canonicalizeAdminPath(currentPath);
+  const reservationReference = new URLSearchParams(currentSearch).get(
+    "reservation",
+  );
   const [isNavigating, setIsNavigating] = useState(false);
   const loadingTimer = useRef(null);
 
   const showNavigation = useCallback((path) => {
     window.clearTimeout(loadingTimer.current);
     setIsNavigating(true);
-    setCurrentPath(path);
+    setCurrentLocation(path);
     window.scrollTo(0, 0);
     loadingTimer.current = window.setTimeout(() => {
       setIsNavigating(false);
@@ -45,7 +53,8 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const handlePopState = () => showNavigation(window.location.pathname);
+    const handlePopState = () =>
+      showNavigation(`${window.location.pathname}${window.location.search}`);
     window.addEventListener("popstate", handlePopState);
     return () => {
       window.removeEventListener("popstate", handlePopState);
@@ -54,16 +63,44 @@ function App() {
   }, [showNavigation]);
 
   useEffect(() => {
-    if (activePath !== currentPath) {
-      window.history.replaceState({}, "", activePath);
+    const canonicalLocation = `${activePath}${currentSearch}`;
+    if (canonicalLocation !== currentLocation) {
+      window.history.replaceState({}, "", canonicalLocation);
     }
-  }, [activePath, currentPath]);
+  }, [activePath, currentLocation, currentSearch]);
 
-  const navigate = (path) => {
-    if (path === activePath) return;
-    window.history.pushState({}, "", path);
-    showNavigation(path);
-  };
+  const navigate = useCallback(
+    (path, { replace = false, printOnOpen = false } = {}) => {
+      const target = new URL(path, window.location.origin);
+      const targetLocation = `${target.pathname}${target.search}`;
+      if (targetLocation === currentLocation) return;
+      if (replace) {
+        window.history.replaceState(
+          window.history.state || {},
+          "",
+          targetLocation,
+        );
+      } else {
+        window.history.pushState(
+          { adminReturnTo: currentLocation, printOnOpen },
+          "",
+          targetLocation,
+        );
+      }
+      showNavigation(targetLocation);
+    },
+    [currentLocation, showNavigation],
+  );
+  const navigateBack = useCallback(
+    (fallbackPath = ADMIN_PATHS.invoices) => {
+      if (window.history.state?.adminReturnTo) {
+        window.history.back();
+        return;
+      }
+      navigate(fallbackPath);
+    },
+    [navigate],
+  );
   const {
     page: adminPage,
     reservationId,
@@ -79,6 +116,8 @@ function App() {
         activePage={adminPage}
         invoiceId={invoiceId}
         invoiceReservationId={invoiceReservationId}
+        onReturn={navigateBack}
+        reservationReference={reservationReference}
         onNavigate={navigate}
         onBack={() => navigate("/")}
         reservationId={reservationId}
