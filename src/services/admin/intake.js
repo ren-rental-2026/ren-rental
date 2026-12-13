@@ -6,6 +6,7 @@ import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/api-endpoints.js";
 import { toIndiaTimestamp } from "../../utils/date-time.js";
 import { apiRequest } from "../api-client.js";
 import { displayReservationReference } from "../../pages/admin/shared/admin-form-utils.js";
+import { isLocalMockAdminRecords } from "./records-mode.js";
 
 const toAmount = (value) => (value === "" || value == null ? 0 : Number(value));
 const optionalAmount = (value) =>
@@ -140,6 +141,40 @@ export async function createInvoiceInApi({
         reservationId: reservation.id,
         intake,
       }),
+    },
+  );
+  return response.data;
+}
+
+export async function recordInvoicePaymentInApi({
+  invoiceId,
+  method,
+  collection,
+  amountRupees,
+  externalReference,
+  requestId = crypto.randomUUID(),
+}) {
+  const payment = {
+    method: paymentMethod(method),
+    collection,
+    amountRupees: toAmount(amountRupees),
+    ...(externalReference?.trim()
+      ? { externalReference: externalReference.trim() }
+      : {}),
+  };
+
+  if (isLocalMockAdminRecords()) {
+    const { recordLocalMockInvoicePayment } = await import("./records-mock.js");
+    return recordLocalMockInvoicePayment(invoiceId, payment);
+  }
+
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.invoices}/${encodeURIComponent(invoiceId)}/payments`,
+    {
+      method: "POST",
+      expectedStatus: 201,
+      headers: { "Idempotency-Key": requestId },
+      body: JSON.stringify(payment),
     },
   );
   return response.data;

@@ -490,6 +490,32 @@
       font-size: 16px;
       line-height: 1;
     }
+    .admin-records-table-action__create-bill-icon {
+      position: relative;
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-records-table-action__create-bill-icon
+      > .material-symbols-outlined:first-child {
+      font-size: 16px;
+    }
+    .admin-records-table-action__create-bill-plus {
+      position: absolute;
+      right: -5px;
+      bottom: -4px;
+      display: grid;
+      width: 10px;
+      height: 10px;
+      place-items: center;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      background: #111;
+      font-size: 8px;
+      line-height: 1;
+    }
     &:hover {
       background: #201f1f;
       color: #f2ca50;

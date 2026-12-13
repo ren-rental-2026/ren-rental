@@ -159,9 +159,11 @@ export function AdminRecordsFilters({
   );
 }
 const alignments = {
-  5: " text-right",
-  6: " text-center",
-  7: " text-right pr-6",
+  "Billed Amount": " text-right",
+  "Net Total": " text-right",
+  Status: " text-center",
+  "Payment Status": " text-center",
+  Actions: " text-right pr-6",
 };
 export function AdminRecordsTable({
   table,
@@ -175,10 +177,10 @@ export function AdminRecordsTable({
         <table className="w-full text-left border-collapse" id={table.id}>
           <thead>
             <tr className="bg-surface-container-low text-outline uppercase font-label-caps text-[10px] tracking-[0.16em] border-b border-outline-variant/15 select-none">
-              {table.columns.map((column, index) => (
+              {table.columns.map((column) => (
                 <th
                   key={column}
-                  className={`py-3.5 px-4 font-semibold${alignments[index] || ""}`}
+                  className={`py-3.5 px-4 font-semibold${alignments[column] || ""}`}
                 >
                   {column}
                 </th>
@@ -321,7 +323,7 @@ export function AdminRecordActions({ actions, recordId, handlers }) {
             key={action.id}
             type="button"
             className={
-              action.id === "cancel"
+              action.id === "cancel" || action.id === "void"
                 ? "admin-records-table-action admin-records-table-action--cancel"
                 : "admin-records-table-action"
             }
@@ -339,7 +341,21 @@ export function AdminRecordActions({ actions, recordId, handlers }) {
               }
               aria-hidden={action.ariaLabel ? "true" : undefined}
             >
-              {action.icon}
+              {action.id === "createBill" ? (
+                <span className="admin-records-table-action__create-bill-icon">
+                  <span className="material-symbols-outlined">
+                    {action.icon}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined admin-records-table-action__create-bill-plus"
+                  >
+                    add
+                  </span>
+                </span>
+              ) : (
+                action.icon
+              )}
             </span>
           </button>
         ) : (

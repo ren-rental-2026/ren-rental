@@ -28,6 +28,7 @@ import ReservationGreeting from "./ReservationGreeting.jsx";
 export default function ReservationPdfDocument({
   form,
   confirmed = false,
+  reservationStatus = confirmed ? "CONFIRMED" : "DRAFT",
   pdfMode = false,
   dispatchChecks = [],
   totalsOverride = null,
@@ -123,7 +124,11 @@ export default function ReservationPdfDocument({
         </div>
         <div className="billing-invoice-meta">
           <span>{displayText.preview.documentTitle}</span>
-          <strong>{displayReservationReference(form.reservationId)}</strong>
+          <strong>
+            {form.reservationId
+              ? displayReservationReference(form.reservationId)
+              : displayText.preview.referencePending}
+          </strong>
           <small>
             {new Intl.DateTimeFormat("en-IN", {
               dateStyle: "medium",
@@ -135,6 +140,7 @@ export default function ReservationPdfDocument({
       <ReservationGreeting
         form={form}
         confirmed={confirmed}
+        reservationStatus={reservationStatus}
         pdfMode={pdfMode}
       />
       <div className="billing-invoice-layout">
@@ -191,7 +197,11 @@ export default function ReservationPdfDocument({
               />
               <InvoiceField
                 label={displayText.preview.fields.reservationId}
-                value={displayReservationReference(form.reservationId)}
+                value={
+                  form.reservationId
+                    ? displayReservationReference(form.reservationId)
+                    : displayText.preview.referencePending
+                }
               />
             </div>
           </InvoiceCard>

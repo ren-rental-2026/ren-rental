@@ -22,7 +22,7 @@ function vehicleDisplayName(vehicle) {
 }
 
 export function mapReservationRecord(record) {
-  const customer = mergeNonNullValues(record.customer, record.customerSnapshot);
+  const customer = mergeNonNullValues(record.customerSnapshot, record.customer);
   const vehicle = record.vehicle || record.vehicleSnapshot || {};
   const pricing = record.pricing || {};
   const itinerary = record.itinerary || {};

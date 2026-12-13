@@ -1094,7 +1094,7 @@
       "activeInvoice": {
         "id": "INV-ED-2026-1092",
         "reference": "INV-ED-2026-1092",
-        "status": "OVERDUE"
+        "status": "PENDING"
       }
     },
     {
@@ -1117,7 +1117,7 @@
       "activeInvoice": {
         "id": "INV-ED-2026-1093",
         "reference": "INV-ED-2026-1093",
-        "status": "OVERDUE"
+        "status": "PENDING"
       }
     },
     {
@@ -1140,7 +1140,7 @@
       "activeInvoice": {
         "id": "INV-ED-2026-1094",
         "reference": "INV-ED-2026-1094",
-        "status": "OVERDUE"
+        "status": "PENDING"
       }
     },
     {
@@ -1163,7 +1163,7 @@
       "activeInvoice": {
         "id": "INV-ED-2026-1046",
         "reference": "INV-ED-2026-1046",
-        "status": "OVERDUE"
+        "status": "PENDING"
       }
     },
     {

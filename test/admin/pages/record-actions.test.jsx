@@ -17,6 +17,7 @@ import BillingHistory from "../../../src/pages/admin/billing/BillingHistory";
 import reservationUi from "../../../src/data/admin/content/reservation-history-content.json";
 import reservations from "../../../src/data/admin/fixtures/reservation-details.json";
 import reservationListFixture from "../../../src/data/admin/fixtures/reservations.json";
+import { invoices as invoiceFixture } from "../../../src/data/admin/fixtures/invoices.json";
 import customersFixture from "../../../src/data/admin/fixtures/customers.json";
 import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
 import {
@@ -72,9 +73,9 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   await screen.findByRole("heading", { name: "Reservations" });
   click(/Completed \(/);
   expect(document.querySelectorAll("tbody tr").length).toBe(5);
-  const receipt = screen.getAllByRole("button", { name: /receipt/i })[0];
+  const receipt = screen.getAllByRole("button", { name: /View bill/i })[0];
   fireEvent.click(receipt);
-  expect(navigate).toHaveBeenCalledWith("/admin/invoices/reservation/REN-8842");
+  expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
   click(/All \(/);
   click(/Sort reservations/);
   fireEvent.click(screen.getByRole("option", { name: /Departure/ }));
@@ -149,7 +150,9 @@ it.each(["COMPLETED", "CANCELLED", "CONFIRMED"])(
       ).not.toBeInTheDocument();
     }
     if (status === "COMPLETED") {
-      expect(within(dialog).getByText("Trip completed")).toBeInTheDocument();
+      expect(
+        within(dialog).getAllByText("Trip completed").length,
+      ).toBeGreaterThan(0);
     } else {
       expect(
         within(dialog).queryByText("Trip completed"),
@@ -253,8 +256,8 @@ it("changes the local reservation preview to Create Bill after completion", asyn
 
   try {
     expect(
-      await within(preview).findByText("Trip completed"),
-    ).toBeInTheDocument();
+      (await within(preview).findAllByText("Trip completed")).length,
+    ).toBeGreaterThan(0);
     const createBillButton = await within(preview).findByRole("button", {
       name: /Create bill/,
     });
@@ -264,6 +267,29 @@ it("changes the local reservation preview to Create Bill after completion", asyn
     );
   } finally {
     updateLocalMockReservationStatus("REN-8843", reservation.status);
+  }
+});
+
+it("opens bill creation from the completed reservation table action", async () => {
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+  const originalStatus = localAdminRecords
+    .reservations()
+    .find((row) => row.reservationId === "REN-8843").status;
+  updateLocalMockReservationStatus("REN-8843", "COMPLETED");
+  const navigate = vi.fn();
+  try {
+    render(<AllReservations onNavigate={navigate} />);
+    await screen.findByRole("heading", { name: "Reservations" });
+    search("REN-8843");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Create bill for REN-8843/i }),
+    );
+    expect(navigate).toHaveBeenCalledWith(
+      "/admin/invoices/new?reservation=REN-8843",
+    );
+  } finally {
+    updateLocalMockReservationStatus("REN-8843", originalStatus);
   }
 });
 
@@ -298,8 +324,28 @@ it("opens an attached invoice from the reservation table receipt action", async 
     render(<AllReservations onNavigate={navigate} />);
     await screen.findByRole("heading", { name: "Reservations" });
     search("REN-8842");
-    fireEvent.click(screen.getAllByRole("button", { name: /receipt/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /View bill/i })[0]);
     expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
+  } finally {
+    reservation.activeInvoice = originalInvoice;
+  }
+});
+
+it("uses the reservation invoice route when a receipt has no invoice reference", async () => {
+  const reservation = reservations.reservations.find(
+    (item) => item.reservationId === "REN-8842",
+  );
+  const originalInvoice = reservation.activeInvoice;
+  reservation.activeInvoice = {};
+  const navigate = vi.fn();
+  try {
+    render(<AllReservations onNavigate={navigate} />);
+    await screen.findByRole("heading", { name: "Reservations" });
+    search("REN-8842");
+    fireEvent.click(screen.getAllByRole("button", { name: /View bill/i })[0]);
+    expect(navigate).toHaveBeenCalledWith(
+      "/admin/invoices/reservation/REN-8842",
+    );
   } finally {
     reservation.activeInvoice = originalInvoice;
   }
@@ -357,6 +403,9 @@ it("uses the reservation bill fallback when an attached invoice has no reference
 
 it("retries the bill lookup after an invoice request fails", async () => {
   let invoiceRequests = 0;
+  const reservationsWithoutInvoice = reservations.reservations.map((item) =>
+    item.reservationId === "REN-8842" ? { ...item, activeInvoice: null } : item,
+  );
   vi.stubGlobal(
     "fetch",
     vi.fn((url) => {
@@ -366,7 +415,11 @@ it("retries the bill lookup after an invoice request fails", async () => {
           return Promise.reject(new Error("temporarily unavailable"));
         }
       }
-      return Promise.resolve(createAdminRecordsResponse(url));
+      return Promise.resolve(
+        createAdminRecordsResponse(url, {
+          reservations: reservationsWithoutInvoice,
+        }),
+      );
     }),
   );
   const navigate = vi.fn();
@@ -386,6 +439,9 @@ it("retries the bill lookup after an invoice request fails", async () => {
 
 it("ignores a bill action invoked while its invoice lookup is still loading", async () => {
   let resolveInvoiceRequest;
+  const reservationsWithoutInvoice = reservations.reservations.map((item) =>
+    item.reservationId === "REN-8842" ? { ...item, activeInvoice: null } : item,
+  );
   vi.stubGlobal(
     "fetch",
     vi.fn((url) => {
@@ -395,7 +451,11 @@ it("ignores a bill action invoked while its invoice lookup is still loading", as
           resolveInvoiceRequest = resolve;
         });
       }
-      return Promise.resolve(createAdminRecordsResponse(url));
+      return Promise.resolve(
+        createAdminRecordsResponse(url, {
+          reservations: reservationsWithoutInvoice,
+        }),
+      );
     }),
   );
   const page = render(<AllReservations onNavigate={vi.fn()} />);
@@ -432,6 +492,9 @@ it("cancels a confirmed reservation from its preview action", async () => {
   search("REN-8843");
   click(/View reservation REN-8843/);
   const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  expect(within(preview).getByText("Edit")).toBeVisible();
+  expect(within(preview).getByText("Cancel")).toBeVisible();
+  expect(within(preview).getByRole("button", { name: "Close" })).toBeVisible();
   fireEvent.click(
     within(preview).getByRole("button", { name: "Cancel reservation" }),
   );
@@ -805,6 +868,38 @@ it("ignores a reservation detail failure after the reservations page unmounts", 
   await act(async () => rejectDetailRequest(new Error("request aborted")));
 });
 
+it("ignores an invoice lookup failure after the reservations page unmounts", async () => {
+  let rejectInvoiceRequest;
+  const rowsWithoutInvoice = reservations.reservations.map((item) =>
+    item.reservationId === "REN-8842" ? { ...item, activeInvoice: null } : item,
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) => {
+      const pathname = new URL(String(url), "http://localhost").pathname;
+      if (pathname.endsWith("/invoices")) {
+        return new Promise((_, reject) => {
+          rejectInvoiceRequest = reject;
+        });
+      }
+      return Promise.resolve(
+        createAdminRecordsResponse(url, { reservations: rowsWithoutInvoice }),
+      );
+    }),
+  );
+  const page = render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  fireEvent.click(
+    await within(preview).findByRole("button", { name: /Checking bill/ }),
+  );
+  await waitFor(() => expect(rejectInvoiceRequest).toBeTypeOf("function"));
+  page.unmount();
+  await act(async () => rejectInvoiceRequest(new Error("aborted lookup")));
+});
+
 it("shows a recoverable error when loading the selected reservation details fails", async () => {
   vi.stubGlobal("fetch", (url) => {
     const pathname = new URL(String(url), "http://localhost").pathname;
@@ -907,7 +1002,7 @@ it("renders Billing History without an invoice modal", async () => {
   expect(document.getElementById("invoiceModal")).not.toBeInTheDocument();
 });
 
-it("filters and exports invoices, and routes view, print, and download to the shared bill page", async () => {
+it("filters and exports invoices, and opens the shared bill page from the view action", async () => {
   const navigate = vi.fn();
   render(<BillingHistory onNavigate={navigate} />);
   await screen.findByRole("heading", { name: "Billing History" });
@@ -918,7 +1013,7 @@ it("filters and exports invoices, and routes view, print, and download to the sh
   fireEvent.click(screen.getByRole("option", { name: "October 2026" }));
   expect(
     [
-      ...document.querySelectorAll("tbody tr td[data-label='Issued Date']"),
+      ...document.querySelectorAll("tbody tr td[data-label='Created Date']"),
     ].every((td) => td.textContent.includes("Oct")),
   ).toBe(true);
   click(/Choose billing period/);
@@ -931,17 +1026,170 @@ it("filters and exports invoices, and routes view, print, and download to the sh
 
   fireEvent.click(screen.getAllByTitle("View Invoice")[0]);
   expect(navigate).toHaveBeenLastCalledWith("/admin/invoices/INV-ED-2026-1049");
-  fireEvent.click(screen.getAllByTitle("Print Invoice")[0]);
-  expect(navigate).toHaveBeenLastCalledWith(
-    "/admin/invoices/INV-ED-2026-1049",
-    { printOnOpen: true },
+  expect(screen.queryByTitle("Print Invoice")).not.toBeInTheDocument();
+  expect(screen.queryByTitle("Download PDF")).not.toBeInTheDocument();
+});
+
+it("voids a pending invoice with a reason and separates voided records from All", async () => {
+  let voidedInvoiceId = null;
+  fetch.mockImplementation(async (url, options = {}) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    if (options.method === "POST" && pathname.endsWith("/void")) {
+      voidedInvoiceId = decodeURIComponent(
+        pathname.split("/").at(-2).replace(/^db-/, ""),
+      );
+      return Response.json({ data: { status: "VOID" } });
+    }
+    if (pathname.endsWith("/invoices")) {
+      const invoices = invoiceFixture.map((invoice) =>
+        invoice.invoiceId === voidedInvoiceId
+          ? { ...invoice, status: "VOID" }
+          : invoice,
+      );
+      return createAdminRecordsResponse(url, { invoices });
+    }
+    return createAdminRecordsResponse(url);
+  });
+
+  render(<BillingHistory onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Billing History" });
+  click(/Pending \(/);
+  const voidAction = () =>
+    fireEvent.click(screen.getAllByTitle("Void Invoice")[0]);
+  voidAction();
+
+  let dialog = screen.getByRole("alertdialog", {
+    name: "Void this invoice?",
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Keep invoice" }));
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+  voidAction();
+  dialog = screen.getByRole("alertdialog", { name: "Void this invoice?" });
+  fireEvent.click(dialog.parentElement);
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+  voidAction();
+  dialog = screen.getByRole("alertdialog", { name: "Void this invoice?" });
+  fireEvent.keyDown(dialog.parentElement, { key: "Escape" });
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+  voidAction();
+  dialog = screen.getByRole("alertdialog", { name: "Void this invoice?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Void invoice" }));
+  expect(within(dialog).getByRole("alert")).toHaveTextContent(
+    "Enter a reason using 1 to 300 characters.",
   );
-  fireEvent.click(screen.getAllByTitle("Download PDF")[0]);
-  expect(navigate).toHaveBeenLastCalledWith(
-    "/admin/invoices/INV-ED-2026-1049",
-    { printOnOpen: true },
+  fireEvent.change(within(dialog).getByLabelText("Reason for voiding"), {
+    target: { value: "Invoice was created with an incorrect amount" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Void invoice" }));
+
+  await waitFor(() => {
+    expect(voidedInvoiceId).toBeTruthy();
+    expect(screen.queryByText(voidedInvoiceId)).not.toBeInTheDocument();
+  });
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "Invoice voided and removed from active billing.",
+  );
+
+  click(/All \(/);
+  expect(screen.queryByText(voidedInvoiceId)).not.toBeInTheDocument();
+  click(/Voided \(/);
+  expect(await screen.findByText(voidedInvoiceId)).toBeInTheDocument();
+  expect(
+    document.querySelector(
+      `tr[data-search*="${voidedInvoiceId.toLowerCase()}"]`,
+    ),
+  ).toHaveAttribute("data-status", "VOID");
+  expect(screen.queryAllByTitle("Void Invoice")).toHaveLength(0);
+});
+
+it("keeps the void confirmation open and shows an API rejection message", async () => {
+  fetch.mockImplementation(async (url, options = {}) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    if (options.method === "POST" && pathname.endsWith("/void")) {
+      return Response.json(
+        { error: { message: "Only unpaid invoices can be voided." } },
+        { status: 409 },
+      );
+    }
+    return createAdminRecordsResponse(url);
+  });
+  render(<BillingHistory onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Billing History" });
+  click(/Pending \(/);
+  fireEvent.click(screen.getAllByTitle("Void Invoice")[0]);
+  const dialog = screen.getByRole("alertdialog", {
+    name: "Void this invoice?",
+  });
+  fireEvent.change(within(dialog).getByLabelText("Reason for voiding"), {
+    target: { value: "This invoice is not eligible" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Void invoice" }));
+  expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+    "Only unpaid invoices can be voided.",
   );
 });
+
+it("does not dismiss the void confirmation with Escape while the request is pending", async () => {
+  let resolveVoidRequest;
+  fetch.mockImplementation(async (url, options = {}) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    if (options.method === "POST" && pathname.endsWith("/void")) {
+      return new Promise((resolve) => {
+        resolveVoidRequest = resolve;
+      });
+    }
+    return createAdminRecordsResponse(url);
+  });
+  render(<BillingHistory onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Billing History" });
+  click(/Pending \(/);
+  fireEvent.click(screen.getAllByTitle("Void Invoice")[0]);
+  const dialog = screen.getByRole("alertdialog", {
+    name: "Void this invoice?",
+  });
+  fireEvent.change(within(dialog).getByLabelText("Reason for voiding"), {
+    target: { value: "Duplicate invoice" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Void invoice" }));
+  expect(
+    within(dialog).getByRole("button", { name: "Voiding…" }),
+  ).toBeDisabled();
+  fireEvent.keyDown(dialog.parentElement, { key: "Escape" });
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+
+  resolveVoidRequest(Response.json({ data: { status: "VOID" } }));
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+});
+
+it("shows the fallback message when voiding fails without an error message", async () => {
+  fetch.mockImplementation(async (url, options = {}) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    if (options.method === "POST" && pathname.endsWith("/void")) {
+      throw new Error("");
+    }
+    return createAdminRecordsResponse(url);
+  });
+  render(<BillingHistory onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Billing History" });
+  click(/Pending \(/);
+  fireEvent.click(screen.getAllByTitle("Void Invoice")[0]);
+  const dialog = screen.getByRole("alertdialog", {
+    name: "Void this invoice?",
+  });
+  fireEvent.change(within(dialog).getByLabelText("Reason for voiding"), {
+    target: { value: "Duplicate invoice" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Void invoice" }));
+  expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+    "The invoice could not be voided. Try again.",
+  );
+});
+
 it.each([AllReservations, BillingHistory])(
   "shows the API error dialog and the empty page after dismissing it",
   async (Component) => {

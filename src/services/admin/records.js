@@ -126,6 +126,32 @@ export function getAdminInvoices(signal) {
   return getRecords("invoices", signal, mapInvoiceRecord);
 }
 
+export async function voidAdminInvoice(invoice, reason) {
+  const normalizedReason = String(reason || "").trim();
+  if (!normalizedReason || normalizedReason.length > 300) {
+    throw new Error("Enter a reason of 1 to 300 characters.");
+  }
+
+  if (isLocalMockAdminRecords()) {
+    const { voidLocalMockInvoice } = await import("./records-mock.js");
+    return voidLocalMockInvoice(invoice.invoiceId, normalizedReason);
+  }
+
+  if (!invoice.apiId) {
+    throw new Error("This invoice is missing its API identifier.");
+  }
+
+  const { data } = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.invoices}/${encodeURIComponent(invoice.apiId)}/void`,
+    {
+      method: "POST",
+      expectedStatus: 200,
+      body: JSON.stringify({ reason: normalizedReason }),
+    },
+  );
+  return data;
+}
+
 export async function getAdminInvoiceById(invoiceId, signal) {
   if (!invoiceId) throw new Error("An invoice identifier is required.");
   const invoices = await getAdminInvoices(signal);

@@ -15,7 +15,7 @@ const entities = {
 };
 
 const RESERVATION_STATUSES = new Set(["CONFIRMED", "COMPLETED", "CANCELLED"]);
-const INVOICE_STATUSES = new Set(["PAID", "PENDING", "OVERDUE"]);
+const INVOICE_STATUSES = new Set(["PAID", "PENDING"]);
 const ISO_UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 function fail(path, message) {

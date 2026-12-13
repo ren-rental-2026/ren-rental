@@ -27,6 +27,23 @@ const reservationFixtures = new Map(
 
 function toApiReservation(record) {
   const vehicle = vehicles.get(record.vehicleId);
+  const activeInvoice =
+    record.activeInvoice !== undefined
+      ? record.activeInvoice
+      : (() => {
+          const invoice = invoicesFixture.invoices.find(
+            (item) =>
+              item.reservationId === record.reservationId &&
+              item.status !== "VOID",
+          );
+          return invoice
+            ? {
+                id: `db-${invoice.invoiceId}`,
+                reference: invoice.invoiceId,
+                status: invoice.status,
+              }
+            : null;
+        })();
   return {
     id: `db-${record.reservationId}`,
     reference: record.reservationId,
@@ -48,7 +65,7 @@ function toApiReservation(record) {
       emergencyPhone: record.driver.emergencyContact,
     },
     status: record.status,
-    activeInvoice: record.activeInvoice || null,
+    activeInvoice,
     createdBy: record.createdBy,
     referredBy: record.referredBy,
     takenBy: record.takenBy,

@@ -5,6 +5,10 @@
 import { expect, it } from "vitest";
 import {
   getBillingValidationNotice,
+  getInvoicePaymentIdentifier,
+  getPaymentCaptureMethod,
+  getPreviewPaymentStatus,
+  mergeInvoicePaymentResult,
   reservationBillingForm,
   savedInvoiceBillingData,
 } from "../../../src/pages/admin/billing/billing-form-mappers.js";
@@ -12,6 +16,107 @@ import billingContent from "../../../src/data/admin/content/billing-content.json
 import adminShellContent from "../../../src/data/admin/content/admin-shell-content.json";
 
 const defaultVehicle = { name: "Fallback Vehicle" };
+
+it("selects preview payment status across its fallback states", () => {
+  expect(
+    getPreviewPaymentStatus({
+      savedInvoice: null,
+      markPaidOnCreate: false,
+      invoiceReference: "INV-1",
+      balanceDue: 100,
+    }),
+  ).toBe("PENDING");
+  expect(
+    getPreviewPaymentStatus({
+      savedInvoice: null,
+      markPaidOnCreate: false,
+      invoiceReference: "INV-1",
+      balanceDue: 0,
+    }),
+  ).toBe("PAID");
+  expect(
+    getPreviewPaymentStatus({
+      savedInvoice: null,
+      markPaidOnCreate: false,
+      invoiceReference: "",
+      balanceDue: 100,
+    }),
+  ).toBe("PREVIEW");
+  expect(
+    getPreviewPaymentStatus({
+      savedInvoice: { status: "PAID" },
+      markPaidOnCreate: false,
+      invoiceReference: "INV-1",
+      balanceDue: 100,
+    }),
+  ).toBe("PAID");
+  expect(
+    getPreviewPaymentStatus({
+      savedInvoice: null,
+      markPaidOnCreate: true,
+      invoiceReference: "",
+      balanceDue: 100,
+    }),
+  ).toBe("PAID");
+});
+
+it("chooses a payment method and invoice id from the available sources", () => {
+  expect(getPaymentCaptureMethod(null, { paymentMode: "UPI" })).toBe("upi");
+  expect(
+    getPaymentCaptureMethod(
+      { intakeSnapshot: { paymentMethod: "CASH" } },
+      { paymentMode: "UPI" },
+    ),
+  ).toBe("cash");
+  expect(
+    getPaymentCaptureMethod(
+      { payments: [{ method: "UPI" }] },
+      { paymentMode: "cash" },
+    ),
+  ).toBe("upi");
+  expect(getPaymentCaptureMethod(null, { paymentMode: "" })).toBe("");
+  expect(
+    getInvoicePaymentIdentifier({ apiId: "db-invoice", invoiceId: "INV-1" }),
+  ).toBe("db-invoice");
+  expect(getInvoicePaymentIdentifier({ apiId: "", invoiceId: "INV-1" })).toBe(
+    "INV-1",
+  );
+});
+
+it("merges payment API results and supplies safe fallback values", () => {
+  const payment = { method: "UPI", amountRupees: 250 };
+  expect(
+    mergeInvoicePaymentResult(
+      { paidAmountInRupees: 100, payments: [payment] },
+      {
+        invoice: {
+          status: "PAID",
+          paidAmountInRupees: 350,
+          payments: [payment],
+        },
+      },
+      250,
+      payment,
+    ),
+  ).toMatchObject({
+    status: "PAID",
+    paidAmountInRupees: 350,
+    payments: [payment],
+  });
+
+  expect(
+    mergeInvoicePaymentResult(
+      { paidAmountInRupees: 100, payments: null },
+      { invoice: {} },
+      250,
+      payment,
+    ),
+  ).toMatchObject({
+    status: "PAID",
+    paidAmountInRupees: 350,
+    payments: [payment],
+  });
+});
 
 it("builds a safe billing form from sparse reservation data", () => {
   expect(reservationBillingForm({}, defaultVehicle)).toMatchObject({

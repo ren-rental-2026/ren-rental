@@ -2,18 +2,76 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const { apiRequest } = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("../../../src/services/api-client.js", () => ({ apiRequest }));
 
 const {
   createInvoiceInApi,
+  recordInvoicePaymentInApi,
   createReservationInApi,
   createReservationIntakePayload,
 } = await import("../../../src/services/admin/intake.js");
 
 beforeEach(() => apiRequest.mockReset());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+it("posts payment method, collection, reference and an idempotency key", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  apiRequest.mockResolvedValue({ data: { invoice: { status: "PAID" } } });
+
+  await recordInvoicePaymentInApi({
+    invoiceId: "invoice/id",
+    method: "upi",
+    collection: "AT_RETURN",
+    amountRupees: "1200",
+    externalReference: "  UPI-REF-12  ",
+  });
+
+  expect(apiRequest).toHaveBeenCalledWith(
+    "/admin/invoices/invoice%2Fid/payments",
+    expect.objectContaining({
+      method: "POST",
+      expectedStatus: 201,
+      headers: { "Idempotency-Key": expect.stringMatching(/^[0-9a-f-]{36}$/i) },
+      body: JSON.stringify({
+        method: "UPI",
+        collection: "AT_RETURN",
+        amountRupees: 1200,
+        externalReference: "UPI-REF-12",
+      }),
+    }),
+  );
+});
+
+it("records a full payment against local mock invoice data", async () => {
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+
+  const result = await recordInvoicePaymentInApi({
+    invoiceId: "INV-ED-2026-1046",
+    method: "cash",
+    collection: "AFTER_RETURN",
+    amountRupees: 6500,
+  });
+
+  expect(result.invoice).toMatchObject({
+    invoiceId: "INV-ED-2026-1046",
+    status: "PAID",
+    paidAmountInRupees: 6500,
+  });
+  expect(result.payment).toMatchObject({
+    method: "CASH",
+    collection: "AFTER_RETURN",
+    amountRupees: 6500,
+  });
+  expect(apiRequest).not.toHaveBeenCalled();
+});
 
 it("sends the stable request ID for API-side bill retry protection", async () => {
   const requestId = "11111111-1111-4111-8111-111111111111";

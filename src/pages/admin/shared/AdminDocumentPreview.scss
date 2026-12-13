@@ -18,11 +18,175 @@
   margin: 0 auto;
 }
 
+.reservation-completed-badge {
+  display: inline-flex;
+  min-height: 38px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  .material-symbols-outlined {
+    font-size: 16px !important;
+  }
+}
+
+.billing-payment-overlay {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.billing-payment-dialog {
+  width: min(560px, 100%);
+  padding: 22px;
+  border: 1px solid rgba(245, 197, 66, 0.32);
+  border-radius: 14px;
+  color: #f4f0e5;
+  background: linear-gradient(145deg, #1b1a17, #111110);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+
+.billing-payment-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.billing-payment-dialog-eyebrow {
+  color: #b7a669;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.billing-payment-dialog-header h2 {
+  margin: 6px 0 4px;
+  font-family: Sora, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.billing-payment-dialog-header p {
+  margin: 0;
+  color: #aaa69b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.billing-payment-dialog-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #aaa69b;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.billing-payment-dialog-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.billing-payment-dialog-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 18px;
+}
+
+.billing-payment-dialog-fields > :last-child {
+  grid-column: 1 / -1;
+}
+
+.billing-payment-dialog-error {
+  margin: 14px 0 0;
+  color: #ff8b8b;
+  font-size: 12px;
+}
+
+.billing-payment-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.billing-payment-cancel,
+.billing-payment-confirm {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.billing-payment-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #d1cdc2;
+}
+
+.billing-payment-cancel:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.billing-payment-confirm {
+  color: #17130a;
+  background: #f5c542;
+}
+
+.billing-payment-confirm:hover {
+  background: #ffda66;
+}
+
+.billing-payment-cancel:disabled,
+.billing-payment-confirm:disabled,
+.billing-payment-dialog-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 560px) {
+  .billing-payment-dialog-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .billing-payment-dialog-fields > :last-child {
+    grid-column: auto;
+  }
+}
+
 .billing-invoice-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  line-height: normal;
   margin: 0 auto 16px;
   padding: 16px 20px;
   border: 1px solid rgba(212, 175, 55, 0.22);
@@ -39,7 +203,7 @@
 }
 
 .billing-invoice-toolbar h1 {
-  margin: 4px 0 2px;
+  margin: 4px 0 4px;
   color: #f4f0e5;
   font-family: Sora, sans-serif;
   font-size: 20px;
@@ -55,7 +219,17 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+}
+
+.billing-mark-paid-icon {
+  display: inline-flex;
+  width: 17.5px;
+  height: 17.5px;
+  align-items: center;
+  justify-content: center;
+  font-size: 16.25px !important;
+  line-height: 1;
 }
 
 .billing-invoice-close,
@@ -148,6 +322,8 @@
 
 .billing-invoice-meta {
   flex-direction: column;
+  row-gap: 3px;
+  line-height: normal;
 }
 
 .billing-invoice-brand strong {
@@ -261,6 +437,7 @@
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
@@ -269,6 +446,7 @@
   color: #e3ded2;
   font-size: 11px;
   font-weight: 500;
+  line-height: 1.3;
 }
 
 .billing-invoice-lines {
@@ -508,7 +686,7 @@
     align-items: flex-start;
     text-align: left;
     overflow-wrap: anywhere;
-    gap: 5px;
+    row-gap: 3px;
   }
 
   .billing-invoice-layout,

@@ -9,6 +9,8 @@ import { onRequestGet as onGetVehicles } from "../../../functions/api/v1/admin/v
 import { onRequestGet as onGetFinance } from "../../../functions/api/v1/admin/finance.js";
 import { onRequestPost as onPostReservationIntake } from "../../../functions/api/v1/admin/reservations/intake.js";
 import { onRequestPost as onPostInvoiceIntake } from "../../../functions/api/v1/admin/invoices/intake.js";
+import { onRequestPost as onRecordInvoicePayment } from "../../../functions/api/v1/admin/invoices/[id]/payments.js";
+import { onRequestPost as onVoidInvoice } from "../../../functions/api/v1/admin/invoices/[id]/void.js";
 import { onRequestPatch as onCompleteReservation } from "../../../functions/api/v1/admin/reservations/[id]/status.js";
 import { onRequestPatch as onCancelReservation } from "../../../functions/api/v1/admin/reservations/[id]/cancellation.js";
 import { onRequestDelete as onDeleteFinanceTransaction } from "../../../functions/api/v1/admin/finance/transactions/[id].js";
@@ -22,6 +24,79 @@ function request(path, withAccess = true) {
 }
 
 describe("admin record Pages proxies", () => {
+  it("forwards authenticated invoice void requests and their reason to the API", async () => {
+    const payload = { reason: "Invoice was created with incorrect charges" };
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(Response.json({ data: { status: "VOID" } }));
+    const response = await onVoidInvoice({
+      env: { CONTENT_API: { fetch } },
+      params: { id: "invoice/id" },
+      request: new Request(
+        "https://ren-rental.pages.dev/api/v1/admin/invoices/invoice%2Fid/void",
+        {
+          method: "POST",
+          headers: {
+            "Cf-Access-Jwt-Assertion": "test-access-assertion",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        },
+      ),
+    });
+    const [forwarded] = fetch.mock.calls[0];
+
+    expect(response.status).toBe(200);
+    expect(new URL(forwarded.url).pathname).toBe(
+      "/api/v1/invoices/invoice%2Fid/void",
+    );
+    expect(forwarded.method).toBe("POST");
+    expect(forwarded.headers.get("Cf-Access-Jwt-Assertion")).toBe(
+      "test-access-assertion",
+    );
+    expect(await forwarded.json()).toEqual(payload);
+  });
+
+  it("forwards invoice payment requests and their idempotency key to the API", async () => {
+    const idempotencyKey = "7f3e09d0-601a-42bb-a91c-3ef56bb9693e";
+    const payload = {
+      method: "UPI",
+      collection: "AFTER_RETURN",
+      amountRupees: 5000,
+    };
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(Response.json({ data: {} }, { status: 201 }));
+    const response = await onRecordInvoicePayment({
+      env: { CONTENT_API: { fetch } },
+      params: { id: "invoice/id" },
+      request: new Request(
+        "https://ren-rental.pages.dev/api/v1/admin/invoices/invoice%2Fid/payments",
+        {
+          method: "POST",
+          headers: {
+            "Cf-Access-Jwt-Assertion": "test-access-assertion",
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
+          body: JSON.stringify(payload),
+        },
+      ),
+    });
+    const [forwarded] = fetch.mock.calls[0];
+
+    expect(response.status).toBe(201);
+    expect(new URL(forwarded.url).pathname).toBe(
+      "/api/v1/invoices/invoice%2Fid/payments",
+    );
+    expect(forwarded.method).toBe("POST");
+    expect(forwarded.headers.get("Idempotency-Key")).toBe(idempotencyKey);
+    expect(forwarded.headers.get("Cf-Access-Jwt-Assertion")).toBe(
+      "test-access-assertion",
+    );
+    expect(await forwarded.json()).toEqual(payload);
+  });
+
   it("forwards authenticated finance transaction DELETE requests to the API binding", async () => {
     const path = "/api/v1/admin/finance/transactions/transaction-id";
     const fetch = vi
