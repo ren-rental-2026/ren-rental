@@ -12,13 +12,29 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AllReservations from "../../../src/pages/admin/reservations/Reservations";
+import { reservationEditPath } from "../../../src/pages/admin/reservations/reservations-utils.js";
 import BillingHistory from "../../../src/pages/admin/billing/BillingHistory";
-import billing from "../../../src/data/admin/fixtures/invoices.json";
 import reservationUi from "../../../src/data/admin/content/reservation-history-content.json";
-import billingUi from "../../../src/data/admin/content/billing-history-content.json";
-import reservations from "../../../src/data/admin/fixtures/reservations.json";
+import reservations from "../../../src/data/admin/fixtures/reservation-details.json";
+import reservationListFixture from "../../../src/data/admin/fixtures/reservations.json";
 import customersFixture from "../../../src/data/admin/fixtures/customers.json";
 import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
+import {
+  localAdminRecords,
+  updateLocalMockReservationStatus,
+} from "../../../src/services/admin/records-mock.js";
+
+it("builds an edit route from an API reservation id or an unknown reference", () => {
+  expect(
+    reservationEditPath(
+      [{ reservationId: "REN-1", apiId: "db-reservation-1" }],
+      "REN-1",
+    ),
+  ).toBe("/admin/reservations/db-reservation-1/edit");
+  expect(reservationEditPath([], "REN 2")).toBe(
+    "/admin/reservations/REN%202/edit",
+  );
+});
 
 beforeEach(() => {
   vi.stubEnv("DEV", false);
@@ -58,9 +74,7 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   expect(document.querySelectorAll("tbody tr").length).toBe(5);
   const receipt = screen.getAllByRole("button", { name: /receipt/i })[0];
   fireEvent.click(receipt);
-  expect(navigate).toHaveBeenCalledWith(
-    expect.stringContaining("/admin/invoices/reservation/"),
-  );
+  expect(navigate).toHaveBeenCalledWith("/admin/invoices/reservation/REN-8842");
   click(/All \(/);
   click(/Sort reservations/);
   fireEvent.click(screen.getByRole("option", { name: /Departure/ }));
@@ -159,7 +173,8 @@ it("marks a confirmed reservation completed through the API and refreshes its pr
     }),
   );
 
-  render(<AllReservations onNavigate={vi.fn()} />);
+  const navigate = vi.fn();
+  render(<AllReservations onNavigate={navigate} />);
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
@@ -211,6 +226,196 @@ it("keeps a confirmed reservation active when completion confirmation is dismiss
     screen.getByRole("dialog", { name: reservationUi.ui.copy.completionTitle }),
   ).toHaveClass("hidden");
   expect(document.querySelector("tbody")).toHaveTextContent("CONFIRMED");
+});
+
+it("changes the local reservation preview to Create Bill after completion", async () => {
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+  const reservation = localAdminRecords
+    .reservations()
+    .find((row) => row.reservationId === "REN-8843");
+
+  const navigate = vi.fn();
+  render(<AllReservations onNavigate={navigate} />);
+  await screen.findByRole("heading", { name: "Reservations" });
+  search("REN-8843");
+  click(/View reservation REN-8843/);
+
+  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  fireEvent.click(
+    within(preview).getByRole("button", { name: "Mark as completed" }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: reservationUi.ui.copy.confirmCompletion,
+    }),
+  );
+
+  try {
+    expect(
+      await within(preview).findByText("Trip completed"),
+    ).toBeInTheDocument();
+    const createBillButton = await within(preview).findByRole("button", {
+      name: /Create bill/,
+    });
+    fireEvent.click(createBillButton);
+    expect(navigate).toHaveBeenCalledWith(
+      "/admin/invoices/new?reservation=REN-8843",
+    );
+  } finally {
+    updateLocalMockReservationStatus("REN-8843", reservation.status);
+  }
+});
+
+it("opens the existing bill from a completed reservation preview", async () => {
+  const navigate = vi.fn();
+  const reservation = reservations.reservations.find(
+    (item) => item.reservationId === "REN-8842",
+  );
+  const originalInvoice = reservation.activeInvoice;
+  reservation.activeInvoice = { reference: "INV-ED-2026-1049", status: "PAID" };
+  try {
+    render(<AllReservations onNavigate={navigate} />);
+    await screen.findByRole("heading", { name: "Reservations" });
+    search("REN-8842");
+    click(/View reservation REN-8842/);
+    const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    fireEvent.click(within(preview).getByRole("button", { name: /View bill/ }));
+    expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
+  } finally {
+    reservation.activeInvoice = originalInvoice;
+  }
+});
+
+it("opens an attached invoice from the reservation table receipt action", async () => {
+  const reservation = reservations.reservations.find(
+    (item) => item.reservationId === "REN-8842",
+  );
+  const originalInvoice = reservation.activeInvoice;
+  reservation.activeInvoice = { reference: "INV-ED-2026-1049" };
+  const navigate = vi.fn();
+  try {
+    render(<AllReservations onNavigate={navigate} />);
+    await screen.findByRole("heading", { name: "Reservations" });
+    search("REN-8842");
+    fireEvent.click(screen.getAllByRole("button", { name: /receipt/i })[0]);
+    expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
+  } finally {
+    reservation.activeInvoice = originalInvoice;
+  }
+});
+
+it("finds an existing invoice by reservation reference when the reservation omits it", async () => {
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+  const reservation = reservationListFixture.reservations.find(
+    (item) => item.reference === "REN-8842",
+  );
+  const originalInvoice = reservation.activeInvoice;
+  reservation.activeInvoice = null;
+  const navigate = vi.fn();
+
+  try {
+    render(<AllReservations onNavigate={navigate} />);
+    await screen.findByRole("heading", { name: "Reservations" });
+    search("REN-8842");
+    click(/View reservation REN-8842/);
+    const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    const viewBillButton = await within(preview).findByRole("button", {
+      name: /View bill/,
+    });
+    fireEvent.click(viewBillButton);
+    expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
+  } finally {
+    reservation.activeInvoice = originalInvoice;
+  }
+});
+
+it("uses the reservation bill fallback when an attached invoice has no reference", async () => {
+  const reservation = reservations.reservations.find(
+    (item) => item.reservationId === "REN-8842",
+  );
+  const originalInvoice = reservation.activeInvoice;
+  reservation.activeInvoice = {};
+  const navigate = vi.fn();
+  try {
+    render(<AllReservations onNavigate={navigate} />);
+    await screen.findByRole("heading", { name: "Reservations" });
+    search("REN-8842");
+    click(/View reservation REN-8842/);
+    const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    fireEvent.click(
+      await within(preview).findByRole("button", { name: /View bill/ }),
+    );
+    expect(navigate).toHaveBeenCalledWith(
+      "/admin/invoices/reservation/REN-8842",
+    );
+  } finally {
+    reservation.activeInvoice = originalInvoice;
+  }
+});
+
+it("retries the bill lookup after an invoice request fails", async () => {
+  let invoiceRequests = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) => {
+      if (String(url).includes("/invoices")) {
+        invoiceRequests += 1;
+        if (invoiceRequests === 1) {
+          return Promise.reject(new Error("temporarily unavailable"));
+        }
+      }
+      return Promise.resolve(createAdminRecordsResponse(url));
+    }),
+  );
+  const navigate = vi.fn();
+  render(<AllReservations onNavigate={navigate} />);
+  await screen.findByRole("heading", { name: "Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const retry = await within(preview).findByRole("button", {
+    name: /Retry bill check/,
+  });
+  fireEvent.click(retry);
+  await within(preview).findByRole("button", { name: /View bill/ });
+  fireEvent.click(within(preview).getByRole("button", { name: /View bill/ }));
+  expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
+});
+
+it("ignores a bill action invoked while its invoice lookup is still loading", async () => {
+  let resolveInvoiceRequest;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) => {
+      const pathname = new URL(String(url), "http://localhost").pathname;
+      if (pathname.endsWith("/invoices")) {
+        return new Promise((resolve) => {
+          resolveInvoiceRequest = resolve;
+        });
+      }
+      return Promise.resolve(createAdminRecordsResponse(url));
+    }),
+  );
+  const page = render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const checkingButton = await within(preview).findByRole("button", {
+    name: /Checking bill/,
+  });
+  const reactPropsKey = Object.keys(checkingButton).find((key) =>
+    key.startsWith("__reactProps$"),
+  );
+  expect(checkingButton[reactPropsKey].onClick).toBeTypeOf("function");
+  act(() => checkingButton[reactPropsKey].onClick());
+  expect(resolveInvoiceRequest).toBeTypeOf("function");
+  page.unmount();
+  await act(async () =>
+    resolveInvoiceRequest(createAdminRecordsResponse("/admin/invoices")),
+  );
 });
 
 it("cancels a confirmed reservation from its preview action", async () => {
@@ -443,7 +648,7 @@ it("renders the PDF with sparse legacy reservation values and unavailable dates"
     );
 
     const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
-    expect(dialog).toHaveTextContent("Not calculated");
+    await waitFor(() => expect(dialog).toHaveTextContent("Not calculated"));
     expect(dialog).toHaveTextContent("Customer Phone—");
     expect(dialog).toHaveTextContent("Not paid");
 
@@ -453,9 +658,11 @@ it("renders the PDF with sparse legacy reservation values and unavailable dates"
     fireEvent.click(
       screen.getAllByRole("button", { name: /View reservation/i })[0],
     );
-    expect(
-      screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
-    ).toHaveTextContent("Not calculated");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+      ).toHaveTextContent("Not calculated"),
+    );
   } finally {
     Object.assign(fixture, original);
     Object.assign(customer, originalCustomer);
@@ -553,7 +760,7 @@ it.each(["{", "{}"])(
   },
 );
 
-it("closes reservation and invoice previews with Escape", async () => {
+it("closes the reservation preview with Escape", async () => {
   const first = render(<AllReservations onNavigate={vi.fn()} />);
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8842");
@@ -565,16 +772,6 @@ it("closes reservation and invoice previews with Escape", async () => {
     screen.queryByRole("dialog", { name: /Trip Pass Preview/i }),
   ).not.toBeInTheDocument();
   first.unmount();
-  const navigate = vi.fn();
-  render(
-    <BillingHistory initialReservationId="REN-8842" onNavigate={navigate} />,
-  );
-  await screen.findByRole("heading", { name: "Billing History" });
-  fireEvent.keyDown(document.querySelector(".billing-history"), {
-    key: "Escape",
-  });
-  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
-  expect(navigate).toHaveBeenCalledWith("/admin/invoices");
 });
 
 it("returns from a directly opened reservation preview to the reservations list", async () => {
@@ -587,6 +784,41 @@ it("returns from a directly opened reservation preview to the reservations list"
     key: "Escape",
   });
   expect(navigate).toHaveBeenCalledWith("/admin/reservations");
+});
+
+it("ignores a reservation detail failure after the reservations page unmounts", async () => {
+  let rejectDetailRequest;
+  vi.stubGlobal("fetch", (url) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    if (pathname.endsWith("/reservations"))
+      return Promise.resolve(createAdminRecordsResponse(url));
+    return new Promise((_, reject) => {
+      rejectDetailRequest = reject;
+    });
+  });
+  const page = render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Reservations" });
+  search("REN-8842");
+  click(/View reservation REN-8842/);
+  await waitFor(() => expect(rejectDetailRequest).toBeTypeOf("function"));
+  page.unmount();
+  await act(async () => rejectDetailRequest(new Error("request aborted")));
+});
+
+it("shows a recoverable error when loading the selected reservation details fails", async () => {
+  vi.stubGlobal("fetch", (url) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    if (pathname.endsWith("/reservations")) {
+      return Promise.resolve(createAdminRecordsResponse(url));
+    }
+    return Promise.reject(new Error("reservation details unavailable"));
+  });
+  render(
+    <AllReservations initialReservationId="REN-8842" onNavigate={vi.fn()} />,
+  );
+  expect(
+    await screen.findByRole("dialog", { name: /couldn’t complete/i }),
+  ).toBeVisible();
 });
 
 it("closes reservation preview on Escape and keeps it open for other keys", async () => {
@@ -608,7 +840,9 @@ it("closes the preview and navigates when editing from its toolbar", async () =>
   search("REN-8843");
   click(/View reservation REN-8843/);
   fireEvent.click(screen.getByRole("button", { name: "Edit reservation" }));
-  expect(onNavigate).toHaveBeenCalledWith("/admin/reservations/REN-8843/edit");
+  expect(onNavigate).toHaveBeenCalledWith(
+    "/admin/reservations/db-REN-8843/edit",
+  );
   expect(
     screen.queryByRole("dialog", { name: /Trip Pass Preview/i }),
   ).not.toBeInTheDocument();
@@ -666,34 +900,16 @@ it("ignores browser mock overrides and uses the reservation API record", async (
   ).toBeInTheDocument();
 });
 
-it("opens billing history without a preselected invoice and ignores unrelated keys", async () => {
-  render(<BillingHistory />);
+it("renders Billing History without an invoice modal", async () => {
+  render(<BillingHistory onNavigate={vi.fn()} />);
   await screen.findByRole("heading", { name: "Billing History" });
-  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
-  fireEvent.keyDown(document.querySelector(".billing-history"), { key: "Tab" });
-  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
-  fireEvent.keyDown(document.querySelector(".billing-history"), {
-    key: "Escape",
-  });
-  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
+  expect(document.querySelector(".billing-history")).toBeInTheDocument();
+  expect(document.getElementById("invoiceModal")).not.toBeInTheDocument();
 });
 
-it("keeps an unknown invoice deep link closable and navigates back to invoices", async () => {
+it("filters and exports invoices, and routes view, print, and download to the shared bill page", async () => {
   const navigate = vi.fn();
-  render(
-    <BillingHistory initialInvoiceId="INV-UNKNOWN" onNavigate={navigate} />,
-  );
-  await screen.findByRole("heading", { name: "Billing History" });
-  fireEvent.keyDown(document.querySelector(".billing-history"), {
-    key: "Escape",
-  });
-  expect(navigate).toHaveBeenCalledWith("/admin/invoices");
-});
-
-it("filters invoices, exports and prints receipts from each action, and closes on overlay/Escape", async () => {
-  render(
-    <BillingHistory initialReservationId="UNKNOWN" onNavigate={vi.fn()} />,
-  );
+  render(<BillingHistory onNavigate={navigate} />);
   await screen.findByRole("heading", { name: "Billing History" });
   click(/Paid \(/);
   expect(document.querySelector("tbody")).toHaveTextContent("PAID");
@@ -712,58 +928,20 @@ it("filters invoices, exports and prints receipts from each action, and closes o
   click(/Export/);
   vi.runAllTimers();
   expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
+
+  fireEvent.click(screen.getAllByTitle("View Invoice")[0]);
+  expect(navigate).toHaveBeenLastCalledWith("/admin/invoices/INV-ED-2026-1049");
   fireEvent.click(screen.getAllByTitle("Print Invoice")[0]);
-  vi.runAllTimers();
-  expect(window.print).toHaveBeenCalledOnce();
-  fireEvent.click(document.getElementById("modalCard"));
-  expect(document.getElementById("invoiceModal")).not.toHaveClass("hidden");
-  fireEvent.click(document.getElementById("invoiceModal"));
+  expect(navigate).toHaveBeenLastCalledWith(
+    "/admin/invoices/INV-ED-2026-1049",
+    { printOnOpen: true },
+  );
   fireEvent.click(screen.getAllByTitle("Download PDF")[0]);
-  vi.runAllTimers();
-  fireEvent.click(
-    within(document.getElementById("modalCard")).getByTitle(
-      billingUi.ui.copy.printInvoice,
-    ),
+  expect(navigate).toHaveBeenLastCalledWith(
+    "/admin/invoices/INV-ED-2026-1049",
+    { printOnOpen: true },
   );
-  vi.runAllTimers();
-  fireEvent.click(
-    within(document.getElementById("modalCard")).getByTitle(
-      billingUi.ui.copy.downloadDocument,
-    ),
-  );
-  vi.runAllTimers();
-  expect(window.print).toHaveBeenCalledTimes(4);
-  fireEvent.keyDown(document.querySelector(".billing-history"), {
-    key: "Escape",
-  });
-  expect(document.getElementById("invoiceModal")).toHaveClass("hidden");
 });
-
-it("shows recorded tax and discount in the selected invoice preview", async () => {
-  const withAdjustments = structuredClone(billing);
-  const invoice = withAdjustments.invoices[0];
-  invoice.taxAmountInRupees = 100;
-  invoice.discountAmountInRupees = 50;
-  invoice.totalAmountInRupees = invoice.subtotalInRupees + 50;
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url) =>
-      Promise.resolve(
-        createAdminRecordsResponse(url, { invoices: withAdjustments.invoices }),
-      ),
-    ),
-  );
-  render(
-    <BillingHistory
-      initialInvoiceId={invoice.invoiceId}
-      onNavigate={vi.fn()}
-    />,
-  );
-  const modal = await screen.findByRole("dialog");
-  expect(within(modal).getByText("Tax")).toBeInTheDocument();
-  expect(within(modal).getByText("Discount")).toBeInTheDocument();
-});
-
 it.each([AllReservations, BillingHistory])(
   "shows the API error dialog and the empty page after dismissing it",
   async (Component) => {

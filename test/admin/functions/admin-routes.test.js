@@ -6,8 +6,22 @@ import { expect, it } from "vitest";
 import {
   ADMIN_PATHS,
   canonicalizeAdminPath,
+  getInvoiceReference,
   getAdminRoute,
 } from "../../../src/pages/admin/admin-routes.js";
+
+it.each([
+  ["INV-1", "INV-1"],
+  [{ reference: "INV-2", invoiceId: "INV-ignored", id: "id-ignored" }, "INV-2"],
+  [{ invoiceId: "INV-3", id: "id-ignored" }, "INV-3"],
+  [{ id: "INV-4" }, "INV-4"],
+  [null, ""],
+  [undefined, ""],
+  [[], ""],
+  [{}, ""],
+])("extracts invoice reference from %o", (invoice, expected) => {
+  expect(getInvoiceReference(invoice)).toBe(expected);
+});
 
 it.each([
   ["/admin/reservations/edit/REN-1", "/admin/reservations/REN-1/edit"],
@@ -31,9 +45,9 @@ it.each([
   ],
   [
     "/admin/invoices/reservation/REN-1",
-    { page: "billing-history", invoiceReservationId: "REN-1" },
+    { page: "bill-intake", invoiceReservationId: "REN-1" },
   ],
-  ["/admin/invoices/INV-1", { page: "billing-history", invoiceId: "INV-1" }],
+  ["/admin/invoices/INV-1", { page: "bill-intake", invoiceId: "INV-1" }],
   [
     "/admin/reservations/REN-1",
     { page: "reservations", reservationPreviewId: "REN-1" },

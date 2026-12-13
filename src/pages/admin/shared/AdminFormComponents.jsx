@@ -65,6 +65,7 @@ export function Field({
   max,
   step,
   required = false,
+  readOnly = false,
   className = "",
   inputClassName = "",
   name,
@@ -96,6 +97,7 @@ export function Field({
             : inputMode
         }
         placeholder={placeholder}
+        readOnly={readOnly}
         required={required}
         step={step}
         type={type}

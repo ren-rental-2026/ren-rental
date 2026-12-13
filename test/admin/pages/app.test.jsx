@@ -31,4 +31,58 @@ describe("application routing shell", () => {
     fireEvent.popState(window);
     expect(screen.getAllByText("Ren Rental").length).toBeGreaterThan(0);
   });
+
+  it("replaces a legacy reservation invoice URL and closes to billing history", async () => {
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+    window.history.replaceState(
+      null,
+      "",
+      "/admin/invoices/reservation/REN-8842",
+    );
+    const historyBack = vi
+      .spyOn(window.history, "back")
+      .mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url) => {
+        const pathname = new URL(String(url), window.location.origin).pathname;
+        if (pathname.endsWith("/admin/content")) {
+          return Promise.resolve(Response.json({ data: localAdminContent }));
+        }
+        return Promise.resolve(Response.json({ data: [] }));
+      }),
+    );
+
+    render(<App />);
+    expect(
+      await screen.findByRole("dialog", { name: /Final Bill Preview/i }),
+    ).toBeVisible();
+    expect(window.location.pathname).toBe("/admin/invoices/INV-ED-2026-1049");
+
+    window.history.replaceState(
+      { adminReturnTo: "/admin/invoices" },
+      "",
+      window.location.href,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(historyBack).toHaveBeenCalledOnce();
+  });
+
+  it("returns to billing history when a bill is opened directly", async () => {
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+    window.history.replaceState({}, "", "/admin/invoices/INV-ED-2026-1049");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Response.json({ data: localAdminContent })),
+    );
+    render(<App />);
+    expect(
+      await screen.findByRole("dialog", { name: /Final Bill Preview/i }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await screen.findByRole("heading", { name: /Billing History/i });
+    expect(window.location.pathname).toBe("/admin/invoices");
+  });
 });

@@ -2,3532 +2,1632 @@
   "schemaVersion": 1,
   "reservations": [
     {
-      "reservationId": "REN-8842",
-      "customerId": "CUS-0001",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8842",
+      "reference": "REN-8842",
+      "displayReference": "REN-8842",
       "status": "COMPLETED",
-      "createdAt": "2027-01-15T04:30:00.000Z",
-      "updatedAt": "2027-01-15T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000001",
-      "createdBy": "9432",
-      "referredBy": "6826",
-      "takenBy": "OWNER",
-      "selfDrive": false,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Vikramaditya Singhania",
+      "customerPhone": "+91 98401 22849",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-16T04:30:00.000Z",
       "returnAt": "2027-01-18T14:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 9263,
-        "packageAmountInRupees": 9263,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-07-2018-0091",
-        "emergencyContact": "+91 94441 00299 (Kin)"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 40
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 2316,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6947,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 9263,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0001",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1049",
+        "reference": "INV-ED-2026-1049",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8843",
-      "customerId": "CUS-0002",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8843",
+      "reference": "REN-8843",
+      "displayReference": "REN-8843",
       "status": "CONFIRMED",
-      "createdAt": "2027-01-15T04:30:00.000Z",
-      "updatedAt": "2027-01-15T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000002",
-      "createdBy": "6002",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Ananya Sundaram",
+      "customerPhone": "+91 94440 18231",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-17T04:30:00.000Z",
       "returnAt": "2027-01-19T13:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 7500,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-38-2020-5512",
-        "emergencyContact": "+91 98840 99120 (Spouse)"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 57
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7500,
-        "collectionPlan": "AT_PICKUP"
-      }
+      "totalAmountRupees": 7500,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0002",
+      "activeInvoice": null
     },
     {
-      "reservationId": "REN-8840",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8840",
+      "reference": "REN-8840",
+      "displayReference": "REN-8840",
       "status": "COMPLETED",
-      "createdAt": "2026-10-25T01:30:00.000Z",
-      "updatedAt": "2026-10-25T03:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000003",
-      "createdBy": "6826",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-28T01:30:00.000Z",
       "returnAt": "2026-10-30T18:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1047",
+        "reference": "INV-ED-2026-1047",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8839",
-      "customerId": "CUS-0004",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8839",
+      "reference": "REN-8839",
+      "displayReference": "REN-8839",
       "status": "COMPLETED",
-      "createdAt": "2026-10-21T07:30:00.000Z",
-      "updatedAt": "2026-10-21T10:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000004",
-      "createdBy": "4648",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Priya Narayanan",
+      "customerPhone": "+91 97890 33412",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-25T07:30:00.000Z",
       "returnAt": "2026-10-26T15:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 4200,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-22-2019-3310",
-        "emergencyContact": "+91 99620 11200"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 91
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 1050,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3150,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 4200,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0004",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1045",
+        "reference": "INV-ED-2026-1045",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8835",
-      "customerId": "CUS-0005",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8835",
+      "reference": "REN-8835",
+      "displayReference": "REN-8835",
       "status": "CANCELLED",
-      "createdAt": "2026-10-15T02:30:00.000Z",
-      "updatedAt": "2026-10-15T02:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000005",
-      "createdBy": "8981",
-      "referredBy": "booked-from-web",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Karthik Raja",
+      "customerPhone": "+91 99620 44198",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-20T02:30:00.000Z",
       "returnAt": "2026-10-22T16:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 5500,
-        "packageAmountInRupees": 5500,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Allocation Withdrawn",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-09-2017-4401",
-        "emergencyContact": "+91 94440 22310"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 108
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 0,
-        "balanceDueInRupees": 5500,
-        "collectionPlan": "AT_PICKUP"
-      }
+      "totalAmountRupees": 5500,
+      "currency": "INR",
+      "securityDepositRupees": 0,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0005",
+      "activeInvoice": null
     },
     {
-      "reservationId": "REN-8834",
-      "customerId": "CUS-0006",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8834",
+      "reference": "REN-8834",
+      "displayReference": "REN-8834",
       "status": "COMPLETED",
-      "createdAt": "2027-01-02T04:30:00.000Z",
-      "updatedAt": "2027-01-02T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000006",
-      "createdBy": "1901",
-      "referredBy": "9432",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": [],
+      "customerName": "Aditi Sharma",
+      "customerPhone": "+91 9100000000",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-08T04:30:00.000Z",
       "returnAt": "2027-01-09T09:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 4200,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2021-1000",
-        "emergencyContact": "+91 9100015838"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 125
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4200,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 4200,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0006",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1050",
+        "reference": "INV-ED-2026-1050",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8833",
-      "customerId": "CUS-0007",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8833",
+      "reference": "REN-8833",
+      "displayReference": "REN-8833",
       "status": "COMPLETED",
-      "createdAt": "2026-12-31T04:30:00.000Z",
-      "updatedAt": "2026-12-31T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000007",
-      "createdBy": "9432",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Meera Iyer",
+      "customerPhone": "+91 9100007919",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-07T04:30:00.000Z",
       "returnAt": "2027-01-09T11:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 4813,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-02-2021-1001",
-        "emergencyContact": "+91 9100023757"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 142
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 1203,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3610,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 4813,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0007",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1051",
+        "reference": "INV-ED-2026-1051",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8832",
-      "customerId": "CUS-0008",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8832",
+      "reference": "REN-8832",
+      "displayReference": "REN-8832",
       "status": "COMPLETED",
-      "createdAt": "2026-12-29T04:30:00.000Z",
-      "updatedAt": "2026-12-29T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000008",
-      "createdBy": "6002",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Arjun Krishnan",
+      "customerPhone": "+91 9100015838",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-06T04:30:00.000Z",
       "returnAt": "2027-01-09T12:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 5426,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-03-2021-1002",
-        "emergencyContact": "+91 9100031676"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 159
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5426,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 5426,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0008",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1052",
+        "reference": "INV-ED-2026-1052",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8831",
-      "customerId": "CUS-0009",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8831",
+      "reference": "REN-8831",
+      "displayReference": "REN-8831",
       "status": "COMPLETED",
-      "createdAt": "2026-12-27T04:30:00.000Z",
-      "updatedAt": "2026-12-27T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000009",
-      "createdBy": "6826",
-      "referredBy": "4648",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Nisha Raman",
+      "customerPhone": "+91 9100023757",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-05T04:30:00.000Z",
       "returnAt": "2027-01-06T11:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 6039,
-        "packageAmountInRupees": 6039,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-04-2021-1003",
-        "emergencyContact": "+91 9100039595"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 176
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6039,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6039,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0009",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1053",
+        "reference": "INV-ED-2026-1053",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8830",
-      "customerId": "CUS-0010",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8830",
+      "reference": "REN-8830",
+      "displayReference": "REN-8830",
       "status": "COMPLETED",
-      "createdAt": "2026-12-25T04:30:00.000Z",
-      "updatedAt": "2026-12-25T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000010",
-      "createdBy": "4648",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Kavya Menon",
+      "customerPhone": "+91 9100031676",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-04T04:30:00.000Z",
       "returnAt": "2027-01-05T20:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6652,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-05-2021-1004",
-        "emergencyContact": "+91 9100047514"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 193
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 1663,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4989,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 6652,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0010",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1054",
+        "reference": "INV-ED-2026-1054",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8829",
-      "customerId": "CUS-0011",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8829",
+      "reference": "REN-8829",
+      "displayReference": "REN-8829",
       "status": "COMPLETED",
-      "createdAt": "2026-12-23T04:30:00.000Z",
-      "updatedAt": "2026-12-23T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000011",
-      "createdBy": "8981",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rahul Nair",
+      "customerPhone": "+91 9100039595",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-03T04:30:00.000Z",
       "returnAt": "2027-01-05T20:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 7265,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-06-2021-1005",
-        "emergencyContact": "+91 9100055433"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 210
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7265,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 7265,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0011",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1055",
+        "reference": "INV-ED-2026-1055",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8828",
-      "customerId": "CUS-0012",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8828",
+      "reference": "REN-8828",
+      "displayReference": "REN-8828",
       "status": "COMPLETED",
-      "createdAt": "2026-12-21T04:30:00.000Z",
-      "updatedAt": "2026-12-21T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000012",
-      "createdBy": "1901",
-      "referredBy": "booked-from-web",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Divya Subramanian",
+      "customerPhone": "+91 9100047514",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-02T04:30:00.000Z",
       "returnAt": "2027-01-02T18:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 7878,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-07-2021-1006",
-        "emergencyContact": "+91 9100063352"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 227
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7878,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 7878,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0012",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1056",
+        "reference": "INV-ED-2026-1056",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8827",
-      "customerId": "CUS-0013",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8827",
+      "reference": "REN-8827",
+      "displayReference": "REN-8827",
       "status": "COMPLETED",
-      "createdAt": "2026-12-19T04:30:00.000Z",
-      "updatedAt": "2026-12-19T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000013",
-      "createdBy": "9432",
-      "referredBy": "9432",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Sanjay Kumar",
+      "customerPhone": "+91 9100055433",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2027-01-01T04:30:00.000Z",
       "returnAt": "2027-01-03T09:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 8491,
-        "packageAmountInRupees": 8491,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-08-2021-1007",
-        "emergencyContact": "+91 9100071271"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 244
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 2123,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6368,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 8491,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0013",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1057",
+        "reference": "INV-ED-2026-1057",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8826",
-      "customerId": "CUS-0014",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8826",
+      "reference": "REN-8826",
+      "displayReference": "REN-8826",
       "status": "COMPLETED",
-      "createdAt": "2026-12-17T04:30:00.000Z",
-      "updatedAt": "2026-12-17T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000014",
-      "createdBy": "6002",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Priya Reddy",
+      "customerPhone": "+91 9100063352",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-31T04:30:00.000Z",
       "returnAt": "2027-01-03T11:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 9104,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-09-2021-1008",
-        "emergencyContact": "+91 9100079190"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 261
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9104,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 9104,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0014",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1058",
+        "reference": "INV-ED-2026-1058",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8825",
-      "customerId": "CUS-0015",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8825",
+      "reference": "REN-8825",
+      "displayReference": "REN-8825",
       "status": "COMPLETED",
-      "createdAt": "2026-12-29T04:30:00.000Z",
-      "updatedAt": "2026-12-29T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000015",
-      "createdBy": "6826",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Vikram Rao",
+      "customerPhone": "+91 9100071271",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-30T04:30:00.000Z",
       "returnAt": "2026-12-31T12:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 9717,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-10-2021-1009",
-        "emergencyContact": "+91 9100087109"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 278
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9717,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 9717,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0015",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1059",
+        "reference": "INV-ED-2026-1059",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8824",
-      "customerId": "CUS-0016",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8824",
+      "reference": "REN-8824",
+      "displayReference": "REN-8824",
       "status": "COMPLETED",
-      "createdAt": "2026-12-27T04:30:00.000Z",
-      "updatedAt": "2026-12-27T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000016",
-      "createdBy": "4648",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Ananya Das",
+      "customerPhone": "+91 9100079190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-29T04:30:00.000Z",
       "returnAt": "2026-12-31T11:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 10330,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-11-2021-1010",
-        "emergencyContact": "+91 9100095028"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 295
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 2583,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7747,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 10330,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0016",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1060",
+        "reference": "INV-ED-2026-1060",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8823",
-      "customerId": "CUS-0017",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8823",
+      "reference": "REN-8823",
+      "displayReference": "REN-8823",
       "status": "COMPLETED",
-      "createdAt": "2026-12-25T04:30:00.000Z",
-      "updatedAt": "2026-12-25T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000017",
-      "createdBy": "8981",
-      "referredBy": "8981",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Karthik Balaji",
+      "customerPhone": "+91 9100087109",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-28T04:30:00.000Z",
       "returnAt": "2026-12-30T20:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 4743,
-        "packageAmountInRupees": 4743,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Keybox Bay 04",
-        "fuelLevelPercent": 100
-      },
-      "driver": {
-        "governmentId": "DL-TN-12-2021-1011",
-        "emergencyContact": "+91 9100102947"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 52
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4743,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 4743,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0017",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1061",
+        "reference": "INV-ED-2026-1061",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8822",
-      "customerId": "CUS-0018",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8822",
+      "reference": "REN-8822",
+      "displayReference": "REN-8822",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-23T04:30:00.000Z",
-      "updatedAt": "2026-12-23T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000018",
-      "createdBy": "1901",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Sneha Joseph",
+      "customerPhone": "+91 9100095028",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-27T04:30:00.000Z",
       "returnAt": "2026-12-27T20:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 5356,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-13-2021-1012",
-        "emergencyContact": "+91 9100110866"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 69
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5356,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 5356,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0018",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1062",
+        "reference": "INV-ED-2026-1062",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8821",
-      "customerId": "CUS-0019",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8821",
+      "reference": "REN-8821",
+      "displayReference": "REN-8821",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-21T04:30:00.000Z",
-      "updatedAt": "2026-12-21T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000019",
-      "createdBy": "9432",
-      "referredBy": "booked-from-web",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rohit Anand",
+      "customerPhone": "+91 9100102947",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-26T04:30:00.000Z",
       "returnAt": "2026-12-27T18:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 5969,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-14-2021-1013",
-        "emergencyContact": "+91 9100118785"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 86
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 1492,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4477,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 5969,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0019",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1063",
+        "reference": "INV-ED-2026-1063",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8820",
-      "customerId": "CUS-0020",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8820",
+      "reference": "REN-8820",
+      "displayReference": "REN-8820",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-19T04:30:00.000Z",
-      "updatedAt": "2026-12-19T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000020",
-      "createdBy": "6002",
-      "referredBy": "9432",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Deepa Mohan",
+      "customerPhone": "+91 9100110866",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-25T04:30:00.000Z",
       "returnAt": "2026-12-28T09:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6582,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-15-2021-1014",
-        "emergencyContact": "+91 9100126704"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 103
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6582,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6582,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0020",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1064",
+        "reference": "INV-ED-2026-1064",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8819",
-      "customerId": "CUS-0021",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8819",
+      "reference": "REN-8819",
+      "displayReference": "REN-8819",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-17T04:30:00.000Z",
-      "updatedAt": "2026-12-17T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000021",
-      "createdBy": "6826",
-      "referredBy": "6002",
-      "takenBy": "OWNER",
-      "selfDrive": false,
-      "dispatchChecks": [],
+      "customerName": "Harish Babu",
+      "customerPhone": "+91 9100118785",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-24T04:30:00.000Z",
       "returnAt": "2026-12-25T11:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 7195,
-        "packageAmountInRupees": 7195,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-16-2021-1015",
-        "emergencyContact": "+91 9100134623"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 120
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7195,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 7195,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0021",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1065",
+        "reference": "INV-ED-2026-1065",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8818",
-      "customerId": "CUS-0022",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8818",
+      "reference": "REN-8818",
+      "displayReference": "REN-8818",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-15T04:30:00.000Z",
-      "updatedAt": "2026-12-15T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000022",
-      "createdBy": "4648",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Lakshmi Narayan",
+      "customerPhone": "+91 9100126704",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-23T04:30:00.000Z",
       "returnAt": "2026-12-25T12:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 7808,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-17-2021-1016",
-        "emergencyContact": "+91 9100142542"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 137
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 1952,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5856,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 7808,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0022",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1066",
+        "reference": "INV-ED-2026-1066",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8817",
-      "customerId": "CUS-0023",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8817",
+      "reference": "REN-8817",
+      "displayReference": "REN-8817",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-13T04:30:00.000Z",
-      "updatedAt": "2026-12-13T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000023",
-      "createdBy": "8981",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Ravi Shankar",
+      "customerPhone": "+91 9100134623",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-22T04:30:00.000Z",
       "returnAt": "2026-12-25T11:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 8421,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-18-2021-1017",
-        "emergencyContact": "+91 9100150461"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 154
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 8421,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 8421,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0023",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1067",
+        "reference": "INV-ED-2026-1067",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8816",
-      "customerId": "CUS-0024",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8816",
+      "reference": "REN-8816",
+      "displayReference": "REN-8816",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-11T04:30:00.000Z",
-      "updatedAt": "2026-12-11T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000024",
-      "createdBy": "1901",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Pooja Sekar",
+      "customerPhone": "+91 9100142542",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-21T04:30:00.000Z",
       "returnAt": "2026-12-21T20:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 9034,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-19-2021-1018",
-        "emergencyContact": "+91 9100000000"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 171
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9034,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 9034,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0024",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1068",
+        "reference": "INV-ED-2026-1068",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8815",
-      "customerId": "CUS-0025",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8815",
+      "reference": "REN-8815",
+      "displayReference": "REN-8815",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-09T04:30:00.000Z",
-      "updatedAt": "2026-12-09T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000025",
-      "createdBy": "9432",
-      "referredBy": "1901",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Manoj Pillai",
+      "customerPhone": "+91 9100150461",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-20T04:30:00.000Z",
       "returnAt": "2026-12-21T20:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 9647,
-        "packageAmountInRupees": 9647,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-20-2021-1019",
-        "emergencyContact": "+91 9100007919"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 188
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 2412,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7235,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 9647,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0025",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1069",
+        "reference": "INV-ED-2026-1069",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8814",
-      "customerId": "CUS-0006",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8814",
+      "reference": "REN-8814",
+      "displayReference": "REN-8814",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-07T04:30:00.000Z",
-      "updatedAt": "2026-12-07T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000026",
-      "createdBy": "6002",
-      "referredBy": "booked-from-web",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Aditi Sharma",
+      "customerPhone": "+91 9100000000",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-19T04:30:00.000Z",
       "returnAt": "2026-12-21T18:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 10260,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-21-2021-1020",
-        "emergencyContact": "+91 9100015838"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 205
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 10260,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 10260,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0006",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1070",
+        "reference": "INV-ED-2026-1070",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8813",
-      "customerId": "CUS-0007",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8813",
+      "reference": "REN-8813",
+      "displayReference": "REN-8813",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-05T04:30:00.000Z",
-      "updatedAt": "2026-12-05T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000027",
-      "createdBy": "6826",
-      "referredBy": "9432",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Meera Iyer",
+      "customerPhone": "+91 9100007919",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-18T04:30:00.000Z",
       "returnAt": "2026-12-19T09:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 4673,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-22-2021-1021",
-        "emergencyContact": "+91 9100023757"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 222
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4673,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 4673,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0007",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1071",
+        "reference": "INV-ED-2026-1071",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8812",
-      "customerId": "CUS-0008",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8812",
+      "reference": "REN-8812",
+      "displayReference": "REN-8812",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-03T04:30:00.000Z",
-      "updatedAt": "2026-12-03T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000028",
-      "createdBy": "4648",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Arjun Krishnan",
+      "customerPhone": "+91 9100015838",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-17T04:30:00.000Z",
       "returnAt": "2026-12-19T11:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 5286,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-23-2021-1022",
-        "emergencyContact": "+91 9100031676"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 239
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 1322,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3964,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 5286,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0008",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1072",
+        "reference": "INV-ED-2026-1072",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8811",
-      "customerId": "CUS-0009",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8811",
+      "reference": "REN-8811",
+      "displayReference": "REN-8811",
       "status": "CONFIRMED",
-      "createdAt": "2026-12-15T04:30:00.000Z",
-      "updatedAt": "2026-12-15T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000029",
-      "createdBy": "8981",
-      "referredBy": "6826",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Nisha Raman",
+      "customerPhone": "+91 9100023757",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-12-16T04:30:00.000Z",
       "returnAt": "2026-12-19T12:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 5899,
-        "packageAmountInRupees": 5899,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Bay 02 • Valet Prep Complete",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-24-2021-1023",
-        "emergencyContact": "+91 9100039595"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 256
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5899,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 5899,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0009",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1073",
+        "reference": "INV-ED-2026-1073",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8810",
-      "customerId": "CUS-0010",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8810",
+      "reference": "REN-8810",
+      "displayReference": "REN-8810",
       "status": "COMPLETED",
-      "createdAt": "2026-10-31T07:30:00.000Z",
-      "updatedAt": "2026-10-31T08:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000030",
-      "createdBy": "1901",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Kavya Menon",
+      "customerPhone": "+91 9100031676",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-11-02T07:30:00.000Z",
       "returnAt": "2026-11-03T14:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6512,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-25-2021-1024",
-        "emergencyContact": "+91 9100047514"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 273
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6512,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6512,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0010",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1074",
+        "reference": "INV-ED-2026-1074",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8809",
-      "customerId": "CUS-0011",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8809",
+      "reference": "REN-8809",
+      "displayReference": "REN-8809",
       "status": "COMPLETED",
-      "createdAt": "2026-11-02T11:00:00.000Z",
-      "updatedAt": "2026-11-02T13:00:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000031",
-      "createdBy": "9432",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rahul Nair",
+      "customerPhone": "+91 9100039595",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-11-05T11:00:00.000Z",
       "returnAt": "2026-11-07T02:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 7125,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-26-2021-1025",
-        "emergencyContact": "+91 9100055433"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 290
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 1781,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5344,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 7125,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0011",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1075",
+        "reference": "INV-ED-2026-1075",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8808",
-      "customerId": "CUS-0012",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8808",
+      "reference": "REN-8808",
+      "displayReference": "REN-8808",
       "status": "COMPLETED",
-      "createdAt": "2026-11-04T12:30:00.000Z",
-      "updatedAt": "2026-11-04T15:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000032",
-      "createdBy": "6002",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Divya Subramanian",
+      "customerPhone": "+91 9100047514",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-11-08T12:30:00.000Z",
       "returnAt": "2026-11-11T04:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 7738,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-27-2021-1026",
-        "emergencyContact": "+91 9100063352"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 47
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7738,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 7738,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0012",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1076",
+        "reference": "INV-ED-2026-1076",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8807",
-      "customerId": "CUS-0013",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8807",
+      "reference": "REN-8807",
+      "displayReference": "REN-8807",
       "status": "COMPLETED",
-      "createdAt": "2026-09-27T14:30:00.000Z",
-      "updatedAt": "2026-09-27T14:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000033",
-      "createdBy": "6826",
-      "referredBy": "booked-from-web",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Sanjay Kumar",
+      "customerPhone": "+91 9100055433",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-02T14:30:00.000Z",
       "returnAt": "2026-10-03T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 8351,
-        "packageAmountInRupees": 8351,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-28-2021-1027",
-        "emergencyContact": "+91 9100071271"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 64
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 8351,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 8351,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0013",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1077",
+        "reference": "INV-ED-2026-1077",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8806",
-      "customerId": "CUS-0014",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8806",
+      "reference": "REN-8806",
+      "displayReference": "REN-8806",
       "status": "COMPLETED",
-      "createdAt": "2026-09-29T02:30:00.000Z",
-      "updatedAt": "2026-09-29T03:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000034",
-      "createdBy": "4648",
-      "referredBy": "9432",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Priya Reddy",
+      "customerPhone": "+91 9100063352",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-05T02:30:00.000Z",
       "returnAt": "2026-10-07T07:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 8964,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-29-2021-1028",
-        "emergencyContact": "+91 9100079190"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 81
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 2241,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6723,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 8964,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0014",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1078",
+        "reference": "INV-ED-2026-1078",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8805",
-      "customerId": "CUS-0015",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8805",
+      "reference": "REN-8805",
+      "displayReference": "REN-8805",
       "status": "COMPLETED",
-      "createdAt": "2026-10-01T04:00:00.000Z",
-      "updatedAt": "2026-10-01T06:00:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000035",
-      "createdBy": "8981",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Vikram Rao",
+      "customerPhone": "+91 9100071271",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-08T04:00:00.000Z",
       "returnAt": "2026-10-11T11:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 9577,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-30-2021-1029",
-        "emergencyContact": "+91 9100087109"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 98
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9577,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 9577,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0015",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1079",
+        "reference": "INV-ED-2026-1079",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8804",
-      "customerId": "CUS-0016",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8804",
+      "reference": "REN-8804",
+      "displayReference": "REN-8804",
       "status": "COMPLETED",
-      "createdAt": "2026-10-03T04:30:00.000Z",
-      "updatedAt": "2026-10-03T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000036",
-      "createdBy": "1901",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": [],
+      "customerName": "Ananya Das",
+      "customerPhone": "+91 9100079190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-11T04:30:00.000Z",
       "returnAt": "2026-10-12T12:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 10190,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-31-2021-1030",
-        "emergencyContact": "+91 9100095028"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 115
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 10190,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 10190,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0016",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1080",
+        "reference": "INV-ED-2026-1080",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8803",
-      "customerId": "CUS-0017",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8803",
+      "reference": "REN-8803",
+      "displayReference": "REN-8803",
       "status": "COMPLETED",
-      "createdAt": "2026-10-05T07:30:00.000Z",
-      "updatedAt": "2026-10-05T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000037",
-      "createdBy": "9432",
-      "referredBy": "4648",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Karthik Balaji",
+      "customerPhone": "+91 9100087109",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-14T07:30:00.000Z",
       "returnAt": "2026-10-16T14:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 4603,
-        "packageAmountInRupees": 4603,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-32-2021-1031",
-        "emergencyContact": "+91 9100102947"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 132
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 1151,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 3452,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 4603,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0017",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1081",
+        "reference": "INV-ED-2026-1081",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8802",
-      "customerId": "CUS-0018",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8802",
+      "reference": "REN-8802",
+      "displayReference": "REN-8802",
       "status": "COMPLETED",
-      "createdAt": "2026-10-07T11:00:00.000Z",
-      "updatedAt": "2026-10-07T12:00:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000038",
-      "createdBy": "6002",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Sneha Joseph",
+      "customerPhone": "+91 9100095028",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-17T11:00:00.000Z",
       "returnAt": "2026-10-20T02:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 5216,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-33-2021-1032",
-        "emergencyContact": "+91 9100110866"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 149
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5216,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 5216,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0018",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1082",
+        "reference": "INV-ED-2026-1082",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8801",
-      "customerId": "CUS-0019",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8801",
+      "reference": "REN-8801",
+      "displayReference": "REN-8801",
       "status": "COMPLETED",
-      "createdAt": "2026-10-09T12:30:00.000Z",
-      "updatedAt": "2026-10-09T14:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000039",
-      "createdBy": "6826",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rohit Anand",
+      "customerPhone": "+91 9100102947",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-20T12:30:00.000Z",
       "returnAt": "2026-10-21T04:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 5829,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-34-2021-1033",
-        "emergencyContact": "+91 9100118785"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 166
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 5829,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 5829,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0019",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1083",
+        "reference": "INV-ED-2026-1083",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8800",
-      "customerId": "CUS-0020",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8800",
+      "reference": "REN-8800",
+      "displayReference": "REN-8800",
       "status": "COMPLETED",
-      "createdAt": "2026-10-11T14:30:00.000Z",
-      "updatedAt": "2026-10-11T17:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000040",
-      "createdBy": "4648",
-      "referredBy": "booked-from-web",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Deepa Mohan",
+      "customerPhone": "+91 9100110866",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-23T14:30:00.000Z",
       "returnAt": "2026-10-25T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6442,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-35-2021-1034",
-        "emergencyContact": "+91 9100126704"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 183
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 1611,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 4831,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 6442,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0020",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1084",
+        "reference": "INV-ED-2026-1084",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8799",
-      "customerId": "CUS-0021",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8799",
+      "reference": "REN-8799",
+      "displayReference": "REN-8799",
       "status": "COMPLETED",
-      "createdAt": "2026-10-13T02:30:00.000Z",
-      "updatedAt": "2026-10-13T02:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000041",
-      "createdBy": "8981",
-      "referredBy": "9432",
-      "takenBy": "OWNER",
-      "selfDrive": false,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Harish Babu",
+      "customerPhone": "+91 9100118785",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-26T02:30:00.000Z",
       "returnAt": "2026-10-29T07:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 7055,
-        "packageAmountInRupees": 7055,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-36-2021-1035",
-        "emergencyContact": "+91 9100134623"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 200
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7055,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 7055,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0021",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1085",
+        "reference": "INV-ED-2026-1085",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8798",
-      "customerId": "CUS-0022",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8798",
+      "reference": "REN-8798",
+      "displayReference": "REN-8798",
       "status": "COMPLETED",
-      "createdAt": "2026-10-15T04:00:00.000Z",
-      "updatedAt": "2026-10-15T05:00:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000042",
-      "createdBy": "1901",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Lakshmi Narayan",
+      "customerPhone": "+91 9100126704",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-29T04:00:00.000Z",
       "returnAt": "2026-10-30T11:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 7668,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-37-2021-1036",
-        "emergencyContact": "+91 9100142542"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 217
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 7668,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 7668,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0022",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1086",
+        "reference": "INV-ED-2026-1086",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-8797",
-      "customerId": "CUS-0023",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8797",
+      "reference": "REN-8797",
+      "displayReference": "REN-8797",
       "status": "COMPLETED",
-      "createdAt": "2026-10-31T04:30:00.000Z",
-      "updatedAt": "2026-10-31T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000043",
-      "createdBy": "9432",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Ravi Shankar",
+      "customerPhone": "+91 9100134623",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-11-01T04:30:00.000Z",
       "returnAt": "2026-11-03T12:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 8281,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-38-2021-1037",
-        "emergencyContact": "+91 9100150461"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 234
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 2070,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6211,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 8281,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0023",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1087",
+        "reference": "INV-ED-2026-1087",
+        "status": "PENDING"
       }
     },
     {
-      "reservationId": "REN-8796",
-      "customerId": "CUS-0024",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8796",
+      "reference": "REN-8796",
+      "displayReference": "REN-8796",
       "status": "COMPLETED",
-      "createdAt": "2026-11-02T07:30:00.000Z",
-      "updatedAt": "2026-11-02T10:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000044",
-      "createdBy": "6002",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Pooja Sekar",
+      "customerPhone": "+91 9100142542",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-11-04T07:30:00.000Z",
       "returnAt": "2026-11-07T14:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 8894,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2021-1038",
-        "emergencyContact": "+91 9100000000"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 251
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 8894,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 8894,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0024",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1088",
+        "reference": "INV-ED-2026-1088",
+        "status": "PENDING"
       }
     },
     {
-      "reservationId": "REN-8795",
-      "customerId": "CUS-0025",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8795",
+      "reference": "REN-8795",
+      "displayReference": "REN-8795",
       "status": "COMPLETED",
-      "createdAt": "2026-11-04T11:00:00.000Z",
-      "updatedAt": "2026-11-04T11:00:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000045",
-      "createdBy": "6826",
-      "referredBy": "8981",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Manoj Pillai",
+      "customerPhone": "+91 9100150461",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-11-07T11:00:00.000Z",
       "returnAt": "2026-11-08T02:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 9507,
-        "packageAmountInRupees": 9507,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-02-2021-1039",
-        "emergencyContact": "+91 9100007919"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 268
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 9507,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 9507,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0025",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1089",
+        "reference": "INV-ED-2026-1089",
+        "status": "PENDING"
       }
     },
     {
-      "reservationId": "REN-8794",
-      "customerId": "CUS-0006",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8794",
+      "reference": "REN-8794",
+      "displayReference": "REN-8794",
       "status": "CANCELLED",
-      "createdAt": "2026-09-27T12:30:00.000Z",
-      "updatedAt": "2026-09-27T13:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000046",
-      "createdBy": "4648",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Aditi Sharma",
+      "customerPhone": "+91 9100000000",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-01T12:30:00.000Z",
       "returnAt": "2026-10-03T04:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 10120,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-03-2021-1040",
-        "emergencyContact": "+91 9100015838"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Chennai Airport",
-        "terrain": "highway",
-        "plannedDistanceKm": 285
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 2530,
-        "securityDepositInRupees": 0,
-        "balanceDueInRupees": 7590,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 10120,
+      "currency": "INR",
+      "securityDepositRupees": 0,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0006",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1090",
+        "reference": "INV-ED-2026-1090",
+        "status": "PENDING"
       }
     },
     {
-      "reservationId": "REN-8793",
-      "customerId": "CUS-0007",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8793",
+      "reference": "REN-8793",
+      "displayReference": "REN-8793",
       "status": "CANCELLED",
-      "createdAt": "2026-09-29T14:30:00.000Z",
-      "updatedAt": "2026-09-29T16:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000047",
-      "createdBy": "8981",
-      "referredBy": "booked-from-web",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Meera Iyer",
+      "customerPhone": "+91 9100007919",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-04T14:30:00.000Z",
       "returnAt": "2026-10-07T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 4533,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-04-2021-1041",
-        "emergencyContact": "+91 9100023757"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Mahabalipuram",
-        "terrain": "urban",
-        "plannedDistanceKm": 42
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 0,
-        "balanceDueInRupees": 4533,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 4533,
+      "currency": "INR",
+      "securityDepositRupees": 0,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0007",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1091",
+        "reference": "INV-ED-2026-1091",
+        "status": "PENDING"
       }
     },
     {
-      "reservationId": "REN-8792",
-      "customerId": "CUS-0008",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8792",
+      "reference": "REN-8792",
+      "displayReference": "REN-8792",
       "status": "CANCELLED",
-      "createdAt": "2026-10-01T02:30:00.000Z",
-      "updatedAt": "2026-10-01T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000048",
-      "createdBy": "1901",
-      "referredBy": "9432",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Arjun Krishnan",
+      "customerPhone": "+91 9100015838",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-07T02:30:00.000Z",
       "returnAt": "2026-10-08T07:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 5146,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-05-2021-1042",
-        "emergencyContact": "+91 9100031676"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 59
-      },
-      "payment": {
-        "method": "cash",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 0,
-        "balanceDueInRupees": 5146,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 5146,
+      "currency": "INR",
+      "securityDepositRupees": 0,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0008",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1092",
+        "reference": "INV-ED-2026-1092",
+        "status": "OVERDUE"
       }
     },
     {
-      "reservationId": "REN-8791",
-      "customerId": "CUS-0009",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8791",
+      "reference": "REN-8791",
+      "displayReference": "REN-8791",
       "status": "CANCELLED",
-      "createdAt": "2026-10-03T04:00:00.000Z",
-      "updatedAt": "2026-10-03T04:00:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000049",
-      "createdBy": "9432",
-      "referredBy": "6002",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Nisha Raman",
+      "customerPhone": "+91 9100023757",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-10T04:00:00.000Z",
       "returnAt": "2026-10-12T11:00:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "package",
-        "totalAmountInRupees": 5759,
-        "packageAmountInRupees": 5759,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 0
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-06-2021-1043",
-        "emergencyContact": "+91 9100039595"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "East Coast Road",
-        "terrain": "highway",
-        "plannedDistanceKm": 76
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 1440,
-        "securityDepositInRupees": 0,
-        "balanceDueInRupees": 4319,
-        "collectionPlan": "AT_BOOKING"
+      "totalAmountRupees": 5759,
+      "currency": "INR",
+      "securityDepositRupees": 0,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0009",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1093",
+        "reference": "INV-ED-2026-1093",
+        "status": "OVERDUE"
       }
     },
     {
-      "reservationId": "REN-8790",
-      "customerId": "CUS-0010",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8790",
+      "reference": "REN-8790",
+      "displayReference": "REN-8790",
       "status": "CANCELLED",
-      "createdAt": "2026-10-05T04:30:00.000Z",
-      "updatedAt": "2026-10-05T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000050",
-      "createdBy": "6002",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Kavya Menon",
+      "customerPhone": "+91 9100031676",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-13T04:30:00.000Z",
       "returnAt": "2026-10-16T12:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6372,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-07-2021-1044",
-        "emergencyContact": "+91 9100047514"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Yelagiri Hills",
-        "terrain": "hills",
-        "plannedDistanceKm": 93
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 0,
-        "balanceDueInRupees": 6372,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6372,
+      "currency": "INR",
+      "securityDepositRupees": 0,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0010",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1094",
+        "reference": "INV-ED-2026-1094",
+        "status": "OVERDUE"
       }
     },
     {
-      "reservationId": "REN-8837",
-      "customerId": "CUS-0026",
-      "vehicleId": "VEH-0001",
+      "id": "REN-8837",
+      "reference": "REN-8837",
+      "displayReference": "REN-8837",
       "status": "COMPLETED",
-      "createdAt": "2026-10-12T04:30:00.000Z",
-      "updatedAt": "2026-10-12T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000051",
-      "createdBy": "6826",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": [],
+      "customerName": "Deepa Krishnan",
+      "customerPhone": "+91 98411 77290",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-21T04:30:00.000Z",
       "returnAt": "2026-10-23T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6500,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6500,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6500,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0026",
+      "activeInvoice": {
+        "id": "INV-ED-2026-1046",
+        "reference": "INV-ED-2026-1046",
+        "status": "OVERDUE"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-01",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-01",
+      "reference": "REN-HIST-2025-01",
+      "displayReference": "REN-HIST-2025-01",
       "status": "CANCELLED",
-      "createdAt": "2025-03-02T04:30:00.000Z",
-      "updatedAt": "2025-03-02T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000052",
-      "createdBy": "4648",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-03-12T04:30:00.000Z",
       "returnAt": "2025-03-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
-      }
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": null
     },
     {
-      "reservationId": "REN-HIST-2025-02",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-02",
+      "reference": "REN-HIST-2025-02",
+      "displayReference": "REN-HIST-2025-02",
       "status": "COMPLETED",
-      "createdAt": "2025-04-01T04:30:00.000Z",
-      "updatedAt": "2025-04-01T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000053",
-      "createdBy": "8981",
-      "referredBy": "1901",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-04-12T04:30:00.000Z",
       "returnAt": "2025-04-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-02",
+        "reference": "INV-SAMPLE-2025-02",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-03",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-03",
+      "reference": "REN-HIST-2025-03",
+      "displayReference": "REN-HIST-2025-03",
       "status": "COMPLETED",
-      "createdAt": "2025-04-30T04:30:00.000Z",
-      "updatedAt": "2025-04-30T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000054",
-      "createdBy": "1901",
-      "referredBy": "booked-from-web",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-05-12T04:30:00.000Z",
       "returnAt": "2025-05-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-03",
+        "reference": "INV-SAMPLE-2025-03",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-04",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-04",
+      "reference": "REN-HIST-2025-04",
+      "displayReference": "REN-HIST-2025-04",
       "status": "COMPLETED",
-      "createdAt": "2025-05-30T04:30:00.000Z",
-      "updatedAt": "2025-05-30T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000055",
-      "createdBy": "9432",
-      "referredBy": "9432",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-06-12T04:30:00.000Z",
       "returnAt": "2025-06-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-04",
+        "reference": "INV-SAMPLE-2025-04",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-05",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-05",
+      "reference": "REN-HIST-2025-05",
+      "displayReference": "REN-HIST-2025-05",
       "status": "COMPLETED",
-      "createdAt": "2025-06-28T04:30:00.000Z",
-      "updatedAt": "2025-06-28T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000056",
-      "createdBy": "6002",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-07-12T04:30:00.000Z",
       "returnAt": "2025-07-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-05",
+        "reference": "INV-SAMPLE-2025-05",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-06",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-06",
+      "reference": "REN-HIST-2025-06",
+      "displayReference": "REN-HIST-2025-06",
       "status": "CANCELLED",
-      "createdAt": "2025-08-11T04:30:00.000Z",
-      "updatedAt": "2025-08-11T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000057",
-      "createdBy": "6826",
-      "referredBy": "6826",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-08-12T04:30:00.000Z",
       "returnAt": "2025-08-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
-      }
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": null
     },
     {
-      "reservationId": "REN-HIST-2025-07",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-07",
+      "reference": "REN-HIST-2025-07",
+      "displayReference": "REN-HIST-2025-07",
       "status": "COMPLETED",
-      "createdAt": "2025-09-10T04:30:00.000Z",
-      "updatedAt": "2025-09-10T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000058",
-      "createdBy": "4648",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-09-12T04:30:00.000Z",
       "returnAt": "2025-09-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-07",
+        "reference": "INV-SAMPLE-2025-07",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-08",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-08",
+      "reference": "REN-HIST-2025-08",
+      "displayReference": "REN-HIST-2025-08",
       "status": "COMPLETED",
-      "createdAt": "2025-10-09T04:30:00.000Z",
-      "updatedAt": "2025-10-09T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000059",
-      "createdBy": "8981",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-10-12T04:30:00.000Z",
       "returnAt": "2025-10-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-08",
+        "reference": "INV-SAMPLE-2025-08",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-09",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-09",
+      "reference": "REN-HIST-2025-09",
+      "displayReference": "REN-HIST-2025-09",
       "status": "COMPLETED",
-      "createdAt": "2025-11-08T04:30:00.000Z",
-      "updatedAt": "2025-11-08T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000060",
-      "createdBy": "1901",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-11-12T04:30:00.000Z",
       "returnAt": "2025-11-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-09",
+        "reference": "INV-SAMPLE-2025-09",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2025-10",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2025-10",
+      "reference": "REN-HIST-2025-10",
+      "displayReference": "REN-HIST-2025-10",
       "status": "COMPLETED",
-      "createdAt": "2025-12-07T04:30:00.000Z",
-      "updatedAt": "2025-12-07T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000061",
-      "createdBy": "9432",
-      "referredBy": "booked-from-web",
-      "takenBy": "OWNER",
-      "selfDrive": false,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2025-12-12T04:30:00.000Z",
       "returnAt": "2025-12-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2025-10",
+        "reference": "INV-SAMPLE-2025-10",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-11",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-11",
+      "reference": "REN-HIST-2026-11",
+      "displayReference": "REN-HIST-2026-11",
       "status": "CANCELLED",
-      "createdAt": "2026-01-06T04:30:00.000Z",
-      "updatedAt": "2026-01-06T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000062",
-      "createdBy": "6002",
-      "referredBy": "9432",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-01-12T04:30:00.000Z",
       "returnAt": "2026-01-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
-      }
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": null
     },
     {
-      "reservationId": "REN-HIST-2026-12",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-12",
+      "reference": "REN-HIST-2026-12",
+      "displayReference": "REN-HIST-2026-12",
       "status": "COMPLETED",
-      "createdAt": "2026-02-05T04:30:00.000Z",
-      "updatedAt": "2026-02-05T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000063",
-      "createdBy": "6826",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-02-12T04:30:00.000Z",
       "returnAt": "2026-02-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-12",
+        "reference": "INV-SAMPLE-2026-12",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-13",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-13",
+      "reference": "REN-HIST-2026-13",
+      "displayReference": "REN-HIST-2026-13",
       "status": "COMPLETED",
-      "createdAt": "2026-03-04T04:30:00.000Z",
-      "updatedAt": "2026-03-04T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000064",
-      "createdBy": "4648",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-03-12T04:30:00.000Z",
       "returnAt": "2026-03-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-13",
+        "reference": "INV-SAMPLE-2026-13",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-14",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-14",
+      "reference": "REN-HIST-2026-14",
+      "displayReference": "REN-HIST-2026-14",
       "status": "COMPLETED",
-      "createdAt": "2026-04-03T04:30:00.000Z",
-      "updatedAt": "2026-04-03T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000065",
-      "createdBy": "8981",
-      "referredBy": "4648",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-04-12T04:30:00.000Z",
       "returnAt": "2026-04-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-14",
+        "reference": "INV-SAMPLE-2026-14",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-15",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-15",
+      "reference": "REN-HIST-2026-15",
+      "displayReference": "REN-HIST-2026-15",
       "status": "COMPLETED",
-      "createdAt": "2026-05-02T04:30:00.000Z",
-      "updatedAt": "2026-05-02T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000066",
-      "createdBy": "1901",
-      "referredBy": "8981",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-05-12T04:30:00.000Z",
       "returnAt": "2026-05-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-15",
+        "reference": "INV-SAMPLE-2026-15",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-16",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-16",
+      "reference": "REN-HIST-2026-16",
+      "displayReference": "REN-HIST-2026-16",
       "status": "CANCELLED",
-      "createdAt": "2026-06-01T04:30:00.000Z",
-      "updatedAt": "2026-06-01T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000067",
-      "createdBy": "9432",
-      "referredBy": "1901",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-06-12T04:30:00.000Z",
       "returnAt": "2026-06-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
-      }
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": null
     },
     {
-      "reservationId": "REN-HIST-2026-17",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-17",
+      "reference": "REN-HIST-2026-17",
+      "displayReference": "REN-HIST-2026-17",
       "status": "COMPLETED",
-      "createdAt": "2026-06-30T04:30:00.000Z",
-      "updatedAt": "2026-06-30T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000068",
-      "createdBy": "6002",
-      "referredBy": "booked-from-web",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-07-12T04:30:00.000Z",
       "returnAt": "2026-07-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-17",
+        "reference": "INV-SAMPLE-2026-17",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-18",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-18",
+      "reference": "REN-HIST-2026-18",
+      "displayReference": "REN-HIST-2026-18",
       "status": "COMPLETED",
-      "createdAt": "2026-07-30T04:30:00.000Z",
-      "updatedAt": "2026-07-30T04:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000069",
-      "createdBy": "6826",
-      "referredBy": "9432",
-      "takenBy": "OWNER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-08-12T04:30:00.000Z",
       "returnAt": "2026-08-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-18",
+        "reference": "INV-SAMPLE-2026-18",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-19",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-19",
+      "reference": "REN-HIST-2026-19",
+      "displayReference": "REN-HIST-2026-19",
       "status": "COMPLETED",
-      "createdAt": "2026-08-29T04:30:00.000Z",
-      "updatedAt": "2026-08-29T05:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000070",
-      "createdBy": "4648",
-      "referredBy": "6002",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [
-        "driving-license-kyc-uploaded",
-        "advance-deposit-secured"
-      ],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-09-12T04:30:00.000Z",
       "returnAt": "2026-09-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-19",
+        "reference": "INV-SAMPLE-2026-19",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-20",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-20",
+      "reference": "REN-HIST-2026-20",
+      "displayReference": "REN-HIST-2026-20",
       "status": "COMPLETED",
-      "createdAt": "2026-10-11T04:30:00.000Z",
-      "updatedAt": "2026-10-11T06:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000071",
-      "createdBy": "8981",
-      "referredBy": "6826",
-      "takenBy": "CUSTOMER",
-      "selfDrive": false,
-      "dispatchChecks": ["driving-license-kyc-uploaded"],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-10-12T04:30:00.000Z",
       "returnAt": "2026-10-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": {
+        "id": "INV-SAMPLE-2026-20",
+        "reference": "INV-SAMPLE-2026-20",
+        "status": "PAID"
       }
     },
     {
-      "reservationId": "REN-HIST-2026-21",
-      "customerId": "CUS-0003",
-      "vehicleId": "VEH-0001",
+      "id": "REN-HIST-2026-21",
+      "reference": "REN-HIST-2026-21",
+      "displayReference": "REN-HIST-2026-21",
       "status": "CANCELLED",
-      "createdAt": "2026-11-10T04:30:00.000Z",
-      "updatedAt": "2026-11-10T07:30:00.000Z",
-      "intakeRequestId": "00000000-0000-4000-8000-000000000072",
-      "createdBy": "1901",
-      "referredBy": "4648",
-      "takenBy": "CUSTOMER",
-      "selfDrive": true,
-      "dispatchChecks": [],
+      "customerName": "Rajesh Kannan",
+      "customerPhone": "+91 98842 55190",
+      "vehicleName": "Renault Triber RXT (2026)",
+      "vehicleRegistration": "TN 01 EL 0007",
       "pickupAt": "2026-11-12T04:30:00.000Z",
       "returnAt": "2026-11-14T04:30:00.000Z",
-      "pricing": {
-        "dailyRateInRupees": 0,
-        "extraHourRateInRupees": 0,
-        "currency": "INR",
-        "billingScheme": "day",
-        "totalAmountInRupees": 6000,
-        "packageAmountInRupees": 0,
-        "perKmRateInRupees": 11,
-        "terrainSurchargeInRupees": 500
-      },
-      "operations": {
-        "pickupBranchName": "Komarapalayam",
-        "parkingBay": "Turn-in Inspection Passed",
-        "fuelLevelPercent": 0
-      },
-      "driver": {
-        "governmentId": "DL-TN-01-2015-8821",
-        "emergencyContact": "+91 98410 77112"
-      },
-      "itinerary": {
-        "pickupLocation": "Komarapalayam",
-        "destination": "Pondicherry",
-        "terrain": "rural",
-        "plannedDistanceKm": 74
-      },
-      "payment": {
-        "method": "upi",
-        "advancePaidInRupees": 0,
-        "securityDepositInRupees": 5000,
-        "balanceDueInRupees": 6000,
-        "collectionPlan": "AT_PICKUP"
-      }
+      "totalAmountRupees": 6000,
+      "currency": "INR",
+      "securityDepositRupees": 5000,
+      "pickupLocation": "Komarapalayam",
+      "vehicleId": "VEH-0001",
+      "customerId": "CUS-0003",
+      "activeInvoice": null
     }
   ]
 }

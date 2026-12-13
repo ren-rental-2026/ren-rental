@@ -7,7 +7,9 @@ import {
   PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/api-endpoints.js";
 import { apiRequest } from "../api-client.js";
+import { mapInvoiceRecord } from "./invoice-record-mapper.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
+import { mapReservationRecord } from "./reservation-record-mapper.js";
 
 async function getAllRecords(endpoint, collectionName, signal) {
   const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
@@ -22,113 +24,6 @@ async function getAllRecords(endpoint, collectionName, signal) {
   }
 
   return response.data;
-}
-
-function mapReservation(record) {
-  const customer = { ...record.customer, ...record.customerSnapshot };
-  const vehicle = record.vehicle || {};
-  const total = record.totalAmountRupees ?? 0;
-  const advance = record.advancePaidRupees ?? 0;
-  const billingScheme = String(record.billingScheme || "DAY").toLowerCase();
-
-  return {
-    apiId: record.id,
-    reference: record.reference || record.displayReference || record.id,
-    displayReference: record.displayReference || record.reference || record.id,
-    intakeRequestId: record.intakeRequestId || null,
-    selfDrive: record.selfDrive ?? true,
-    reservationId: record.reference || record.id,
-    customerId: customer.id || record.customerId,
-    vehicleId: vehicle.id || record.vehicleId,
-    customerSnapshot: customer,
-    vehicleSnapshot: {
-      ...vehicle,
-      ...(record.vehicleName && { name: record.vehicleName }),
-      ...(record.vehicleRegistrationNumber && {
-        registrationNumber: record.vehicleRegistrationNumber,
-      }),
-    },
-    dispatchChecks: record.dispatchChecks || [],
-    status: ["ACTIVE", "PENDING"].includes(record.status)
-      ? "CONFIRMED"
-      : record.status,
-    createdBy: record.createdBy || null,
-    referredBy: record.referredBy || null,
-    takenBy: record.takenBy || "CUSTOMER",
-    createdAt: record.createdAt || null,
-    updatedAt: record.updatedAt || null,
-    cancellationReason: record.cancellationReason || null,
-    pickupAt: record.pickupAt,
-    returnAt: record.returnAt,
-    pricing: {
-      currency: record.currency || "INR",
-      billingScheme: billingScheme === "kilometre" ? "km" : billingScheme,
-      totalAmountInRupees: total,
-      dailyRateInRupees: record.dailyRateRupees ?? 0,
-      extraHourRateInRupees: record.extraHourRateRupees ?? 0,
-      perKmRateInRupees: record.perKmRateRupees ?? 0,
-      packageAmountInRupees: record.packageAmountRupees ?? 0,
-      terrainSurchargeInRupees: 0,
-    },
-    driver: {
-      governmentId: customer.governmentId || "",
-      emergencyContact: customer.emergencyPhone || "",
-    },
-    itinerary: {
-      pickupLocation: record.pickupLocation || "",
-      destination: record.destination || "",
-      terrain: record.terrain || "highway",
-      plannedDistanceKm: record.plannedDistanceKm ?? 0,
-    },
-    payment: {
-      method: String(record.paymentMethod || "").toLowerCase(),
-      collectionPlan:
-        record.paymentCollection ||
-        (record.paymentMethod ? "AT_BOOKING" : "AT_PICKUP"),
-      advancePaidInRupees: advance,
-      securityDepositInRupees: record.securityDepositRupees ?? 0,
-      balanceDueInRupees: Math.max(0, total - advance),
-    },
-  };
-}
-
-function mapInvoice(record) {
-  const reservation = record.reservation || {};
-  const customer = reservation.customer || record.customerSnapshot || {};
-  const vehicle = record.vehicleSnapshot || reservation.vehicle || {};
-
-  return {
-    apiId: record.id,
-    invoiceId: record.reference || record.id,
-    reservationId: reservation.reference || record.reservationId,
-    customerId: customer.id || reservation.customerId,
-    customerSnapshot: customer,
-    reservationSnapshot: {
-      ...reservation,
-      payment: { method: reservation.paymentMethod || "" },
-    },
-    vehicleSnapshot: vehicle,
-    status: record.status,
-    createdBy: record.intakeSnapshot?.createdBy || null,
-    referredBy: record.intakeSnapshot?.referredBy || null,
-    billTo: record.billTo || record.intakeSnapshot?.billTo || "CUSTOMER",
-    issuedAt: record.issuedAt,
-    dueAt: record.dueAt,
-    currency: record.currency || "INR",
-    lineItems: (record.lineItems || []).map((item) => ({
-      ...item,
-      amountInRupees:
-        item.amountRupees ?? item.quantity * item.unitAmountRupees,
-    })),
-    totalAmountInRupees: record.totalRupees ?? 0,
-    subtotalInRupees: record.subtotalRupees ?? 0,
-    taxAmountInRupees: record.taxRupees ?? 0,
-    discountAmountInRupees: record.discountRupees ?? 0,
-    paidAmountInRupees: (record.payments || []).reduce(
-      (total, payment) => total + payment.amountRupees,
-      0,
-    ),
-  };
 }
 
 async function getRecords(collection, signal, mapRecord) {
@@ -146,7 +41,32 @@ async function getRecords(collection, signal, mapRecord) {
 }
 
 export function getAdminReservations(signal) {
-  return getRecords("reservations", signal, mapReservation);
+  return getRecords("reservations", signal, mapReservationRecord);
+}
+
+export async function getAdminReservationById(id, signal) {
+  if (!id) throw new Error("A reservation identifier is required.");
+
+  if (isLocalMockAdminRecords()) {
+    const { getLocalMockReservationById } = await import("./records-mock.js");
+    const reservation = getLocalMockReservationById(id);
+    if (!reservation) throw new Error("The reservation could not be found.");
+    return reservation;
+  }
+
+  const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+  const { data } = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.reservations}/${encodeURIComponent(id)}`,
+    {
+      method: "GET",
+      expectedStatus: 200,
+      signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
+    },
+  );
+
+  if (!data || typeof data !== "object")
+    throw new Error("The reservation detail API returned an invalid response.");
+  return mapReservationRecord(data);
 }
 
 export function markAdminReservationCompleted(reservation) {
@@ -174,7 +94,12 @@ async function updateReservationStatus(
   mockStatus,
 ) {
   if (isLocalMockAdminRecords()) {
-    return { ...reservation, status: mockStatus };
+    const { updateLocalMockReservationStatus } =
+      await import("./records-mock.js");
+    return updateLocalMockReservationStatus(
+      reservation.reservationId,
+      mockStatus,
+    );
   }
 
   if (!reservation.apiId) {
@@ -198,7 +123,45 @@ async function updateReservationStatus(
 }
 
 export function getAdminInvoices(signal) {
-  return getRecords("invoices", signal, mapInvoice);
+  return getRecords("invoices", signal, mapInvoiceRecord);
+}
+
+export async function getAdminInvoiceById(invoiceId, signal) {
+  if (!invoiceId) throw new Error("An invoice identifier is required.");
+  const invoices = await getAdminInvoices(signal);
+  const invoice = invoices.find(
+    (record) => record.invoiceId === invoiceId || record.apiId === invoiceId,
+  );
+  if (!invoice) throw new Error("The invoice could not be found.");
+  return invoice;
+}
+
+export async function getAdminInvoicesForReservation(
+  reservationReference,
+  signal,
+) {
+  if (isLocalMockAdminRecords()) {
+    const records = await getRecords("invoices", signal);
+    return records.filter(
+      (invoice) =>
+        invoice.reservationId === reservationReference &&
+        invoice.status !== "VOID",
+    );
+  }
+
+  const query = new URLSearchParams({ search: reservationReference });
+  const records = await getAllRecords(
+    `${PAGES_FUNCTION_ENDPOINTS.invoices}?${query.toString()}`,
+    "invoices",
+    signal,
+  );
+  return records
+    .map(mapInvoiceRecord)
+    .filter(
+      (invoice) =>
+        invoice.reservationId === reservationReference &&
+        invoice.status !== "VOID",
+    );
 }
 
 export function getAdminVehicles(signal) {

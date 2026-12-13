@@ -10,13 +10,11 @@ vi.mock("../../../src/pages/admin/reservations/Reservations", () => ({
   default: () => <p>Reservations list</p>,
 }));
 vi.mock("../../../src/pages/admin/billing/BillingHistory", () => ({
-  default: ({ initialReservationId }) => (
-    <p>Receipt {initialReservationId || "list"}</p>
-  ),
+  default: () => <p>Billing history list</p>,
 }));
 vi.mock("../../../src/pages/admin/billing/BillIntake", () => ({
-  default: ({ portalRoot }) => (
-    <p>Billing {portalRoot ? "ready" : "loading"}</p>
+  default: ({ invoiceId, portalRoot }) => (
+    <p>Billing {invoiceId || (portalRoot ? "ready" : "loading")}</p>
   ),
 }));
 vi.mock("../../../src/pages/admin/reservations/ReservationIntake", () => ({
@@ -31,8 +29,8 @@ beforeEach(() => {
 it.each([
   ["finance", undefined, "Finance"],
   ["reservations", undefined, "Reservations list"],
-  ["billing-history", undefined, "Receipt list"],
-  ["billing-history", "REN-1", "Receipt REN-1"],
+  ["billing-history", undefined, "Billing history list"],
+  ["bill-intake", "INV-1", "Billing INV-1"],
   ["bill-intake", undefined, "Billing ready"],
   ["reservation-intake", undefined, "Intake new"],
   ["reservation-intake", "REN-1", "Intake REN-1"],
@@ -41,7 +39,8 @@ it.each([
     <Dashboard
       activePage={activePage}
       reservationId={id}
-      invoiceReservationId={id}
+      invoiceId={activePage === "bill-intake" ? id : undefined}
+      invoiceReservationId={activePage === "bill-intake" ? id : undefined}
       onNavigate={vi.fn()}
     />,
   );
