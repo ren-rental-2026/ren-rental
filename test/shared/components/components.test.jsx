@@ -31,6 +31,9 @@ import {
   SummaryRow,
 } from "../../../src/pages/admin/shared/AdminFormComponents";
 import ReservationGreeting from "../../../src/pages/admin/reservations/ReservationGreeting";
+import ReservationPdfDocument from "../../../src/pages/admin/reservations/ReservationPdfDocument.jsx";
+import { reservationToForm } from "../../../src/pages/admin/reservations/reservation-form-mapper.js";
+import reservationDetails from "../../../src/data/admin/fixtures/reservation-details.json";
 import {
   AdminRecordActions,
   AdminRecordsFilters,
@@ -430,9 +433,113 @@ describe("shared UI components", () => {
         confirmed
       />,
     );
-    expect(screen.getByText(/Reservation confirmed/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Reservation confirmed/i)).toHaveLength(3);
+    render(
+      <ReservationGreeting
+        form={{
+          reservationId: "REN-1",
+          pickupDate: "2026-12-01",
+          returnDate: "2026-12-02",
+          pickupTime: "09:00",
+          returnTime: "18:00",
+          customerName: "A",
+          vehicleName: "Renault Triber",
+          vehicle: "Renault Triber",
+        }}
+        confirmed
+        paymentStatus="PAID"
+        variant="billing"
+      />,
+    );
+    expect(screen.getAllByText("verified")).toHaveLength(2);
+    expect(screen.getAllByText("verified")[0]).toHaveClass(
+      "material-symbols-outlined",
+    );
+    expect(
+      screen.getByText(/PAYMENT STATUS: Paid in full/i),
+    ).toBeInTheDocument();
     render(<PdfTitleProbe open date="bad" />);
     await waitFor(() => expect(document.title).toContain("Date not selected"));
+  });
+
+  it("shows reservation status labels in both pass locations", () => {
+    const form = {
+      reservationId: "REN-1",
+      pickupDate: "2026-12-01",
+      returnDate: "2026-12-02",
+      pickupTime: "09:00",
+      returnTime: "18:00",
+      customerName: "A",
+      vehicleName: "Renault Triber",
+    };
+    const { rerender } = render(
+      <ReservationGreeting
+        form={form}
+        confirmed
+        reservationStatus="COMPLETED"
+      />,
+    );
+    expect(screen.getAllByText("Trip completed")).toHaveLength(2);
+
+    rerender(
+      <ReservationGreeting
+        form={form}
+        confirmed
+        reservationStatus="CANCELLED"
+      />,
+    );
+    expect(screen.getAllByText("Reservation cancelled")).toHaveLength(3);
+  });
+
+  it("falls back to the generic copy for an unknown reservation and payment status", () => {
+    const form = {
+      reservationId: "REN-1",
+      pickupDate: "",
+      returnDate: "",
+      pickupTime: "",
+      returnTime: "",
+      customerName: "A",
+      vehicleName: "Renault Triber",
+    };
+    const { rerender } = render(<ReservationGreeting form={form} />);
+    expect(screen.getAllByText(/Review booking/i).length).toBeGreaterThan(0);
+
+    rerender(
+      <ReservationGreeting
+        form={form}
+        confirmed
+        reservationStatus="UNRECOGNIZED"
+      />,
+    );
+    expect(
+      screen.getAllByText(/Reservation confirmed/i).length,
+    ).toBeGreaterThan(0);
+
+    rerender(
+      <ReservationGreeting form={form} reservationStatus="UNRECOGNIZED" />,
+    );
+    expect(screen.getAllByText(/Review booking/i).length).toBeGreaterThan(0);
+
+    rerender(
+      <ReservationGreeting
+        form={form}
+        confirmed
+        paymentStatus="UNRECOGNIZED"
+        variant="billing"
+      />,
+    );
+    expect(screen.getAllByText(/UNRECOGNIZED/i).length).toBeGreaterThan(0);
+  });
+
+  it("renders a reservation PDF document with its default draft status", () => {
+    const form = reservationToForm(reservationDetails.reservations[0]);
+    render(<ReservationPdfDocument form={form} />);
+    expect(screen.getAllByText(/Review booking/i).length).toBeGreaterThan(0);
+
+    render(<ReservationPdfDocument confirmed form={form} />);
+    expect(
+      screen.getAllByText(/Reservation confirmed/i).length,
+    ).toBeGreaterThan(0);
   });
 
   it("renders Finance navigation from shared admin content", () => {

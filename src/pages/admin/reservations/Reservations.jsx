@@ -57,13 +57,20 @@ function reservationVehicle(reservation) {
   return reservation.vehicleSnapshot;
 }
 
-function reservationActions(actions, status) {
+function reservationActions(actions, reservation) {
   return [0, 1, 2].map((slot) =>
-    actions.find(
-      (action, index) =>
-        (action.slot ?? index) === slot &&
-        (!action.statuses || action.statuses.includes(status)),
-    ),
+    actions.find((action, index) => {
+      if (
+        (action.slot ?? index) !== slot ||
+        (action.statuses && !action.statuses.includes(reservation.status))
+      ) {
+        return false;
+      }
+
+      if (action.id === "receipt") return Boolean(reservation.activeInvoice);
+      if (action.id === "createBill") return !reservation.activeInvoice;
+      return true;
+    }),
   );
 }
 function reservationSearchText(reservation) {
@@ -84,7 +91,15 @@ function reservationSearchText(reservation) {
     .toLowerCase();
 }
 
-function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
+function RecordRow({
+  row,
+  onDetails,
+  onEdit,
+  onReceipt,
+  onCreateBill,
+  onCancel,
+  actions,
+}) {
   const guest = reservationCustomer(row);
   const vehicle = reservationVehicle(row);
   const statusColors = {
@@ -100,7 +115,7 @@ function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
       >
         {row.reservationId}
       </td>
-      <td data-label="Guest Identity" className="py-3.5 px-4">
+      <td data-label="Client Identity" className="py-3.5 px-4">
         <div className="flex flex-col">
           <span className="font-medium text-on-surface tracking-tight">
             {guest.fullName}
@@ -169,6 +184,7 @@ function RecordRow({ row, onDetails, onEdit, onReceipt, onCancel, actions }) {
             details: onDetails,
             edit: onEdit,
             receipt: onReceipt,
+            createBill: onCreateBill,
             cancel: onCancel,
           }}
         />
@@ -506,6 +522,12 @@ function AllReservationsContent({
     );
   }
 
+  function createReservationBill(reservationId) {
+    onNavigate(
+      `${ADMIN_PATHS.newInvoice}?reservation=${encodeURIComponent(reservationId)}`,
+    );
+  }
+
   function handleSelectedBillAction() {
     if (invoiceLookupStatus === "loading") return;
     if (invoiceLookupStatus === "error") {
@@ -533,7 +555,7 @@ function AllReservationsContent({
 
   function exportLedger() {
     const csv = [
-      "Reservation Number,Status,Guest,Vehicle,Pickup,Return,Amount",
+      "Reservation Number,Status,Client,Vehicle,Pickup,Return,Amount",
       ...visibleRows.map((row) =>
         [
           row.reservationId,
@@ -641,7 +663,8 @@ function AllReservationsContent({
               onEdit={editReservation}
               onReceipt={viewReservationReceipt}
               onCancel={setCancelId}
-              actions={reservationActions(ui.actions, row.status)}
+              actions={reservationActions(ui.actions, row)}
+              onCreateBill={createReservationBill}
             />
           )}
         />
@@ -800,7 +823,7 @@ function AllReservationsContent({
                   {selectedReservation.status === "CONFIRMED" && (
                     <button
                       aria-label="Edit reservation"
-                      className="order-4 p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                      className="order-2 billing-invoice-print"
                       onClick={() => {
                         setSelected(null);
                         editReservation(selectedReservation.reservationId);
@@ -808,14 +831,15 @@ function AllReservationsContent({
                       title="Edit reservation"
                       type="button"
                     >
-                      <span className="material-symbols-outlined text-[18px]">
+                      <span className="material-symbols-outlined text-[17px]">
                         edit
                       </span>
+                      <span>Edit</span>
                     </button>
                   )}
                   <button
                     aria-label={copy.downloadReservation}
-                    className="order-2 billing-invoice-print"
+                    className={`${selectedReservation.status === "CONFIRMED" ? "order-3" : "order-2"} billing-invoice-print`}
                     disabled={isReservationPdfPrinting}
                     onClick={printSelectedReservationPdf}
                     type="button"
@@ -840,7 +864,7 @@ function AllReservationsContent({
                       title="Mark as completed"
                       type="button"
                     >
-                      <span className="material-symbols-outlined text-[16px]">
+                      <span className="material-symbols-outlined reservation-mark-complete-icon">
                         task_alt
                       </span>
                       {isUpdating ? "Saving status…" : "Mark as completed"}
@@ -889,7 +913,7 @@ function AllReservationsContent({
                     cancelAction && (
                       <button
                         aria-label={cancelAction.ariaLabel}
-                        className="order-5 p-2 text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+                        className="order-5 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 text-[11px] font-semibold text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-rose-200"
                         onClick={() => {
                           setCancelId(selectedReservation.reservationId);
                           closeReservationPreview();
@@ -897,9 +921,10 @@ function AllReservationsContent({
                         title={cancelAction.title}
                         type="button"
                       >
-                        <span className="material-symbols-outlined text-[18px]">
+                        <span className="material-symbols-outlined reservation-cancel-action-icon">
                           {cancelAction.icon}
                         </span>
+                        <span>Cancel</span>
                       </button>
                     )}
                   <button
@@ -910,7 +935,7 @@ function AllReservationsContent({
                     title={copy.closeDetails}
                   >
                     <span
-                      className="material-symbols-outlined text-[18px]"
+                      className="material-symbols-outlined text-[17px]"
                       aria-hidden="true"
                     >
                       close
@@ -921,6 +946,7 @@ function AllReservationsContent({
               <ReservationPdfDocument
                 form={reservationToPdfForm(selectedReservation)}
                 confirmed
+                reservationStatus={selectedReservation.status}
                 pdfMode={isReservationPdfPrinting}
                 dispatchChecks={selectedReservation.dispatchChecks}
                 totalsOverride={reservationToPdfTotals(selectedReservation)}

@@ -40,7 +40,11 @@ import {
   getAdminInvoicesForReservation,
   getAdminReservations,
 } from "../../../services/admin/records.js";
-import { createInvoiceInApi } from "../../../services/admin/intake.js";
+import {
+  createInvoiceInApi,
+  recordInvoicePaymentInApi,
+} from "../../../services/admin/intake.js";
+import { mapInvoiceRecord } from "../../../services/admin/invoice-record-mapper.js";
 import {
   ADMIN_PATHS,
   getInvoicePath,
@@ -49,10 +53,15 @@ import {
 import {
   createBillingForm,
   getBillingValidationNotice,
+  getInvoicePaymentIdentifier,
+  getPaymentCaptureMethod,
+  getPreviewPaymentStatus,
+  mergeInvoicePaymentResult,
   reservationBillingForm,
   savedInvoiceBillingData,
 } from "./billing-form-mappers.js";
 import ReservationPickerModal from "./components/ReservationPickerModal/ReservationPickerModal.jsx";
+import ReservationGreeting from "../reservations/ReservationGreeting.jsx";
 import "./BillIntake.scss";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
@@ -106,7 +115,17 @@ export default function Billing({
   );
   const [savedInvoice, setSavedInvoice] = useState(null);
   const [invoiceReference, setInvoiceReference] = useState("");
+  const [markPaidOnCreate, setMarkPaidOnCreate] = useState(false);
+  const [isPaymentCaptureOpen, setIsPaymentCaptureOpen] = useState(false);
+  const [paymentMethodForCapture, setPaymentMethodForCapture] = useState("");
+  const [paymentCollectionForCapture, setPaymentCollectionForCapture] =
+    useState("AFTER_RETURN");
+  const [paymentReferenceForCapture, setPaymentReferenceForCapture] =
+    useState("");
+  const [isRecordingPayment, setIsRecordingPayment] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState("");
   const pendingInvoiceRequestId = useRef("");
+  const pendingPaymentRequestId = useRef("");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   usePdfTitle(isBillPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
@@ -389,8 +408,18 @@ export default function Billing({
       balanceDue: Math.max(0, grossTotal - totalPaid),
     };
   }, [chargeTypes, customCharges, duration, form]);
+  const paymentOnCreateTotals = useMemo(() => {
+    if (!markPaidOnCreate) return totals;
+    const returnPaid = totals.returnPaid + totals.balanceDue;
+    return {
+      ...totals,
+      returnPaid,
+      totalPaid: totals.advancePaid + returnPaid,
+      balanceDue: 0,
+    };
+  }, [markPaidOnCreate, totals]);
   const previewTotals = useMemo(() => {
-    if (!savedInvoice) return totals;
+    if (!savedInvoice) return paymentOnCreateTotals;
     const hasSnapshot = Boolean(savedInvoice.intakeSnapshot);
     const subtotal = savedInvoice.subtotalInRupees;
     const discount = savedInvoice.discountAmountInRupees;
@@ -416,11 +445,17 @@ export default function Billing({
       totalPaid,
       balanceDue: Math.max(0, grossTotal - totalPaid),
     };
-  }, [savedInvoice, totals]);
+  }, [paymentOnCreateTotals, savedInvoice, totals]);
   const previewDiscountPercentage =
     previewTotals.subtotal > 0
       ? (previewTotals.discount / previewTotals.subtotal) * 100
       : 0;
+  const previewPaymentStatus = getPreviewPaymentStatus({
+    savedInvoice,
+    markPaidOnCreate,
+    invoiceReference,
+    balanceDue: previewTotals.balanceDue,
+  });
   const discountPercentage =
     totals.subtotal > 0 ? (totals.discount / totals.subtotal) * 100 : 0;
 
@@ -436,6 +471,7 @@ export default function Billing({
     );
     setCustomCharges([]);
     setDispatchChecks([]);
+    setMarkPaidOnCreate(false);
     setNotice("");
   };
 
@@ -461,8 +497,14 @@ export default function Billing({
       setIsReservationPickerOpen(true);
       return;
     }
+    const submissionForm = markPaidOnCreate
+      ? {
+          ...form,
+          returnPaid: String(toAmount(form.returnPaid) + totals.balanceDue),
+        }
+      : form;
     const validationNotice = getBillingValidationNotice(
-      form,
+      submissionForm,
       intake,
       displayText,
     );
@@ -478,7 +520,12 @@ export default function Billing({
 
     const requestId = pendingInvoiceRequestId.current || crypto.randomUUID();
     pendingInvoiceRequestId.current = requestId;
-    await saveInvoice({ form, customCharges, dispatchChecks, requestId });
+    await saveInvoice({
+      form: submissionForm,
+      customCharges,
+      dispatchChecks,
+      requestId,
+    });
   };
 
   const saveInvoice = async (submission) => {
@@ -488,6 +535,8 @@ export default function Billing({
       const invoice = await createInvoiceInApi(submission);
       setSubmissionFailure(null);
       setInvoiceReference(invoice.reference);
+      setSavedInvoice(mapInvoiceRecord(invoice));
+      setForm(submission.form);
       pendingInvoiceRequestId.current = "";
       setPrintAfterPreview(true);
       setIsBillPreviewOpen(true);
@@ -504,6 +553,61 @@ export default function Billing({
     if (invoiceId || invoiceReservationId) {
       if (onReturn) onReturn(ADMIN_PATHS.invoices);
       else onNavigate?.(ADMIN_PATHS.invoices);
+    }
+  };
+
+  const openPaymentCapture = () => {
+    setPaymentMethodForCapture(getPaymentCaptureMethod(savedInvoice, form));
+    setPaymentReferenceForCapture("");
+    setPaymentNotice("");
+    pendingPaymentRequestId.current = crypto.randomUUID();
+    setIsPaymentCaptureOpen(true);
+  };
+
+  const handleMarkInvoicePaid = async () => {
+    if (!savedInvoice || !paymentMethodForCapture) {
+      setPaymentNotice(displayText.messages.paymentMethodRequired);
+      return;
+    }
+    const amountRupees = previewTotals.balanceDue;
+    if (amountRupees <= 0) {
+      setPaymentNotice(displayText.messages.invoiceAlreadyPaid);
+      return;
+    }
+
+    setIsRecordingPayment(true);
+    setPaymentNotice("");
+    try {
+      const result = await recordInvoicePaymentInApi({
+        invoiceId: getInvoicePaymentIdentifier(savedInvoice),
+        method: paymentMethodForCapture,
+        collection: paymentCollectionForCapture,
+        amountRupees,
+        externalReference: paymentReferenceForCapture,
+        requestId: pendingPaymentRequestId.current,
+      });
+      const recordedPayment = result.payment || {
+        method: paymentMethodForCapture.toUpperCase(),
+        collection: paymentCollectionForCapture,
+        amountRupees,
+        paidAt: new Date().toISOString(),
+        externalReference: paymentReferenceForCapture || null,
+      };
+      setSavedInvoice((current) =>
+        mergeInvoicePaymentResult(
+          current,
+          result,
+          amountRupees,
+          recordedPayment,
+        ),
+      );
+      pendingPaymentRequestId.current = "";
+      setIsPaymentCaptureOpen(false);
+      setPaymentNotice(displayText.messages.paymentRecorded);
+    } catch (error) {
+      setPaymentNotice(error.message || displayText.messages.paymentFailed);
+    } finally {
+      setIsRecordingPayment(false);
     }
   };
 
@@ -1180,6 +1284,47 @@ export default function Billing({
                   value={form.gstRate}
                 />
               </div>
+              <div className="mt-4 flex flex-col gap-2">
+                <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-DEFAULT border border-primary/30 bg-primary/5 px-3 py-2 text-[13px] font-semibold text-on-surface">
+                  <span className="mr-auto">
+                    {displayText.fields.paymentReceivedInFull.label}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={
+                      markPaidOnCreate
+                        ? "text-primary"
+                        : "text-on-surface-variant"
+                    }
+                  >
+                    {markPaidOnCreate
+                      ? displayText.fields.paymentReceivedInFull.yes
+                      : displayText.fields.paymentReceivedInFull.no}
+                  </span>
+                  <input
+                    aria-label={displayText.fields.paymentReceivedInFull.label}
+                    checked={markPaidOnCreate}
+                    className="peer sr-only"
+                    onChange={(event) =>
+                      setMarkPaidOnCreate(event.target.checked)
+                    }
+                    role="switch"
+                    type="checkbox"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="relative h-[25px] w-[45px] shrink-0 rounded-full border border-white/30 bg-surface-container-high after:absolute after:top-1/2 after:left-[3px] after:size-[17.5px] after:-translate-y-1/2 after:rounded-full after:bg-on-surface after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5 peer-checked:after:bg-on-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+                  />
+                </label>
+                <p className="px-3 text-[11px] text-on-surface-variant">
+                  {markPaidOnCreate
+                    ? formatContentMessage(
+                        displayText.fields.paymentReceivedInFull.enabled,
+                        { amount: formatMoney(totals.balanceDue) },
+                      )
+                    : displayText.fields.paymentReceivedInFull.help}
+                </p>
+              </div>
             </SectionCard>
           </div>
 
@@ -1229,20 +1374,20 @@ export default function Billing({
                   {displayText.summary.paymentSummary}
                 </span>
                 <SummaryRow
-                  amount={`-${formatMoney(totals.advancePaid)}`}
+                  amount={`-${formatMoney(paymentOnCreateTotals.advancePaid)}`}
                   label={displayText.summary.advancePaid}
                 />
                 <SummaryRow
-                  amount={`-${formatMoney(totals.returnPaid)}`}
+                  amount={`-${formatMoney(paymentOnCreateTotals.returnPaid)}`}
                   label={displayText.summary.returnPaid}
                 />
                 <SummaryRow
-                  amount={formatMoney(totals.totalPaid)}
+                  amount={formatMoney(paymentOnCreateTotals.totalPaid)}
                   className="border-t border-surface-container pt-2 font-semibold text-on-surface"
                   label={displayText.summary.totalPaid}
                 />
                 <SummaryRow
-                  amount={formatMoney(totals.balanceDue)}
+                  amount={formatMoney(paymentOnCreateTotals.balanceDue)}
                   className="font-semibold text-primary"
                   label={displayText.summary.balanceDue}
                 />
@@ -1420,453 +1565,629 @@ export default function Billing({
       {isBillPreviewOpen &&
         portalRoot &&
         createPortal(
-          <div className="billing-invoice-overlay">
-            <div
-              aria-labelledby="billing-invoice-title"
-              aria-modal="true"
-              className="billing-invoice-dialog"
-              role="dialog"
-            >
-              <div className="billing-invoice-toolbar">
-                <div>
-                  <span className="billing-invoice-toolbar-eyebrow">
-                    {displayText.preview.eyebrow}
-                  </span>
-                  <h1 id="billing-invoice-title">
-                    {displayText.preview.title}
-                  </h1>
-                  <p>{displayText.preview.description}</p>
-                </div>
-                <div className="billing-invoice-toolbar-actions">
-                  <button
-                    className="billing-invoice-close"
-                    onClick={closeBillPreview}
-                    type="button"
-                  >
-                    {displayText.actions.closePreview}
-                  </button>
-                  <button
-                    className="billing-invoice-print"
-                    onClick={handlePreviewPrint}
-                    type="button"
-                  >
-                    <span className="material-symbols-outlined">
-                      picture_as_pdf
+          <>
+            <div className="billing-page billing-invoice-overlay">
+              <div
+                aria-labelledby="billing-invoice-title"
+                aria-modal="true"
+                className="billing-invoice-dialog"
+                role="dialog"
+              >
+                <div className="billing-invoice-toolbar">
+                  <div>
+                    <span className="billing-invoice-toolbar-eyebrow">
+                      {displayText.preview.eyebrow}
                     </span>
-                    {displayText.actions.printPdf}
-                  </button>
-                </div>
-              </div>
-
-              <article className="billing-invoice-sheet">
-                <header className="billing-invoice-header">
-                  <div className="billing-invoice-brand">
-                    <span className="material-symbols-outlined">
-                      directions_car
-                    </span>
-                    <div className="billing-invoice-brand-copy">
-                      <strong>{displayText.preview.brandName}</strong>
-                      <span className="billing-invoice-brand-divider">|</span>
-                      <span className="billing-invoice-tagline">
-                        {displayText.preview.tagline}
+                    <h1 id="billing-invoice-title">
+                      {displayText.preview.title}
+                    </h1>
+                    <p>{displayText.preview.description}</p>
+                  </div>
+                  <div className="billing-invoice-toolbar-actions">
+                    {savedInvoice?.status === "PENDING" ? (
+                      <button
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-DEFAULT border border-emerald-500/40 bg-emerald-500/10 px-3 text-[11px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
+                        onClick={openPaymentCapture}
+                        type="button"
+                      >
+                        <span className="material-symbols-outlined billing-mark-paid-icon">
+                          currency_rupee
+                        </span>
+                        {displayText.actions.markAsPaid}
+                      </button>
+                    ) : savedInvoice?.status === "PAID" ? (
+                      <span
+                        aria-label="Invoice payment status: Paid"
+                        className="reservation-completed-badge"
+                        role="status"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="material-symbols-outlined text-[17px]"
+                        >
+                          verified
+                        </span>
+                        {displayText.preview.paymentStatusLabels.PAID}
                       </span>
+                    ) : savedInvoice?.status === "VOID" ? (
+                      <span
+                        aria-label="Invoice status: Voided"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 px-3 text-[11px] font-semibold text-rose-300"
+                        role="status"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="material-symbols-outlined text-[16px]"
+                        >
+                          block
+                        </span>
+                        {displayText.preview.paymentStatusLabels.VOID}
+                      </span>
+                    ) : null}
+                    <button
+                      className="billing-invoice-print"
+                      onClick={handlePreviewPrint}
+                      type="button"
+                    >
+                      <span className="material-symbols-outlined">
+                        download
+                      </span>
+                      {displayText.actions.printPdf}
+                    </button>
+                    <button
+                      aria-label={displayText.actions.closePreview}
+                      className="inline-flex h-[38px] w-[38px] items-center justify-center text-outline transition-colors hover:bg-surface-container hover:text-on-surface"
+                      onClick={closeBillPreview}
+                      title={displayText.actions.closePreview}
+                      type="button"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="material-symbols-outlined text-[18px]"
+                      >
+                        close
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <article className="billing-invoice-sheet">
+                  <header className="billing-invoice-header">
+                    <div className="billing-invoice-brand">
+                      <span className="material-symbols-outlined">
+                        directions_car
+                      </span>
+                      <div className="billing-invoice-brand-copy">
+                        <strong>{displayText.preview.brandName}</strong>
+                        <span className="billing-invoice-brand-divider">|</span>
+                        <span className="billing-invoice-tagline">
+                          {displayText.preview.tagline}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="billing-invoice-meta">
-                    <span>{displayText.preview.documentTitle}</span>
-                    <strong>
-                      {invoiceReference ||
-                        form.bookingId ||
-                        displayText.preview.defaultInvoiceReference}
-                    </strong>
-                    <small>
-                      {new Intl.DateTimeFormat("en-IN", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      }).format(
-                        savedInvoice?.issuedAt
-                          ? new Date(savedInvoice.issuedAt)
-                          : new Date(),
-                      )}
-                    </small>
-                  </div>
-                </header>
-
-                <div className="billing-invoice-layout">
-                  <div className="billing-invoice-main-column">
-                    <InvoiceCard>
-                      <InvoiceSectionTitle
-                        icon="directions_car"
-                        title={displayText.sections.rentalInformation}
-                      />
-                      <div className="billing-invoice-fields">
-                        <InvoiceField
-                          label={displayText.fields.customerName.label}
-                          value={form.customerName}
-                        />
-                        <InvoiceField
-                          label={displayText.fields.customerPhone.label}
-                          value={form.customerPhone}
-                        />
-                        <InvoiceField
-                          label={intake.billResponsiblePartyLabel}
-                          value={
-                            intake.responsiblePartyOptions.find(
-                              (option) => option.value === form.billTo,
-                            )?.label || displayText.preview.emptyValue
-                          }
-                        />
-                        <InvoiceField
-                          label={intake.billCreatedByLabel}
-                          value={
-                            intake.createdByOptions.find(
-                              (option) => option.value === form.createdBy,
-                            )?.label || displayText.preview.emptyValue
-                          }
-                        />
-                        <InvoiceField
-                          label={displayText.preview.fields.customerEmail}
-                          value={form.customerEmail}
-                        />
-                        <InvoiceField
-                          label={displayText.fields.bookingId.label}
-                          value={form.bookingId}
-                        />
-                        <InvoiceField
-                          label={displayText.fields.vehicle.label}
-                          value={form.vehicle}
-                        />
-                        <InvoiceField
-                          label={displayText.preview.fields.billingScheme}
-                          value={
-                            form.billingScheme === "day"
-                              ? displayText.preview.billingSchemeLabels.day
-                              : form.billingScheme === "km"
-                                ? displayText.preview.billingSchemeLabels.km
-                                : displayText.preview.billingSchemeLabels
-                                    .package
-                          }
-                        />
-                      </div>
-                    </InvoiceCard>
-
-                    <InvoiceCard>
-                      <InvoiceSectionTitle
-                        icon="history_toggle_off"
-                        title={displayText.sections.duration}
-                      />
-                      <div className="billing-invoice-fields">
-                        <InvoiceField
-                          label={displayText.fields.pickupDateTime.label}
-                          value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : displayText.preview.emptyValue} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : displayText.preview.emptyValue}`}
-                        />
-                        <InvoiceField
-                          label={displayText.fields.returnDateTime.label}
-                          value={`${form.returnDate ? formatSelectedDate(form.returnDate) : displayText.preview.emptyValue} · ${form.returnTime ? formatSelectedTime(form.returnTime) : displayText.preview.emptyValue}`}
-                        />
-                        <InvoiceField
-                          label={displayText.summary.computedDuration}
-                          value={
-                            duration.valid
-                              ? formatContentMessage(
-                                  displayText.preview.duration,
-                                  {
-                                    days: duration.days,
-                                    hours: duration.extraHours,
-                                    totalHours: duration.totalHours,
-                                  },
-                                )
-                              : displayText.preview.durationUnavailable
-                          }
-                        />
-                      </div>
-                    </InvoiceCard>
-
-                    <InvoiceCard>
-                      <InvoiceSectionTitle
-                        icon="account_balance_wallet"
-                        title={displayText.sections.baseRental}
-                      />
-                      <div className="billing-invoice-fields">
-                        {form.billingScheme === "day" && (
-                          <>
-                            <InvoiceField
-                              label={displayText.preview.fields.dailyRate}
-                              value={formatContentMessage(
-                                displayText.preview.dailyRate,
-                                {
-                                  amount: form.dailyRate
-                                    ? formatMoney(toAmount(form.dailyRate))
-                                    : displayText.preview.emptyValue,
-                                },
-                              )}
-                            />
-                            <InvoiceField
-                              label={displayText.preview.fields.extraHourRate}
-                              value={formatContentMessage(
-                                displayText.preview.hourlyRate,
-                                {
-                                  amount: form.extraHourRate
-                                    ? formatMoney(toAmount(form.extraHourRate))
-                                    : displayText.preview.emptyValue,
-                                },
-                              )}
-                            />
-                            <InvoiceField
-                              label={displayText.preview.summary.durationCharge}
-                              value={formatMoney(previewTotals.baseAmount)}
-                            />
-                          </>
+                    <div className="billing-invoice-meta">
+                      <span>{displayText.preview.documentTitle}</span>
+                      <strong>
+                        {invoiceReference ||
+                          form.bookingId ||
+                          displayText.preview.defaultInvoiceReference}
+                      </strong>
+                      <small>
+                        {new Intl.DateTimeFormat("en-IN", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        }).format(
+                          savedInvoice?.issuedAt
+                            ? new Date(savedInvoice.issuedAt)
+                            : new Date(),
                         )}
-                        {form.billingScheme === "km" && (
-                          <>
-                            <InvoiceField
-                              label={displayText.preview.fields.odometerStart}
-                              value={formatContentMessage(
-                                displayText.summary.distance,
-                                {
-                                  distance:
-                                    form.odometerStart ||
-                                    displayText.preview.emptyValue,
-                                },
-                              )}
-                            />
-                            <InvoiceField
-                              label={displayText.preview.fields.odometerReturn}
-                              value={formatContentMessage(
-                                displayText.summary.distance,
-                                {
-                                  distance:
-                                    form.odometerReturn ||
-                                    displayText.preview.emptyValue,
-                                },
-                              )}
-                            />
-                            <InvoiceField
-                              label={displayText.preview.fields.distance}
-                              value={formatContentMessage(
-                                displayText.preview.distance,
-                                {
-                                  distance: previewTotals.distance,
-                                  chargeableDistance:
-                                    previewTotals.extraDistance,
-                                },
-                              )}
-                            />
-                            <InvoiceField
-                              label={displayText.preview.summary.distanceCharge}
-                              value={formatMoney(previewTotals.baseAmount)}
-                            />
-                          </>
-                        )}
-                        {form.billingScheme === "package" && (
-                          <>
-                            <InvoiceField
-                              label={displayText.preview.fields.packagePrice}
-                              value={
-                                form.packageAmount
-                                  ? formatMoney(toAmount(form.packageAmount))
-                                  : displayText.preview.emptyValue
-                              }
-                            />
-                            <InvoiceField
-                              label={displayText.preview.summary.packageCharge}
-                              value={formatMoney(previewTotals.baseAmount)}
-                            />
-                          </>
-                        )}
-                      </div>
-                    </InvoiceCard>
+                      </small>
+                    </div>
+                  </header>
 
-                    <InvoiceCard>
-                      <InvoiceSectionTitle
-                        icon="receipt"
-                        title={displayText.sections.additionalCharges}
-                      />
-                      <div className="billing-invoice-lines">
-                        {chargeTypes.map(({ amountField, label, id }) => (
-                          <InvoiceRow
-                            key={id}
-                            label={label}
-                            value={formatMoney(toAmount(form[amountField]))}
+                  <ReservationGreeting
+                    form={form}
+                    confirmed
+                    variant="billing"
+                    invoiceReference={invoiceReference}
+                    paymentStatus={previewPaymentStatus}
+                    pdfMode={printAfterPreview}
+                  />
+
+                  <div className="billing-invoice-layout">
+                    <div className="billing-invoice-main-column">
+                      <InvoiceCard>
+                        <InvoiceSectionTitle
+                          icon="directions_car"
+                          title={displayText.sections.rentalInformation}
+                        />
+                        <div className="billing-invoice-fields">
+                          <InvoiceField
+                            label={displayText.fields.customerName.label}
+                            value={form.customerName}
                           />
-                        ))}
-                        {customCharges.map((charge) => (
-                          <InvoiceRow
-                            key={charge.id}
-                            label={
-                              charge.label ||
-                              displayText.charges.defaultDescription
+                          <InvoiceField
+                            label={displayText.fields.customerPhone.label}
+                            value={form.customerPhone}
+                          />
+                          <InvoiceField
+                            label={intake.billResponsiblePartyLabel}
+                            value={
+                              intake.responsiblePartyOptions.find(
+                                (option) => option.value === form.billTo,
+                              )?.label || displayText.preview.emptyValue
                             }
-                            value={formatMoney(toAmount(charge.amount))}
                           />
-                        ))}
-                      </div>
-                    </InvoiceCard>
+                          <InvoiceField
+                            label={intake.billCreatedByLabel}
+                            value={
+                              intake.createdByOptions.find(
+                                (option) => option.value === form.createdBy,
+                              )?.label || displayText.preview.emptyValue
+                            }
+                          />
+                          <InvoiceField
+                            label={displayText.preview.fields.customerEmail}
+                            value={form.customerEmail}
+                          />
+                          <InvoiceField
+                            label={displayText.fields.bookingId.label}
+                            value={form.bookingId}
+                          />
+                          <InvoiceField
+                            label={displayText.fields.vehicle.label}
+                            value={form.vehicle}
+                          />
+                          <InvoiceField
+                            label={displayText.preview.fields.billingScheme}
+                            value={
+                              form.billingScheme === "day"
+                                ? displayText.preview.billingSchemeLabels.day
+                                : form.billingScheme === "km"
+                                  ? displayText.preview.billingSchemeLabels.km
+                                  : displayText.preview.billingSchemeLabels
+                                      .package
+                            }
+                          />
+                        </div>
+                      </InvoiceCard>
 
-                    <InvoiceCard>
-                      <InvoiceSectionTitle
-                        icon="payments"
-                        title={displayText.sections.depositsAndDiscounts}
-                      />
-                      <div className="billing-invoice-fields">
-                        <InvoiceField
-                          label={displayText.preview.fields.advancePayment}
-                          value={formatMoney(previewTotals.advancePaid)}
+                      <InvoiceCard>
+                        <InvoiceSectionTitle
+                          icon="history_toggle_off"
+                          title={displayText.sections.duration}
                         />
-                        <InvoiceField
-                          label={displayText.summary.returnPaid}
-                          value={formatMoney(previewTotals.returnPaid)}
-                        />
-                        <InvoiceField
-                          label={displayText.preview.fields.securityDeposit}
-                          value={formatMoney(toAmount(form.securityDeposit))}
-                        />
-                      </div>
-                    </InvoiceCard>
-                  </div>
+                        <div className="billing-invoice-fields">
+                          <InvoiceField
+                            label={displayText.fields.pickupDateTime.label}
+                            value={`${form.pickupDate ? formatSelectedDate(form.pickupDate) : displayText.preview.emptyValue} · ${form.pickupTime ? formatSelectedTime(form.pickupTime) : displayText.preview.emptyValue}`}
+                          />
+                          <InvoiceField
+                            label={displayText.fields.returnDateTime.label}
+                            value={`${form.returnDate ? formatSelectedDate(form.returnDate) : displayText.preview.emptyValue} · ${form.returnTime ? formatSelectedTime(form.returnTime) : displayText.preview.emptyValue}`}
+                          />
+                          <InvoiceField
+                            label={displayText.summary.computedDuration}
+                            value={
+                              duration.valid
+                                ? formatContentMessage(
+                                    displayText.preview.duration,
+                                    {
+                                      days: duration.days,
+                                      hours: duration.extraHours,
+                                      totalHours: duration.totalHours,
+                                    },
+                                  )
+                                : displayText.preview.durationUnavailable
+                            }
+                          />
+                        </div>
+                      </InvoiceCard>
 
-                  <aside className="billing-invoice-side-column">
-                    <InvoiceCard>
-                      <InvoiceSectionTitle
-                        icon="receipt_long"
-                        title={displayText.sections.total}
-                      />
-                      <div className="billing-invoice-lines">
-                        <InvoiceRow
-                          label={displayText.summary.baseRental}
-                          value={formatMoney(previewTotals.baseAmount)}
+                      <InvoiceCard>
+                        <InvoiceSectionTitle
+                          icon="account_balance_wallet"
+                          title={displayText.sections.baseRental}
                         />
-                        <InvoiceRow
-                          label={displayText.summary.additionalCharges}
-                          value={formatMoney(previewTotals.additionalCharges)}
+                        <div className="billing-invoice-fields">
+                          {form.billingScheme === "day" && (
+                            <>
+                              <InvoiceField
+                                label={displayText.preview.fields.dailyRate}
+                                value={formatContentMessage(
+                                  displayText.preview.dailyRate,
+                                  {
+                                    amount: form.dailyRate
+                                      ? formatMoney(toAmount(form.dailyRate))
+                                      : displayText.preview.emptyValue,
+                                  },
+                                )}
+                              />
+                              <InvoiceField
+                                label={displayText.preview.fields.extraHourRate}
+                                value={formatContentMessage(
+                                  displayText.preview.hourlyRate,
+                                  {
+                                    amount: form.extraHourRate
+                                      ? formatMoney(
+                                          toAmount(form.extraHourRate),
+                                        )
+                                      : displayText.preview.emptyValue,
+                                  },
+                                )}
+                              />
+                              <InvoiceField
+                                label={
+                                  displayText.preview.summary.durationCharge
+                                }
+                                value={formatMoney(previewTotals.baseAmount)}
+                              />
+                            </>
+                          )}
+                          {form.billingScheme === "km" && (
+                            <>
+                              <InvoiceField
+                                label={displayText.preview.fields.odometerStart}
+                                value={formatContentMessage(
+                                  displayText.summary.distance,
+                                  {
+                                    distance:
+                                      form.odometerStart ||
+                                      displayText.preview.emptyValue,
+                                  },
+                                )}
+                              />
+                              <InvoiceField
+                                label={
+                                  displayText.preview.fields.odometerReturn
+                                }
+                                value={formatContentMessage(
+                                  displayText.summary.distance,
+                                  {
+                                    distance:
+                                      form.odometerReturn ||
+                                      displayText.preview.emptyValue,
+                                  },
+                                )}
+                              />
+                              <InvoiceField
+                                label={displayText.preview.fields.distance}
+                                value={formatContentMessage(
+                                  displayText.preview.distance,
+                                  {
+                                    distance: previewTotals.distance,
+                                    chargeableDistance:
+                                      previewTotals.extraDistance,
+                                  },
+                                )}
+                              />
+                              <InvoiceField
+                                label={
+                                  displayText.preview.summary.distanceCharge
+                                }
+                                value={formatMoney(previewTotals.baseAmount)}
+                              />
+                            </>
+                          )}
+                          {form.billingScheme === "package" && (
+                            <>
+                              <InvoiceField
+                                label={displayText.preview.fields.packagePrice}
+                                value={
+                                  form.packageAmount
+                                    ? formatMoney(toAmount(form.packageAmount))
+                                    : displayText.preview.emptyValue
+                                }
+                              />
+                              <InvoiceField
+                                label={
+                                  displayText.preview.summary.packageCharge
+                                }
+                                value={formatMoney(previewTotals.baseAmount)}
+                              />
+                            </>
+                          )}
+                        </div>
+                      </InvoiceCard>
+
+                      <InvoiceCard>
+                        <InvoiceSectionTitle
+                          icon="receipt"
+                          title={displayText.sections.additionalCharges}
                         />
-                        <InvoiceRow
-                          label={displayText.summary.subtotal}
-                          value={formatMoney(previewTotals.subtotal)}
-                          emphasis
+                        <div className="billing-invoice-lines">
+                          {chargeTypes.map(({ amountField, label, id }) => (
+                            <InvoiceRow
+                              key={id}
+                              label={label}
+                              value={formatMoney(toAmount(form[amountField]))}
+                            />
+                          ))}
+                          {customCharges.map((charge) => (
+                            <InvoiceRow
+                              key={charge.id}
+                              label={
+                                charge.label ||
+                                displayText.charges.defaultDescription
+                              }
+                              value={formatMoney(toAmount(charge.amount))}
+                            />
+                          ))}
+                        </div>
+                      </InvoiceCard>
+
+                      <InvoiceCard>
+                        <InvoiceSectionTitle
+                          icon="payments"
+                          title={displayText.sections.depositsAndDiscounts}
                         />
+                        <div className="billing-invoice-fields">
+                          <InvoiceField
+                            label={displayText.preview.fields.advancePayment}
+                            value={formatMoney(previewTotals.advancePaid)}
+                          />
+                          <InvoiceField
+                            label={displayText.summary.returnPaid}
+                            value={formatMoney(previewTotals.returnPaid)}
+                          />
+                          <InvoiceField
+                            label={displayText.preview.fields.securityDeposit}
+                            value={formatMoney(toAmount(form.securityDeposit))}
+                          />
+                        </div>
+                      </InvoiceCard>
+                    </div>
+
+                    <aside className="billing-invoice-side-column">
+                      <InvoiceCard>
+                        <InvoiceSectionTitle
+                          icon="receipt_long"
+                          title={displayText.sections.total}
+                        />
+                        <div className="billing-invoice-lines">
+                          <InvoiceRow
+                            label={displayText.summary.baseRental}
+                            value={formatMoney(previewTotals.baseAmount)}
+                          />
+                          <InvoiceRow
+                            label={displayText.summary.additionalCharges}
+                            value={formatMoney(previewTotals.additionalCharges)}
+                          />
+                          <InvoiceRow
+                            label={displayText.summary.subtotal}
+                            value={formatMoney(previewTotals.subtotal)}
+                            emphasis
+                          />
+                          <InvoiceRow
+                            label={displayText.summary.discount}
+                            value={`-${formatMoney(previewTotals.discount)}`}
+                          />
+                          {previewTotals.gst > 0 && (
+                            <InvoiceRow
+                              label={formatContentMessage(
+                                displayText.summary.gst,
+                                {
+                                  rate: toAmount(form.gstRate),
+                                },
+                              )}
+                              value={formatMoney(previewTotals.gst)}
+                            />
+                          )}
+                          <InvoiceRow
+                            label={displayText.summary.grossTotal}
+                            value={formatMoney(previewTotals.grossTotal)}
+                            emphasis
+                          />
+                        </div>
+                        <div className="billing-invoice-payment-summary">
+                          <span>
+                            {displayText.preview.summary.paymentSummary}
+                          </span>
+                          <InvoiceRow
+                            label={displayText.summary.advancePaid}
+                            value={`-${formatMoney(previewTotals.advancePaid)}`}
+                          />
+                          <InvoiceRow
+                            label={displayText.summary.returnPaid}
+                            value={`-${formatMoney(previewTotals.returnPaid)}`}
+                          />
+                          <InvoiceRow
+                            label={displayText.summary.totalPaid}
+                            value={formatMoney(previewTotals.totalPaid)}
+                            emphasis
+                          />
+                          <InvoiceRow
+                            label={displayText.summary.balanceDue}
+                            value={formatMoney(previewTotals.balanceDue)}
+                            emphasis
+                          />
+                        </div>
+                        <div className="billing-invoice-total">
+                          <span>{displayText.summary.totalBill}</span>
+                          <strong>
+                            {formatMoney(previewTotals.grossTotal)}
+                          </strong>
+                        </div>
+                      </InvoiceCard>
+
+                      <InvoiceCard className="billing-invoice-discount-card">
+                        <InvoiceSectionTitle
+                          icon="military_tech"
+                          title={displayText.preview.sections.discount}
+                        />
+                        <div className="billing-invoice-discount-total">
+                          <strong>{formatMoney(previewTotals.discount)}</strong>
+                          <span>
+                            {previewDiscountPercentage.toFixed(1)}
+                            {displayText.discount.savedSuffix}
+                          </span>
+                        </div>
                         <InvoiceRow
-                          label={displayText.summary.discount}
+                          label={formatContentMessage(
+                            displayText.discount.applied,
+                            {
+                              percentage: previewDiscountPercentage.toFixed(1),
+                            },
+                          )}
                           value={`-${formatMoney(previewTotals.discount)}`}
                         />
-                        {previewTotals.gst > 0 && (
-                          <InvoiceRow
-                            label={formatContentMessage(
-                              displayText.summary.gst,
-                              {
-                                rate: toAmount(form.gstRate),
-                              },
-                            )}
-                            value={formatMoney(previewTotals.gst)}
-                          />
-                        )}
-                        <InvoiceRow
-                          label={displayText.summary.grossTotal}
-                          value={formatMoney(previewTotals.grossTotal)}
-                          emphasis
-                        />
-                      </div>
-                      <div className="billing-invoice-payment-summary">
-                        <span>
-                          {displayText.preview.summary.paymentSummary}
-                        </span>
-                        <InvoiceRow
-                          label={displayText.summary.advancePaid}
-                          value={`-${formatMoney(previewTotals.advancePaid)}`}
-                        />
-                        <InvoiceRow
-                          label={displayText.summary.returnPaid}
-                          value={`-${formatMoney(previewTotals.returnPaid)}`}
-                        />
-                        <InvoiceRow
-                          label={displayText.summary.totalPaid}
-                          value={formatMoney(previewTotals.totalPaid)}
-                          emphasis
-                        />
-                        <InvoiceRow
-                          label={displayText.summary.balanceDue}
-                          value={formatMoney(previewTotals.balanceDue)}
-                          emphasis
-                        />
-                      </div>
-                      <div className="billing-invoice-total">
-                        <span>{displayText.summary.totalBill}</span>
-                        <strong>{formatMoney(previewTotals.grossTotal)}</strong>
-                      </div>
-                    </InvoiceCard>
+                      </InvoiceCard>
 
-                    <InvoiceCard className="billing-invoice-discount-card">
-                      <InvoiceSectionTitle
-                        icon="military_tech"
-                        title={displayText.preview.sections.discount}
-                      />
-                      <div className="billing-invoice-discount-total">
-                        <strong>{formatMoney(previewTotals.discount)}</strong>
-                        <span>
-                          {previewDiscountPercentage.toFixed(1)}
-                          {displayText.discount.savedSuffix}
-                        </span>
-                      </div>
-                      <InvoiceRow
-                        label={formatContentMessage(
-                          displayText.discount.applied,
-                          {
-                            percentage: previewDiscountPercentage.toFixed(1),
-                          },
-                        )}
-                        value={`-${formatMoney(previewTotals.discount)}`}
-                      />
-                    </InvoiceCard>
-
-                    <InvoiceCard>
-                      <InvoiceSectionTitle
-                        icon="fact_check"
-                        title={displayText.preview.sections.checklist}
-                      />
-                      <div className="billing-invoice-lines">
-                        {dispatchCheckItems.map((check) => (
-                          <InvoiceRow
-                            key={check.id}
-                            label={check.label}
-                            value={
-                              dispatchChecks.includes(check.id)
-                                ? displayText.status.verified
-                                : displayText.status.pending
-                            }
-                          />
-                        ))}
-                      </div>
-                    </InvoiceCard>
-                  </aside>
-                </div>
-                <footer className="billing-invoice-footer">
-                  <span>{displayText.preview.footer}</span>
-                  <nav
-                    aria-label={displayText.preview.contactLinksLabel}
-                    className="billing-invoice-social-links"
-                  >
-                    {invoiceSocialLinks.map(({ id, label, url, icon }) => (
-                      <a
-                        aria-label={label}
-                        className="billing-invoice-social-link"
-                        href={url}
-                        key={id}
-                        rel={url.startsWith("http") ? "noreferrer" : undefined}
-                        target={url.startsWith("http") ? "_blank" : undefined}
-                        title={label}
-                      >
-                        <span className="material-symbols-outlined">
-                          {icon}
-                        </span>
-                        <span>{label}</span>
-                      </a>
-                    ))}
-                  </nav>
-                </footer>
-              </article>
+                      <InvoiceCard>
+                        <InvoiceSectionTitle
+                          icon="fact_check"
+                          title={displayText.preview.sections.checklist}
+                        />
+                        <div className="billing-invoice-lines">
+                          {dispatchCheckItems.map((check) => (
+                            <InvoiceRow
+                              key={check.id}
+                              label={check.label}
+                              value={
+                                dispatchChecks.includes(check.id)
+                                  ? displayText.status.verified
+                                  : displayText.status.pending
+                              }
+                            />
+                          ))}
+                        </div>
+                      </InvoiceCard>
+                    </aside>
+                  </div>
+                  <footer className="billing-invoice-footer">
+                    <span>{displayText.preview.footer}</span>
+                    <nav
+                      aria-label={displayText.preview.contactLinksLabel}
+                      className="billing-invoice-social-links"
+                    >
+                      {invoiceSocialLinks.map(({ id, label, url, icon }) => (
+                        <a
+                          aria-label={label}
+                          className="billing-invoice-social-link"
+                          href={url}
+                          key={id}
+                          rel={
+                            url.startsWith("http") ? "noreferrer" : undefined
+                          }
+                          target={url.startsWith("http") ? "_blank" : undefined}
+                          title={label}
+                        >
+                          <span className="material-symbols-outlined">
+                            {icon}
+                          </span>
+                          <span>{label}</span>
+                        </a>
+                      ))}
+                    </nav>
+                  </footer>
+                </article>
+              </div>
             </div>
-          </div>,
+            {isPaymentCaptureOpen && (
+              <div className="billing-payment-overlay">
+                <section
+                  aria-labelledby="billing-payment-capture-title"
+                  aria-modal="true"
+                  className="billing-payment-dialog"
+                  role="dialog"
+                >
+                  <header className="billing-payment-dialog-header">
+                    <div>
+                      <span className="billing-payment-dialog-eyebrow">
+                        {displayText.preview.eyebrow}
+                      </span>
+                      <h2 id="billing-payment-capture-title">
+                        {displayText.preview.markPaidTitle}
+                      </h2>
+                      <p>
+                        {displayText.preview.markPaidDescription}{" "}
+                        {formatMoney(previewTotals.balanceDue)}
+                      </p>
+                    </div>
+                    <button
+                      aria-label={displayText.actions.cancelPayment}
+                      className="billing-payment-dialog-close"
+                      disabled={isRecordingPayment}
+                      onClick={() => setIsPaymentCaptureOpen(false)}
+                      type="button"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="material-symbols-outlined"
+                      >
+                        close
+                      </span>
+                    </button>
+                  </header>
+                  <div className="billing-payment-dialog-fields">
+                    <DropdownField
+                      label={displayText.fields.paymentMethod.label}
+                      onChange={setPaymentMethodForCapture}
+                      options={paymentModes.map((mode) => ({
+                        value: mode.id,
+                        label: mode.label,
+                      }))}
+                      placeholder={displayText.fields.paymentMethod.placeholder}
+                      value={paymentMethodForCapture}
+                    />
+                    <DropdownField
+                      label={displayText.fields.paymentCollection.label}
+                      onChange={setPaymentCollectionForCapture}
+                      options={[
+                        {
+                          value: "AT_RETURN",
+                          label: displayText.fields.paymentCollection.atReturn,
+                        },
+                        {
+                          value: "AFTER_RETURN",
+                          label:
+                            displayText.fields.paymentCollection.afterReturn,
+                        },
+                      ]}
+                      placeholder={displayText.fields.paymentCollection.label}
+                      value={paymentCollectionForCapture}
+                    />
+                    <Field
+                      label={displayText.fields.paymentReference.label}
+                      name="paymentReference"
+                      onChange={(event) =>
+                        setPaymentReferenceForCapture(event.target.value)
+                      }
+                      placeholder={
+                        displayText.fields.paymentReference.placeholder
+                      }
+                      value={paymentReferenceForCapture}
+                    />
+                  </div>
+                  {paymentNotice && (
+                    <p className="billing-payment-dialog-error" role="alert">
+                      {paymentNotice}
+                    </p>
+                  )}
+                  <footer className="billing-payment-dialog-actions">
+                    <button
+                      className="billing-payment-cancel"
+                      disabled={isRecordingPayment}
+                      onClick={() => setIsPaymentCaptureOpen(false)}
+                      type="button"
+                    >
+                      {displayText.actions.cancelPayment}
+                    </button>
+                    <button
+                      className="billing-payment-confirm"
+                      disabled={isRecordingPayment || !paymentMethodForCapture}
+                      onClick={handleMarkInvoicePaid}
+                      type="button"
+                    >
+                      {isRecordingPayment
+                        ? displayText.actions.recordingPayment
+                        : displayText.actions.confirmPayment}
+                    </button>
+                  </footer>
+                </section>
+              </div>
+            )}
+          </>,
           portalRoot,
         )}
     </>

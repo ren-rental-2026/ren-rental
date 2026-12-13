@@ -23,7 +23,10 @@ import {
 import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.jsx";
 import { useAdminContent } from "../shared/admin-content-context.js";
 import { ADMIN_PATHS, getInvoicePath } from "../admin-routes.js";
-import { getAdminInvoices } from "../../../services/admin/records.js";
+import {
+  getAdminInvoices,
+  voidAdminInvoice,
+} from "../../../services/admin/records.js";
 import { useState } from "react";
 import "./BillingHistory.scss";
 
@@ -33,28 +36,19 @@ function invoiceCustomer(invoice) {
 
 const invoiceStyles = {
   VOID: {
-    due: "py-3.5 px-4 text-outline text-[11px]",
     color: "bg-surface-container-high text-outline",
     textColor: "text-outline",
     dot: "bg-outline",
   },
   PAID: {
-    due: "py-3.5 px-4 text-on-surface-variant text-[11px]",
     color: "bg-emerald-500/10 text-emerald-400",
     textColor: "text-emerald-400",
     dot: "bg-emerald-400",
   },
   PENDING: {
-    due: "py-3.5 px-4 text-amber-400/90 text-[11px] font-medium",
     color: "bg-amber-500/10 text-amber-400",
     textColor: "text-amber-400",
     dot: "bg-amber-400",
-  },
-  OVERDUE: {
-    due: "py-3.5 px-4 text-rose-400 font-medium text-[11px]",
-    color: "bg-rose-500/10 text-rose-400",
-    textColor: "text-rose-400",
-    dot: "bg-rose-400",
   },
 };
 function invoiceSearchText(invoice) {
@@ -65,17 +59,20 @@ function invoiceSearchText(invoice) {
     customer?.fullName,
     customer?.phoneNumber,
     invoice.reservationId,
-    invoice.issuedAt,
-    invoice.dueAt,
+    invoice.createdAt,
     invoice.totalAmountInRupees,
   ]
     .join(" ")
     .toLowerCase();
 }
 
-function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
+function RecordRow({ row, actions, onDetails, onVoid }) {
   const customer = invoiceCustomer(row);
   const style = invoiceStyles[row.status];
+  const canVoid =
+    row.status === "PENDING" &&
+    !row.payments?.length &&
+    !row.paidAmountInRupees;
   return (
     <tr
       className="hover:bg-surface-container-low/40 transition-colors duration-150 group"
@@ -107,13 +104,10 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
         </div>
       </td>
       <td
-        data-label="Issued Date"
+        data-label="Created Date"
         className="py-3.5 px-4 text-on-surface-variant text-[11px]"
       >
-        {formatRecordDate(row.issuedAt)}
-      </td>
-      <td data-label="Due Date" className={style.due}>
-        {formatRecordDate(row.dueAt)}
+        {formatRecordDate(row.createdAt)}
       </td>
       <td
         data-label="Net Total"
@@ -121,22 +115,23 @@ function RecordRow({ row, actions, onDetails, onPrint, onDownload }) {
       >
         {formatRecordCurrency(row.totalAmountInRupees, row.currency)}
       </td>
-      <td data-label="Payment Status" className="py-3.5 px-4 text-center">
+      <td data-label="Invoice Status" className="py-3.5 px-4 text-center">
         <AdminRecordStatus
-          status={row.status}
+          status={row.status === "VOID" ? "Voided" : row.status}
           color={style.color}
           dot={style.dot}
         />
       </td>
       <td data-label="Actions" className="py-3.5 px-4 text-right pr-6">
         <AdminRecordActions
-          actions={actions}
           recordId={row.invoiceId}
           handlers={{
             details: onDetails,
-            print: onPrint,
-            download: onDownload,
+            void: onVoid,
           }}
+          actions={actions.map((action) =>
+            action.id === "void" && !canVoid ? null : action,
+          )}
         />
       </td>
     </tr>
@@ -150,7 +145,11 @@ export default function BillingHistory({ onNavigate }) {
 
   return (
     <>
-      <BillingHistoryContent invoices={content ?? []} onNavigate={onNavigate} />
+      <BillingHistoryContent
+        invoices={content ?? []}
+        onNavigate={onNavigate}
+        retry={retry}
+      />
       {error && dismissedError !== error && (
         <ApiErrorScreen
           error={error}
@@ -161,29 +160,36 @@ export default function BillingHistory({ onNavigate }) {
     </>
   );
 }
-function BillingHistoryContent({ invoices, onNavigate }) {
+function BillingHistoryContent({ invoices, onNavigate, retry }) {
   const adminContent = useAdminContent();
   const { billingHistory: ui } = adminContent.screens;
   const { copy, header, search: searchConfig, table } = ui;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
+  const [invoiceToVoid, setInvoiceToVoid] = useState(null);
+  const [voidReason, setVoidReason] = useState("");
+  const [voidError, setVoidError] = useState("");
+  const [isVoiding, setIsVoiding] = useState(false);
+  const [notice, setNotice] = useState("");
   const monthOptions = getMonthOptions(
-    invoices.map((invoice) => invoice.issuedAt),
+    invoices.map((invoice) => invoice.createdAt),
   );
   const unfilteredRows = invoices.filter(
     (row) =>
       invoiceSearchText(row).includes(search.toLowerCase()) &&
-      (month === "ALL" || getMonthKey(row.issuedAt) === month),
+      (month === "ALL" || getMonthKey(row.createdAt) === month),
   );
-  const visibleRows = unfilteredRows.filter(
-    (row) => status === "ALL" || row.status === status,
-  );
+  const activeRows = unfilteredRows.filter((row) => row.status !== "VOID");
+  const visibleRows =
+    status === "VOID"
+      ? unfilteredRows.filter((row) => row.status === "VOID")
+      : activeRows.filter((row) => status === "ALL" || row.status === status);
   const tabs = ui.tabs.map((tab) => ({
     ...tab,
     count:
       tab.value === "ALL"
-        ? unfilteredRows.length
+        ? activeRows.length
         : unfilteredRows.filter((row) => row.status === tab.value).length,
   }));
   const pagination = useAdminRecordsPagination(
@@ -205,9 +211,6 @@ function BillingHistoryContent({ invoices, onNavigate }) {
   const appliedPaidTotal = Math.min(paidTotal, totalInvoiced);
   const pendingInvoices = activeInvoices.filter(
     (invoice) => invoice.status === "PENDING",
-  );
-  const overdueInvoices = activeInvoices.filter(
-    (invoice) => invoice.status === "OVERDUE",
   );
   const customerCount = new Set(
     activeInvoices.map((invoice) => invoice.customerId).filter(Boolean),
@@ -237,9 +240,8 @@ function BillingHistoryContent({ invoices, onNavigate }) {
         ),
       };
     }
-    if (index === 2 || index === 3) {
-      const rows = index === 2 ? pendingInvoices : overdueInvoices;
-      const balance = rows.reduce(
+    if (index === 2) {
+      const balance = pendingInvoices.reduce(
         (sum, invoice) =>
           sum +
           Math.max(0, invoice.totalAmountInRupees - invoice.paidAmountInRupees),
@@ -250,29 +252,62 @@ function BillingHistoryContent({ invoices, onNavigate }) {
         value: balance.toLocaleString("en-IN"),
         left: card.left.replace(
           /^\s*[\d,]+/,
-          rows.length.toLocaleString("en-IN"),
+          pendingInvoices.length.toLocaleString("en-IN"),
         ),
+      };
+    }
+    if (index === 3) {
+      const averageInvoiceValue = activeInvoices.length
+        ? Math.round(totalInvoiced / activeInvoices.length)
+        : 0;
+      return {
+        ...card,
+        value: averageInvoiceValue.toLocaleString("en-IN"),
+        left: activeInvoices.length
+          ? `₹${totalInvoiced.toLocaleString("en-IN")} total ÷ ${activeInvoices.length.toLocaleString("en-IN")} invoices`
+          : "No active invoices",
       };
     }
     return card;
   });
-  function printInvoice(id) {
-    onNavigate(getInvoicePath(id), { printOnOpen: true });
-  }
-
   function openInvoice(id) {
     onNavigate(getInvoicePath(id));
   }
+  function openVoidDialog(invoiceId) {
+    const invoice = invoices.find((row) => row.invoiceId === invoiceId);
+    setInvoiceToVoid(invoice);
+    setVoidReason("");
+    setVoidError("");
+  }
+  async function confirmVoidInvoice() {
+    const reason = voidReason.trim();
+    if (!reason || reason.length > 300) {
+      setVoidError(copy.voidReasonValidation);
+      return;
+    }
+    setIsVoiding(true);
+    setVoidError("");
+    try {
+      await voidAdminInvoice(invoiceToVoid, reason);
+      setInvoiceToVoid(null);
+      setVoidReason("");
+      setNotice(copy.voidSuccess);
+      await retry?.();
+    } catch (error) {
+      setVoidError(error.message || copy.voidFailure);
+    } finally {
+      setIsVoiding(false);
+    }
+  }
   function exportLedger() {
     const csv = [
-      "Invoice Number,Status,Reservation Number,Issued At,Due At,Total Amount",
+      "Invoice Number,Status,Reservation Number,Created At,Total Amount",
       ...visibleRows.map((row) =>
         [
           row.invoiceId,
           row.status,
           row.reservationId,
-          row.issuedAt,
-          row.dueAt,
+          row.createdAt,
           row.totalAmountInRupees,
         ]
           .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
@@ -311,7 +346,7 @@ function BillingHistoryContent({ invoices, onNavigate }) {
             },
           ]}
         />
-        <AdminRecordsSummary cards={summaryCards} />
+        <AdminRecordsSummary cards={summaryCards} columns={4} />
         <AdminRecordsFilters
           search={searchConfig}
           query={search}
@@ -348,8 +383,7 @@ function BillingHistoryContent({ invoices, onNavigate }) {
               key={row.invoiceId}
               row={row}
               onDetails={openInvoice}
-              onPrint={printInvoice}
-              onDownload={printInvoice}
+              onVoid={openVoidDialog}
               actions={ui.actions}
             />
           )}
@@ -372,6 +406,87 @@ function BillingHistoryContent({ invoices, onNavigate }) {
           </div>
         </div>
       </div>
+      {notice && (
+        <div
+          className="fixed bottom-6 right-6 z-50 rounded-lg border border-emerald-500/30 bg-emerald-950 px-4 py-3 text-sm text-emerald-200 shadow-xl"
+          role="status"
+        >
+          {notice}
+        </div>
+      )}
+      {invoiceToVoid && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !isVoiding)
+              setInvoiceToVoid(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !isVoiding) setInvoiceToVoid(null);
+          }}
+        >
+          <section
+            aria-labelledby="void-invoice-title"
+            aria-modal="true"
+            className="w-full max-w-lg rounded-xl border border-outline-variant/30 bg-surface-container-low p-6 shadow-2xl"
+            role="alertdialog"
+          >
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-400">
+              {copy.voidEyebrow}
+            </p>
+            <h2
+              id="void-invoice-title"
+              className="text-xl font-semibold text-on-surface"
+            >
+              {copy.voidTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-on-surface-variant">
+              {copy.voidMessage.replace("{invoiceId}", invoiceToVoid.invoiceId)}
+            </p>
+            <label
+              className="mt-5 block text-xs font-semibold text-on-surface"
+              htmlFor="void-invoice-reason"
+            >
+              {copy.voidReasonLabel}
+            </label>
+            <textarea
+              autoFocus
+              className="mt-2 min-h-24 w-full resize-y rounded-md border border-outline-variant/40 bg-surface-container px-3 py-2 text-sm text-on-surface outline-none focus:border-amber-400"
+              id="void-invoice-reason"
+              maxLength={300}
+              onChange={(event) => setVoidReason(event.target.value)}
+              placeholder={copy.voidReasonPlaceholder}
+              value={voidReason}
+            />
+            <p className="mt-1 text-right text-[10px] text-outline">
+              {voidReason.length}/300
+            </p>
+            {voidError && (
+              <p className="mt-2 text-sm text-error" role="alert">
+                {voidError}
+              </p>
+            )}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                className="rounded-md border border-outline-variant/40 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container disabled:opacity-60"
+                disabled={isVoiding}
+                onClick={() => setInvoiceToVoid(null)}
+                type="button"
+              >
+                {copy.voidCancel}
+              </button>
+              <button
+                className="rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:cursor-wait disabled:opacity-60"
+                disabled={isVoiding}
+                onClick={confirmVoidInvoice}
+                type="button"
+              >
+                {isVoiding ? copy.voidSubmitting : copy.voidConfirm}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   );
 }

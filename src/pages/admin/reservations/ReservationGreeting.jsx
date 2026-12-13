@@ -31,13 +31,34 @@ function Shield() {
 export default function ReservationGreeting({
   form,
   confirmed,
+  reservationStatus = confirmed ? "CONFIRMED" : "DRAFT",
   pdfMode = false,
+  variant = "reservation",
+  invoiceReference = "",
+  paymentStatus = "PREVIEW",
 }) {
-  const { greeting: copy, displayText } = useAdminContent().screens.reservation;
+  const screens = useAdminContent().screens;
+  const reservationContent = screens.reservation;
+  const billingDisplayText = screens.billing.displayText;
+  const isBilling = variant === "billing";
+  const copy = isBilling
+    ? billingDisplayText.preview.greeting
+    : reservationContent.greeting;
+  const normalizedReservationStatus = String(reservationStatus).toUpperCase();
+  const reservationStatusLabel =
+    copy.statusLabels?.[normalizedReservationStatus] ||
+    (confirmed ? copy.confirmed : copy.preview);
+  const displayText = isBilling
+    ? billingDisplayText
+    : reservationContent.displayText;
   const date = (value) =>
     value ? formatSelectedDate(value) : copy.pendingDate;
   const time = (value) =>
     formatSelectedTime(value, displayText.preview.emptyValue);
+  const paymentStatusLabel =
+    billingDisplayText.preview.paymentStatusLabels[paymentStatus] ||
+    paymentStatus;
+  const isVoidedBilling = isBilling && paymentStatus === "VOID";
   return (
     <section className="reservation-greeting mb-4 p-6 rounded-md bg-gradient-to-r from-[#171510] via-[#141414] to-[#121212] border border-[#f5c542]/30 shadow-lg relative overflow-hidden backdrop-blur-md">
       <div className="absolute -right-12 -top-12 w-48 h-48 bg-[#f5c542]/5 rounded-full blur-2xl pointer-events-none" />
@@ -49,31 +70,65 @@ export default function ReservationGreeting({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono font-bold tracking-widest text-[#f5c542] uppercase">
-                {confirmed ? copy.confirmed : copy.draft}
+                {isBilling
+                  ? copy.eyebrow
+                  : normalizedReservationStatus === "CANCELLED" ||
+                      normalizedReservationStatus === "CANCELED"
+                    ? reservationStatusLabel
+                    : confirmed
+                      ? copy.confirmed
+                      : copy.draft}
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             </div>
             <div className="text-xs text-neutral-400 font-medium">
-              {copy.reference} #
-              {displayReservationReference(form.reservationId)}
+              {isBilling
+                ? invoiceReference
+                  ? `${copy.invoiceReferenceLabel} #${invoiceReference}`
+                  : copy.invoiceReferencePending
+                : form.reservationId
+                  ? `${copy.reference} #${displayReservationReference(form.reservationId)}`
+                  : `${copy.reference} ${displayText.preview.referencePending.toLowerCase()}.`}
             </div>
           </div>
         </div>
-        <span className="w-fit shrink-0 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-[#1c1a12] text-[#f5c542] border border-[#f5c542]/30 flex items-center gap-1.5">
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M5 13l4 4L19 7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {confirmed || pdfMode ? copy.verified : copy.preview}
+        <span
+          className={`w-fit shrink-0 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${isVoidedBilling ? "bg-rose-950/40 text-rose-300 border-rose-500/40" : "bg-[#1c1a12] text-[#f5c542] border-[#f5c542]/30"}`}
+        >
+          {isBilling && paymentStatus === "PAID" ? (
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined reservation-paid-icon"
+            >
+              verified
+            </span>
+          ) : isVoidedBilling ? (
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[14px]"
+            >
+              block
+            </span>
+          ) : (
+            <svg
+              className="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M5 13l4 4L19 7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+          {isBilling
+            ? paymentStatusLabel
+            : confirmed || pdfMode
+              ? reservationStatusLabel
+              : copy.preview}
         </span>
       </div>
       <div className="mt-4 relative z-10">
@@ -81,38 +136,83 @@ export default function ReservationGreeting({
           className="text-base md:text-lg font-bold text-white tracking-tight flex flex-wrap items-center gap-2"
           style={{ fontFamily: "Sora, sans-serif" }}
         >
-          {confirmed ? copy.heading : copy.draftHeading}
-          <span className="text-[#f5c542]">
-            {date(form.pickupDate)} – {date(form.returnDate)}
-          </span>
+          {isBilling ? (
+            <>
+              {copy.title}{" "}
+              <span className="text-[#f5c542]">
+                {form.customerName || copy.fallbackCustomer}
+              </span>
+            </>
+          ) : (
+            <>
+              {confirmed ? copy.heading : copy.draftHeading}
+              <span className="text-[#f5c542]">
+                {date(form.pickupDate)} – {date(form.returnDate)}
+              </span>
+            </>
+          )}
         </h3>
         <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed max-w-3xl">
-          {copy.thanks} {form.customerName}. {form.vehicleName} —{" "}
-          {confirmed ? copy.description : copy.draftDescription}
+          {isBilling
+            ? copy.description
+            : `${copy.thanks} ${form.customerName}. ${form.vehicleName} — ${confirmed ? copy.description : copy.draftDescription}`}
         </p>
       </div>
       <div className="mt-4 pt-3 border-t border-[#202020] flex flex-wrap items-center gap-2 relative z-10">
-        <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-neutral-300 font-mono font-medium flex items-center gap-1.5">
-          <svg
-            className="w-3.5 h-3.5 shrink-0 text-[#f5c542]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-          >
-            <rect height="18" rx="2" ry="2" width="18" x="3" y="4" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
-          {copy.dates}: {date(form.pickupDate)}, {time(form.pickupTime)} →{" "}
-          {date(form.returnDate)}, {time(form.returnTime)}
-        </span>
+        {isBilling ? (
+          <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-neutral-300 font-mono font-medium flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[14px] text-[#f5c542]">
+              confirmation_number
+            </span>
+            {copy.reservationLabel}:{" "}
+            {form.bookingId || displayText.preview.emptyValue}
+          </span>
+        ) : (
+          <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-neutral-300 font-mono font-medium flex items-center gap-1.5">
+            <svg
+              className="w-3.5 h-3.5 shrink-0 text-[#f5c542]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <rect height="18" rx="2" ry="2" width="18" x="3" y="4" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            {copy.dates}: {date(form.pickupDate)}, {time(form.pickupTime)} →{" "}
+            {date(form.returnDate)}, {time(form.returnTime)}
+          </span>
+        )}
         <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-emerald-400 font-mono font-medium flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          {copy.vehicle}: {form.vehicleName}
+          {isBilling ? copy.vehicleLabel : copy.vehicle}:{" "}
+          {isBilling ? form.vehicle : form.vehicleName}
         </span>
-        <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-[#f5c542] font-mono font-medium flex items-center gap-1.5">
-          <Shield />
-          {confirmed || pdfMode ? copy.pass : copy.preview}
+        <span
+          className={`px-2.5 py-1 rounded bg-[#181818] border text-[11px] font-mono font-medium flex items-center gap-1.5 ${isVoidedBilling ? "border-rose-500/30 text-rose-300" : "border-[#272626] text-[#f5c542]"}`}
+        >
+          {isBilling && paymentStatus === "PAID" ? (
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined reservation-paid-icon"
+            >
+              verified
+            </span>
+          ) : isVoidedBilling ? (
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined text-[14px]"
+            >
+              block
+            </span>
+          ) : (
+            <Shield />
+          )}
+          {isBilling
+            ? `${copy.paymentLabel}: ${paymentStatusLabel}`
+            : confirmed || pdfMode
+              ? reservationStatusLabel
+              : copy.preview}
         </span>
       </div>
     </section>

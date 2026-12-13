@@ -14,6 +14,7 @@ import { paymentMethodLabel } from "../shared/payment-method-label.js";
 import allReservationData from "../../../data/admin/fixtures/reservation-details.json";
 import { getDefaultIntakeVehicle } from "../../../data/admin/content/admin-content-bundle.js";
 import { reservationToForm } from "./reservation-form-mapper.js";
+import { createReservationId } from "./reservation-id.js";
 import { toIndiaTimestamp } from "../../../utils/date-time.js";
 import {
   DateTimeField,
@@ -36,47 +37,6 @@ import { createReservationInApi } from "../../../services/admin/intake.js";
 import "./ReservationIntake.scss";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
-
-let fallbackReservationSequence = 0;
-
-function createReservationId(pickupDate) {
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-  const formatDate = (date) => {
-    const [year, month, day] = (date || today).split("-");
-    return `${day}${month}${year}`;
-  };
-  const bookingDate = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
-    .format(new Date())
-    .replaceAll("/", "");
-  const tripDate = formatDate(pickupDate);
-  const sequenceKey = `${bookingDate}-${tripDate}`;
-  let nextNumber;
-  try {
-    const storedSequences = JSON.parse(
-      window.localStorage.getItem("ren-rental-reservation-sequences") || "{}",
-    );
-    nextNumber = (Number(storedSequences[sequenceKey]) || 0) + 1;
-    storedSequences[sequenceKey] = nextNumber;
-    window.localStorage.setItem(
-      "ren-rental-reservation-sequences",
-      JSON.stringify(storedSequences),
-    );
-  } catch {
-    fallbackReservationSequence += 1;
-    nextNumber = fallbackReservationSequence;
-  }
-  return `RES-${sequenceKey}-${String(nextNumber).padStart(2, "0")}`;
-}
 
 function createReservationForm(defaultVehicle, defaultRates) {
   return {
@@ -389,13 +349,9 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const saveDraft = () => {
     try {
-      const updatedForm = form.reservationId
-        ? form
-        : { ...form, reservationId: createReservationId(form.pickupDate) };
-      if (updatedForm !== form) setForm(updatedForm);
       window.localStorage.setItem(
         "ren-rental-reservation-draft",
-        JSON.stringify({ form: updatedForm, dispatchChecks }),
+        JSON.stringify({ form, dispatchChecks }),
       );
       setNotice(displayText.messages.draftSaved);
     } catch {
@@ -404,12 +360,6 @@ export default function Reservations({ onNavigate, reservationId }) {
   };
 
   const openPreview = () => {
-    if (!form.reservationId) {
-      const reservationId = createReservationId(form.pickupDate);
-      setForm((current) =>
-        current.reservationId ? current : { ...current, reservationId },
-      );
-    }
     setPrintAfterPreview(false);
     setIsPreviewOpen(true);
   };
@@ -1308,6 +1258,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               <ReservationPdfDocument
                 form={form}
                 confirmed={isConfirmed}
+                reservationStatus={isConfirmed ? "CONFIRMED" : "DRAFT"}
                 pdfMode={pdfMode || printAfterPreview}
                 dispatchChecks={dispatchChecks}
               />

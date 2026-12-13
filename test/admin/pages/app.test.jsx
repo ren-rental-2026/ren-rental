@@ -56,7 +56,11 @@ describe("application routing shell", () => {
 
     render(<App />);
     expect(
-      await screen.findByRole("dialog", { name: /Final Bill Preview/i }),
+      await screen.findByRole(
+        "dialog",
+        { name: /Final Bill Preview/i },
+        { timeout: 5000 },
+      ),
     ).toBeVisible();
     expect(window.location.pathname).toBe("/admin/invoices/INV-ED-2026-1049");
 

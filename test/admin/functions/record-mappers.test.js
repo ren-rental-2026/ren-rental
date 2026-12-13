@@ -12,7 +12,11 @@ describe("admin record mappers", () => {
       id: "db-1",
       displayReference: "DISPLAY-1",
       customer: { id: "customer-1", fullName: "Original", retained: true },
-      customerSnapshot: { fullName: "Snapshot", retained: null },
+      customerSnapshot: {
+        fullName: "Snapshot",
+        phoneNumber: "1111111111",
+        retained: null,
+      },
       vehicle: {
         make: "Renault",
         model: "Triber",
@@ -30,7 +34,11 @@ describe("admin record mappers", () => {
       apiId: "db-1",
       reference: "DISPLAY-1",
       selfDrive: null,
-      customerSnapshot: { fullName: "Snapshot", retained: true },
+      customerSnapshot: {
+        fullName: "Original",
+        phoneNumber: "1111111111",
+        retained: true,
+      },
       vehicleSnapshot: { name: "Renault Triber (2026)", seatCount: 7 },
       status: "CONFIRMED",
       activeInvoice: { reference: "INV-1" },
@@ -46,6 +54,16 @@ describe("admin record mappers", () => {
         advancePaidInRupees: 100,
       },
     });
+  });
+
+  it("keeps an existing non-null snapshot value when the profile value is null", () => {
+    const mapped = mapReservationRecord({
+      reference: "REN-NULL-PROFILE",
+      customerSnapshot: { fullName: "Snapshot Guest" },
+      customer: { fullName: null },
+    });
+
+    expect(mapped.customerSnapshot.fullName).toBe("Snapshot Guest");
   });
 
   it("uses reservation fallbacks when source fields are absent or empty", () => {

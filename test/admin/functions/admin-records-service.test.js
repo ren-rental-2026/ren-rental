@@ -10,10 +10,13 @@ import {
   getAdminReservationById,
   getAdminReservations,
   markAdminReservationCompleted,
+  voidAdminInvoice,
 } from "../../../src/services/admin/records.js";
 import {
   getLocalMockReservationById,
   localAdminRecords,
+  recordLocalMockInvoicePayment,
+  voidLocalMockInvoice,
   updateLocalMockReservationStatus,
 } from "../../../src/services/admin/records-mock.js";
 import { invoices } from "../../../src/data/admin/fixtures/invoices.json";
@@ -97,6 +100,159 @@ describe("admin record API adapters", () => {
     expect(() =>
       updateLocalMockReservationStatus("missing", "COMPLETED"),
     ).toThrow("The mock reservation could not be found.");
+  });
+
+  it("validates invoice existence and exact local mock payment balance", () => {
+    const testInvoice = {
+      invoiceId: "INV-COVERAGE-LOCAL-PAYMENT",
+      reservationId: "REN-COVERAGE-LOCAL-PAYMENT",
+      status: "PENDING",
+      totalAmountInRupees: 1250,
+      paidAmountInRupees: 0,
+    };
+    invoices.push(testInvoice);
+    try {
+      expect(() =>
+        recordLocalMockInvoicePayment("missing-invoice", { amountRupees: 1 }),
+      ).toThrow("The mock invoice could not be found.");
+      expect(() =>
+        recordLocalMockInvoicePayment(testInvoice.invoiceId, {
+          amountRupees: 1249,
+        }),
+      ).toThrow("The payment must settle the invoice's remaining balance.");
+
+      const result = recordLocalMockInvoicePayment(testInvoice.invoiceId, {
+        method: "UPI",
+        collection: "AT_RETURN",
+        amountRupees: 1250,
+      });
+      expect(result.invoice.status).toBe("PAID");
+      expect(result.payment.externalReference).toBeNull();
+
+      testInvoice.status = "PAID";
+      const zeroBalanceResult = recordLocalMockInvoicePayment(
+        testInvoice.invoiceId,
+        { method: "UPI", collection: "AT_RETURN", amountRupees: 0 },
+      );
+      expect(zeroBalanceResult.payment.amountRupees).toBe(0);
+
+      const alreadyPaidInvoice = {
+        invoiceId: "INV-COVERAGE-ALREADY-PAID",
+        reservationId: "REN-COVERAGE-ALREADY-PAID",
+        status: "PAID",
+        totalAmountInRupees: 900,
+        paidAmountInRupees: 900,
+      };
+      invoices.push(alreadyPaidInvoice);
+      expect(
+        recordLocalMockInvoicePayment(alreadyPaidInvoice.invoiceId, {
+          method: "UPI",
+          collection: "AT_RETURN",
+          amountRupees: 0,
+        }).payment.amountRupees,
+      ).toBe(0);
+      invoices.splice(invoices.indexOf(alreadyPaidInvoice), 1);
+    } finally {
+      invoices.splice(invoices.indexOf(testInvoice), 1);
+    }
+  });
+
+  it("voids only unpaid local mock invoices and retains the reason", async () => {
+    const testInvoice = {
+      invoiceId: "INV-COVERAGE-VOID",
+      reservationId: "REN-COVERAGE-VOID",
+      customerId: "CUS-0001",
+      status: "PENDING",
+      totalAmountInRupees: 1250,
+      paidAmountInRupees: 0,
+      payments: [],
+      lineItems: [],
+    };
+    const invoiceWithPayment = {
+      ...testInvoice,
+      invoiceId: "INV-COVERAGE-VOID-WITH-PAYMENT",
+      payments: [{ amountRupees: 1 }],
+    };
+    const invoiceForService = {
+      ...testInvoice,
+      invoiceId: "INV-COVERAGE-VOID-SERVICE",
+    };
+    invoices.push(testInvoice);
+    invoices.push(invoiceWithPayment);
+    invoices.push(invoiceForService);
+    try {
+      expect(() => voidLocalMockInvoice("missing", "Mistake")).toThrow(
+        "The mock invoice could not be found.",
+      );
+      expect(() => voidLocalMockInvoice(testInvoice.invoiceId, " ")).toThrow(
+        "Enter a reason of 1 to 300 characters.",
+      );
+      expect(() =>
+        voidLocalMockInvoice(invoiceForService.invoiceId, undefined),
+      ).toThrow("Enter a reason of 1 to 300 characters.");
+      expect(() =>
+        voidLocalMockInvoice(invoiceForService.invoiceId, "x".repeat(301)),
+      ).toThrow("Enter a reason of 1 to 300 characters.");
+
+      const voided = voidLocalMockInvoice(
+        testInvoice.invoiceId,
+        "Incorrect amount",
+      );
+      expect(voided).toMatchObject({
+        status: "VOID",
+        voidReason: "Incorrect amount",
+      });
+      expect(voided.voidedAt).toBeTruthy();
+      expect(() =>
+        voidLocalMockInvoice(testInvoice.invoiceId, "Second attempt"),
+      ).toThrow("Only unpaid, non-void invoices can be voided.");
+      expect(() =>
+        voidLocalMockInvoice(invoiceWithPayment.invoiceId, "Has a payment"),
+      ).toThrow("Only unpaid, non-void invoices can be voided.");
+      vi.stubEnv("DEV", true);
+      await expect(
+        voidAdminInvoice(
+          { invoiceId: invoiceForService.invoiceId },
+          "Created through local service",
+        ),
+      ).resolves.toMatchObject({
+        status: "VOID",
+        voidReason: "Created through local service",
+      });
+    } finally {
+      invoices.splice(invoices.indexOf(testInvoice), 1);
+      invoices.splice(invoices.indexOf(invoiceWithPayment), 1);
+      invoices.splice(invoices.indexOf(invoiceForService), 1);
+    }
+  });
+
+  it("submits invoice void requests through the authenticated Pages route", async () => {
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { status: "VOID" } }),
+      }),
+    );
+    const invoice = { invoiceId: "INV-100", apiId: "db-invoice-100" };
+    await expect(
+      voidAdminInvoice(invoice, "Duplicate invoice"),
+    ).resolves.toEqual({ status: "VOID" });
+    const [url, options] = fetch.mock.calls[0];
+    expect(url).toBe("/api/v1/admin/invoices/db-invoice-100/void");
+    expect(options.method).toBe("POST");
+    expect(JSON.parse(options.body)).toEqual({ reason: "Duplicate invoice" });
+    await expect(voidAdminInvoice(invoice, " ")).rejects.toThrow(
+      "Enter a reason of 1 to 300 characters.",
+    );
+    await expect(voidAdminInvoice(invoice, undefined)).rejects.toThrow(
+      "Enter a reason of 1 to 300 characters.",
+    );
+    await expect(
+      voidAdminInvoice({ invoiceId: "INV-2" }, "Mistake"),
+    ).rejects.toThrow("This invoice is missing its API identifier.");
   });
 
   it("maps legacy local invoice and reservation fixtures with missing relations", () => {
@@ -272,7 +428,10 @@ describe("admin record API adapters", () => {
       createdAt: "2026-11-01T04:30:00.000Z",
       updatedAt: "2026-11-01T04:30:00.000Z",
       intakeRequestId: "00000000-0000-4000-8000-000000000001",
-      customerSnapshot: { fullName: "API Guest" },
+      customerSnapshot: {
+        fullName: "Updated Customer Profile",
+        phoneNumber: "9876543210",
+      },
       vehicleSnapshot: {
         make: "Renault",
         name: "Triber 7 Seater",

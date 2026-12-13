@@ -13,21 +13,25 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
+import { createReservationId } from "../../../src/pages/admin/reservations/reservation-id.js";
 import Billing from "../../../src/pages/admin/billing/BillIntake";
 import reservationContent from "../../../src/data/admin/content/reservation-content.json";
 import billingContent from "../../../src/data/admin/content/billing-content.json";
 import reservationDetails from "../../../src/data/admin/fixtures/reservation-details.json";
 import invoicesFixture from "../../../src/data/admin/fixtures/invoices.json";
 import { updateLocalMockReservationStatus } from "../../../src/services/admin/records-mock.js";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
 import {
   createInvoiceInApi,
+  recordInvoicePaymentInApi,
   createReservationInApi,
 } from "../../../src/services/admin/intake.js";
 
 vi.mock("../../../src/services/admin/intake.js", () => ({
   createInvoiceInApi: vi.fn(),
   createInvoiceReference: vi.fn(() => "INV-2035-TEST0001"),
+  recordInvoicePaymentInApi: vi.fn(),
   createReservationInApi: vi.fn(),
 }));
 
@@ -76,6 +80,7 @@ vi.mock(
 
 beforeEach(() => {
   vi.mocked(createInvoiceInApi).mockReset();
+  vi.mocked(recordInvoicePaymentInApi).mockReset();
   vi.mocked(createReservationInApi).mockReset();
   vi.stubEnv("DEV", true);
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
@@ -88,6 +93,21 @@ afterEach(() => {
   vi.unstubAllEnvs();
   localStorage.clear();
 });
+
+it("uses today as the trip date when generating a reservation id without pickup date", () => {
+  const id = createReservationId("");
+  expect(id).toMatch(/^RES-\d{8}-\d{8}-\d{2}$/);
+});
+
+it("falls back to an in-memory reservation sequence when storage fails", () => {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("storage unavailable");
+  });
+  expect(createReservationId("2035-01-02")).toMatch(
+    /^RES-\d{8}-02012035-\d{2}$/,
+  );
+});
+
 const change = (name, value) =>
   fireEvent.change(document.querySelector(`[name="${name}"]`), {
     target: { value },
@@ -109,6 +129,318 @@ it("opens a saved invoice route in the full bill preview", async () => {
   });
   expect(preview).toHaveTextContent("INV-ED-2026-1049");
   expect(preview).toHaveTextContent("Vikramaditya Singhania");
+});
+
+it("shows a void status and removes payment actions from a void invoice preview", async () => {
+  const invoice = invoicesFixture.invoices.find(
+    ({ invoiceId }) => invoiceId === "INV-ED-2026-1046",
+  );
+  const previousStatus = invoice.status;
+  invoice.status = "VOID";
+  try {
+    render(
+      <Billing
+        invoiceId={invoice.invoiceId}
+        onReturn={vi.fn()}
+        portalRoot={document.body}
+      />,
+    );
+    const preview = await screen.findByRole("dialog", {
+      name: /Final Bill Preview/i,
+    });
+    expect(
+      within(preview).getByRole("status", { name: "Invoice status: Voided" }),
+    ).toBeInTheDocument();
+    expect(within(preview).getAllByText("block")).toHaveLength(3);
+    expect(
+      within(preview).queryByRole("button", { name: /Mark as paid/i }),
+    ).not.toBeInTheDocument();
+  } finally {
+    invoice.status = previousStatus;
+  }
+});
+
+it("records the remaining balance from a pending invoice preview", async () => {
+  vi.mocked(recordInvoicePaymentInApi).mockResolvedValue({
+    payment: { method: "UPI", amountRupees: 6500 },
+    invoice: {
+      status: "PAID",
+      paidAmountInRupees: 6500,
+      payments: [{ method: "UPI", amountRupees: 6500 }],
+    },
+  });
+  render(
+    <Billing
+      invoiceId="INV-ED-2026-1046"
+      onReturn={vi.fn()}
+      portalRoot={document.body}
+    />,
+  );
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  const markAsPaidButton = within(preview).getByRole("button", {
+    name: /Mark as paid/,
+  });
+  expect(markAsPaidButton).toHaveTextContent("currency_rupee");
+  fireEvent.click(markAsPaidButton);
+  const paymentModal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  fireEvent.click(
+    within(paymentModal).getByRole("button", { name: "Payment Method" }),
+  );
+  fireEvent.click(screen.getByRole("option", { name: "UPI" }));
+  selectOption("Payment Collected", "At Return");
+  change("paymentReference", "UPI-REF-123");
+  fireEvent.click(
+    within(paymentModal).getByRole("button", { name: "Confirm payment" }),
+  );
+
+  await waitFor(() =>
+    expect(recordInvoicePaymentInApi).toHaveBeenCalledWith(
+      expect.objectContaining({
+        invoiceId: "INV-ED-2026-1046",
+        method: "upi",
+        collection: "AT_RETURN",
+        amountRupees: 6500,
+        externalReference: "UPI-REF-123",
+        requestId: expect.any(String),
+      }),
+    ),
+  );
+  expect(
+    within(preview).queryByText("Payment recorded. The invoice is now paid."),
+  ).toBeNull();
+  const paidBadge = within(preview).getByRole("status", {
+    name: "Invoice payment status: Paid",
+  });
+  expect(paidBadge).toHaveTextContent("Paid");
+  expect(paidBadge).toHaveClass("reservation-completed-badge");
+  expect(
+    paidBadge.querySelector(".material-symbols-outlined"),
+  ).toHaveTextContent("verified");
+  expect(
+    screen.queryByRole("dialog", { name: /Record final payment/i }),
+  ).toBeNull();
+});
+
+it("shows a payment error without closing the pending invoice preview", async () => {
+  vi.mocked(recordInvoicePaymentInApi).mockRejectedValue(
+    new Error("Payment service unavailable."),
+  );
+  render(
+    <Billing
+      invoiceId="INV-ED-2026-1046"
+      onReturn={vi.fn()}
+      portalRoot={document.body}
+    />,
+  );
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  fireEvent.click(
+    within(preview).getByRole("button", { name: /Mark as paid/ }),
+  );
+  const paymentModal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  fireEvent.click(
+    within(paymentModal).getByRole("button", { name: "Confirm payment" }),
+  );
+  expect(await within(paymentModal).findByRole("alert")).toHaveTextContent(
+    "Payment service unavailable.",
+  );
+  expect(preview).toBeInTheDocument();
+});
+
+it("uses the generic payment error when the service error has no message", async () => {
+  vi.mocked(recordInvoicePaymentInApi).mockRejectedValue(new Error(""));
+  render(
+    <Billing
+      invoiceId="INV-ED-2026-1046"
+      onReturn={vi.fn()}
+      portalRoot={document.body}
+    />,
+  );
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  fireEvent.click(
+    within(preview).getByRole("button", { name: /Mark as paid/ }),
+  );
+  const paymentModal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  fireEvent.click(
+    within(paymentModal).getByRole("button", { name: "Confirm payment" }),
+  );
+  expect(await within(paymentModal).findByRole("alert")).toHaveTextContent(
+    "Could not record the payment. Try again.",
+  );
+});
+
+it("uses payment fallbacks when the API omits payment amounts and records", async () => {
+  vi.mocked(recordInvoicePaymentInApi).mockResolvedValue({
+    invoice: { status: "PAID" },
+  });
+  render(
+    <Billing
+      invoiceId="INV-ED-2026-1046"
+      onReturn={vi.fn()}
+      portalRoot={document.body}
+    />,
+  );
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  fireEvent.click(
+    within(preview).getByRole("button", { name: /Mark as paid/ }),
+  );
+  const paymentModal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  fireEvent.click(
+    within(paymentModal).getByRole("button", { name: "Payment Method" }),
+  );
+  fireEvent.click(screen.getByRole("option", { name: "UPI" }));
+  fireEvent.click(
+    within(paymentModal).getByRole("button", { name: "Payment Collected" }),
+  );
+  fireEvent.click(screen.getByRole("option", { name: "At Return" }));
+  fireEvent.click(
+    within(paymentModal).getByRole("button", { name: "Confirm payment" }),
+  );
+
+  await waitFor(() => expect(recordInvoicePaymentInApi).toHaveBeenCalledOnce());
+  expect(
+    within(preview).getByRole("status", {
+      name: "Invoice payment status: Paid",
+    }),
+  ).toBeInTheDocument();
+  expect(paymentModal).not.toBeInTheDocument();
+});
+
+it("closes the payment capture modal from its close and cancel controls", async () => {
+  render(
+    <Billing
+      invoiceId="INV-ED-2026-1046"
+      onReturn={vi.fn()}
+      portalRoot={document.body}
+    />,
+  );
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  fireEvent.click(
+    within(preview).getByRole("button", { name: /Mark as paid/ }),
+  );
+  let paymentModal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  fireEvent.click(paymentModal.querySelector(".billing-payment-dialog-close"));
+  expect(
+    screen.queryByRole("dialog", { name: /Record final payment/i }),
+  ).toBeNull();
+
+  fireEvent.click(
+    within(preview).getByRole("button", { name: /Mark as paid/ }),
+  );
+  paymentModal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  fireEvent.click(paymentModal.querySelector(".billing-payment-cancel"));
+  expect(
+    screen.queryByRole("dialog", { name: /Record final payment/i }),
+  ).toBeNull();
+});
+
+it("shows the payment-method prompt when confirmation has no method", async () => {
+  const paymentModes =
+    localAdminContent.content.screens.reservation.paymentModes;
+  paymentModes.push({ id: "", label: "No method" });
+  try {
+    render(
+      <Billing
+        invoiceId="INV-ED-2026-1046"
+        onReturn={vi.fn()}
+        portalRoot={document.body}
+      />,
+    );
+    const preview = await screen.findByRole("dialog", {
+      name: /Final Bill Preview/i,
+    });
+    fireEvent.click(
+      within(preview).getByRole("button", { name: /Mark as paid/ }),
+    );
+    const paymentModal = await screen.findByRole("dialog", {
+      name: /Record final payment/i,
+    });
+    fireEvent.click(
+      within(paymentModal).getByRole("button", { name: "Payment Method" }),
+    );
+    fireEvent.click(screen.getByRole("option", { name: "No method" }));
+    const confirmButton = within(paymentModal).getByRole("button", {
+      name: "Confirm payment",
+    });
+    const reactPropsKey = Object.keys(confirmButton).find((key) =>
+      key.startsWith("__reactProps$"),
+    );
+    await act(async () => {
+      await confirmButton[reactPropsKey].onClick();
+    });
+    expect(await within(paymentModal).findByRole("alert")).toHaveTextContent(
+      "Select the payment method for the amount received.",
+    );
+  } finally {
+    paymentModes.pop();
+  }
+});
+
+it("shows the already-paid notice when a pending invoice has no balance", async () => {
+  const invoice = invoicesFixture.invoices.find(
+    ({ invoiceId }) => invoiceId === "INV-ED-2026-1046",
+  );
+  const original = structuredClone(invoice);
+  try {
+    invoice.totalAmountInRupees = 0;
+    invoice.subtotalInRupees = 0;
+    invoice.lineItems = invoice.lineItems.map((item) => ({
+      ...item,
+      unitAmountInRupees: 0,
+      amountInRupees: 0,
+    }));
+    render(
+      <Billing
+        invoiceId="INV-ED-2026-1046"
+        onReturn={vi.fn()}
+        portalRoot={document.body}
+      />,
+    );
+    const preview = await screen.findByRole("dialog", {
+      name: /Final Bill Preview/i,
+    });
+    fireEvent.click(
+      within(preview).getByRole("button", { name: /Mark as paid/ }),
+    );
+    const paymentModal = await screen.findByRole("dialog", {
+      name: /Record final payment/i,
+    });
+    fireEvent.click(
+      within(paymentModal).getByRole("button", { name: "Payment Method" }),
+    );
+    fireEvent.click(screen.getByRole("option", { name: "UPI" }));
+    const confirmButton = within(paymentModal).getByRole("button", {
+      name: "Confirm payment",
+    });
+    confirmButton.disabled = false;
+    fireEvent.click(confirmButton);
+    expect(await within(paymentModal).findByRole("alert")).toHaveTextContent(
+      "This invoice has no remaining balance.",
+    );
+  } finally {
+    Object.assign(invoice, original);
+  }
 });
 
 it("loads reservation details for a saved invoice whose response has only a reservation id", async () => {
@@ -534,6 +866,55 @@ it("requires missing reservation attribution, billing responsibility, and paymen
   selectOption("Payment Method", "UPI");
   click(/Create Final Bill/i);
   await waitFor(() => expect(createInvoiceInApi).toHaveBeenCalledOnce());
+});
+
+it("includes the outstanding balance in payment records when paid on creation is enabled", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  const listed = structuredClone(reservationDetails.reservations);
+  const target = listed.find(
+    ({ reservationId }) => reservationId === "REN-8843",
+  );
+  target.status = "COMPLETED";
+  target.activeInvoice = null;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) =>
+      Promise.resolve(
+        createAdminRecordsResponse(url, { reservations: listed }),
+      ),
+    ),
+  );
+  vi.mocked(createInvoiceInApi).mockResolvedValue({
+    id: "db-invoice-paid-on-create",
+    reference: "INV-2035-PAID-ON-CREATE",
+    status: "PAID",
+    totalRupees: 7500,
+    subtotalRupees: 7500,
+    taxRupees: 0,
+    discountRupees: 0,
+    payments: [{ amountRupees: 7500 }],
+  });
+
+  renderBilling();
+  await continueWithReservation();
+  fireEvent.click(screen.getByRole("switch", { name: "Paid in full" }));
+  click(/Preview Bill/i);
+  const paymentPreview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  expect(paymentPreview).toHaveTextContent(/Payment status: Paid in full/i);
+  click(/Download/i);
+  expect(window.print).toHaveBeenCalledOnce();
+  expect(paymentPreview).toHaveTextContent(/Payment status: Paid in full/i);
+  click("Close");
+  click(/Create Final Bill/i);
+
+  await waitFor(() => expect(createInvoiceInApi).toHaveBeenCalledOnce());
+  expect(createInvoiceInApi.mock.calls[0][0].form.returnPaid).toBe("5000");
+  expect(
+    await screen.findByRole("dialog", { name: /Final Bill Preview/i }),
+  ).toHaveTextContent("Paid");
 });
 
 it.each([
@@ -1150,10 +1531,10 @@ it("keeps one reservation reference when preview is opened twice before renderin
     fireEvent.click(button);
     fireEvent.click(button);
   });
-  expect(screen.getByRole("dialog")).toHaveTextContent(/RES-\d{8}-\d{8}/);
-  expect(screen.getByRole("dialog")).not.toHaveTextContent(
-    /RES-\d{8}-\d{8}-\d+/,
+  expect(screen.getByRole("dialog")).toHaveTextContent(
+    "Reservation reference will be assigned after successful booking.",
   );
+  expect(screen.getByRole("dialog")).not.toHaveTextContent(/RES-\d{8}-\d{8}/);
 });
 
 it("creates an ID on direct submit, replaces invalid storage containers and clears an earlier return date", () => {
@@ -1450,7 +1831,7 @@ it("calculates and persists billing charges across day, kilometre and package sc
   expect(
     screen.getByRole("dialog", { name: /Final Bill Preview/i }),
   ).toHaveTextContent("2,200");
-  click(/Print/i);
+  click(/Download/i);
   expect(window.print).toHaveBeenCalled();
   click("Close");
   for (const scheme of billingContent.content.billingSchemes.filter(

@@ -66,6 +66,8 @@ export async function proxyAdminCollection({
     const contentType = request.headers.get("Content-Type");
     const hasBody = method === "POST" || method === "PATCH";
     if (hasBody && contentType) headers.set("Content-Type", contentType);
+    const idempotencyKey = request.headers.get("Idempotency-Key");
+    if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey);
     const response = await env.CONTENT_API.fetch(
       new Request(targetUrl, {
         method,

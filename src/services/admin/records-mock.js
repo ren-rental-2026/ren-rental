@@ -23,24 +23,33 @@ const reservationsById = new Map(
   ]),
 );
 const reservationStatusOverrides = new Map();
-const activeInvoiceByReservationId = new Map(
-  invoices
-    .filter((invoice) => invoice.status !== "VOID")
-    .map((invoice) => [
-      invoice.reservationId,
-      {
-        id: invoice.invoiceId,
-        reference: invoice.invoiceId,
-        status: invoice.status,
-      },
-    ]),
-);
+const invoicePaymentOverrides = new Map();
+
+function activeInvoiceForReservation(reservationId) {
+  const invoice = invoices.find((record) => {
+    const override = invoicePaymentOverrides.get(record.invoiceId);
+    return (
+      record.reservationId === reservationId &&
+      (override?.status || record.status) !== "VOID"
+    );
+  });
+  if (!invoice) return null;
+  const paymentOverride = invoicePaymentOverrides.get(invoice.invoiceId);
+  return {
+    id: invoice.invoiceId,
+    reference: invoice.invoiceId,
+    status: paymentOverride?.status || invoice.status,
+  };
+}
 
 export const localAdminRecords = {
   reservations: () =>
     reservations.map((reservation) => {
       const reservationReference =
         reservation.reference || reservation.reservationId;
+      const hasInvoiceRecord = invoices.some(
+        (invoice) => invoice.reservationId === reservationReference,
+      );
       const statusOverride =
         reservationStatusOverrides.get(reservationReference);
       return mapReservationRecord({
@@ -54,18 +63,23 @@ export const localAdminRecords = {
         },
         vehicleName: reservation.vehicleName,
         vehicleRegistrationNumber: reservation.vehicleRegistration,
-        activeInvoice: reservationStatusOverrides.has(reservationReference)
-          ? activeInvoiceByReservationId.get(reservationReference) || null
-          : reservation.activeInvoice,
+        activeInvoice:
+          activeInvoiceForReservation(reservationReference) ||
+          (hasInvoiceRecord ||
+          reservationStatusOverrides.has(reservationReference)
+            ? null
+            : reservation.activeInvoice),
       });
     }),
   invoices: () =>
     invoices.map((invoice) => {
+      const paymentOverride = invoicePaymentOverrides.get(invoice.invoiceId);
       const reservation = reservationsById.get(invoice.reservationId);
       const customer = customersById.get(invoice.customerId) || {};
       const vehicle = vehiclesById.get(reservation?.vehicleId) || {};
       return mapInvoiceRecord({
         ...invoice,
+        ...paymentOverride,
         id: invoice.invoiceId,
         reference: invoice.invoiceId,
         reservation: reservation
@@ -84,7 +98,8 @@ export const localAdminRecords = {
         customerSnapshot: customer,
         vehicleSnapshot: vehicle,
         paidAmountInRupees:
-          invoice.status === "PAID" ? invoice.totalAmountInRupees : 0,
+          paymentOverride?.paidAmountInRupees ??
+          (invoice.status === "PAID" ? invoice.totalAmountInRupees : 0),
       });
     }),
   vehicles: () => {
@@ -143,9 +158,66 @@ export function getLocalMockReservationById(id) {
       : {}),
     reference: reservation.reference || reservation.reservationId,
     displayReference: reservation.displayReference || reservation.reservationId,
-    activeInvoice:
-      activeInvoiceByReservationId.get(reservation.reservationId) || null,
+    activeInvoice: activeInvoiceForReservation(reservation.reservationId),
     customer: customersById.get(reservation.customerId),
     vehicle: vehiclesById.get(reservation.vehicleId),
   });
+}
+
+export function recordLocalMockInvoicePayment(invoiceId, input) {
+  const invoice = invoices.find((record) => record.invoiceId === invoiceId);
+  if (!invoice) throw new Error("The mock invoice could not be found.");
+  const currentOverride = invoicePaymentOverrides.get(invoiceId) || {};
+  const paidAmountInRupees =
+    currentOverride.paidAmountInRupees ??
+    (invoice.status === "PAID" ? invoice.totalAmountInRupees : 0);
+  const remainingBalance = invoice.totalAmountInRupees - paidAmountInRupees;
+  if (invoice.status === "VOID" || input.amountRupees !== remainingBalance) {
+    throw new Error("The payment must settle the invoice's remaining balance.");
+  }
+  const payment = {
+    reference: `LOCAL-PAY-${Date.now()}`,
+    method: input.method,
+    collection: input.collection,
+    amountRupees: input.amountRupees,
+    paidAt: new Date().toISOString(),
+    externalReference: input.externalReference || null,
+  };
+  const updatedOverride = {
+    ...currentOverride,
+    status: "PAID",
+    paidAmountInRupees: invoice.totalAmountInRupees,
+    payments: [...(currentOverride.payments || []), payment],
+  };
+  invoicePaymentOverrides.set(invoiceId, updatedOverride);
+  const updatedInvoice = localAdminRecords
+    .invoices()
+    .find((record) => record.invoiceId === invoiceId);
+  return { payment, invoice: updatedInvoice };
+}
+
+export function voidLocalMockInvoice(invoiceId, reason) {
+  const invoice = invoices.find((record) => record.invoiceId === invoiceId);
+  if (!invoice) throw new Error("The mock invoice could not be found.");
+  const currentOverride = invoicePaymentOverrides.get(invoiceId) || {};
+  if (
+    (currentOverride.status || invoice.status) !== "PENDING" ||
+    currentOverride.payments?.length ||
+    invoice.payments?.length
+  ) {
+    throw new Error("Only unpaid, non-void invoices can be voided.");
+  }
+  const normalizedReason = String(reason || "").trim();
+  if (!normalizedReason || normalizedReason.length > 300) {
+    throw new Error("Enter a reason of 1 to 300 characters.");
+  }
+  invoicePaymentOverrides.set(invoiceId, {
+    ...currentOverride,
+    status: "VOID",
+    voidReason: normalizedReason,
+    voidedAt: new Date().toISOString(),
+  });
+  return localAdminRecords
+    .invoices()
+    .find((record) => record.invoiceId === invoiceId);
 }

@@ -170,3 +170,52 @@ export function getBillingValidationNotice(form, intake, displayText) {
     return displayText.messages.paymentMethodRequired;
   return "";
 }
+
+export function getPreviewPaymentStatus({
+  savedInvoice,
+  markPaidOnCreate,
+  invoiceReference,
+  balanceDue,
+}) {
+  return (
+    savedInvoice?.status ||
+    (markPaidOnCreate
+      ? "PAID"
+      : invoiceReference
+        ? balanceDue > 0
+          ? "PENDING"
+          : "PAID"
+        : "PREVIEW")
+  );
+}
+
+export function getPaymentCaptureMethod(savedInvoice, form) {
+  const existingMethod =
+    savedInvoice?.payments?.at(-1)?.method ||
+    savedInvoice?.intakeSnapshot?.paymentMethod ||
+    form.paymentMode;
+  return String(existingMethod || "").toLowerCase();
+}
+
+export function getInvoicePaymentIdentifier(savedInvoice) {
+  return savedInvoice.apiId || savedInvoice.invoiceId;
+}
+
+export function mergeInvoicePaymentResult(
+  current,
+  result,
+  amountRupees,
+  recordedPayment,
+) {
+  return {
+    ...current,
+    status: result.invoice?.status || "PAID",
+    paidAmountInRupees:
+      result.invoice?.paidAmountInRupees ??
+      current.paidAmountInRupees + amountRupees,
+    payments: result.invoice?.payments || [
+      ...(current.payments || []),
+      recordedPayment,
+    ],
+  };
+}
