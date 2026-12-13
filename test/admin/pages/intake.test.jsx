@@ -111,6 +111,135 @@ it("opens a saved invoice route in the full bill preview", async () => {
   expect(preview).toHaveTextContent("Vikramaditya Singhania");
 });
 
+it("loads reservation details for a saved invoice whose response has only a reservation id", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  const fetch = vi.fn((url) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    if (pathname.endsWith("/invoices")) {
+      return Promise.resolve(
+        Response.json({
+          data: [
+            {
+              id: "db-invoice",
+              reference: "INV-DETAIL-LOOKUP",
+              reservationId: "db-REN-8842",
+              status: "PAID",
+              lineItems: [],
+            },
+          ],
+          pagination: { totalPages: 1 },
+        }),
+      );
+    }
+    return Promise.resolve(createAdminRecordsResponse(url));
+  });
+  vi.stubGlobal("fetch", fetch);
+
+  render(<Billing invoiceId="INV-DETAIL-LOOKUP" portalRoot={document.body} />);
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  expect(preview).toHaveTextContent("Vikramaditya Singhania");
+  expect(
+    fetch.mock.calls.some(([url]) =>
+      String(url).endsWith("/reservations/db-REN-8842"),
+    ),
+  ).toBe(true);
+});
+
+it("shows a clear error when a saved invoice has no reservation details or id", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() =>
+      Promise.resolve(
+        Response.json({
+          data: [
+            {
+              id: "db-invoice",
+              reference: "INV-MISSING-RESERVATION",
+              status: "PAID",
+              lineItems: [],
+            },
+          ],
+          pagination: { totalPages: 1 },
+        }),
+      ),
+    ),
+  );
+
+  render(
+    <Billing invoiceId="INV-MISSING-RESERVATION" portalRoot={document.body} />,
+  );
+  expect(
+    await screen.findByRole("heading", { name: /couldn’t complete/i }),
+  ).toBeVisible();
+});
+
+it("uses the reservation reference fallback when the linked active bill has no id", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  const sourceReservations = reservationDetails.reservations.map((item) =>
+    item.reservationId === "REN-8842" ? { ...item, activeInvoice: {} } : item,
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) =>
+      Promise.resolve(
+        createAdminRecordsResponse(url, { reservations: sourceReservations }),
+      ),
+    ),
+  );
+  const onNavigate = vi.fn();
+  render(
+    <Billing
+      reservationReference="REN-8842"
+      onNavigate={onNavigate}
+      portalRoot={document.body}
+    />,
+  );
+  const picker = await screen.findByRole("dialog", {
+    name: /Select a completed reservation/i,
+  });
+  fireEvent.click(within(picker).getByRole("button", { name: "View bill" }));
+  expect(onNavigate).toHaveBeenCalledWith(
+    "/admin/invoices/reservation/REN-8842",
+  );
+});
+
+it("uses the reservation reference fallback when selected bill details omit an id", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  const fetch = vi.fn((url) => {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    const sourceReservations = reservationDetails.reservations.map((item) =>
+      item.reservationId === "REN-8842"
+        ? {
+            ...item,
+            activeInvoice: pathname.endsWith("/reservations") ? null : {},
+          }
+        : item,
+    );
+    return Promise.resolve(
+      createAdminRecordsResponse(url, { reservations: sourceReservations }),
+    );
+  });
+  vi.stubGlobal("fetch", fetch);
+  const onNavigate = vi.fn();
+  render(<Billing onNavigate={onNavigate} portalRoot={document.body} />);
+  const picker = await screen.findByRole("dialog", {
+    name: /Select a completed reservation/i,
+  });
+  fireEvent.click(within(picker).getByRole("button", { name: /REN-8842/ }));
+  fireEvent.click(within(picker).getByRole("button", { name: /Continue/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "View bill" }));
+  expect(onNavigate).toHaveBeenCalledWith(
+    "/admin/invoices/reservation/REN-8842",
+  );
+});
+
 it("resolves the legacy reservation bill route to its canonical invoice URL", async () => {
   const onNavigate = vi.fn();
   render(
@@ -489,6 +618,74 @@ it("ignores reservation and invoice responses that arrive after the page unmount
       createAdminRecordsResponse("/api/v1/admin/reservations/db-REN-8843", {
         reservations: listed,
       }),
+    ),
+  );
+});
+
+it("ignores saved invoice and reservation detail responses after unmount", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  let resolveInvoice;
+  vi.stubGlobal(
+    "fetch",
+    () =>
+      new Promise((resolve) => {
+        resolveInvoice = resolve;
+      }),
+  );
+  const invoicePage = render(
+    <Billing invoiceId="INV-ABORT-1" portalRoot={document.body} />,
+  );
+  await waitFor(() => expect(resolveInvoice).toBeTypeOf("function"));
+  invoicePage.unmount();
+  await act(async () =>
+    resolveInvoice(
+      Response.json({
+        data: [
+          {
+            id: "db-invoice",
+            reference: "INV-ABORT-1",
+            reservationId: "db-REN-8842",
+            lineItems: [],
+          },
+        ],
+        pagination: { totalPages: 1 },
+      }),
+    ),
+  );
+
+  let resolveReservation;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url) => {
+      if (String(url).endsWith("/invoices")) {
+        return Promise.resolve(
+          Response.json({
+            data: [
+              {
+                id: "db-invoice",
+                reference: "INV-ABORT-2",
+                reservationId: "db-REN-8842",
+                lineItems: [],
+              },
+            ],
+            pagination: { totalPages: 1 },
+          }),
+        );
+      }
+      return new Promise((resolve) => {
+        resolveReservation = resolve;
+      });
+    }),
+  );
+  const reservationPage = render(
+    <Billing invoiceId="INV-ABORT-2" portalRoot={document.body} />,
+  );
+  await waitFor(() => expect(resolveReservation).toBeTypeOf("function"));
+  reservationPage.unmount();
+  await act(async () =>
+    resolveReservation(
+      Response.json({ data: { id: "db-REN-8842", reference: "REN-8842" } }),
     ),
   );
 });

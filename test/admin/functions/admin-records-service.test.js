@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getAdminInvoicesForReservation,
   getAdminInvoices,
+  getAdminInvoiceById,
   getAdminReservationById,
   getAdminReservations,
   markAdminReservationCompleted,
@@ -43,6 +44,39 @@ afterEach(() => {
 });
 
 describe("admin record API adapters", () => {
+  it("looks up invoices by display or API id and rejects invalid or unknown ids", async () => {
+    await expect(getAdminInvoiceById("")).rejects.toThrow(
+      "An invoice identifier is required.",
+    );
+
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+    stubApiPages([{ data: [], pagination: { totalPages: 1 } }]);
+    await expect(getAdminInvoiceById("missing")).rejects.toThrow(
+      "The invoice could not be found.",
+    );
+
+    stubApiPages([
+      {
+        data: [{ id: "db-invoice", reference: "INV-100", reservation: {} }],
+        pagination: { totalPages: 1 },
+      },
+    ]);
+    await expect(getAdminInvoiceById("INV-100")).resolves.toMatchObject({
+      invoiceId: "INV-100",
+      apiId: "db-invoice",
+    });
+    stubApiPages([
+      {
+        data: [{ id: "db-invoice", reference: "INV-100", reservation: {} }],
+        pagination: { totalPages: 1 },
+      },
+    ]);
+    await expect(getAdminInvoiceById("db-invoice")).resolves.toMatchObject({
+      invoiceId: "INV-100",
+      apiId: "db-invoice",
+    });
+  });
+
   it("rejects an absent or invalid reservation detail response", async () => {
     await expect(getAdminReservationById("")).rejects.toThrow(
       "A reservation identifier is required.",
