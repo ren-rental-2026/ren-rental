@@ -235,8 +235,6 @@ export default function FinancePendingQueue() {
         ? activeFilter
         : undefined,
       search: searchQuery.trim() || undefined,
-      page,
-      pageSize,
     };
     listPendingMoneyEntries(filters, controller.signal)
       .then((data) => {
@@ -251,7 +249,7 @@ export default function FinancePendingQueue() {
         }
       });
     return () => controller.abort();
-  }, [selectedMonth, activeFilter, searchQuery, page, pageSize, reloadKey]);
+  }, [selectedMonth, activeFilter, searchQuery, reloadKey]);
 
   const data = result?.data ?? [];
   const summary = result?.summary ?? {
@@ -327,7 +325,9 @@ export default function FinancePendingQueue() {
       right: `${summary.paidCount} Entries`,
     },
   ];
-  const serverPage = result?.pagination;
+  const pageCount = Math.max(1, Math.ceil(data.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const pageStart = (currentPage - 1) * pageSize;
   const pagination = {
     pageSizeOptions: [5, 10, 15, 20],
     pageSize,
@@ -335,13 +335,13 @@ export default function FinancePendingQueue() {
       setPageSize(Number(value));
       setPage(1);
     },
-    currentPage: serverPage?.page ?? page,
-    pageCount: serverPage?.pageCount ?? 1,
+    currentPage,
+    pageCount,
     setPage,
-    pageRows: data,
-    rangeStart: serverPage?.total ? (page - 1) * pageSize + 1 : 0,
-    rangeEnd: Math.min(page * pageSize, serverPage?.total ?? 0),
-    total: serverPage?.total ?? 0,
+    pageRows: data.slice(pageStart, pageStart + pageSize),
+    rangeStart: data.length ? pageStart + 1 : 0,
+    rangeEnd: Math.min(pageStart + pageSize, data.length),
+    total: data.length,
   };
 
   async function markAsPaid(entryId) {

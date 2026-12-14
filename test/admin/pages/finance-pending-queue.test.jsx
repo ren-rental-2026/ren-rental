@@ -39,19 +39,12 @@ const pendingMocks = vi.hoisted(() => ({
             .toLowerCase()
             .includes(filters.search.toLowerCase())),
     );
-    const start = (filters.page - 1) * filters.pageSize;
     const sum = (rows) =>
       rows.reduce((total, entry) => total + entry.amount, 0);
     const customers = pending.filter((entry) => entry.partyType === "Customer");
     const owners = pending.filter((entry) => entry.partyType === "Owner");
     return {
-      data: filtered.slice(start, start + filters.pageSize),
-      pagination: {
-        page: filters.page,
-        pageSize: filters.pageSize,
-        total: filtered.length,
-        pageCount: Math.max(1, Math.ceil(filtered.length / filters.pageSize)),
-      },
+      data: filtered,
       counts: {
         all: period.length,
         customer: period.filter((entry) => entry.partyType === "Customer")

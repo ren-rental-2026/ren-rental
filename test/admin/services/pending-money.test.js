@@ -13,10 +13,7 @@ import {
   markPendingMoneyEntryPaid,
 } from "../../../src/services/admin/pending-money.js";
 
-const filters = {
-  page: 1,
-  pageSize: 20,
-};
+const filters = {};
 
 afterEach(() => {
   window.localStorage.clear();
@@ -97,7 +94,6 @@ describe("standalone pending money service", () => {
     mocks.local = false;
     mocks.apiRequest.mockResolvedValue({
       data: [],
-      pagination: {},
       counts: {},
       summary: {},
       months: [],
@@ -138,14 +134,13 @@ describe("standalone pending money service", () => {
     );
     mocks.apiRequest.mockResolvedValue({
       data: [],
-      pagination: {},
       counts: {},
       summary: {},
       months: [],
     });
     await listPendingMoneyEntries(filters);
     expect(mocks.apiRequest).toHaveBeenLastCalledWith(
-      expect.stringContaining("page=1&pageSize=20"),
+      "/admin/pending-money",
       expect.objectContaining({ method: "GET" }),
     );
   });

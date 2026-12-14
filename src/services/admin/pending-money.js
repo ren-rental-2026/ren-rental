@@ -107,20 +107,11 @@ function buildMockResponse(entries, filters) {
       !needle || `${entry.name} ${entry.details}`.toLowerCase().includes(needle)
     );
   });
-  const total = rows.length;
-  const start = (filters.page - 1) * filters.pageSize;
-  rows = rows.slice(start, start + filters.pageSize);
   const customer = pending.filter((entry) => entry.partyType === "Customer");
   const owner = pending.filter((entry) => entry.partyType === "Owner");
   const amount = (items) => items.reduce((sum, entry) => sum + entry.amount, 0);
   return {
     data: rows,
-    pagination: {
-      page: filters.page,
-      pageSize: filters.pageSize,
-      total,
-      pageCount: Math.max(1, Math.ceil(total / filters.pageSize)),
-    },
     counts: {
       all: period.length,
       customer: period.filter((entry) => entry.partyType === "Customer").length,
@@ -153,22 +144,19 @@ export async function listPendingMoneyEntries(filters, signal) {
   if (isLocalMockAdminRecords())
     return buildMockResponse(readMockEntries(), filters);
   const query = new URLSearchParams();
-  for (const key of [
-    "month",
-    "partyType",
-    "status",
-    "search",
-    "page",
-    "pageSize",
-  ])
+  for (const key of ["month", "partyType", "status", "search"])
     if (filters[key] != null && filters[key] !== "")
       query.set(key, String(filters[key]));
-  return apiRequest(`${PAGES_FUNCTION_ENDPOINTS.pendingMoney}?${query}`, {
-    method: "GET",
-    expectedStatus: 200,
-    cache: "no-store",
-    signal: requestSignal(signal),
-  });
+  const queryString = query.toString();
+  return apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.pendingMoney}${queryString ? `?${queryString}` : ""}`,
+    {
+      method: "GET",
+      expectedStatus: 200,
+      cache: "no-store",
+      signal: requestSignal(signal),
+    },
+  );
 }
 
 export async function createPendingMoneyEntry(input) {
