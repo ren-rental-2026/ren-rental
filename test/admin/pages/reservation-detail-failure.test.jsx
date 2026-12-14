@@ -62,4 +62,33 @@ describe("reservation detail request errors", () => {
     expect(requestSignal.aborted).toBe(true);
     await act(async () => rejectDetails(new Error("request aborted")));
   });
+
+  it("derives reservation summary cards from legacy list arrays", async () => {
+    const reservation = localAdminRecords
+      .reservations()
+      .find(({ reservationId }) => reservationId === "REN-8842");
+    vi.mocked(getAdminReservations).mockResolvedValue([
+      {
+        ...reservation,
+        status: "CONFIRMED",
+        vehicleId: "vehicle-1",
+        payment: { ...reservation.payment, securityDepositInRupees: 5000 },
+        itinerary: { ...reservation.itinerary, pickupLocation: "Salem" },
+      },
+      {
+        ...reservation,
+        reservationId: "REN-8843",
+        status: "CONFIRMED",
+        vehicleId: "vehicle-1",
+        payment: { ...reservation.payment, securityDepositInRupees: 2500 },
+        itinerary: { ...reservation.itinerary, pickupLocation: "" },
+      },
+    ]);
+
+    render(<Reservations onNavigate={vi.fn()} />);
+
+    expect(await screen.findByText("1 Vehicle")).toBeInTheDocument();
+    expect(screen.getByText("7,500")).toBeInTheDocument();
+    expect(screen.getByText("Salem")).toBeInTheDocument();
+  });
 });

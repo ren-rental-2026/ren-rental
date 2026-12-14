@@ -20,6 +20,7 @@ import billingContent from "../../../src/data/admin/content/billing-content.json
 import reservationDetails from "../../../src/data/admin/fixtures/reservation-details.json";
 import invoicesFixture from "../../../src/data/admin/fixtures/invoices.json";
 import { updateLocalMockReservationStatus } from "../../../src/services/admin/records-mock.js";
+import * as adminRecords from "../../../src/services/admin/records.js";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
 import {
@@ -92,6 +93,16 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   localStorage.clear();
+});
+
+it("accepts legacy array results from the reservation list service", async () => {
+  const getReservations = vi
+    .spyOn(adminRecords, "getAdminReservations")
+    .mockResolvedValueOnce(reservationDetails.reservations);
+
+  render(<Billing portalRoot={null} />);
+
+  await waitFor(() => expect(getReservations).toHaveBeenCalled());
 });
 
 it("uses today as the trip date when generating a reservation id without pickup date", () => {

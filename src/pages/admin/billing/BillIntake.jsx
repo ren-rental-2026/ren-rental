@@ -197,7 +197,10 @@ export default function Billing({
           return;
         }
 
-        const reservations = await getAdminReservations(controller.signal);
+        const reservationResult = await getAdminReservations(controller.signal);
+        const reservations = Array.isArray(reservationResult)
+          ? reservationResult
+          : reservationResult.reservations;
         if (controller.signal.aborted) return;
         setReservationContext({
           status: "loaded",

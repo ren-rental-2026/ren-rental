@@ -41,7 +41,61 @@ async function getRecords(collection, signal, mapRecord) {
 }
 
 export function getAdminReservations(signal) {
-  return getRecords("reservations", signal, mapReservationRecord);
+  if (isLocalMockAdminRecords()) {
+    return getRecords("reservations", signal, mapReservationRecord).then(
+      (reservations) => ({
+        reservations,
+        summary: summarizeReservations(reservations),
+      }),
+    );
+  }
+
+  return getReservationsList(signal);
+}
+
+function summarizeReservations(reservations) {
+  const confirmedReservations = reservations.filter(
+    (reservation) => reservation.status === "CONFIRMED",
+  );
+  const pickupLocations = [
+    ...new Set(
+      confirmedReservations
+        .map((reservation) => reservation.itinerary.pickupLocation)
+        .filter(Boolean),
+    ),
+  ];
+
+  return {
+    totalCount: reservations.length,
+    vehicleCount: new Set(
+      confirmedReservations.map((reservation) => reservation.vehicleId),
+    ).size,
+    confirmedCount: confirmedReservations.length,
+    depositsHeldInRupees: confirmedReservations.reduce(
+      (sum, reservation) => sum + reservation.payment.securityDepositInRupees,
+      0,
+    ),
+    pickupLocations,
+  };
+}
+
+async function getReservationsList(signal) {
+  const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+  const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.reservations, {
+    method: "GET",
+    expectedStatus: 200,
+    signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
+  });
+
+  if (!Array.isArray(response?.data)) {
+    throw new Error("The reservations API returned an invalid response.");
+  }
+
+  const reservations = response.data.map(mapReservationRecord);
+  return {
+    reservations,
+    summary: response.summary || summarizeReservations(reservations),
+  };
 }
 
 export async function getAdminReservationById(id, signal) {

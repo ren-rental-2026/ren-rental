@@ -202,9 +202,13 @@ export default function AllReservations({ initialReservationId, onNavigate }) {
   return (
     <>
       <AllReservationsContent
-        reservations={content ?? []}
+        reservations={
+          Array.isArray(content) ? content : (content?.reservations ?? [])
+        }
+        summary={content?.summary}
         initialReservationId={initialReservationId}
         onNavigate={onNavigate}
+        onRefresh={retry}
       />
       {error && dismissedError !== error && (
         <ApiErrorScreen
@@ -218,8 +222,10 @@ export default function AllReservations({ initialReservationId, onNavigate }) {
 }
 function AllReservationsContent({
   reservations,
+  summary,
   initialReservationId,
   onNavigate,
+  onRefresh,
 }) {
   const adminContent = useAdminContent();
   const { reservation, reservationHistory: ui } = adminContent.screens;
@@ -246,28 +252,34 @@ function AllReservationsContent({
   const confirmedReservations = reservationRows.filter(
     (row) => row.status === "CONFIRMED",
   );
-  const pickupQueueCount = reservationRows.filter(
-    (row) => row.status === "CONFIRMED",
-  ).length;
-  const depositsHeldInRupees = confirmedReservations.reduce(
-    (sum, row) => sum + row.payment.securityDepositInRupees,
-    0,
-  );
-  const locationCount = new Set(
-    confirmedReservations
-      .map((row) => row.itinerary.pickupLocation)
-      .filter(Boolean),
-  ).size;
-  const activeLocations = [
-    ...new Set(
-      confirmedReservations
-        .map((row) => row.itinerary.pickupLocation)
-        .filter(Boolean),
-    ),
-  ].join(", ");
-  const vehicleCount = new Set(
-    confirmedReservations.map((row) => row.vehicleId),
-  ).size;
+  const pickupLocations = summary?.pickupLocations || [];
+  const pickupQueueCount =
+    summary?.confirmedCount ?? confirmedReservations.length;
+  const depositsHeldInRupees =
+    summary?.depositsHeldInRupees ??
+    confirmedReservations.reduce(
+      (sum, row) => sum + row.payment.securityDepositInRupees,
+      0,
+    );
+  const locationCount = summary
+    ? pickupLocations.length
+    : new Set(
+        confirmedReservations
+          .map((row) => row.itinerary.pickupLocation)
+          .filter(Boolean),
+      ).size;
+  const activeLocations = summary
+    ? pickupLocations.join(", ")
+    : [
+        ...new Set(
+          confirmedReservations
+            .map((row) => row.itinerary.pickupLocation)
+            .filter(Boolean),
+        ),
+      ].join(", ");
+  const vehicleCount =
+    summary?.vehicleCount ??
+    new Set(confirmedReservations.map((row) => row.vehicleId)).size;
   const cards = cardConfig.map((card) => {
     switch (card.key) {
       case "vehicleCount": {
@@ -277,7 +289,10 @@ function AllReservationsContent({
         return {
           ...card,
           value: `${vehicleCount} ${vehicleLabel}${vehicleCount === 1 ? "" : "s"}`,
-          left: card.left.replace(/^\s*[\d,]+/, String(reservationRows.length)),
+          left: card.left.replace(
+            /^\s*[\d,]+/,
+            String(summary?.totalCount ?? reservationRows.length),
+          ),
         };
       }
       case "depositsHeld":
@@ -312,7 +327,8 @@ function AllReservationsContent({
   const [status, setStatus] = useState("ALL");
   const [month, setMonth] = useState("ALL");
   const [sort, setSort] = useState(sortOptions[0].value);
-  const [selected, setSelected] = useState(initialReservationId || null);
+  const [localSelected, setLocalSelected] = useState(null);
+  const selected = initialReservationId || localSelected;
   const [reservationDetail, setReservationDetail] = useState(null);
   const [cancelId, setCancelId] = useState(null);
   const [completionId, setCompletionId] = useState(null);
@@ -328,10 +344,14 @@ function AllReservationsContent({
     getAdminReservationById(selectedReservationRequestId, controller.signal)
       .then(setReservationDetail)
       .catch((error) => {
-        if (!controller.signal.aborted) setCompletionError(error);
+        if (!controller.signal.aborted) {
+          setLocalSelected(null);
+          onNavigate(ADMIN_PATHS.reservations);
+          setCompletionError(error);
+        }
       });
     return () => controller.abort();
-  }, [selectedReservationRequestId]);
+  }, [onNavigate, selectedReservationRequestId]);
   const selectedReservation =
     selectedReservationRow &&
     reservationDetail?.reservationId === selectedReservationRow.reservationId
@@ -341,7 +361,7 @@ function AllReservationsContent({
           activeInvoice: selectedReservationRow.activeInvoice,
           updatedAt: selectedReservationRow.updatedAt,
         }
-      : selectedReservationRow;
+      : null;
   const selectedReservationReference =
     selectedReservation?.reference || selectedReservation?.reservationId || "";
   const activeInvoiceReference = getInvoiceReference(
@@ -462,14 +482,14 @@ function AllReservationsContent({
   }
 
   function viewReservation(reservationId) {
-    setSelected(reservationId);
+    setLocalSelected(reservationId);
     onNavigate(
       `${ADMIN_PATHS.reservations}/${encodeURIComponent(reservationId)}`,
     );
   }
 
   function closeReservationPreview() {
-    setSelected(null);
+    setLocalSelected(null);
     if (initialReservationId) onNavigate(ADMIN_PATHS.reservations);
   }
 
@@ -489,6 +509,7 @@ function AllReservationsContent({
           ? { ...current, ...updated }
           : current,
       );
+      onRefresh?.();
     } catch (error) {
       setCompletionError(error);
     } finally {
@@ -825,7 +846,7 @@ function AllReservationsContent({
                       aria-label="Edit reservation"
                       className="order-2 billing-invoice-print"
                       onClick={() => {
-                        setSelected(null);
+                        setLocalSelected(null);
                         editReservation(selectedReservation.reservationId);
                       }}
                       title="Edit reservation"
@@ -951,6 +972,23 @@ function AllReservationsContent({
                 dispatchChecks={selectedReservation.dispatchChecks}
                 totalsOverride={reservationToPdfTotals(selectedReservation)}
               />
+            </div>
+          </div>,
+          document.body,
+        )}
+      {selectedReservationRow &&
+        !selectedReservation &&
+        createPortal(
+          <div className="billing-page billing-invoice-overlay reservation-record-preview">
+            <div
+              aria-live="polite"
+              className="billing-invoice-dialog flex min-h-40 items-center justify-center"
+              role="status"
+            >
+              <span className="material-symbols-outlined mr-2 animate-spin">
+                progress_activity
+              </span>
+              Loading reservation details…
             </div>
           </div>,
           document.body,

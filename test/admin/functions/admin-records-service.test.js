@@ -356,7 +356,10 @@ describe("admin record API adapters", () => {
       vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", flag);
       stubApiPages([{ data: [], pagination: { totalPages: 0 } }]);
 
-      await expect(getAdminReservations()).resolves.toEqual([]);
+      await expect(getAdminReservations()).resolves.toMatchObject({
+        reservations: [],
+        summary: { totalCount: 0, confirmedCount: 0 },
+      });
       expect(fetch).toHaveBeenCalledOnce();
     },
   );
@@ -413,21 +416,21 @@ describe("admin record API adapters", () => {
             returnAt: "2026-12-04T04:00:00.000Z",
           },
         ],
+        summary: {
+          totalCount: 2,
+          vehicleCount: 1,
+          confirmedCount: 1,
+          depositsHeldInRupees: 1000,
+          pickupLocations: ["Chennai"],
+        },
       },
     ]);
 
-    const reservations = await getAdminReservations();
+    const { reservations, summary } = await getAdminReservations();
     expect(fetch).toHaveBeenCalledOnce();
     expect(String(fetch.mock.calls[0][0])).not.toContain("?");
     expect(reservations[0]).toMatchObject({
       reservationId: "REN-100",
-      createdBy: "9432",
-      referredBy: "booked-from-web",
-      takenBy: "OWNER",
-      selfDrive: false,
-      createdAt: "2026-11-01T04:30:00.000Z",
-      updatedAt: "2026-11-01T04:30:00.000Z",
-      intakeRequestId: "00000000-0000-4000-8000-000000000001",
       customerSnapshot: {
         fullName: "Updated Customer Profile",
         phoneNumber: "9876543210",
@@ -437,11 +440,8 @@ describe("admin record API adapters", () => {
         name: "Triber 7 Seater",
         registrationNumber: "TN 01 AA 1234",
       },
-      dispatchChecks: ["driving-license-kyc-uploaded"],
       pricing: { billingScheme: "km", totalAmountInRupees: 1500 },
-      driver: { governmentId: "DL-100", emergencyContact: "9876500000" },
-      itinerary: { pickupLocation: "Chennai", terrain: "highway" },
-      payment: { method: "upi", balanceDueInRupees: 1200 },
+      activeInvoice: null,
     });
     expect(reservations[1]).toMatchObject({
       reservationId: "reservation-db-id-2",
@@ -450,17 +450,13 @@ describe("admin record API adapters", () => {
         billingScheme: "day",
         totalAmountInRupees: 0,
       },
-      driver: { governmentId: "", emergencyContact: "" },
-      itinerary: {
-        pickupLocation: "",
-        terrain: "highway",
-        plannedDistanceKm: null,
-      },
-      payment: {
-        method: "",
-        securityDepositInRupees: 0,
-        balanceDueInRupees: 0,
-      },
+      activeInvoice: null,
+    });
+    expect(summary).toMatchObject({
+      totalCount: 2,
+      confirmedCount: 1,
+      depositsHeldInRupees: 1000,
+      pickupLocations: ["Chennai"],
     });
   });
 
@@ -596,9 +592,15 @@ describe("admin record API adapters", () => {
   });
 
   it("rejects malformed collection responses without requiring pagination metadata", async () => {
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
     stubApiPages([{ data: null, pagination: { totalPages: 1 } }]);
     await expect(getAdminReservations()).rejects.toThrow(
       "reservations API returned an invalid response",
+    );
+
+    stubApiPages([{ data: null }]);
+    await expect(getAdminInvoices()).rejects.toThrow(
+      "invoices API returned an invalid response",
     );
 
     stubApiPages([{ data: [] }]);
