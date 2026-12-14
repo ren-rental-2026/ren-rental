@@ -138,7 +138,9 @@ it.each(["COMPLETED", "CANCELLED", "CONFIRMED"])(
     fireEvent.click(
       screen.getAllByRole("button", { name: /View reservation/i })[0],
     );
-    const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    const dialog = await screen.findByRole("dialog", {
+      name: /Trip Pass Preview/i,
+    });
     expect(dialog).toBeInTheDocument();
     if (status === "CONFIRMED") {
       expect(
@@ -181,7 +183,9 @@ it("marks a confirmed reservation completed through the API and refreshes its pr
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
-  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const dialog = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   const complete = within(dialog).getByRole("button", {
     name: "Mark as completed",
   });
@@ -213,7 +217,9 @@ it("keeps a confirmed reservation active when completion confirmation is dismiss
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
-  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const preview = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   fireEvent.click(
     within(preview).getByRole("button", { name: "Mark as completed" }),
   );
@@ -244,7 +250,9 @@ it("changes the local reservation preview to Create Bill after completion", asyn
   search("REN-8843");
   click(/View reservation REN-8843/);
 
-  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const preview = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   fireEvent.click(
     within(preview).getByRole("button", { name: "Mark as completed" }),
   );
@@ -305,7 +313,9 @@ it("opens the existing bill from a completed reservation preview", async () => {
     await screen.findByRole("heading", { name: "Reservations" });
     search("REN-8842");
     click(/View reservation REN-8842/);
-    const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    const preview = await screen.findByRole("dialog", {
+      name: /Trip Pass Preview/i,
+    });
     fireEvent.click(within(preview).getByRole("button", { name: /View bill/ }));
     expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
   } finally {
@@ -366,7 +376,9 @@ it("finds an existing invoice by reservation reference when the reservation omit
     await screen.findByRole("heading", { name: "Reservations" });
     search("REN-8842");
     click(/View reservation REN-8842/);
-    const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    const preview = await screen.findByRole("dialog", {
+      name: /Trip Pass Preview/i,
+    });
     const viewBillButton = await within(preview).findByRole("button", {
       name: /View bill/,
     });
@@ -389,7 +401,9 @@ it("uses the reservation bill fallback when an attached invoice has no reference
     await screen.findByRole("heading", { name: "Reservations" });
     search("REN-8842");
     click(/View reservation REN-8842/);
-    const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    const preview = await screen.findByRole("dialog", {
+      name: /Trip Pass Preview/i,
+    });
     fireEvent.click(
       await within(preview).findByRole("button", { name: /View bill/ }),
     );
@@ -427,7 +441,9 @@ it("retries the bill lookup after an invoice request fails", async () => {
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
-  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const preview = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   const retry = await within(preview).findByRole("button", {
     name: /Retry bill check/,
   });
@@ -462,7 +478,9 @@ it("ignores a bill action invoked while its invoice lookup is still loading", as
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
-  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const preview = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   const checkingButton = await within(preview).findByRole("button", {
     name: /Checking bill/,
   });
@@ -491,7 +509,9 @@ it("cancels a confirmed reservation from its preview action", async () => {
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
-  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const preview = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   expect(within(preview).getByText("Edit")).toBeVisible();
   expect(within(preview).getByText("Cancel")).toBeVisible();
   expect(within(preview).getByRole("button", { name: "Close" })).toBeVisible();
@@ -522,6 +542,7 @@ it("ignores a duplicate completion confirmation while the request is pending", a
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
+  await screen.findByRole("dialog", { name: /Trip Pass Preview/i });
   fireEvent.click(screen.getByRole("button", { name: "Mark as completed" }));
   const confirm = screen.getByRole("button", {
     name: reservationUi.ui.copy.confirmCompletion,
@@ -542,12 +563,12 @@ it("ignores a duplicate completion confirmation while the request is pending", a
   click(/View reservation REN-8843/);
   expect(
     within(
-      screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+      await screen.findByRole("dialog", { name: /Trip Pass Preview/i }),
     ).getByRole("button", { name: "Mark as completed" }),
   ).toHaveTextContent("Saving status…");
   expect(
     within(
-      screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+      await screen.findByRole("dialog", { name: /Trip Pass Preview/i }),
     ).getByRole("button", { name: "Mark as completed" }),
   ).toBeDisabled();
   finishPatch();
@@ -561,7 +582,9 @@ it("skips completion when its reservation disappears before confirmation", async
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
-  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const preview = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   fireEvent.click(
     within(preview).getByRole("button", { name: "Mark as completed" }),
   );
@@ -598,7 +621,9 @@ it("shows the API error dialog when marking a reservation completed fails", asyn
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
-  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const dialog = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   fireEvent.click(
     within(dialog).getByRole("button", { name: "Mark as completed" }),
   );
@@ -630,7 +655,9 @@ it("shows saved attribution, driver choice, checklist, and creation time in the 
   search("REN-8843");
   click(/View reservation REN-8843/);
 
-  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const dialog = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   expect(dialog).toHaveTextContent(/Reservation Created By/i);
   expect(dialog).toHaveTextContent("Dhinakaran R · 6002");
   expect(dialog).toHaveTextContent("Ajith S · 4648");
@@ -667,7 +694,9 @@ it("shows safe labels and pending checks for an older reservation response", asy
   search("REN-8842");
   click(/View reservation REN-8842/);
 
-  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const dialog = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   expect(dialog).toHaveTextContent(/Reservation Created By/i);
   expect(dialog).toHaveTextContent(/Referred By/i);
   expect(dialog).toHaveTextContent(/Self rental/i);
@@ -710,7 +739,9 @@ it("renders the PDF with sparse legacy reservation values and unavailable dates"
       screen.getAllByRole("button", { name: /View reservation/i })[0],
     );
 
-    const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+    const dialog = await screen.findByRole("dialog", {
+      name: /Trip Pass Preview/i,
+    });
     await waitFor(() => expect(dialog).toHaveTextContent("Not calculated"));
     expect(dialog).toHaveTextContent("Customer Phone—");
     expect(dialog).toHaveTextContent("Not paid");
@@ -721,11 +752,10 @@ it("renders the PDF with sparse legacy reservation values and unavailable dates"
     fireEvent.click(
       screen.getAllByRole("button", { name: /View reservation/i })[0],
     );
-    await waitFor(() =>
-      expect(
-        screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
-      ).toHaveTextContent("Not calculated"),
-    );
+    const reopenedDialog = await screen.findByRole("dialog", {
+      name: /Trip Pass Preview/i,
+    });
+    expect(reopenedDialog).toHaveTextContent("Not calculated");
   } finally {
     Object.assign(fixture, original);
     Object.assign(customer, originalCustomer);
@@ -767,7 +797,7 @@ it.each([
     search("REN-8842");
     click(/View reservation REN-8842/);
     expect(
-      screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+      await screen.findByRole("dialog", { name: /Trip Pass Preview/i }),
     ).toBeInTheDocument();
     if (override.customerName)
       expect(
@@ -802,6 +832,7 @@ it("prints the shared reservation PDF and clears print mode after the print acti
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
+  await screen.findByRole("dialog", { name: /Trip Pass Preview/i });
   fireEvent.click(
     screen.getByRole("button", {
       name: reservationUi.ui.copy.downloadReservation,
@@ -891,7 +922,9 @@ it("ignores an invoice lookup failure after the reservations page unmounts", asy
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
-  const preview = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const preview = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   fireEvent.click(
     await within(preview).findByRole("button", { name: /Checking bill/ }),
   );
@@ -921,7 +954,9 @@ it("closes reservation preview on Escape and keeps it open for other keys", asyn
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8842");
   click(/View reservation REN-8842/);
-  const dialog = screen.getByRole("dialog", { name: /Trip Pass Preview/i });
+  const dialog = await screen.findByRole("dialog", {
+    name: /Trip Pass Preview/i,
+  });
   fireEvent.keyDown(dialog, { key: "Tab" });
   expect(dialog).toBeInTheDocument();
   fireEvent.keyDown(dialog, { key: "Escape" });
@@ -934,7 +969,10 @@ it("closes the preview and navigates when editing from its toolbar", async () =>
   await screen.findByRole("heading", { name: "Reservations" });
   search("REN-8843");
   click(/View reservation REN-8843/);
-  fireEvent.click(screen.getByRole("button", { name: "Edit reservation" }));
+  await screen.findByRole("dialog", { name: /Trip Pass Preview/i });
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Edit reservation" }),
+  );
   expect(onNavigate).toHaveBeenCalledWith(
     "/admin/reservations/db-REN-8843/edit",
   );
@@ -949,9 +987,9 @@ it("shows an unavailable duration when a saved return time precedes pickup", asy
     vi.fn(async (url) => {
       const response = createAdminRecordsResponse(url);
       const payload = await response.json();
-      const reservation = payload.data.find(
-        ({ reference }) => reference === "REN-8842",
-      );
+      const reservation = Array.isArray(payload.data)
+        ? payload.data.find(({ reference }) => reference === "REN-8842")
+        : payload.data;
       reservation.pickupAt = "2027-01-18T14:30:00.000Z";
       reservation.returnAt = "2027-01-16T04:30:00.000Z";
       return { ...response, json: async () => payload };
@@ -962,7 +1000,7 @@ it("shows an unavailable duration when a saved return time precedes pickup", asy
   search("REN-8842");
   click(/View reservation REN-8842/);
   expect(
-    screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+    await screen.findByRole("dialog", { name: /Trip Pass Preview/i }),
   ).toHaveTextContent("Not calculated");
 });
 
@@ -987,11 +1025,11 @@ it("ignores browser mock overrides and uses the reservation API record", async (
     0,
   );
   expect(
-    screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+    await screen.findByRole("dialog", { name: /Trip Pass Preview/i }),
   ).toHaveTextContent("TN 01 EL 0007");
   fireEvent.keyDown(document.querySelector(".all-reservation"), { key: "Tab" });
   expect(
-    screen.getByRole("dialog", { name: /Trip Pass Preview/i }),
+    await screen.findByRole("dialog", { name: /Trip Pass Preview/i }),
   ).toBeInTheDocument();
 });
 

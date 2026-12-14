@@ -96,7 +96,6 @@ export default function AdminDashboard({
     </div>
   ) : activePage === "reservations" ? (
     <Reservations
-      key={reservationPreviewId || "reservation-list"}
       initialReservationId={reservationPreviewId}
       onNavigate={onNavigate}
     />
