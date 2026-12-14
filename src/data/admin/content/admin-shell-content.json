@@ -39,8 +39,8 @@
         "page": "reservations",
         "icon": "calendar_month",
         "label": "Reservations",
-        "section": "fleetOperations",
-        "sectionLabel": "Fleet Operations",
+        "section": "reservations",
+        "sectionLabel": "Reservations",
         "sortOrder": 1
       },
       {
@@ -49,8 +49,8 @@
         "page": "reservation-intake",
         "icon": "add_circle",
         "label": "New Reservation",
-        "section": "fleetOperations",
-        "sectionLabel": "Fleet Operations",
+        "section": "reservations",
+        "sectionLabel": "Reservations",
         "sortOrder": 2
       },
       {
@@ -68,10 +68,20 @@
         "path": "/admin/finance",
         "page": "finance",
         "icon": "account_balance",
-        "label": "Finance",
-        "section": "financialTerminal",
-        "sectionLabel": "Financial",
-        "sortOrder": 3.5
+        "label": "Finance Ledger",
+        "section": "finance",
+        "sectionLabel": "Finance",
+        "sortOrder": 6
+      },
+      {
+        "id": "finance-pending",
+        "path": "/admin/finance/pending",
+        "page": "finance-pending",
+        "icon": "pending_actions",
+        "label": "Pending Queue",
+        "section": "finance",
+        "sectionLabel": "Finance",
+        "sortOrder": 7
       },
       {
         "id": "billing-history",
@@ -79,8 +89,8 @@
         "page": "billing-history",
         "icon": "receipt_long",
         "label": "Billing History",
-        "section": "financialTerminal",
-        "sectionLabel": "Financial",
+        "section": "billing",
+        "sectionLabel": "Billing",
         "sortOrder": 4
       },
       {
@@ -89,8 +99,8 @@
         "page": "bill-intake",
         "icon": "request_quote",
         "label": "Generate Bill",
-        "section": "financialTerminal",
-        "sectionLabel": "Financial",
+        "section": "billing",
+        "sectionLabel": "Billing",
         "sortOrder": 5
       },
       {
@@ -101,7 +111,7 @@
         "label": "Settings",
         "section": "systemConfig",
         "sectionLabel": "Settings",
-        "sortOrder": 6
+        "sortOrder": 8
       }
     ],
     "pages": {
@@ -132,6 +142,7 @@
         "billingArea": "Billing",
         "financialArea": "Financial",
         "finance": "Finance",
+        "pendingQueue": "Pending Queue",
         "editReservation": "Edit Reservation"
       },
       "breadcrumbTrails": {
@@ -141,6 +152,7 @@
         "reservationHistory": ["admin", "reservationArea", "all-reservations"],
         "billingHistory": ["admin", "billingArea", "billing-history"],
         "finance": ["admin", "financialArea", "finance"],
+        "financePending": ["admin", "financialArea", "pendingQueue"],
         "vehicles": ["admin", "fleetArea", "vehicles"],
         "settings": ["dashboard", "settings"]
       },

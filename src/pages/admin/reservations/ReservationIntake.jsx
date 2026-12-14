@@ -33,7 +33,11 @@ import {
 } from "../shared/admin-form-utils.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import { getAdminReservationById } from "../../../services/admin/records.js";
-import { createReservationInApi } from "../../../services/admin/intake.js";
+import { mapReservationRecord } from "../../../services/admin/reservation-record-mapper.js";
+import {
+  createReservationInApi,
+  updateReservationInApi,
+} from "../../../services/admin/intake.js";
 import "./ReservationIntake.scss";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
@@ -435,7 +439,27 @@ export default function Reservations({ onNavigate, reservationId }) {
 
     if (!localMock) {
       if (isEditMode) {
-        setNotice("Reservation editing is not connected to the API yet.");
+        setIsSubmitting(true);
+        try {
+          const response = await updateReservationInApi(
+            reservationId,
+            reservationForm,
+            [...dispatchChecks],
+          );
+          const savedForm = reservationToForm(
+            mapReservationRecord(response.data),
+            initialForm,
+          );
+          setForm(savedForm);
+          setDispatchChecks(response.data.dispatchChecks || []);
+          setConfirmedSnapshot(JSON.stringify(savedForm));
+          setSubmissionFailure(null);
+          setNotice("Reservation changes saved successfully.");
+        } catch (error) {
+          setSubmissionFailure({ error });
+        } finally {
+          setIsSubmitting(false);
+        }
         return;
       }
       await saveReservation(reservationForm, [...dispatchChecks]);
@@ -511,7 +535,11 @@ export default function Reservations({ onNavigate, reservationId }) {
       {submissionFailure && (
         <ApiErrorScreen
           error={submissionFailure.error}
-          message="Before creating another reservation, check All Reservations. The request may have reached us even though we couldn’t confirm it."
+          message={
+            isEditMode
+              ? "We couldn’t save these reservation changes. Review the details and try again."
+              : "Before creating another reservation, check All Reservations. The request may have reached us even though we couldn’t confirm it."
+          }
           onClose={() => setSubmissionFailure(null)}
         />
       )}

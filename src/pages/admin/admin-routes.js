@@ -9,6 +9,7 @@ export const ADMIN_PATHS = Object.freeze({
   invoices: "/admin/invoices",
   newInvoice: "/admin/invoices/new",
   finance: "/admin/finance",
+  financePending: "/admin/finance/pending",
   vehicles: "/admin/vehicles",
   settings: "/admin/settings",
 });
@@ -19,6 +20,7 @@ export const ADMIN_NAVIGATION_PATHS = Object.freeze({
   reservations: ADMIN_PATHS.newReservation,
   vehicles: ADMIN_PATHS.vehicles,
   finance: ADMIN_PATHS.finance,
+  "finance-pending": ADMIN_PATHS.financePending,
   "billing-history": ADMIN_PATHS.invoices,
   billing: ADMIN_PATHS.newInvoice,
   settings: ADMIN_PATHS.settings,

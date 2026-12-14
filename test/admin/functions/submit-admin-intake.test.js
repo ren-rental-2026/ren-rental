@@ -12,6 +12,8 @@ const {
   recordInvoicePaymentInApi,
   createReservationInApi,
   createReservationIntakePayload,
+  createReservationUpdatePayload,
+  updateReservationInApi,
 } = await import("../../../src/services/admin/intake.js");
 
 beforeEach(() => apiRequest.mockReset());
@@ -206,6 +208,71 @@ it("maps unpaid kilometre reservations with attribution and no payment method", 
     advancePaidRupees: 0,
   });
   expect(payload).not.toHaveProperty("paymentMethod");
+});
+
+it("maps and submits a reservation update with a nullable payment method", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  const form = {
+    customerName: "Edited Guest",
+    customerPhone: "9876543210",
+    customerEmail: "",
+    governmentId: "",
+    emergencyContact: "",
+    vehicleRegistration: "TN 01 AA 1234",
+    createdBy: "9432",
+    referredBy: "booked-from-web",
+    takenBy: "OWNER",
+    selfDrive: true,
+    pickupDate: "2035-01-01",
+    pickupTime: "09:00",
+    returnDate: "2035-01-02",
+    returnTime: "09:00",
+    billingScheme: "day",
+    dailyRate: "2000",
+    extraHourRate: "100",
+    perKmRate: "",
+    packageAmount: "",
+    pickupLocation: "Chennai",
+    destination: "Madurai",
+    terrain: "highway",
+    plannedDistance: "300",
+    advancePaid: "",
+    securityDeposit: "",
+    paymentMode: "not-paid",
+  };
+  const checks = ["driving-license-kyc-uploaded"];
+
+  expect(createReservationUpdatePayload(form, checks)).toMatchObject({
+    customer: { fullName: "Edited Guest", phoneNumber: "9876543210" },
+    paymentMethod: null,
+    paymentCollection: "AT_PICKUP",
+    dispatchChecks: checks,
+  });
+  expect(
+    createReservationUpdatePayload({ ...form, paymentMode: "upi" }, []),
+  ).toMatchObject({
+    paymentMethod: "UPI",
+    paymentCollection: "AT_BOOKING",
+  });
+
+  apiRequest.mockResolvedValue({ data: { reference: "RR-1" } });
+  await expect(
+    updateReservationInApi("reservation/id", form, checks),
+  ).resolves.toEqual({
+    data: { reference: "RR-1" },
+  });
+  expect(apiRequest).toHaveBeenCalledWith(
+    "/admin/reservations/reservation%2Fid",
+    expect.objectContaining({
+      method: "PATCH",
+      expectedStatus: 200,
+      body: JSON.stringify(createReservationUpdatePayload(form, checks)),
+    }),
+  );
+  await expect(updateReservationInApi("", form, checks)).rejects.toThrow(
+    "A reservation identifier is required.",
+  );
 });
 
 it("looks up the exact reservation and submits a normalized invoice intake", async () => {

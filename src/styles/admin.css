@@ -147,3 +147,99 @@
     border: 0;
   }
 }
+
+.admin-modal-heading {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 7.25rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(77, 70, 53, 0.55);
+  padding: 1.25rem 1.75rem 1rem;
+}
+
+.admin-modal-heading__content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.admin-modal-heading .admin-modal-heading__eyebrow {
+  margin: 0;
+  color: var(--color-primary, #f2ca50);
+  font-family: Inter, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.admin-modal-heading .admin-modal-heading__title {
+  margin: 0;
+  color: var(--color-on-surface, #e5e2e1);
+  font-family: Sora, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.02em;
+}
+
+.admin-modal-heading .admin-modal-heading__description {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--color-on-surface-variant, #d0c5af);
+  font-family: Inter, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+}
+
+.admin-modal-heading .admin-modal-close {
+  appearance: none;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(208, 197, 175, 0.18);
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--color-outline, #99907c);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.admin-modal-heading .admin-modal-close:hover {
+  border-color: rgba(242, 202, 80, 0.45);
+  background: rgba(242, 202, 80, 0.06);
+  color: var(--color-on-surface, #e5e2e1);
+}
+
+.admin-modal-heading .admin-modal-close:focus-visible {
+  outline: 2px solid var(--color-primary, #f2ca50);
+  outline-offset: 2px;
+}
+
+.admin-modal-heading .admin-modal-close .material-symbols-outlined {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .admin-modal-heading {
+    min-height: 6.5rem;
+    padding: 1.125rem 0.875rem 0.875rem;
+  }
+
+  .admin-modal-heading .admin-modal-heading__title {
+    font-size: 1.25rem;
+    line-height: 1.625rem;
+  }
+}

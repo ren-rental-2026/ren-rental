@@ -79,22 +79,25 @@ export default function ReservationPickerModal({
         className="reservation-picker-dialog"
         role="dialog"
       >
-        <header className="reservation-picker-header">
-          <div>
-            <span className="reservation-picker-eyebrow">
+        <header className="reservation-picker-header admin-modal-heading">
+          <div className="admin-modal-heading__content">
+            <span className="admin-modal-heading__eyebrow">
               BILLING / RESERVATION
             </span>
-            <h2 id="reservation-picker-title">
+            <h2
+              className="admin-modal-heading__title"
+              id="reservation-picker-title"
+            >
               Select a completed reservation
             </h2>
-            <p>
+            <p className="admin-modal-heading__description">
               Choose the trip to load its customer, vehicle, dates, and agreed
               rental rates into the bill intake.
             </p>
           </div>
           <button
             aria-label="Close and return to billing history"
-            className="reservation-picker-close"
+            className="reservation-picker-close admin-modal-close"
             onClick={() => onCancel()}
             type="button"
           >

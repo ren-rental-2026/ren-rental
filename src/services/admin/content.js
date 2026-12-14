@@ -53,10 +53,72 @@ function withAdminContentFallbacks(data) {
 
   const screens = content.screens || {};
   const pages = content.pages || {};
+  const navigation = content.navigation || {};
+  const fallbackNavigation = localAdminContent.content.navigation;
+  const navigationItems = content.navigationItems || [];
+  const navigationOverrideIds = new Set([
+    "all-reservations",
+    "reservations",
+    "finance",
+    "finance-pending",
+    "billing-history",
+    "billing",
+  ]);
+  const localNavigationOverrides =
+    localAdminContent.content.navigationItems.filter(({ id }) =>
+      navigationOverrideIds.has(id),
+    );
+  const localNavigationById = new Map(
+    localNavigationOverrides.map((item) => [item.id, item]),
+  );
+  let didUpdate = false;
+  const normalizedNavigationItems = navigationItems.map((item) => {
+    const localItem = localNavigationById.get(item.id);
+    if (!localItem) return item;
+    if (
+      item.path !== localItem.path ||
+      item.page !== localItem.page ||
+      item.icon !== localItem.icon ||
+      item.label !== localItem.label ||
+      item.section !== localItem.section ||
+      item.sectionLabel !== localItem.sectionLabel ||
+      item.sortOrder !== localItem.sortOrder
+    ) {
+      didUpdate = true;
+    }
+    return { ...item, ...localItem };
+  });
+  const presentNavigationIds = new Set(
+    normalizedNavigationItems.map(({ id }) => id),
+  );
+  const missingNavigationOverrides =
+    navigationItems.length > 0
+      ? localNavigationOverrides.filter(
+          ({ id }) => !presentNavigationIds.has(id),
+        )
+      : [];
+  if (missingNavigationOverrides.length > 0) didUpdate = true;
+  const nextNavigationItems = [
+    ...normalizedNavigationItems,
+    ...missingNavigationOverrides,
+  ];
+  const nextNavigationLabels = {
+    ...(navigation.labels || {}),
+    pendingQueue:
+      navigation.labels?.pendingQueue ?? fallbackNavigation.labels.pendingQueue,
+  };
+  const nextBreadcrumbTrails = {
+    ...(navigation.breadcrumbTrails || {}),
+    financePending:
+      navigation.breadcrumbTrails?.financePending ??
+      fallbackNavigation.breadcrumbTrails.financePending,
+  };
   const screenIds = ["reservationHistory", "billingHistory"];
   const nextScreens = { ...screens };
   const nextPages = { ...pages };
-  let didUpdate = false;
+  didUpdate ||=
+    navigation.labels?.pendingQueue == null ||
+    navigation.breadcrumbTrails?.financePending == null;
 
   for (const screenId of screenIds) {
     const header = screens[screenId]?.header;
@@ -96,6 +158,12 @@ function withAdminContentFallbacks(data) {
         ...data,
         content: {
           ...content,
+          navigationItems: nextNavigationItems,
+          navigation: {
+            ...navigation,
+            labels: nextNavigationLabels,
+            breadcrumbTrails: nextBreadcrumbTrails,
+          },
           ...(content.screens && { screens: nextScreens }),
           pages: nextPages,
         },

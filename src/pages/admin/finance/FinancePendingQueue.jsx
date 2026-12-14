@@ -1,0 +1,522 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+import { useEffect, useMemo, useState } from "react";
+import CalendarDatePicker from "../../../components/CalendarDatePicker/CalendarDatePicker.jsx";
+import {
+  AdminRecordsFilters,
+  AdminRecordsSummary,
+  AdminRecordsTable,
+} from "../shared/records/AdminRecordsComponents.jsx";
+import AdminHeader from "../layout/AdminHeader.jsx";
+import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.jsx";
+import { formatRecordDate } from "../shared/records/admin-records-utils.js";
+import {
+  createPendingMoneyEntry,
+  listPendingMoneyEntries,
+  markPendingMoneyEntryPaid,
+} from "../../../services/admin/pending-money.js";
+import "./Finance.scss";
+
+const FILTER_TABS = [
+  { value: "ALL", label: "All" },
+  { value: "CUSTOMER", label: "Customers" },
+  { value: "OWNER", label: "Owners" },
+  { value: "PENDING", label: "Pending" },
+  { value: "PAID", label: "Paid" },
+];
+
+const TABLE = {
+  id: "pending-dues-table",
+  columns: [
+    "Name",
+    "Type",
+    "Pending Since",
+    "Comments / Details",
+    "Amount",
+    "Status",
+    "Actions",
+  ],
+};
+
+function formatRupees(amount) {
+  return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
+
+function newEntryDate() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function EntryModal({ onClose, onSave }) {
+  const [name, setName] = useState("");
+  const [partyType, setPartyType] = useState("Customer");
+  const [pendingSince, setPendingSince] = useState(newEntryDate());
+  const [details, setDetails] = useState("");
+  const [amount, setAmount] = useState("");
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+
+  return (
+    <div
+      className="finance-modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        aria-labelledby="pending-dues-modal-title"
+        aria-modal="true"
+        className="finance-payment-modal pending-dues-modal"
+        role="dialog"
+      >
+        <div className="finance-modal-accent" aria-hidden="true" />
+        <form
+          className="pending-dues-entry-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSave({
+              name: name.trim(),
+              partyType,
+              pendingSince,
+              details: details.trim(),
+              amount: Number(amount),
+            });
+          }}
+        >
+          <header className="finance-modal-header admin-modal-heading pending-dues-modal-heading">
+            <div className="admin-modal-heading__content">
+              <p className="admin-modal-heading__eyebrow">
+                Financial / Pending Queue
+              </p>
+              <h2
+                className="admin-modal-heading__title"
+                id="pending-dues-modal-title"
+              >
+                Add Pending Entry
+              </h2>
+              <p className="admin-modal-heading__description">
+                Record an amount due from a customer or owner.
+              </p>
+            </div>
+            <button
+              aria-label="Close pending entry form"
+              className="finance-modal-close admin-modal-close"
+              onClick={onClose}
+              type="button"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined">
+                close
+              </span>
+            </button>
+          </header>
+
+          <div className="pending-dues-form-grid">
+            <label className="finance-form-label" htmlFor="pending-dues-name">
+              Name
+              <input
+                autoComplete="off"
+                className="finance-form-control mt-2"
+                id="pending-dues-name"
+                maxLength={120}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Enter customer or owner name"
+                required
+                value={name}
+              />
+            </label>
+            <fieldset className="pending-dues-type-field">
+              <legend className="finance-form-label">Type</legend>
+              <div
+                aria-label="Entry type"
+                className="pending-dues-type-selector"
+                role="group"
+              >
+                {["Customer", "Owner"].map((type) => (
+                  <button
+                    aria-pressed={partyType === type}
+                    className={`pending-dues-type-option${partyType === type ? " is-selected" : ""}`}
+                    key={type}
+                    onClick={() => setPartyType(type)}
+                    type="button"
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="finance-form-label" htmlFor="pending-dues-amount">
+              Amount (₹)
+              <input
+                className="finance-form-control mt-2"
+                id="pending-dues-amount"
+                min="1"
+                onChange={(event) => setAmount(event.target.value)}
+                required
+                step="1"
+                type="number"
+                value={amount}
+              />
+            </label>
+            <div className="pending-dues-date-field">
+              <span className="finance-form-label">Pending Since</span>
+              <CalendarDatePicker
+                date={pendingSince}
+                formatDate={formatRecordDate}
+                id="pending-dues-date"
+                isOpen={datePickerOpen}
+                label="pending since"
+                onDateChange={setPendingSince}
+                onOpenChange={setDatePickerOpen}
+                labels={{
+                  chooseDatePrefix: "Choose",
+                  chooseDateSuffix: "date",
+                  dialogSuffix: "calendar",
+                  placeholder: "Select date",
+                }}
+              />
+            </div>
+          </div>
+
+          <label className="finance-form-label" htmlFor="pending-dues-details">
+            Comments / Details
+            <input
+              autoComplete="off"
+              className="finance-form-control mt-2"
+              id="pending-dues-details"
+              maxLength={240}
+              onChange={(event) => setDetails(event.target.value)}
+              placeholder="Describe why this amount is due"
+              required
+              value={details}
+            />
+          </label>
+
+          <footer className="finance-modal-action-buttons pending-dues-modal-actions">
+            <button
+              className="finance-cancel-button"
+              onClick={onClose}
+              type="button"
+            >
+              Cancel
+            </button>
+            <button className="finance-primary-button" type="submit">
+              Save Entry
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+export default function FinancePendingQueue() {
+  const [result, setResult] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState("ALL");
+  const [selectedMonth, setSelectedMonth] = useState("ALL");
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const filters = {
+      month: selectedMonth === "ALL" ? undefined : selectedMonth,
+      partyType: ["CUSTOMER", "OWNER"].includes(activeFilter)
+        ? activeFilter
+        : undefined,
+      status: ["PENDING", "PAID"].includes(activeFilter)
+        ? activeFilter
+        : undefined,
+      search: searchQuery.trim() || undefined,
+      page,
+      pageSize,
+    };
+    listPendingMoneyEntries(filters, controller.signal)
+      .then((data) => {
+        setResult(data);
+        setLoadError("");
+        setIsLoading(false);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setLoadError(error.message || "Could not load pending entries.");
+          setIsLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, [selectedMonth, activeFilter, searchQuery, page, pageSize, reloadKey]);
+
+  const data = result?.data ?? [];
+  const summary = result?.summary ?? {
+    pendingAmount: 0,
+    pendingCount: 0,
+    customerAmount: 0,
+    customerCount: 0,
+    ownerAmount: 0,
+    ownerCount: 0,
+    paidAmount: 0,
+    paidCount: 0,
+  };
+  const monthOptions = useMemo(
+    () => [
+      { value: "ALL", label: "All Months" },
+      ...(result?.months ?? []).map((month) => ({
+        value: month,
+        label: new Date(`${month}-01T00:00:00`).toLocaleDateString("en-IN", {
+          month: "long",
+          year: "numeric",
+        }),
+      })),
+    ],
+    [result?.months],
+  );
+  const counts = result?.counts ?? {};
+  const tabs = FILTER_TABS.map((tab) => ({
+    ...tab,
+    count:
+      counts[
+        {
+          ALL: "all",
+          CUSTOMER: "customer",
+          OWNER: "owner",
+          PENDING: "pending",
+          PAID: "paid",
+        }[tab.value]
+      ] ?? 0,
+  }));
+  const yearLabel =
+    selectedMonth === "ALL" ? "All periods" : selectedMonth.slice(0, 4);
+  const summaryCards = [
+    {
+      label: `Total Pending (${yearLabel})`,
+      value: summary.pendingAmount.toLocaleString("en-IN"),
+      currency: "₹",
+      icon: "payments",
+      tone: "amber",
+      right: `${summary.pendingCount} Pending`,
+    },
+    {
+      label: "From Customers",
+      value: summary.customerAmount.toLocaleString("en-IN"),
+      currency: "₹",
+      icon: "person",
+      tone: "primary",
+      right: `${summary.customerCount} Entries`,
+    },
+    {
+      label: "From Owners",
+      value: summary.ownerAmount.toLocaleString("en-IN"),
+      currency: "₹",
+      icon: "directions_car",
+      tone: "emerald",
+      right: `${summary.ownerCount} Entries`,
+    },
+    {
+      label: "Total Paid",
+      value: summary.paidAmount.toLocaleString("en-IN"),
+      currency: "₹",
+      icon: "task_alt",
+      tone: "emerald",
+      right: `${summary.paidCount} Entries`,
+    },
+  ];
+  const serverPage = result?.pagination;
+  const pagination = {
+    pageSizeOptions: [5, 10, 15, 20],
+    pageSize,
+    setPageSize(value) {
+      setPageSize(Number(value));
+      setPage(1);
+    },
+    currentPage: serverPage?.page ?? page,
+    pageCount: serverPage?.pageCount ?? 1,
+    setPage,
+    pageRows: data,
+    rangeStart: serverPage?.total ? (page - 1) * pageSize + 1 : 0,
+    rangeEnd: Math.min(page * pageSize, serverPage?.total ?? 0),
+    total: serverPage?.total ?? 0,
+  };
+
+  async function markAsPaid(entryId) {
+    setSaving(true);
+    setNotice("");
+    try {
+      await markPendingMoneyEntryPaid(entryId);
+      setNotice("Entry marked as paid.");
+      setReloadKey((value) => value + 1);
+    } catch (error) {
+      setLoadError(error.message || "Could not update this entry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveEntry(entry) {
+    setSaving(true);
+    setLoadError("");
+    try {
+      await createPendingMoneyEntry(entry);
+      setSelectedMonth("ALL");
+      setActiveFilter("ALL");
+      setSearchQuery("");
+      setPage(1);
+      setIsAddOpen(false);
+      setNotice("Pending entry saved.");
+      setReloadKey((value) => value + 1);
+    } catch (error) {
+      setLoadError(error.message || "Could not save this entry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="admin-records-page finance-page pending-dues-page">
+      <div className="flex w-full flex-col gap-4 pb-16">
+        <AdminHeader
+          breadcrumbTrail="financePending"
+          header={{
+            title: "Pending Queue",
+            description: "Track amounts pending from customers and owners.",
+            createLabel: "Add Pending Entry",
+            createIcon: "add",
+          }}
+          actions={[
+            {
+              id: "add-pending-entry",
+              icon: "add",
+              label: "Add Pending Entry",
+              variant: "primary",
+              onClick: () => setIsAddOpen(true),
+            },
+          ]}
+          showBadge={false}
+          showExport={false}
+        />
+
+        {loadError && (
+          <p className="pending-dues-preview-note" role="alert">
+            {loadError}
+          </p>
+        )}
+        {notice && (
+          <p className="pending-dues-preview-note" role="status">
+            {notice}
+          </p>
+        )}
+        {isLoading && (
+          <p className="pending-dues-preview-note" role="status">
+            Loading pending entries…
+          </p>
+        )}
+
+        <AdminRecordsSummary cards={summaryCards} columns={4} />
+
+        <AdminRecordsFilters
+          search={{
+            id: "pending-dues-search",
+            placeholder: "Search by name or comments...",
+          }}
+          query={searchQuery}
+          setSearch={(value) => {
+            setSearchQuery(value);
+            setPage(1);
+          }}
+          tabs={tabs}
+          status={activeFilter}
+          setStatus={(value) => {
+            setActiveFilter(value);
+            setPage(1);
+          }}
+          wrapTabs
+        >
+          <AdminRecordsMonthPicker
+            options={monthOptions}
+            title="pending due period"
+            value={selectedMonth}
+            onChange={(value) => {
+              setSelectedMonth(value);
+              setPage(1);
+            }}
+          />
+        </AdminRecordsFilters>
+
+        <AdminRecordsTable
+          table={TABLE}
+          visibleRows={data}
+          pagination={pagination}
+          renderRow={(entry) => (
+            <tr key={entry.id}>
+              <td data-label="Name" className="px-4 py-3.5 font-medium">
+                {entry.name}
+              </td>
+              <td data-label="Type" className="px-4 py-3.5">
+                <span
+                  className={`pending-dues-party is-${entry.partyType.toLowerCase()}`}
+                >
+                  {entry.partyType}
+                </span>
+              </td>
+              <td
+                data-label="Pending Since"
+                className="px-4 py-3.5 whitespace-nowrap text-on-surface-variant"
+              >
+                {formatRecordDate(entry.pendingSince)}
+              </td>
+              <td
+                data-label="Comments / Details"
+                className="px-4 py-3.5 text-on-surface-variant"
+              >
+                {entry.details}
+              </td>
+              <td
+                data-label="Amount"
+                className="px-4 py-3.5 text-right font-semibold whitespace-nowrap"
+              >
+                {formatRupees(entry.amount)}
+              </td>
+              <td data-label="Status" className="px-4 py-3.5 text-center">
+                <span
+                  className={`pending-dues-status is-${entry.status.toLowerCase()}`}
+                >
+                  <span aria-hidden="true" />
+                  {entry.status}
+                </span>
+              </td>
+              <td data-label="Actions" className="px-4 py-3.5 text-right pr-6">
+                {entry.status === "Pending" ? (
+                  <button
+                    className="pending-dues-paid-button"
+                    disabled={saving}
+                    onClick={() => markAsPaid(entry.id)}
+                    type="button"
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      aria-hidden="true"
+                    >
+                      task_alt
+                    </span>
+                    Mark as Paid
+                  </button>
+                ) : (
+                  <span className="pending-dues-paid-label">✓ Paid</span>
+                )}
+              </td>
+            </tr>
+          )}
+        />
+      </div>
+      {isAddOpen && (
+        <EntryModal onClose={() => setIsAddOpen(false)} onSave={saveEntry} />
+      )}
+    </section>
+  );
+}
