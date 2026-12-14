@@ -26,6 +26,7 @@ export const DATA_ENDPOINTS = Object.freeze({
   reservations: "/reservations",
   invoices: "/invoices",
   finance: "/finance",
+  pendingMoney: "/pending-money",
   drafts: "/drafts",
 });
 
@@ -38,6 +39,7 @@ export const PAGES_FUNCTION_ENDPOINTS = Object.freeze({
   reservations: "/admin/reservations",
   invoices: "/admin/invoices",
   finance: "/admin/finance",
+  pendingMoney: "/admin/pending-money",
 });
 
 // Expose only the content endpoints currently used by the public UI.

@@ -27,6 +27,7 @@ import {
   createInvoiceInApi,
   recordInvoicePaymentInApi,
   createReservationInApi,
+  updateReservationInApi,
 } from "../../../src/services/admin/intake.js";
 
 vi.mock("../../../src/services/admin/intake.js", () => ({
@@ -34,6 +35,7 @@ vi.mock("../../../src/services/admin/intake.js", () => ({
   createInvoiceReference: vi.fn(() => "INV-2035-TEST0001"),
   recordInvoicePaymentInApi: vi.fn(),
   createReservationInApi: vi.fn(),
+  updateReservationInApi: vi.fn(),
 }));
 
 vi.mock(
@@ -83,6 +85,7 @@ beforeEach(() => {
   vi.mocked(createInvoiceInApi).mockReset();
   vi.mocked(recordInvoicePaymentInApi).mockReset();
   vi.mocked(createReservationInApi).mockReset();
+  vi.mocked(updateReservationInApi).mockReset();
   vi.stubEnv("DEV", true);
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
   localStorage.clear();
@@ -1644,16 +1647,101 @@ it("submits new reservations to the API outside local mock mode and reports API 
   );
 });
 
-it("does not pretend that saved reservation edits have an API route", async () => {
+it("saves reservation edits through the API and refreshes the saved form", async () => {
   vi.stubEnv("DEV", false);
-  render(<Reservations reservationId="RR-1" />);
-  selectReservationParty();
-  dates();
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  const reservation = reservationDetails.reservations.find(
+    ({ reservationId }) => reservationId === "REN-8843",
+  );
+  vi.spyOn(adminRecords, "getAdminReservationById").mockResolvedValueOnce(
+    reservation,
+  );
+  const apiResponse = await createAdminRecordsResponse(
+    "http://localhost/api/v1/admin/reservations/db-REN-8843",
+  ).json();
+  const updatedRecord = {
+    ...apiResponse.data,
+    dispatchChecks: null,
+    customerSnapshot: {
+      ...apiResponse.data.customerSnapshot,
+      fullName: "Edited Guest",
+    },
+    customer: {
+      ...apiResponse.data.customer,
+      fullName: "Edited Guest",
+    },
+    destination: "New destination",
+  };
+  vi.mocked(updateReservationInApi).mockResolvedValueOnce({
+    data: updatedRecord,
+  });
+  render(<Reservations reservationId="db-REN-8843" />);
+  await waitFor(() =>
+    expect(document.querySelector('[name="customerName"]')).toHaveValue(
+      "Ananya Sundaram",
+    ),
+  );
+  change("customerName", "Edited Guest");
+  change("emergencyContact", "9876543210");
+  change("destination", "New destination");
   fireEvent.submit(document.querySelector("form"));
   expect(await screen.findByRole("status")).toHaveTextContent(
-    "Reservation editing is not connected to the API yet.",
+    "Reservation changes saved successfully.",
+  );
+  expect(updateReservationInApi).toHaveBeenCalledOnce();
+  expect(updateReservationInApi).toHaveBeenCalledWith(
+    "db-REN-8843",
+    expect.objectContaining({
+      customerName: "Edited Guest",
+      destination: "New destination",
+    }),
+    reservation.dispatchChecks,
+  );
+  expect(document.querySelector('[name="customerName"]')).toHaveValue(
+    "Edited Guest",
   );
   expect(createReservationInApi).not.toHaveBeenCalled();
+});
+
+it("shows the API failure when saving reservation edits fails", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  const reservation = reservationDetails.reservations.find(
+    ({ reservationId }) => reservationId === "REN-8843",
+  );
+  vi.spyOn(adminRecords, "getAdminReservationById").mockResolvedValueOnce(
+    reservation,
+  );
+  vi.mocked(updateReservationInApi).mockRejectedValueOnce(
+    new Error("API refused"),
+  );
+  render(<Reservations reservationId="db-REN-8843" />);
+  await waitFor(() =>
+    expect(document.querySelector('[name="customerName"]')).toHaveValue(
+      "Ananya Sundaram",
+    ),
+  );
+  change("emergencyContact", "9876543210");
+  fireEvent.submit(document.querySelector("form"));
+
+  expect(await screen.findByRole("dialog")).toHaveTextContent(
+    "We couldn’t save these reservation changes.",
+  );
+  expect(updateReservationInApi).toHaveBeenCalledOnce();
+});
+
+it("shows a load error when an edit reservation cannot be fetched", async () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  vi.spyOn(adminRecords, "getAdminReservationById").mockRejectedValueOnce(
+    new Error("Reservation detail unavailable"),
+  );
+
+  render(<Reservations reservationId="db-REN-8843" />);
+
+  expect(await screen.findByRole("dialog")).toHaveTextContent(
+    "We couldn’t complete that request.",
+  );
 });
 
 it("prints the vehicle details returned by the API", async () => {

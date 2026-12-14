@@ -21,6 +21,9 @@ const ReservationIntake = lazy(
 );
 const Vehicles = lazy(() => import("./vehicles/Vehicles.jsx"));
 const Finance = lazy(() => import("./finance/Finance.jsx"));
+const FinancePendingQueue = lazy(
+  () => import("./finance/FinancePendingQueue.jsx"),
+);
 
 export default function AdminDashboard({
   activePage,
@@ -126,6 +129,8 @@ export default function AdminDashboard({
     />
   ) : activePage === "finance" ? (
     <Finance />
+  ) : activePage === "finance-pending" ? (
+    <FinancePendingQueue />
   ) : (
     <div className="flex w-full flex-col gap-gutter">
       <AdminHeader

@@ -13,12 +13,13 @@ Production site: <https://ren-rental.pages.dev/>
 
 - Presents the Ren Rental fleet, rental experience, self-drive packages, and contact/enquiry information.
 - Lets visitors enquire or reserve through WhatsApp and reach the team through the configured social and email links.
-- Provides an admin login flow and a billing workspace for recording rental, customer, vehicle, payment, and dispatch details.
+- Provides an admin workspace protected by Cloudflare Access for recording rental, customer, vehicle, payment, and dispatch details.
 - Provides a reservation form with date and time selection, duration and estimate calculations, a trip pass preview, and a printable reservation confirmation.
 - Calculates rental duration, charges, discounts, tax, paid amounts, and balance due from the billing form.
-- Shows read-only bill and reservation previews and opens the browser print dialog to print or save them as PDFs.
+- Shows reservation and invoice previews and opens the browser print dialog to print or save them as PDFs. Pending invoices can be marked Paid in full from the invoice preview; unpaid invoices can be voided from Billing History with a reason.
 - Saves the latest billing and reservation drafts in the current browser's local storage. Saving again replaces the previous draft for that form.
-- Saves created reservation records in the current browser's local storage. The admin reservation list supports previews, editing, and cancellation in that browser.
+- Uses the API for live reservation and invoice records, including reservation preview/edit, completion/cancellation, invoice payment and invoice voiding. Explicit local mock mode keeps mock records in the browser and is available only during local development.
+- Includes a standalone Finance Pending Queue for recording customer/owner dues, searching/filtering entries, and marking entries paid.
 - Provides a mobile navigation drawer for the admin workspace. The Settings route is currently a placeholder.
 
 ## Tech stack
@@ -107,6 +108,7 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/admin/invoices` - Search, filter, preview, and export invoice records. The Pages Function route is `GET /api/v1/admin/invoices` and proxies to the API Worker's `/api/v1/invoices` route.
 - `/admin/invoices/new` - Bill intake and invoice preview.
 - `/admin/finance` - Monthly finance ledger and payments.
+- `/admin/finance/pending` - Standalone Pending Queue backed by its own API records.
 - `/admin/vehicles` - Search and filter the active fleet by availability using `GET /api/v1/admin/vehicles` through the Pages Function.
 - `/admin/settings` - Settings placeholder.
 - Legacy URLs such as `/admin/all-reservations`, `/admin/billing-history`, `/admin/billing`, and `/admin/setting` redirect to their canonical routes.

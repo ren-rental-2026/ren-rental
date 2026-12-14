@@ -33,6 +33,15 @@ export default function AdminSidebar({ menuOpen, onNavigate }) {
   const { brandName, navigationItems, systemStatus } = useAdminContent();
   const currentPath = window.location.pathname;
   const groups = navigationGroups(navigationItems);
+  const activeItem = groups
+    .flatMap((group) => group.items)
+    .filter(
+      (item) =>
+        currentPath === item.path ||
+        (currentPath.startsWith(`${item.path}/`) &&
+          currentPath !== `${item.path}/new`),
+    )
+    .sort((left, right) => right.path.length - left.path.length)[0];
 
   return (
     <aside
@@ -56,10 +65,7 @@ export default function AdminSidebar({ menuOpen, onNavigate }) {
                   {group.label}
                 </div>
                 {group.items.map((item) => {
-                  const isActive =
-                    currentPath === item.path ||
-                    (currentPath.startsWith(`${item.path}/`) &&
-                      currentPath !== `${item.path}/new`);
+                  const isActive = activeItem?.id === item.id;
                   return (
                     <a
                       aria-current={isActive ? "page" : undefined}

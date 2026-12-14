@@ -15,9 +15,8 @@ const paymentMethod = (value) => value.toUpperCase();
 const billingScheme = (value) =>
   ({ day: "DAY", km: "KILOMETRE", package: "PACKAGE" })[value];
 
-export function createReservationIntakePayload(form, dispatchChecks) {
+function reservationFormPayload(form, dispatchChecks) {
   const payload = {
-    requestId: form.requestId,
     customer: {
       fullName: form.customerName.trim(),
       phoneNumber: form.customerPhone.replace(/\D/g, ""),
@@ -57,12 +56,43 @@ export function createReservationIntakePayload(form, dispatchChecks) {
   );
 }
 
+export function createReservationIntakePayload(form, dispatchChecks) {
+  return {
+    requestId: form.requestId,
+    ...reservationFormPayload(form, dispatchChecks),
+  };
+}
+
+export function createReservationUpdatePayload(form, dispatchChecks) {
+  return {
+    ...reservationFormPayload(form, dispatchChecks),
+    paymentMethod:
+      form.paymentMode && form.paymentMode !== "not-paid"
+        ? paymentMethod(form.paymentMode)
+        : null,
+  };
+}
+
 export async function createReservationInApi(form, dispatchChecks) {
   return apiRequest(`${PAGES_FUNCTION_ENDPOINTS.reservations}/intake`, {
     method: "POST",
     expectedStatus: 201,
     body: JSON.stringify(createReservationIntakePayload(form, dispatchChecks)),
   });
+}
+
+export async function updateReservationInApi(id, form, dispatchChecks) {
+  if (!id) throw new Error("A reservation identifier is required.");
+  return apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.reservations}/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      expectedStatus: 200,
+      body: JSON.stringify(
+        createReservationUpdatePayload(form, dispatchChecks),
+      ),
+    },
+  );
 }
 
 async function findReservation(reference) {

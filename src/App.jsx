@@ -18,6 +18,7 @@ const ADMIN_PAGE_BY_PATH = Object.fromEntries(
   adminContent.content.navigationItems.map((item) => [item.path, item.page]),
 );
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.finance] = "finance";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.financePending] = "finance-pending";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.reservations] = "reservations";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newReservation] = "reservation-intake";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.invoices] = "billing-history";

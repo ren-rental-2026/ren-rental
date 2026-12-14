@@ -159,6 +159,7 @@ export function AdminRecordsFilters({
   );
 }
 const alignments = {
+  Amount: " text-right",
   "Billed Amount": " text-right",
   "Net Total": " text-right",
   Status: " text-center",

@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
               .replace("/api/v1/public/content", "/api/v1/content")
               .replace("/api/v1/admin/content", "/api/v1/content/admin")
               .replace(
-                /\/api\/v1\/admin\/(vehicles|reservations|invoices|finance)(?=\/|\?|$)/,
+                /\/api\/v1\/admin\/(vehicles|reservations|invoices|finance|pending-money)(?=\/|\?|$)/,
                 "/api/v1/$1",
               ),
         },

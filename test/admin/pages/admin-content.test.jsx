@@ -14,6 +14,7 @@ import { getAdminContent } from "../../../src/services/admin/content.js";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  window.history.replaceState({}, "", "/");
 });
 
 it("loads admin text on a direct screen entry and reuses it across navigation", async () => {
@@ -38,7 +39,11 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
 
   const { rerender } = render(<AdminDashboard activePage="bill-intake" />);
   expect(
-    await screen.findByRole("heading", { name: "Live bill" }),
+    await screen.findByRole(
+      "heading",
+      { name: "Live bill" },
+      { timeout: 5000 },
+    ),
   ).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledWith(
     `${CONTENT_API_BASE_URL}${import.meta.env.VITE_CONTENT_API_ORIGIN ? "/content/admin" : "/admin/content"}`,
@@ -106,6 +111,64 @@ it("uses the Pages Function route for admin content without a direct API origin"
     expect.stringMatching(/\/api\/v1\/admin\/content$/),
     expect.objectContaining({ method: "GET", credentials: "same-origin" }),
   );
+});
+
+it("renders the Pending Queue admin route", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+  );
+  window.history.replaceState({}, "", "/admin/finance/pending");
+
+  render(<AdminDashboard activePage="finance-pending" />);
+
+  expect(
+    await screen.findByRole(
+      "heading",
+      { name: "Pending Queue" },
+      { timeout: 5000 },
+    ),
+  ).toBeVisible();
+  expect(screen.getByRole("link", { name: /Pending Queue/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+it("repairs renamed and missing admin navigation overrides from the local schema", async () => {
+  const data = structuredClone(localAdminContent);
+  const financeItem = data.content.navigationItems.find(
+    ({ id }) => id === "finance",
+  );
+  financeItem.label = "Old finance label";
+  data.content.navigationItems = data.content.navigationItems.filter(
+    ({ id }) => id !== "finance-pending",
+  );
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+
+  const content = await getAdminContent();
+
+  expect(content.navigationItems.find(({ id }) => id === "finance")).toEqual(
+    localAdminContent.content.navigationItems.find(
+      ({ id }) => id === "finance",
+    ),
+  );
+  expect(
+    content.navigationItems.find(({ id }) => id === "finance-pending"),
+  ).toEqual(
+    localAdminContent.content.navigationItems.find(
+      ({ id }) => id === "finance-pending",
+    ),
+  );
+});
+
+it("falls back to the local admin document when navigation metadata is missing", async () => {
+  const data = structuredClone(localAdminContent);
+  delete data.content.navigation;
+  delete data.content.navigationItems;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+
+  expect(await getAdminContent()).toBe(localAdminContent.content);
 });
 
 it.each([

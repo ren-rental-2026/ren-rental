@@ -12,3 +12,13 @@ export function onRequestGet({ env, request, params }) {
     suffix: `/${encodeURIComponent(params.id)}`,
   });
 }
+
+export function onRequestPatch({ env, request, params }) {
+  return proxyAdminCollection({
+    env,
+    request,
+    resource: "reservations",
+    method: "PATCH",
+    suffix: `/${encodeURIComponent(params.id)}`,
+  });
+}
