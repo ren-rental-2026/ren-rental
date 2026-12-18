@@ -13,6 +13,9 @@ import LoadingScreen from "../../components/LoadingScreen/LoadingScreen.jsx";
 import ApiErrorScreen from "../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import { SectionCard } from "./shared/AdminFormComponents.jsx";
 
+const DashboardOverview = lazy(
+  () => import("./dashboard/DashboardOverview.jsx"),
+);
 const Reservations = lazy(() => import("./reservations/Reservations.jsx"));
 const BillingHistory = lazy(() => import("./billing/BillingHistory.jsx"));
 const BillIntake = lazy(() => import("./billing/BillIntake.jsx"));
@@ -80,23 +83,13 @@ export default function AdminDashboard({
   const adminContent = contentState.content;
   const { pages: adminPageDetails, navigation } = adminContent;
   const page = isDashboard ? (
-    <div className="flex w-full flex-col gap-gutter">
-      <AdminHeader
-        breadcrumbTrail="dashboard"
-        header={{
-          title: adminPageDetails.dashboard.title,
-          description: adminPageDetails.dashboard.description,
-        }}
-        actions={[]}
-        trailingContent={
-          <AdminHeaderStatus
-            icon={adminPageDetails.dashboard.headerIcon}
-            label={adminPageDetails.dashboard.headerStatus}
-          />
-        }
-        showBadge={false}
-      />
-    </div>
+    <DashboardOverview
+      header={{
+        title: adminPageDetails.dashboard.title,
+        description: adminPageDetails.dashboard.description,
+      }}
+      onNavigate={onNavigate}
+    />
   ) : activePage === "reservations" ? (
     <Reservations
       initialReservationId={reservationPreviewId}

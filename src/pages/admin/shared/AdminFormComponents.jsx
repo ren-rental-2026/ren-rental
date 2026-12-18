@@ -110,6 +110,7 @@ export function Field({
 
 export function DropdownField({
   label,
+  hideLabel = false,
   value,
   onChange,
   placeholder,
@@ -139,9 +140,11 @@ export function DropdownField({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-        {label}
-      </span>
+      {!hideLabel && (
+        <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
+          {label}
+        </span>
+      )}
       <div className="admin-dropdown-field" ref={dropdownRef}>
         <button
           aria-expanded={isOpen}
@@ -167,6 +170,7 @@ export function DropdownField({
             {options.map((option) => (
               <button
                 aria-selected={value === option.value}
+                disabled={option.disabled}
                 className={`admin-dropdown-option${value === option.value ? " is-selected" : ""}`}
                 key={option.value}
                 onClick={() => {

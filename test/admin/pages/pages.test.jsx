@@ -57,7 +57,7 @@ describe("admin page flows", () => {
     const onNavigate = vi.fn();
     render(<AllReservations onNavigate={onNavigate} />);
     expect(
-      await screen.findByRole("heading", { name: "Reservations" }),
+      await screen.findByRole("heading", { name: "Reservation History" }),
     ).toBeInTheDocument();
     expect(screen.getByText("1 Vehicle")).toBeInTheDocument();
     expect(screen.getByText("13")).toBeInTheDocument();

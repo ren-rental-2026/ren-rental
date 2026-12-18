@@ -191,6 +191,12 @@
   background: rgba(242, 202, 80, 0.12);
   color: #f2ca50;
 }
+.admin-dropdown-option:disabled {
+  color: #77736a;
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
 
 .date-time-divider {
   width: 1px;

@@ -412,7 +412,7 @@ describe("shared UI components", () => {
     const onNavigate = vi.fn();
     render(<AdminSidebar menuOpen onNavigate={onNavigate} />);
     expect(screen.getAllByText("Ren Rental").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("link", { name: /Reservations/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Reservation History" }));
     expect(onNavigate).toHaveBeenCalledWith("/admin/reservations");
     fireEvent.click(screen.getByRole("link", { name: /Billing History/i }), {
       ctrlKey: true,
@@ -566,10 +566,9 @@ describe("shared UI components", () => {
         <AdminSidebar menuOpen onNavigate={vi.fn()} />
       </AdminContentContext.Provider>,
     );
-    expect(screen.getByRole("link", { name: /Reservations/i })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      screen.getByRole("link", { name: "Reservation History" }),
+    ).toHaveAttribute("aria-current", "page");
     const customLink = document.querySelector('a[href="/admin/custom"]');
     expect(customLink).toBeInTheDocument();
 
@@ -588,7 +587,7 @@ describe("shared UI components", () => {
       </AdminContentContext.Provider>,
     );
     expect(
-      screen.getByRole("link", { name: /Reservations/i }),
+      screen.getByRole("link", { name: "Reservation History" }),
     ).not.toHaveAttribute("aria-current");
   });
 

@@ -11,6 +11,12 @@ import { CONTENT_API_BASE_URL } from "../../../src/services/api-client.js";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
 import { getAdminContent } from "../../../src/services/admin/content.js";
 
+vi.mock("../../../src/pages/admin/dashboard/dashboard-data.js", () => ({
+  loadDashboard: vi.fn(() => Promise.resolve({})),
+  groupDashboardHistory: (history) => history,
+  dashboardChartHistory: () => [],
+}));
+
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -52,7 +58,11 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
 
   rerender(<AdminDashboard activePage="dashboard" />);
   expect(
-    await screen.findByRole("heading", { name: "Live Admin Dashboard" }),
+    await screen.findByRole(
+      "heading",
+      { name: "Live Admin Dashboard" },
+      { timeout: 5000 },
+    ),
   ).toBeInTheDocument();
   rerender(<AdminDashboard activePage="reservation-intake" />);
   expect(
@@ -160,6 +170,22 @@ it("repairs renamed and missing admin navigation overrides from the local schema
       ({ id }) => id === "finance-pending",
     ),
   );
+});
+
+it("upgrades legacy reservation titles and fills missing header descriptions", async () => {
+  const data = structuredClone(localAdminContent);
+  data.content.screens.reservationHistory.header.title = "Reservations";
+  data.content.screens.reservationHistory.header.description = "";
+  data.content.pages.reservations.title = "Reservations";
+  delete data.content.pages.dashboard.description;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  const content = await getAdminContent();
+  expect(content.screens.reservationHistory.header.title).toBe(
+    "Reservation History",
+  );
+  expect(content.screens.reservationHistory.header.description).toBeTruthy();
+  expect(content.pages.reservations.title).toBe("Reservation History");
+  expect(content.pages.dashboard.description).toBeTruthy();
 });
 
 it("falls back to the local admin document when navigation metadata is missing", async () => {

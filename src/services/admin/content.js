@@ -104,11 +104,13 @@ function withAdminContentFallbacks(data) {
   ];
   const nextNavigationLabels = {
     ...(navigation.labels || {}),
+    reservationHistory: fallbackNavigation.labels.reservationHistory,
     pendingQueue:
       navigation.labels?.pendingQueue ?? fallbackNavigation.labels.pendingQueue,
   };
   const nextBreadcrumbTrails = {
     ...(navigation.breadcrumbTrails || {}),
+    reservationHistory: fallbackNavigation.breadcrumbTrails.reservationHistory,
     financePending:
       navigation.breadcrumbTrails?.financePending ??
       fallbackNavigation.breadcrumbTrails.financePending,
@@ -117,11 +119,25 @@ function withAdminContentFallbacks(data) {
   const nextScreens = { ...screens };
   const nextPages = { ...pages };
   didUpdate ||=
+    navigation.labels?.reservationHistory !==
+      fallbackNavigation.labels.reservationHistory ||
+    JSON.stringify(navigation.breadcrumbTrails?.reservationHistory) !==
+      JSON.stringify(fallbackNavigation.breadcrumbTrails.reservationHistory) ||
     navigation.labels?.pendingQueue == null ||
     navigation.breadcrumbTrails?.financePending == null;
 
   for (const screenId of screenIds) {
     const header = screens[screenId]?.header;
+    if (screenId === "reservationHistory" && header?.title === "Reservations") {
+      nextScreens[screenId] = {
+        ...screens[screenId],
+        header: {
+          ...header,
+          title: localAdminContent.content.screens[screenId].header.title,
+        },
+      };
+      didUpdate = true;
+    }
     const fallbackDescription =
       localAdminContent.content.screens[screenId].header.description;
     if (
@@ -132,8 +148,19 @@ function withAdminContentFallbacks(data) {
     }
 
     nextScreens[screenId] = {
-      ...screens[screenId],
-      header: { ...header, description: fallbackDescription },
+      ...nextScreens[screenId],
+      header: {
+        ...nextScreens[screenId].header,
+        description: fallbackDescription,
+      },
+    };
+    didUpdate = true;
+  }
+
+  if (pages.reservations?.title === "Reservations") {
+    nextPages.reservations = {
+      ...pages.reservations,
+      title: localAdminContent.content.pages.reservations.title,
     };
     didUpdate = true;
   }

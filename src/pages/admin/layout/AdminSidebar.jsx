@@ -89,7 +89,10 @@ export default function AdminSidebar({ menuOpen, onNavigate }) {
                         onNavigate(item.path);
                       }}
                     >
-                      <span className="material-symbols-outlined text-[18px]">
+                      <span
+                        aria-hidden="true"
+                        className="material-symbols-outlined text-[18px]"
+                      >
                         {item.icon}
                       </span>
                       <span className="font-body-md text-[14px]">

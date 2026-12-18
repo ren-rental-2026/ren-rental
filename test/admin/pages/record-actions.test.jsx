@@ -70,7 +70,7 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   );
   const navigate = vi.fn();
   render(<AllReservations onNavigate={navigate} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   click(/Completed \(/);
   expect(document.querySelectorAll("tbody tr").length).toBe(5);
   const receipt = screen.getAllByRole("button", { name: /View bill/i })[0];
@@ -129,7 +129,7 @@ it.each(["COMPLETED", "CANCELLED", "CONFIRMED"])(
   "shows the correct preview actions for %s reservations",
   async (status) => {
     render(<AllReservations onNavigate={vi.fn()} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     const statusLabel = status[0] + status.slice(1).toLowerCase();
     const statusButton = screen.getByRole("button", {
       name: new RegExp(`^${statusLabel} \\(`, "i"),
@@ -180,7 +180,7 @@ it("marks a confirmed reservation completed through the API and refreshes its pr
 
   const navigate = vi.fn();
   render(<AllReservations onNavigate={navigate} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
   const dialog = await screen.findByRole("dialog", {
@@ -214,7 +214,7 @@ it("marks a confirmed reservation completed through the API and refreshes its pr
 
 it("keeps a confirmed reservation active when completion confirmation is dismissed", async () => {
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
   const preview = await screen.findByRole("dialog", {
@@ -246,7 +246,7 @@ it("changes the local reservation preview to Create Bill after completion", asyn
 
   const navigate = vi.fn();
   render(<AllReservations onNavigate={navigate} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
 
@@ -288,7 +288,7 @@ it("opens bill creation from the completed reservation table action", async () =
   const navigate = vi.fn();
   try {
     render(<AllReservations onNavigate={navigate} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8843");
     fireEvent.click(
       screen.getByRole("button", { name: /Create bill for REN-8843/i }),
@@ -310,7 +310,7 @@ it("opens the existing bill from a completed reservation preview", async () => {
   reservation.activeInvoice = { reference: "INV-ED-2026-1049", status: "PAID" };
   try {
     render(<AllReservations onNavigate={navigate} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8842");
     click(/View reservation REN-8842/);
     const preview = await screen.findByRole("dialog", {
@@ -332,7 +332,7 @@ it("opens an attached invoice from the reservation table receipt action", async 
   const navigate = vi.fn();
   try {
     render(<AllReservations onNavigate={navigate} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8842");
     fireEvent.click(screen.getAllByRole("button", { name: /View bill/i })[0]);
     expect(navigate).toHaveBeenCalledWith("/admin/invoices/INV-ED-2026-1049");
@@ -350,7 +350,7 @@ it("uses the reservation invoice route when a receipt has no invoice reference",
   const navigate = vi.fn();
   try {
     render(<AllReservations onNavigate={navigate} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8842");
     fireEvent.click(screen.getAllByRole("button", { name: /View bill/i })[0]);
     expect(navigate).toHaveBeenCalledWith(
@@ -373,7 +373,7 @@ it("finds an existing invoice by reservation reference when the reservation omit
 
   try {
     render(<AllReservations onNavigate={navigate} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8842");
     click(/View reservation REN-8842/);
     const preview = await screen.findByRole("dialog", {
@@ -398,7 +398,7 @@ it("uses the reservation bill fallback when an attached invoice has no reference
   const navigate = vi.fn();
   try {
     render(<AllReservations onNavigate={navigate} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8842");
     click(/View reservation REN-8842/);
     const preview = await screen.findByRole("dialog", {
@@ -438,7 +438,7 @@ it("retries the bill lookup after an invoice request fails", async () => {
   );
   const navigate = vi.fn();
   render(<AllReservations onNavigate={navigate} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   const preview = await screen.findByRole("dialog", {
@@ -475,7 +475,7 @@ it("ignores a bill action invoked while its invoice lookup is still loading", as
     }),
   );
   const page = render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   const preview = await screen.findByRole("dialog", {
@@ -506,7 +506,7 @@ it("cancels a confirmed reservation from its preview action", async () => {
     ),
   );
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
   const preview = await screen.findByRole("dialog", {
@@ -539,7 +539,7 @@ it("ignores a duplicate completion confirmation while the request is pending", a
     ),
   );
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
   await screen.findByRole("dialog", { name: /Trip Pass Preview/i });
@@ -579,7 +579,7 @@ it("ignores a duplicate completion confirmation while the request is pending", a
 
 it("skips completion when its reservation disappears before confirmation", async () => {
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
   const preview = await screen.findByRole("dialog", {
@@ -618,7 +618,7 @@ it("shows the API error dialog when marking a reservation completed fails", asyn
   );
 
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
   const dialog = await screen.findByRole("dialog", {
@@ -651,7 +651,7 @@ it("shows the API error dialog when marking a reservation completed fails", asyn
 
 it("shows saved attribution, driver choice, checklist, and creation time in the preview", async () => {
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
 
@@ -690,7 +690,7 @@ it("shows safe labels and pending checks for an older reservation response", asy
   );
 
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
 
@@ -733,7 +733,7 @@ it("renders the PDF with sparse legacy reservation values and unavailable dates"
     customer.phoneNumber = undefined;
 
     render(<AllReservations onNavigate={vi.fn()} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8842");
     fireEvent.click(
       screen.getAllByRole("button", { name: /View reservation/i })[0],
@@ -793,7 +793,7 @@ it.each([
       JSON.stringify([{ reservationId: "REN-8842", ...override }]),
     );
     render(<AllReservations onNavigate={vi.fn()} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     search("REN-8842");
     click(/View reservation REN-8842/);
     expect(
@@ -829,7 +829,7 @@ it.each([
 
 it("prints the shared reservation PDF and clears print mode after the print action", async () => {
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   await screen.findByRole("dialog", { name: /Trip Pass Preview/i });
@@ -849,14 +849,14 @@ it.each(["{", "{}"])(
   async (value) => {
     localStorage.setItem("ren-rental-reservations", value);
     render(<AllReservations onNavigate={vi.fn()} />);
-    await screen.findByRole("heading", { name: "Reservations" });
+    await screen.findByRole("heading", { name: "Reservation History" });
     expect(document.querySelectorAll("tbody tr")).toHaveLength(5);
   },
 );
 
 it("closes the reservation preview with Escape", async () => {
   const first = render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   fireEvent.keyDown(document.querySelector(".all-reservation"), {
@@ -891,7 +891,7 @@ it("ignores a reservation detail failure after the reservations page unmounts", 
     });
   });
   const page = render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   await waitFor(() => expect(rejectDetailRequest).toBeTypeOf("function"));
@@ -919,7 +919,7 @@ it("ignores an invoice lookup failure after the reservations page unmounts", asy
     }),
   );
   const page = render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   const preview = await screen.findByRole("dialog", {
@@ -951,7 +951,7 @@ it("shows a recoverable error when loading the selected reservation details fail
 
 it("closes reservation preview on Escape and keeps it open for other keys", async () => {
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   const dialog = await screen.findByRole("dialog", {
@@ -966,7 +966,7 @@ it("closes reservation preview on Escape and keeps it open for other keys", asyn
 it("closes the preview and navigates when editing from its toolbar", async () => {
   const onNavigate = vi.fn();
   render(<AllReservations onNavigate={onNavigate} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8843");
   click(/View reservation REN-8843/);
   await screen.findByRole("dialog", { name: /Trip Pass Preview/i });
@@ -996,7 +996,7 @@ it("shows an unavailable duration when a saved return time precedes pickup", asy
     }),
   );
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   expect(
@@ -1016,7 +1016,7 @@ it("ignores browser mock overrides and uses the reservation API record", async (
     ]),
   );
   render(<AllReservations onNavigate={vi.fn()} />);
-  await screen.findByRole("heading", { name: "Reservations" });
+  await screen.findByRole("heading", { name: "Reservation History" });
   search("REN-8842");
   click(/View reservation REN-8842/);
   expect(screen.queryByText("Changed Name")).not.toBeInTheDocument();

@@ -1,0 +1,413 @@
+import { useEffect, useState } from "react";
+import AdminHeader from "../layout/AdminHeader.jsx";
+import { ADMIN_PATHS } from "../admin-routes.js";
+import { dashboardChartHistory, loadDashboard } from "./dashboard-data.js";
+import {
+  dashboardContent as copy,
+  formatDashboardDate,
+  formatRupees,
+} from "./dashboard-format.js";
+import {
+  DashboardCards,
+  DashboardPanel,
+  DashboardTable,
+  DashboardLink,
+  DashboardMetric,
+  DashboardChart,
+  DashboardYearPicker,
+  DashboardDonut,
+  DashboardBadge,
+  DashboardIcon,
+} from "./DashboardComponents.jsx";
+import "./DashboardOverview.scss";
+
+export default function DashboardOverview({ header, onNavigate }) {
+  const [data, setData] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const [period, setPeriod] = useState("monthly");
+  const [selectedYear, setSelectedYear] = useState("");
+  const [now] = useState(() => Date.now());
+  useEffect(() => {
+    const controller = new AbortController();
+    loadDashboard(controller.signal).then((result) => {
+      if (!controller.signal.aborted) setData(result);
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
+  const link = (label, path, outlined = false) => (
+    <DashboardLink
+      label={label}
+      path={path}
+      onNavigate={onNavigate}
+      outlined={outlined}
+    />
+  );
+  const reservations = data?.reservations?.reservations ?? [];
+  const invoices = data?.invoices ?? [];
+  const vehicles = data?.vehicles ?? [];
+  const active = reservations.filter(
+    (r) =>
+      r.status === "CONFIRMED" &&
+      Date.parse(r.pickupAt) <= now &&
+      Date.parse(r.returnAt) > now,
+  );
+  const rented = new Set(active.map((r) => r.vehicleId).filter(Boolean)).size;
+  const utilization =
+    data?.vehicles && data?.reservations
+      ? Math.round((rented / Math.max(1, vehicles.length)) * 100)
+      : null;
+  const count = (status) =>
+    reservations.filter((r) => r.status === status).length;
+  const total = invoices
+    .filter((i) => i.status !== "VOID")
+    .reduce((sum, i) => sum + i.totalAmountInRupees, 0);
+  const pending = data?.pending?.summary;
+  const values = {
+    invoiced: data?.invoices ? formatRupees(total) : "—",
+    confirmed: data?.reservations ? count("CONFIRMED") : "—",
+    fleet: utilization != null ? utilization + "%" : "—",
+    balance: data?.finance
+      ? formatRupees(data.finance.currentBalanceRupees)
+      : "—",
+  };
+  const current = active[0];
+  const vehicle =
+    vehicles.find((v) => v.id === current?.vehicleId) ??
+    vehicles.find((v) => v.availability === "ON_RENT");
+  const vehicleName =
+    vehicle &&
+    [vehicle.make, vehicle.model, vehicle.variant].filter(Boolean).join(" ") +
+      (vehicle.modelYear ? " (" + vehicle.modelYear + ")" : "");
+  const years = [
+    ...new Set((data?.history ?? []).map(({ month }) => month.slice(0, 4))),
+  ]
+    .sort()
+    .reverse();
+  const year = selectedYear || data?.finance?.selectedMonth?.slice(0, 4) || "";
+  const history = dashboardChartHistory(
+    data?.history,
+    data?.transactions,
+    year,
+    period,
+  );
+  const percent = (n) =>
+    reservations.length ? Math.round((n / reservations.length) * 100) : 0;
+  const quick = [
+    [
+      copy.actions.new,
+      copy.labels.booking,
+      "add_circle",
+      ADMIN_PATHS.newReservation,
+    ],
+    [
+      copy.labels.bill,
+      copy.labels.invoicing,
+      "description",
+      ADMIN_PATHS.newInvoice,
+    ],
+    [copy.labels.ledger, copy.labels.credit, "payments", ADMIN_PATHS.finance],
+    [
+      copy.labels.viewFleet,
+      copy.labels.allocation,
+      "directions_car",
+      ADMIN_PATHS.vehicles,
+    ],
+  ];
+  function exportReport() {
+    if (!data?.invoices) return;
+    const report =
+      [copy.labels.reference, copy.labels.status, copy.labels.amount].join(
+        ",",
+      ) +
+      "\n" +
+      invoices
+        .map((invoice) =>
+          [invoice.invoiceId, invoice.status, invoice.totalAmountInRupees]
+            .map(
+              (value) => '"' + String(value ?? "").replaceAll('"', '""') + '"',
+            )
+            .join(","),
+        )
+        .join("\n");
+    const url = URL.createObjectURL(new Blob([report], { type: "text/csv" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "dashboard-invoices.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+  return (
+    <div className="dashboard-overview">
+      <AdminHeader
+        breadcrumbTrail="dashboard"
+        header={header}
+        actions={[
+          {
+            id: "export",
+            label: copy.actions.report,
+            icon: "download",
+            variant: "secondary",
+            onClick: exportReport,
+          },
+          {
+            id: "new",
+            label: copy.actions.new,
+            icon: "add",
+            variant: "primary",
+            onClick: () => onNavigate?.(ADMIN_PATHS.newReservation),
+          },
+        ]}
+        showBadge={false}
+      />
+      {!data ? (
+        <p role="status">{copy.labels.period}…</p>
+      ) : (
+        <>
+          {Object.values(data).some((value) => value === null) && (
+            <div role="alert">
+              {copy.labels.error}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setData(null);
+                  setAttempt(attempt + 1);
+                }}
+              >
+                {copy.labels.retry}
+              </button>
+            </div>
+          )}
+          <DashboardCards
+            values={values}
+            details={{
+              invoiced: {
+                left: data.invoices
+                  ? invoices.filter((i) => i.status !== "VOID").length +
+                    " " +
+                    copy.labels.invoiceCount
+                  : "—",
+                right: copy.labels.invoiceScope,
+              },
+              confirmed: {
+                left: data.reservations
+                  ? reservations.length + " " + copy.labels.reservationCount
+                  : "—",
+                right: data.reservations
+                  ? count("CONFIRMED") + " " + copy.labels.confirmedCount
+                  : "—",
+              },
+              fleet: {
+                left:
+                  utilization != null
+                    ? rented + " " + copy.labels.fleetCount
+                    : "—",
+                right: data.vehicles
+                  ? vehicles.length + " " + copy.labels.fleetTotal
+                  : "—",
+              },
+              balance: {
+                left: copy.labels.pending,
+                right: pending ? formatRupees(pending.pendingAmount) : "—",
+              },
+            }}
+            utilization={utilization}
+            activePercent={
+              data.reservations ? percent(count("CONFIRMED")) : null
+            }
+            completedPercent={percent(count("COMPLETED"))}
+            history={data.history?.map(({ month }) => ({
+              credit: invoices
+                .filter(
+                  (invoice) =>
+                    invoice.status !== "VOID" &&
+                    invoice.issuedAt?.slice(0, 7) === month,
+                )
+                .reduce((sum, invoice) => sum + invoice.totalAmountInRupees, 0),
+            }))}
+          />
+          <div className="dashboard-grid">
+            <DashboardPanel
+              title={copy.sections.cashflow}
+              subtitle={copy.labels.history}
+              className="dashboard-cashflow-panel"
+              action={
+                <DashboardYearPicker
+                  year={year}
+                  years={years}
+                  onYear={setSelectedYear}
+                />
+              }
+            >
+              <DashboardChart
+                history={history}
+                period={period}
+                onPeriod={setPeriod}
+              />
+            </DashboardPanel>
+            <DashboardPanel
+              title={copy.sections.statuses}
+              subtitle={copy.labels.distribution}
+            >
+              <DashboardDonut
+                items={["completed", "confirmed", "cancelled"].map(
+                  (status, index) => ({
+                    label: copy.labels[status],
+                    value: count(status.toUpperCase()),
+                    color: ["#34d399", "#f2ca50", "#f87171"][index],
+                  }),
+                )}
+              />
+            </DashboardPanel>
+          </div>
+          <div className="dashboard-three">
+            <DashboardPanel
+              title={copy.sections.fleet}
+              className="dashboard-fleet-panel"
+            >
+              {vehicle ? (
+                <>
+                  <div className="dashboard-vehicle-name">
+                    <strong>{vehicleName}</strong>
+                    <DashboardBadge status={copy.labels.onRent} />
+                  </div>
+                  <div className="dashboard-registration">
+                    {vehicle.registrationNumber}
+                  </div>
+                  <div className="dashboard-detail-box">
+                    <DashboardMetric
+                      icon="person"
+                      label={copy.labels.renter}
+                      value={current?.customerSnapshot?.fullName ?? "—"}
+                    />
+                    <DashboardMetric
+                      icon="event"
+                      label={copy.labels.return}
+                      value={formatDashboardDate(current?.returnAt)}
+                    />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <DashboardMetric
+                    label={copy.labels.onRent}
+                    value={data.reservations ? rented : "—"}
+                  />
+                  <DashboardMetric
+                    label={copy.labels.total}
+                    value={data.vehicles ? vehicles.length : "—"}
+                  />
+                </>
+              )}
+              {link(copy.labels.manage, ADMIN_PATHS.vehicles, true)}
+            </DashboardPanel>
+            <DashboardPanel
+              title={copy.sections.pending}
+              className="dashboard-pending-panel"
+            >
+              <strong className="dashboard-pending-total">
+                {pending ? formatRupees(pending.pendingAmount) : "—"}
+              </strong>
+              <div className="dashboard-pending-progress">
+                <i
+                  style={{
+                    width:
+                      (pending?.pendingAmount
+                        ? (pending.customerAmount / pending.pendingAmount) * 100
+                        : 0) + "%",
+                  }}
+                />
+              </div>
+              <div className="dashboard-pending-key">
+                <span>
+                  <i />
+                  {copy.labels.customers}:{" "}
+                  <b>{pending ? formatRupees(pending.customerAmount) : "—"}</b>
+                </span>
+                <span>
+                  <i />
+                  {copy.labels.owners}:{" "}
+                  <b>{pending ? formatRupees(pending.ownerAmount) : "—"}</b>
+                </span>
+              </div>
+              {link(copy.labels.queue, ADMIN_PATHS.financePending, true)}
+            </DashboardPanel>
+            <DashboardPanel title={copy.sections.quick}>
+              <div className="dashboard-tiles">
+                {quick.map(([label, subtitle, icon, path]) => (
+                  <button
+                    type="button"
+                    key={path}
+                    onClick={() => onNavigate?.(path)}
+                  >
+                    <span className="dashboard-tile-top">
+                      <span className="dashboard-tile-icon">
+                        <DashboardIcon name={icon} />
+                      </span>
+                      <DashboardIcon name="arrow_outward" />
+                    </span>
+                    <strong>{label}</strong>
+                    <small>{subtitle}</small>
+                  </button>
+                ))}
+              </div>
+            </DashboardPanel>
+          </div>
+          <div className="dashboard-tables">
+            <DashboardTable
+              title={copy.sections.reservations}
+              columns={[
+                copy.labels.reference,
+                copy.labels.client,
+                copy.labels.status,
+                copy.labels.amount,
+              ]}
+              rows={[...reservations]
+                .sort(
+                  (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+                )
+                .slice(0, 5)
+                .map((r) => [
+                  r.reservationId,
+                  r.customerSnapshot?.fullName ?? "—",
+                  <DashboardBadge status={r.status} />,
+                  formatRupees(r.pricing?.totalAmountInRupees),
+                ])}
+              action={link(
+                copy.labels.allReservations,
+                ADMIN_PATHS.reservations,
+              )}
+            />
+            <DashboardTable
+              title={copy.sections.invoices}
+              columns={[
+                copy.labels.reference,
+                copy.labels.date,
+                copy.labels.status,
+                copy.labels.amount,
+              ]}
+              rows={[...invoices]
+                .sort((a, b) => Date.parse(b.issuedAt) - Date.parse(a.issuedAt))
+                .slice(0, 5)
+                .map((i) => [
+                  i.invoiceId,
+                  formatDashboardDate(i.issuedAt),
+                  <DashboardBadge
+                    status={
+                      i.status === "PAID"
+                        ? copy.labels.paid
+                        : i.status === "PENDING"
+                          ? copy.labels.pending
+                          : i.status
+                    }
+                  />,
+                  formatRupees(i.totalAmountInRupees),
+                ])}
+              action={link(copy.labels.allInvoices, ADMIN_PATHS.invoices)}
+            />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

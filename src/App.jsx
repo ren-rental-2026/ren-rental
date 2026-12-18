@@ -50,7 +50,7 @@ function App() {
     window.scrollTo(0, 0);
     loadingTimer.current = window.setTimeout(() => {
       setIsNavigating(false);
-    }, 1500);
+    }, 1250);
   }, []);
 
   useEffect(() => {
