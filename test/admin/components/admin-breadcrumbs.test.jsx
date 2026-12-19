@@ -59,3 +59,20 @@ it("renders no items for an unknown breadcrumb trail", () => {
     screen.getByRole("navigation", { name: "Admin breadcrumb" }),
   ).toBeEmptyDOMElement();
 });
+
+it("uses the default dashboard trail when it is missing", () => {
+  const content = {
+    navigation: {
+      breadcrumbLabel: "Admin breadcrumb",
+      breadcrumbTrails: {},
+      labels: { admin: "Admin", dashboard: "Dashboard" },
+    },
+    navigationItems: [],
+  };
+  render(
+    <AdminContentContext.Provider value={content}>
+      <AdminBreadcrumbs trail="dashboard" />
+    </AdminContentContext.Provider>,
+  );
+  expect(screen.getByRole("navigation")).toHaveTextContent("Admin/Dashboard");
+});

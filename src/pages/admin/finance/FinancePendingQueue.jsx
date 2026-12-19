@@ -401,7 +401,6 @@ export default function FinancePendingQueue() {
   }
 
   async function deleteEntry() {
-    if (!deletingEntry) return;
     setSaving(true);
     setLoadError("");
     setNotice("");

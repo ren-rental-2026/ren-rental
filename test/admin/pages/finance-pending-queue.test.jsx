@@ -389,6 +389,24 @@ describe("Pending Queue screen", () => {
     await waitFor(() => expect(screen.queryByText("Updated name")).toBeNull());
   });
 
+  it("reports deletion failures and keeps the entry available for retry", async () => {
+    await renderQueue();
+    const remove = vi
+      .spyOn(pendingMocks, "remove")
+      .mockRejectedValueOnce(new Error(""));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Logapriyan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Entry" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Could not delete this entry.",
+      ),
+    );
+    expect(screen.getByRole("alertdialog")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Delete Entry" }));
+    await waitFor(() => expect(screen.queryByText("Logapriyan")).toBeNull());
+    remove.mockRestore();
+  });
+
   it("shows pending totals and filters entries by type, status, and search", async () => {
     await renderQueue();
 
