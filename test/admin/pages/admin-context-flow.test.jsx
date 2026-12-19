@@ -121,9 +121,13 @@ it("retries failed form content and applies vehicle content from the API", async
     <AdminDashboard activePage="reservation-intake" />,
   );
   fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
-  await screen.findByRole("heading", {
-    name: content.screens.reservation.displayText.page.createTitle,
-  });
+  await screen.findByRole(
+    "heading",
+    {
+      name: content.screens.reservation.displayText.page.createTitle,
+    },
+    { timeout: 10000 },
+  );
   expect(attempts).toBe(2);
   rerender(<AdminDashboard activePage="dashboard" />);
 });

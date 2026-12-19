@@ -3,6 +3,8 @@ import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import { dashboardChartHistory, loadDashboard } from "./dashboard-data.js";
+import { getAdminInvoices } from "../../../services/admin/records.js";
+import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import {
   dashboardContent as copy,
   formatDashboardDate,
@@ -45,6 +47,8 @@ function DashboardOverviewContent({ header, onNavigate }) {
     theme?.preferences?.display?.graphPeriod ??
     theme?.settings?.values.display?.graphPeriod;
   const [data, setData] = useState(null);
+  const [exportError, setExportError] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [chosenPeriod, setPeriod] = useState(null);
   const period = chosenPeriod ?? defaultPeriod ?? "monthly";
@@ -149,14 +153,26 @@ function DashboardOverviewContent({ header, onNavigate }) {
       ADMIN_PATHS.vehicles,
     ],
   ];
-  function exportReport() {
+  async function exportReport() {
     if (!data?.invoices) return;
+    setExporting(true);
+    setExportError(false);
+    let reportInvoices;
+    try {
+      reportInvoices = isLocalMockAdminRecords()
+        ? invoices
+        : await getAdminInvoices();
+    } catch {
+      setExportError(true);
+      setExporting(false);
+      return;
+    }
     const report =
       [copy.labels.reference, copy.labels.status, copy.labels.amount].join(
         ",",
       ) +
       "\n" +
-      invoices
+      reportInvoices
         .map((invoice) =>
           [invoice.invoiceId, invoice.status, invoice.totalAmountInRupees]
             .map(
@@ -171,6 +187,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
     anchor.download = "dashboard-invoices.csv";
     anchor.click();
     URL.revokeObjectURL(url);
+    setExporting(false);
   }
   return (
     <div className="dashboard-overview">
@@ -183,6 +200,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
             label: copy.actions.report,
             icon: "download",
             variant: "secondary",
+            disabled: exporting,
             onClick: exportReport,
           },
           {
@@ -212,6 +230,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
         </div>
       ) : (
         <>
+          {exportError && <p role="alert">{copy.labels.error}</p>}
           {Object.values(data).some((value) => value === null) && (
             <div role="alert">
               {copy.labels.error}{" "}
