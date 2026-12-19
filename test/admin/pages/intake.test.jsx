@@ -13,6 +13,76 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
+import { AdminThemeContext } from "../../../src/pages/admin/shared/admin-theme-context.js";
+
+it("applies loaded reservation defaults only to new reservations", async () => {
+  const view = render(
+    <AdminThemeContext.Provider value={{ settings: { values: {} } }}>
+      <Reservations />
+    </AdminThemeContext.Provider>,
+  );
+  await act(async () => {
+    view.rerender(
+      <AdminThemeContext.Provider
+        value={{
+          settings: {
+            values: { reservations: { scheme: "km", deposit: "5000" } },
+          },
+        }}
+      >
+        <Reservations />
+      </AdminThemeContext.Provider>,
+    );
+  });
+  expect(screen.getByDisplayValue("5000")).toBeInTheDocument();
+  view.unmount();
+  const edit = render(
+    <AdminThemeContext.Provider value={{ settings: { values: {} } }}>
+      <Reservations reservationId="REN-8842" />
+    </AdminThemeContext.Provider>,
+  );
+  edit.rerender(
+    <AdminThemeContext.Provider
+      value={{
+        settings: {
+          values: { reservations: { scheme: "km", deposit: "5000" } },
+        },
+      }}
+    >
+      <Reservations reservationId="REN-8842" />
+    </AdminThemeContext.Provider>,
+  );
+});
+
+it("preserves manually entered reservation values when defaults arrive", async () => {
+  const view = render(
+    <AdminThemeContext.Provider value={{ settings: { values: {} } }}>
+      <Reservations />
+    </AdminThemeContext.Provider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /package/i }));
+  fireEvent.change(screen.getByLabelText(/security deposit/i), {
+    target: { value: "2500" },
+  });
+  await act(async () => {
+    view.rerender(
+      <AdminThemeContext.Provider
+        value={{
+          settings: {
+            values: { reservations: { scheme: "km", deposit: "5000" } },
+          },
+        }}
+      >
+        <Reservations />
+      </AdminThemeContext.Provider>,
+    );
+  });
+  expect(screen.getByLabelText(/security deposit/i)).toHaveValue("2500");
+  expect(screen.getByRole("button", { name: /package/i })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
 import { createReservationId } from "../../../src/pages/admin/reservations/reservation-id.js";
 import Billing from "../../../src/pages/admin/billing/BillIntake";
 import reservationContent from "../../../src/data/admin/content/reservation-content.json";

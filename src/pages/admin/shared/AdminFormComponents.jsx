@@ -18,11 +18,12 @@ export function SectionCard({ children, className = "gap-4" }) {
       className={`bg-surface-container-low p-5 rounded-DEFAULT shadow-sm flex flex-col ${className}`}
       style={{
         background:
-          "linear-gradient(145deg, rgba(24, 24, 24, 0.75) 0%, rgba(14, 14, 14, 0.95) 100%)",
+          "linear-gradient(145deg, color-mix(in srgb, var(--admin-surface-container-low, #181818) 75%, transparent) 0%, color-mix(in srgb, var(--admin-surface-container-lowest, #0e0e0e) 95%, transparent) 100%)",
         backdropFilter: "blur(20px)",
-        border: "1px solid rgba(212, 175, 55, 0.2)",
+        border:
+          "1px solid color-mix(in srgb, var(--admin-primary-container, #d4af37) 20%, transparent)",
         boxShadow:
-          "0 14px 35px -8px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
+          "0 14px 35px -8px rgba(0, 0, 0, 0.85), inset 0 1px 0 color-mix(in srgb, var(--admin-on-surface, #ffffff) 4%, transparent)",
       }}
     >
       {children}

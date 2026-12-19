@@ -107,8 +107,8 @@
   .billing-page {
     min-height: 100vh;
     overflow-x: clip;
-    background: #0e0e0e;
-    color: #e5e2e1;
+    background: var(--admin-surface-container-lowest, #0e0e0e);
+    color: var(--admin-on-surface, #e5e2e1);
     font-family: Inter, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -155,7 +155,12 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid rgba(77, 70, 53, 0.55);
+  border-bottom: 1px solid
+    color-mix(
+      in srgb,
+      var(--admin-outline-variant, #4d4635) 55.00000000000001%,
+      transparent
+    );
   padding: 1.25rem 1.75rem 1rem;
 }
 
@@ -169,7 +174,7 @@
 
 .admin-modal-heading .admin-modal-heading__eyebrow {
   margin: 0;
-  color: var(--color-primary, #f2ca50);
+  color: var(--color-primary, var(--admin-primary, #f2ca50));
   font-family: Inter, sans-serif;
   font-size: 0.625rem;
   font-weight: 700;
@@ -180,7 +185,7 @@
 
 .admin-modal-heading .admin-modal-heading__title {
   margin: 0;
-  color: var(--color-on-surface, #e5e2e1);
+  color: var(--color-on-surface, var(--admin-on-surface, #e5e2e1));
   font-family: Sora, sans-serif;
   font-size: 1.5rem;
   font-weight: 600;
@@ -191,7 +196,10 @@
 .admin-modal-heading .admin-modal-heading__description {
   max-width: 36rem;
   margin: 0;
-  color: var(--color-on-surface-variant, #d0c5af);
+  color: var(
+    --color-on-surface-variant,
+    var(--admin-on-surface-variant, #d0c5af)
+  );
   font-family: Inter, sans-serif;
   font-size: 0.75rem;
   font-weight: 400;
@@ -205,10 +213,15 @@
   height: 2.25rem;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(208, 197, 175, 0.18);
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--admin-on-surface-variant, #d0c5af) 18%,
+      transparent
+    );
   border-radius: 0.25rem;
   background: transparent;
-  color: var(--color-outline, #99907c);
+  color: var(--color-outline, var(--admin-outline, #99907c));
   cursor: pointer;
   transition:
     border-color 150ms ease,
@@ -217,13 +230,17 @@
 }
 
 .admin-modal-heading .admin-modal-close:hover {
-  border-color: rgba(242, 202, 80, 0.45);
-  background: rgba(242, 202, 80, 0.06);
-  color: var(--color-on-surface, #e5e2e1);
+  border-color: color-mix(
+    in srgb,
+    var(--admin-primary, #f2ca50) 45%,
+    transparent
+  );
+  background: color-mix(in srgb, var(--admin-primary, #f2ca50) 6%, transparent);
+  color: var(--color-on-surface, var(--admin-on-surface, #e5e2e1));
 }
 
 .admin-modal-heading .admin-modal-close:focus-visible {
-  outline: 2px solid var(--color-primary, #f2ca50);
+  outline: 2px solid var(--color-primary, var(--admin-primary, #f2ca50));
   outline-offset: 2px;
 }
 

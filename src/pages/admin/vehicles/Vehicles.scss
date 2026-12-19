@@ -25,8 +25,11 @@
   overscroll-behavior: contain;
   border: 0;
   border-radius: clamp(1.5rem, 3vw, 3rem);
-  background: var(--color-surface-container-lowest, #101010);
-  color: var(--color-on-surface, #e5e2e1);
+  background: var(
+    --color-surface-container-lowest,
+    var(--admin-surface-container-lowest, #101010)
+  );
+  color: var(--color-on-surface, var(--admin-on-surface, #e5e2e1));
   box-shadow: 0 24px 70px rgb(0 0 0 / 55%);
 
   &::backdrop {
@@ -41,7 +44,8 @@
   align-items: center;
   gap: 0.75rem;
   padding-block-end: 1.25rem;
-  border-block-end: 1px solid rgb(255 255 255 / 6%);
+  border-block-end: 1px solid
+    color-mix(in srgb, var(--admin-on-surface, #ffffff) 6%, transparent);
 
   p {
     margin-block-start: 0.25rem;
@@ -63,16 +67,23 @@
 }
 
 .vehicle-dialog__icon {
-  background: rgb(242 202 80 / 10%);
-  color: var(--color-primary, #f2ca50);
+  background: color-mix(
+    in srgb,
+    var(--admin-primary, #f2ca50) 10%,
+    transparent
+  );
+  color: var(--color-primary, var(--admin-primary, #f2ca50));
 }
 
 .vehicle-dialog__close {
-  color: var(--color-outline, #aaa39b);
+  color: var(--color-outline, var(--admin-outline, #aaa39b));
 
   &:hover {
-    background: var(--color-surface-container, #242424);
-    color: var(--color-on-surface, #e5e2e1);
+    background: var(
+      --color-surface-container,
+      var(--admin-surface-container, #242424)
+    );
+    color: var(--color-on-surface, var(--admin-on-surface, #e5e2e1));
   }
 }
 
@@ -94,7 +105,10 @@
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border-radius: 0.75rem;
-  background: var(--color-surface-container-low, #1c1b1b);
+  background: var(
+    --color-surface-container-low,
+    var(--admin-surface-container-low, #1c1b1b)
+  );
 
   img {
     inline-size: 100%;
@@ -103,14 +117,15 @@
   }
 
   .material-symbols-outlined {
-    color: var(--color-outline, #aaa39b);
+    color: var(--color-outline, var(--admin-outline, #aaa39b));
     font-size: 2.75rem;
   }
 }
 
 .vehicle-dialog__section {
   padding-block: 1.125rem;
-  border-block-start: 1px solid rgb(255 255 255 / 6%);
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--admin-on-surface, #ffffff) 6%, transparent);
 
   h3 {
     margin: 0 0 0.75rem;
@@ -134,5 +149,6 @@
   justify-content: space-between;
   gap: 0.75rem 1rem;
   padding-block-start: 1rem;
-  border-block-start: 1px solid rgb(255 255 255 / 6%);
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--admin-on-surface, #ffffff) 6%, transparent);
 }

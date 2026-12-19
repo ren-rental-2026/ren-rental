@@ -17,13 +17,13 @@ export default function LoadingScreen({ active = true }) {
       {/* Ambient Micro Carbon Grid Texture */}
       <div className="pointer-events-none fixed inset-0 z-0 bg-carbon-grid opacity-60"></div>
       {/* Deep Obsidian Vignette & Radial Contrast Shield */}
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(8,8,8,0.2)_0%,rgba(8,8,8,0.85)_65%,#080808_100%)]"></div>
+      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_center,color-mix(in_srgb,_var(--admin-surface,_#080808)_20%,_transparent)_0%,color-mix(in_srgb,_var(--admin-surface,_#080808)_85%,_transparent)_65%,var(--admin-surface,_#080808)_100%)]"></div>
       {/* Hypercar Ignition Pulse Backdrop Glow Core */}
       <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center">
         {/* Golden Core Plasma */}
-        <div className="w-[580px] h-[340px] rounded-[100%] bg-[radial-gradient(ellipse_at_center,_rgba(212,175,55,0.18)_0%,_rgba(197,155,39,0.07)_45%,_transparent_75%)] blur-[80px] ambient-nebula"></div>
+        <div className="w-[580px] h-[340px] rounded-[100%] bg-[radial-gradient(ellipse_at_center,_color-mix(in_srgb,_var(--admin-primary-container,_#d4af37)_18%,_transparent)_0%,_color-mix(in_srgb,_var(--admin-primary,_#c59b27)_7%,_transparent)_45%,_transparent_75%)] blur-[80px] ambient-nebula"></div>
         {/* Linear Ground Reflection Line Under Chassis */}
-        <div className="absolute w-[460px] h-[36px] bg-[radial-gradient(ellipse_at_center,_rgba(242,202,80,0.22)_0%,_transparent_72%)] blur-[20px] translate-y-16 ground-glow"></div>
+        <div className="absolute w-[460px] h-[36px] bg-[radial-gradient(ellipse_at_center,_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_22%,_transparent)_0%,_transparent_72%)] blur-[20px] translate-y-16 ground-glow"></div>
       </div>
       {/* Cinematic Instrument HUD Corner Indices (Bugatti / Pagani cockpit telemetry inspired) */}
       {/* Main Speedform Silhouette & Loading Ignition Core */}
@@ -49,18 +49,22 @@ export default function LoadingScreen({ active = true }) {
                 >
                   <stop
                     offset="0%"
-                    stopColor="#FFE088"
+                    stopColor="var(--admin-primary-fixed, #ffe088)"
                     stopOpacity="0.95"
                   ></stop>
-                  <stop offset="35%" stopColor="#F2CA50" stopOpacity="1"></stop>
+                  <stop
+                    offset="35%"
+                    stopColor="var(--admin-primary, #f2ca50)"
+                    stopOpacity="1"
+                  ></stop>
                   <stop
                     offset="70%"
-                    stopColor="#D4AF37"
+                    stopColor="var(--admin-primary-container, #d4af37)"
                     stopOpacity="0.95"
                   ></stop>
                   <stop
                     offset="100%"
-                    stopColor="#FFE088"
+                    stopColor="var(--admin-primary-fixed, #ffe088)"
                     stopOpacity="0.8"
                   ></stop>
                 </linearGradient>
@@ -71,20 +75,24 @@ export default function LoadingScreen({ active = true }) {
                   y1="0%"
                   y2="0%"
                 >
-                  <stop offset="0%" stopColor="#2a2a2a" stopOpacity="0"></stop>
+                  <stop
+                    offset="0%"
+                    stopColor="var(--admin-surface-container-high, #2a2a2a)"
+                    stopOpacity="0"
+                  ></stop>
                   <stop
                     offset="25%"
-                    stopColor="#4D4635"
+                    stopColor="var(--admin-outline-variant, #4d4635)"
                     stopOpacity="0.6"
                   ></stop>
                   <stop
                     offset="75%"
-                    stopColor="#4D4635"
+                    stopColor="var(--admin-outline-variant, #4d4635)"
                     stopOpacity="0.6"
                   ></stop>
                   <stop
                     offset="100%"
-                    stopColor="#2a2a2a"
+                    stopColor="var(--admin-surface-container-high, #2a2a2a)"
                     stopOpacity="0"
                   ></stop>
                 </linearGradient>
@@ -146,7 +154,7 @@ export default function LoadingScreen({ active = true }) {
               <path
                 d="M 28 135 L 56 135"
                 opacity="0.85"
-                stroke="#F2CA50"
+                stroke="var(--admin-primary, #f2ca50)"
                 strokeLinecap="round"
                 strokeWidth="1.8"
               ></path>
@@ -154,7 +162,7 @@ export default function LoadingScreen({ active = true }) {
               <path
                 d="M 488 126 C 502 124, 514 118, 522 112"
                 opacity="0.75"
-                stroke="#F2CA50"
+                stroke="var(--admin-primary, #f2ca50)"
                 strokeLinecap="round"
                 strokeWidth="1.8"
               ></path>
@@ -162,7 +170,7 @@ export default function LoadingScreen({ active = true }) {
               <path
                 d="M 252 86 C 290 82, 330 92, 354 114"
                 opacity="0.45"
-                stroke="#D4AF37"
+                stroke="var(--admin-primary-container, #d4af37)"
                 strokeDasharray="3 3"
                 strokeWidth="1.2"
               ></path>
@@ -180,19 +188,29 @@ export default function LoadingScreen({ active = true }) {
                 className="animate-ping"
                 cx="160"
                 cy="106"
-                fill="#FFF8E7"
+                fill="var(--admin-primary, #fff8e7)"
                 r="1.5"
                 style={{ animationDuration: "2.8s" }}
               ></circle>
-              <circle cx="280" cy="48" fill="#FFFFFF" r="2"></circle>
               <circle
                 cx="280"
                 cy="48"
-                fill="#F2CA50"
+                fill="var(--admin-on-surface, #ffffff)"
+                r="2"
+              ></circle>
+              <circle
+                cx="280"
+                cy="48"
+                fill="var(--admin-primary, #f2ca50)"
                 opacity="0.35"
                 r="5"
               ></circle>
-              <circle cx="495" cy="130" fill="#FFF8E7" r="1.5"></circle>
+              <circle
+                cx="495"
+                cy="130"
+                fill="var(--admin-primary, #fff8e7)"
+                r="1.5"
+              ></circle>
             </svg>
             {/* Dynamic Laser Sweep Flare */}
             <div className="absolute inset-x-8 bottom-4 h-px overflow-hidden pointer-events-none">
@@ -201,7 +219,7 @@ export default function LoadingScreen({ active = true }) {
           </div>
           {/* Typography Wordmark & Brand Identity */}
           <div className="flex flex-col items-center justify-center mt-3 text-center">
-            <h1 className="font-sora text-2xl sm:text-3xl font-semibold tracking-[0.42em] bg-gradient-to-b from-[#FFF9E6] via-[#F2CA50] to-[#99791D] bg-clip-text text-transparent select-none drop-shadow-[0_2px_12px_rgba(212,175,55,0.25)]">
+            <h1 className="font-sora text-2xl sm:text-3xl font-semibold tracking-[0.42em] bg-gradient-to-b from-[var(--admin-primary,_#fff9e6)] via-[var(--admin-primary,_#f2ca50)] to-[var(--admin-primary,_#99791d)] bg-clip-text text-transparent select-none drop-shadow-[0_2px_12px_color-mix(in_srgb,_var(--admin-primary-container,_#d4af37)_25%,_transparent)]">
               Ren Rental
             </h1>
             <p className="font-sans text-[10px] tracking-[0.38em] uppercase text-champagne-300/60 mt-1">

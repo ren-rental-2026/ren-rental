@@ -12,6 +12,7 @@ import {
   localAdminContent,
 } from "../../data/admin/content/admin-content-bundle.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../api-client.js";
+import { isLocalMockAdminRecords } from "./records-mode.js";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -196,6 +197,29 @@ function withAdminContentFallbacks(data) {
         },
       }
     : data;
+}
+
+export async function getAdminContext() {
+  if (!isLocalMockAdminRecords()) {
+    const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.adminContext, {
+      method: "GET",
+      expectedStatus: 200,
+      signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
+    });
+    const content = response?.content;
+    if (
+      !Array.isArray(content?.navigationItems) ||
+      !content.navigation ||
+      !response.data?.theme
+    )
+      throw new Error("Invalid admin context response.");
+    return {
+      ...localAdminContent.content,
+      ...content,
+      contextPreferences: response.data,
+    };
+  }
+  return getAdminContent();
 }
 
 export async function getAdminContent() {

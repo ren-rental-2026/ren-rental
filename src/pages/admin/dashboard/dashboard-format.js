@@ -1,6 +1,6 @@
 import dashboard from "../../../data/admin/content/dashboard-content.json";
 
-export const dashboardContent = dashboard;
+export const dashboardContent = dashboard.content;
 export const formatDashboardPeriod = (value) => {
   if (!/^\d{4}-\d{2}$/.test(value ?? "")) return value;
   const date = new Date(value + "-01T00:00:00Z");

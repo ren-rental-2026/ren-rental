@@ -5,8 +5,40 @@ import {
 } from "../../../services/admin/records.js";
 import { getFinanceLedger } from "../../../services/admin/finance.js";
 import { listPendingMoneyEntries } from "../../../services/admin/pending-money.js";
+import { apiRequest } from "../../../services/api-client.js";
+import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
+import {
+  ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
+  PAGES_FUNCTION_ENDPOINTS,
+} from "../../../../config/api-endpoints.js";
 
 export async function loadDashboard(signal) {
+  if (!isLocalMockAdminRecords()) {
+    const timeout = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+    try {
+      const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.dashboard, {
+        method: "GET",
+        expectedStatus: 200,
+        cache: "no-store",
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      });
+      if (!response?.data?.overview)
+        throw new Error("Invalid dashboard response.");
+      const { overview, reservations, invoices } = response.data;
+      return {
+        ...overview,
+        reservationCounts: reservations,
+        invoiceCount: invoices.total,
+        invoiceTotalAmount: invoices.totalAmountRupees,
+      };
+    } catch {
+      return { error: true };
+    }
+  }
+  return loadLocalDashboard(signal);
+}
+
+async function loadLocalDashboard(signal) {
   const results = await Promise.allSettled([
     getAdminReservations(signal),
     getAdminInvoices(signal),

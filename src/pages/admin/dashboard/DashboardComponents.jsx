@@ -1,10 +1,7 @@
 import { useId, useState } from "react";
 import { DropdownField } from "../shared/AdminFormComponents.jsx";
-import {
-  dashboardContent as copy,
-  formatDashboardPeriod,
-  formatRupees,
-} from "./dashboard-format.js";
+import { formatDashboardPeriod, formatRupees } from "./dashboard-format.js";
+import { useDashboardContent } from "./dashboard-content-context.js";
 
 export function DashboardIcon({ name }) {
   return (
@@ -21,6 +18,7 @@ export function DashboardCards({
   completedPercent,
   history,
 }) {
+  const copy = useDashboardContent();
   const gradient = useId().replaceAll(":", "");
   const amounts = (history ?? []).map((item) => item.credit);
   const max = Math.max(1, ...amounts);
@@ -49,8 +47,15 @@ export function DashboardCards({
               >
                 <defs>
                   <linearGradient id={gradient} x2="0" y2="1">
-                    <stop stopColor="#f2ca50" stopOpacity=".3" />
-                    <stop offset="1" stopColor="#f2ca50" stopOpacity="0" />
+                    <stop
+                      stopColor="var(--admin-primary, #f2ca50)"
+                      stopOpacity=".3"
+                    />
+                    <stop
+                      offset="1"
+                      stopColor="var(--admin-primary, #f2ca50)"
+                      stopOpacity="0"
+                    />
                   </linearGradient>
                 </defs>
                 <polygon
@@ -60,7 +65,7 @@ export function DashboardCards({
                 <polyline
                   points={line}
                   fill="none"
-                  stroke="#f2ca50"
+                  stroke="var(--admin-primary, #f2ca50)"
                   strokeWidth="2"
                 />
               </svg>
@@ -112,6 +117,7 @@ export function DashboardPanel({
 }
 
 export function DashboardTable({ title, columns, rows, action }) {
+  const copy = useDashboardContent();
   return (
     <DashboardPanel
       title={title}
@@ -168,6 +174,7 @@ export function DashboardMetric({ label, value, icon }) {
 }
 
 export function DashboardDonut({ items }) {
+  const copy = useDashboardContent();
   const total = items.reduce((sum, item) => sum + item.value, 0);
   let offset = 0;
   const segments = items.map((item) => {
@@ -182,7 +189,7 @@ export function DashboardDonut({ items }) {
         style={{
           background: total
             ? "conic-gradient(" + segments.join(",") + ")"
-            : "#38362f",
+            : "var(--admin-surface-container-highest, #38362f)",
         }}
       >
         <div>
@@ -211,6 +218,7 @@ export function DashboardDonut({ items }) {
 }
 
 export function DashboardYearPicker({ year, years, onYear }) {
+  const copy = useDashboardContent();
   const latest = Number(
     (years ?? []).slice().sort().at(-1) || year || new Date().getFullYear(),
   );
@@ -234,6 +242,7 @@ export function DashboardYearPicker({ year, years, onYear }) {
 }
 
 export function DashboardChart({ history, period, onPeriod }) {
+  const copy = useDashboardContent();
   const [activePoint, setActivePoint] = useState(null);
   const gradient = useId().replaceAll(":", "");
   const periods = ["weekly", "monthly", "quarterly"];
@@ -285,8 +294,15 @@ export function DashboardChart({ history, period, onPeriod }) {
           >
             <defs>
               <linearGradient id={gradient} x2="0" y2="1">
-                <stop stopColor="#f2ca50" stopOpacity=".28" />
-                <stop offset="1" stopColor="#f2ca50" stopOpacity="0" />
+                <stop
+                  stopColor="var(--admin-primary, #f2ca50)"
+                  stopOpacity=".28"
+                />
+                <stop
+                  offset="1"
+                  stopColor="var(--admin-primary, #f2ca50)"
+                  stopOpacity="0"
+                />
               </linearGradient>
             </defs>
             {[0, 1, 2, 3, 4].map((step) => (
@@ -296,7 +312,7 @@ export function DashboardChart({ history, period, onPeriod }) {
                   x2="700"
                   y1={y((max * step) / 4)}
                   y2={y((max * step) / 4)}
-                  stroke="#353534"
+                  stroke="var(--admin-surface-container-highest, #353534)"
                   strokeDasharray="3 4"
                 />
                 <text x="57" y={y((max * step) / 4) + 4} textAnchor="end">
@@ -318,14 +334,14 @@ export function DashboardChart({ history, period, onPeriod }) {
             <polyline
               points={points("debit")}
               fill="none"
-              stroke="#99907c"
+              stroke="var(--admin-outline, #99907c)"
               strokeWidth="2"
               strokeDasharray="6 4"
             />
             <polyline
               points={points("credit")}
               fill="none"
-              stroke="#f2ca50"
+              stroke="var(--admin-primary, #f2ca50)"
               strokeWidth="2.5"
             />
             {history.map((item, index) => (
@@ -334,8 +350,8 @@ export function DashboardChart({ history, period, onPeriod }) {
                   cx={x(index)}
                   cy={y(item.credit)}
                   r="4"
-                  fill="#201f1f"
-                  stroke="#f2ca50"
+                  fill="var(--admin-surface-container, #201f1f)"
+                  stroke="var(--admin-primary, #f2ca50)"
                   strokeWidth="2"
                 >
                   <title>{formatRupees(item.credit)}</title>
@@ -344,8 +360,8 @@ export function DashboardChart({ history, period, onPeriod }) {
                   cx={x(index)}
                   cy={y(item.debit)}
                   r="3.5"
-                  fill="#201f1f"
-                  stroke="#99907c"
+                  fill="var(--admin-surface-container, #201f1f)"
+                  stroke="var(--admin-outline, #99907c)"
                   strokeWidth="2"
                 />
                 {[item.credit, item.debit].map((value, series) => (

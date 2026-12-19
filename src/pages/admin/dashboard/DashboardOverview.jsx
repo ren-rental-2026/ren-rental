@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import { dashboardChartHistory, loadDashboard } from "./dashboard-data.js";
@@ -20,11 +21,33 @@ import {
   DashboardIcon,
 } from "./DashboardComponents.jsx";
 import "./DashboardOverview.scss";
+import {
+  DashboardContentContext,
+  useDashboardContent,
+} from "./dashboard-content-context.js";
+import { usePageContent } from "../shared/admin-page-content.js";
 
 export default function DashboardOverview({ header, onNavigate }) {
+  const pageContent = usePageContent();
+  return (
+    <DashboardContentContext.Provider
+      value={pageContent.screens?.dashboard ?? copy}
+    >
+      <DashboardOverviewContent header={header} onNavigate={onNavigate} />
+    </DashboardContentContext.Provider>
+  );
+}
+
+function DashboardOverviewContent({ header, onNavigate }) {
+  const copy = useDashboardContent();
+  const theme = useContext(AdminThemeContext);
+  const defaultPeriod =
+    theme?.preferences?.display?.graphPeriod ??
+    theme?.settings?.values.display?.graphPeriod;
   const [data, setData] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [period, setPeriod] = useState("monthly");
+  const [chosenPeriod, setPeriod] = useState(null);
+  const period = chosenPeriod ?? defaultPeriod ?? "monthly";
   const [selectedYear, setSelectedYear] = useState("");
   const [now] = useState(() => Date.now());
   useEffect(() => {
@@ -43,7 +66,9 @@ export default function DashboardOverview({ header, onNavigate }) {
       outlined={outlined}
     />
   );
-  const reservations = data?.reservations?.reservations ?? [];
+  const overview = data?.reservationCounts ? data : null;
+  const reservations =
+    overview?.recentReservations ?? data?.reservations?.reservations ?? [];
   const invoices = data?.invoices ?? [];
   const vehicles = data?.vehicles ?? [];
   const active = reservations.filter(
@@ -52,27 +77,37 @@ export default function DashboardOverview({ header, onNavigate }) {
       Date.parse(r.pickupAt) <= now &&
       Date.parse(r.returnAt) > now,
   );
-  const rented = new Set(active.map((r) => r.vehicleId).filter(Boolean)).size;
+  const rented =
+    overview?.rentedCount ??
+    new Set(active.map((r) => r.vehicleId).filter(Boolean)).size;
+  const vehicleCount = overview?.vehicleCount ?? vehicles.length;
   const utilization =
-    data?.vehicles && data?.reservations
-      ? Math.round((rented / Math.max(1, vehicles.length)) * 100)
+    overview || (data?.vehicles && data?.reservations)
+      ? Math.round((rented / Math.max(1, vehicleCount)) * 100)
       : null;
   const count = (status) =>
+    overview?.reservationCounts[status.toLowerCase()] ??
     reservations.filter((r) => r.status === status).length;
-  const total = invoices
-    .filter((i) => i.status !== "VOID")
-    .reduce((sum, i) => sum + i.totalAmountInRupees, 0);
+  const reservationCount =
+    overview?.reservationCounts.total ?? reservations.length;
+  const total =
+    overview?.invoiceTotalAmount ??
+    invoices
+      .filter((i) => i.status !== "VOID")
+      .reduce((sum, i) => sum + i.totalAmountInRupees, 0);
   const pending = data?.pending?.summary;
   const values = {
     invoiced: data?.invoices ? formatRupees(total) : "—",
-    confirmed: data?.reservations ? count("CONFIRMED") : "—",
+    confirmed: overview || data?.reservations ? count("CONFIRMED") : "—",
     fleet: utilization != null ? utilization + "%" : "—",
-    balance: data?.finance
-      ? formatRupees(data.finance.currentBalanceRupees)
-      : "—",
+    balance:
+      data?.finance?.currentBalanceRupees != null
+        ? formatRupees(data.finance.currentBalanceRupees)
+        : "—",
   };
   const current = active[0];
   const vehicle =
+    overview?.currentRental?.vehicle ??
     vehicles.find((v) => v.id === current?.vehicleId) ??
     vehicles.find((v) => v.availability === "ON_RENT");
   const vehicleName =
@@ -92,7 +127,7 @@ export default function DashboardOverview({ header, onNavigate }) {
     period,
   );
   const percent = (n) =>
-    reservations.length ? Math.round((n / reservations.length) * 100) : 0;
+    reservationCount ? Math.round((n / reservationCount) * 100) : 0;
   const quick = [
     [
       copy.actions.new,
@@ -162,6 +197,19 @@ export default function DashboardOverview({ header, onNavigate }) {
       />
       {!data ? (
         <p role="status">{copy.labels.period}…</p>
+      ) : data.error ? (
+        <div role="alert">
+          {copy.labels.error}{" "}
+          <button
+            type="button"
+            onClick={() => {
+              setData(null);
+              setAttempt(attempt + 1);
+            }}
+          >
+            {copy.labels.retry}
+          </button>
+        </div>
       ) : (
         <>
           {Object.values(data).some((value) => value === null) && (
@@ -183,28 +231,32 @@ export default function DashboardOverview({ header, onNavigate }) {
             details={{
               invoiced: {
                 left: data.invoices
-                  ? invoices.filter((i) => i.status !== "VOID").length +
+                  ? (overview?.invoiceCount ??
+                      invoices.filter((i) => i.status !== "VOID").length) +
                     " " +
                     copy.labels.invoiceCount
                   : "—",
                 right: copy.labels.invoiceScope,
               },
               confirmed: {
-                left: data.reservations
-                  ? reservations.length + " " + copy.labels.reservationCount
-                  : "—",
-                right: data.reservations
-                  ? count("CONFIRMED") + " " + copy.labels.confirmedCount
-                  : "—",
+                left:
+                  overview || data.reservations
+                    ? reservationCount + " " + copy.labels.reservationCount
+                    : "—",
+                right:
+                  overview || data.reservations
+                    ? count("CONFIRMED") + " " + copy.labels.confirmedCount
+                    : "—",
               },
               fleet: {
                 left:
                   utilization != null
                     ? rented + " " + copy.labels.fleetCount
                     : "—",
-                right: data.vehicles
-                  ? vehicles.length + " " + copy.labels.fleetTotal
-                  : "—",
+                right:
+                  overview || data.vehicles
+                    ? vehicleCount + " " + copy.labels.fleetTotal
+                    : "—",
               },
               balance: {
                 left: copy.labels.pending,
@@ -213,7 +265,7 @@ export default function DashboardOverview({ header, onNavigate }) {
             }}
             utilization={utilization}
             activePercent={
-              data.reservations ? percent(count("CONFIRMED")) : null
+              overview || data.reservations ? percent(count("CONFIRMED")) : null
             }
             completedPercent={percent(count("COMPLETED"))}
             history={data.history?.map(({ month }) => ({
@@ -254,7 +306,11 @@ export default function DashboardOverview({ header, onNavigate }) {
                   (status, index) => ({
                     label: copy.labels[status],
                     value: count(status.toUpperCase()),
-                    color: ["#34d399", "#f2ca50", "#f87171"][index],
+                    color: [
+                      "var(--admin-success, #34d399)",
+                      "var(--admin-warning, #f2ca50)",
+                      "var(--admin-danger, #f87171)",
+                    ][index],
                   }),
                 )}
               />
@@ -278,12 +334,18 @@ export default function DashboardOverview({ header, onNavigate }) {
                     <DashboardMetric
                       icon="person"
                       label={copy.labels.renter}
-                      value={current?.customerSnapshot?.fullName ?? "—"}
+                      value={
+                        overview?.currentRental?.customerName ??
+                        current?.customerSnapshot?.fullName ??
+                        "—"
+                      }
                     />
                     <DashboardMetric
                       icon="event"
                       label={copy.labels.return}
-                      value={formatDashboardDate(current?.returnAt)}
+                      value={formatDashboardDate(
+                        overview?.currentRental?.returnAt ?? current?.returnAt,
+                      )}
                     />
                   </div>
                 </>

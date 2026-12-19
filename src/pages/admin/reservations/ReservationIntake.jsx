@@ -3,7 +3,8 @@
  * GitHub: sathiskumar-c
  */
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../shared/use-pdf-title.js";
 import ReservationPdfDocument from "./ReservationPdfDocument.jsx";
@@ -136,6 +137,9 @@ function SelfRentalControl({ content, checked, onChange }) {
 }
 
 export default function Reservations({ onNavigate, reservationId }) {
+  const theme = useContext(AdminThemeContext);
+  const defaults =
+    theme?.settings?.values.reservations ?? theme?.preferences?.reservations;
   const adminContent = useAdminContent();
   const defaultVehicle = getDefaultIntakeVehicle(adminContent);
   const { reservation, billing } = adminContent.screens;
@@ -149,13 +153,36 @@ export default function Reservations({ onNavigate, reservationId }) {
   } = reservation;
   const { billingSchemes } = billing;
   const initialForm = useMemo(
-    () => createReservationForm(defaultVehicle, defaultRates),
-    [defaultVehicle, defaultRates],
+    () => ({
+      ...createReservationForm(defaultVehicle, defaultRates),
+      billingScheme: defaults?.scheme ?? "day",
+      securityDeposit: defaults?.deposit ?? "",
+    }),
+    [defaultVehicle, defaultRates, defaults],
   );
   const isEditMode = Boolean(reservationId);
   const [form, setForm] = useState(() =>
     getInitialReservationForm(reservationId, initialForm),
   );
+  const appliedDefaults = useRef(defaults);
+  useEffect(() => {
+    if (!defaults || appliedDefaults.current === defaults) return;
+    appliedDefaults.current = defaults;
+    if (reservationId) return;
+    queueMicrotask(() => {
+      setForm((previous) => ({
+        ...previous,
+        billingScheme:
+          previous.billingScheme === "day"
+            ? defaults.scheme
+            : previous.billingScheme,
+        securityDeposit:
+          previous.securityDeposit === ""
+            ? defaults.deposit
+            : previous.securityDeposit,
+      }));
+    });
+  }, [defaults, reservationId]);
   const [dispatchChecks, setDispatchChecks] = useState([]);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [confirmedSnapshot, setConfirmedSnapshot] = useState(null);
@@ -902,7 +929,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                       aria-pressed={form.billingScheme === id}
                       className={`flex items-center justify-center gap-2 rounded-DEFAULT px-3 py-2 font-label-caps text-[10px] font-bold uppercase transition-all ${
                         form.billingScheme === id
-                          ? "bg-primary text-on-primary shadow-[0_0_15px_rgba(242,202,80,0.2)]"
+                          ? "bg-primary text-on-primary shadow-[0_0_15px_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_20%,_transparent)]"
                           : "text-on-surface-variant hover:text-on-surface"
                       }`}
                       key={id}
@@ -1159,7 +1186,7 @@ export default function Reservations({ onNavigate, reservationId }) {
                     <span>{check.label}</span>
                     <input
                       checked={dispatchChecks.includes(check.id)}
-                      className="h-4 w-4 accent-[#f2ca50]"
+                      className="h-4 w-4 accent-[var(--admin-primary,_#f2ca50)]"
                       onChange={() => toggleDispatchCheck(check.id)}
                       type="checkbox"
                     />
@@ -1226,7 +1253,7 @@ export default function Reservations({ onNavigate, reservationId }) {
               {displayText.actions.preview}
             </button>
             <button
-              className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.2)] transition-all hover:bg-primary-fixed sm:px-5"
+              className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_20%,_transparent)] transition-all hover:bg-primary-fixed sm:px-5"
               disabled={isSubmitting}
               type="submit"
             >

@@ -7,7 +7,6 @@ import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../../../functions/api/v1/admin/content.js";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
-import { CONTENT_API_BASE_URL } from "../../../src/services/api-client.js";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
 import { getAdminContent } from "../../../src/services/admin/content.js";
 
@@ -23,6 +22,17 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
+function contextResponse(bundle = localAdminContent) {
+  return Response.json({
+    content: bundle.content,
+    data: {
+      theme: { id: "gold", tokens: {} },
+      defaultThemeId: "gold",
+      display: {},
+    },
+  });
+}
+
 it("loads admin text on a direct screen entry and reuses it across navigation", async () => {
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
   const data = structuredClone(localAdminContent);
@@ -37,8 +47,8 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   const fetch = vi
     .fn()
     .mockImplementation(async (url) =>
-      url.endsWith("/content/admin")
-        ? Response.json({ data })
+      url.endsWith("/admin/context")
+        ? contextResponse(data)
         : Response.json({ data: [], pagination: { totalPages: 0 } }),
     );
   vi.stubGlobal("fetch", fetch);
@@ -52,8 +62,8 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
     ),
   ).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledWith(
-    `${CONTENT_API_BASE_URL}${import.meta.env.VITE_CONTENT_API_ORIGIN ? "/content/admin" : "/admin/content"}`,
-    expect.objectContaining({ method: "GET", credentials: "same-origin" }),
+    "/api/v1/admin/context",
+    expect.objectContaining({ method: "GET", credentials: "include" }),
   );
 
   rerender(<AdminDashboard activePage="dashboard" />);
@@ -89,7 +99,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
     ),
   ).toBeInTheDocument();
   expect(
-    fetch.mock.calls.filter(([url]) => url.endsWith("/content/admin")),
+    fetch.mock.calls.filter(([url]) => url.endsWith("/admin/context")),
   ).toHaveLength(1);
 
   await import("../../../src/pages/admin/vehicles/Vehicles");
@@ -98,7 +108,7 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
     await screen.findByRole("heading", { name: "Live vehicle fleet" }),
   ).toBeInTheDocument();
   expect(
-    fetch.mock.calls.filter(([url]) => url.endsWith("/content/admin")),
+    fetch.mock.calls.filter(([url]) => url.endsWith("/admin/context")),
   ).toHaveLength(1);
 });
 
@@ -154,7 +164,7 @@ it("repairs renamed and missing admin navigation overrides from the local schema
   data.content.navigationItems = data.content.navigationItems.filter(
     ({ id }) => id !== "finance-pending",
   );
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(contextResponse(data)));
 
   const content = await getAdminContent();
 
@@ -348,7 +358,9 @@ it("requests admin content once when React StrictMode replays the loading effect
   expect(
     await screen.findByRole("heading", { name: "Admin Dashboard" }),
   ).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(
+    fetch.mock.calls.filter(([url]) => !url.endsWith("/admin/settings")),
+  ).toHaveLength(1);
 });
 
 it("shows a retry action after deployed admin content fails and recovers on retry", async () => {
@@ -358,7 +370,7 @@ it("shows a retry action after deployed admin content fails and recovers on retr
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(Response.json({}, { status: 503 }))
-    .mockResolvedValueOnce(Response.json({ data }));
+    .mockResolvedValueOnce(contextResponse(data));
   vi.stubGlobal("fetch", fetch);
 
   render(
@@ -375,7 +387,9 @@ it("shows a retry action after deployed admin content fails and recovers on retr
   expect(
     await screen.findByRole("heading", { name: "Recovered Admin Dashboard" }),
   ).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(
+    fetch.mock.calls.filter(([url]) => !url.endsWith("/admin/settings")),
+  ).toHaveLength(2);
 });
 
 it("forwards only the Access assertion to the bound Worker and marks responses no-store", async () => {

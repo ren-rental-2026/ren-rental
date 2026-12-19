@@ -41,8 +41,8 @@
     padding: 0 10px 0 12px;
     border: 1px solid transparent;
     border-radius: 10px;
-    background: #0e0e0e;
-    color: #e5e2e1;
+    background: var(--admin-surface-container-lowest, #0e0e0e);
+    color: var(--admin-on-surface, #e5e2e1);
     font-family: Inter, sans-serif;
     font-size: 11px;
     line-height: 16px;
@@ -54,12 +54,20 @@
   }
   .admin-records-sort-picker-trigger:hover,
   .admin-records-sort-picker-trigger.is-active {
-    border-color: rgba(242, 202, 80, 0.9);
-    background: rgba(242, 202, 80, 0.09);
-    color: #f2ca50;
+    border-color: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 90%,
+      transparent
+    );
+    background: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 9%,
+      transparent
+    );
+    color: var(--admin-primary, #f2ca50);
   }
   .admin-records-sort-picker-trigger > .material-symbols-outlined {
-    color: #99907c;
+    color: var(--admin-outline, #99907c);
     font-size: 18px;
   }
   .admin-records-sort-picker-menu {
@@ -71,9 +79,9 @@
     min-width: 100%;
     padding: 5px;
     overflow: hidden;
-    border: 1px solid #51472f;
+    border: 1px solid var(--admin-outline-variant, #51472f);
     border-radius: 10px;
-    background: #151414;
+    background: var(--admin-surface, #151414);
     box-shadow: 0 18px 40px #000b;
   }
   .admin-records-sort-picker-option {
@@ -81,7 +89,7 @@
     width: 100%;
     padding: 9px 11px;
     border-radius: 6px;
-    color: #d0c5af;
+    color: var(--admin-on-surface-variant, #d0c5af);
     font-family: Inter, sans-serif;
     font-size: 11px;
     line-height: 16px;
@@ -93,8 +101,8 @@
   }
   .admin-records-sort-picker-option:hover,
   .admin-records-sort-picker-option.is-selected {
-    background: #2a261a;
-    color: #f2ca50;
+    background: var(--admin-surface-container, #2a261a);
+    color: var(--admin-primary, #f2ca50);
   }
   .admin-records-month-picker {
     position: relative;
@@ -110,8 +118,8 @@
     padding: 0 10px;
     border: 1px solid transparent;
     border-radius: 10px;
-    background: #0e0e0e;
-    color: #e5e2e1;
+    background: var(--admin-surface-container-lowest, #0e0e0e);
+    color: var(--admin-on-surface, #e5e2e1);
     font-size: 11px;
     text-align: left;
     transition:
@@ -121,12 +129,20 @@
   }
   .admin-records-month-picker-trigger:hover,
   .admin-records-month-picker-trigger.is-active {
-    border-color: rgba(242, 202, 80, 0.9);
-    background: rgba(242, 202, 80, 0.09);
-    color: #f2ca50;
+    border-color: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 90%,
+      transparent
+    );
+    background: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 9%,
+      transparent
+    );
+    color: var(--admin-primary, #f2ca50);
   }
   .admin-records-month-picker-trigger > .material-symbols-outlined:first-child {
-    color: #f2ca50;
+    color: var(--admin-primary, #f2ca50);
     font-size: 18px;
   }
   .admin-records-month-picker-trigger > span:nth-child(2) {
@@ -136,7 +152,7 @@
   }
   .admin-records-month-picker-chevron {
     margin-left: auto;
-    color: #8d877b;
+    color: var(--admin-outline, #8d877b);
     font-size: 18px;
   }
   .admin-records-month-picker-popover {
@@ -146,20 +162,34 @@
     z-index: 70;
     width: min(18rem, calc(100vw - 2rem));
     padding: 16px;
-    border: 1px solid rgba(212, 175, 55, 0.28);
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 28%,
+        transparent
+      );
     border-radius: 16px;
     background:
       radial-gradient(
         ellipse at 10% 0%,
-        rgba(212, 175, 55, 0.1),
+        color-mix(
+          in srgb,
+          var(--admin-primary-container, #d4af37) 10%,
+          transparent
+        ),
         transparent 52%
       ),
-      linear-gradient(145deg, #1b1a18 0%, #10100f 100%);
+      linear-gradient(
+        145deg,
+        var(--admin-surface-container-low, #1b1a18) 0%,
+        var(--admin-surface-container-lowest, #10100f) 100%
+      );
     box-shadow:
       0 24px 60px rgba(0, 0, 0, 0.72),
       0 4px 14px rgba(0, 0, 0, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.055);
-    color: #e5e2e1;
+      inset 0 1px 0
+        color-mix(in srgb, var(--admin-on-surface, #ffffff) 5.5%, transparent);
+    color: var(--admin-on-surface, #e5e2e1);
     animation: admin-records-month-picker-appear 140ms ease-out;
   }
   .admin-records-month-picker-popover.is-align-right {
@@ -177,14 +207,14 @@
     min-width: 0;
   }
   .admin-records-month-picker-eyebrow {
-    color: #b7a669;
+    color: var(--admin-primary, #b7a669);
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.15em;
   }
   .admin-records-month-picker-heading h3 {
     margin: 3px 0 0;
-    color: #f4f0e5;
+    color: var(--admin-on-surface, #f4f0e5);
     font-family: Sora, sans-serif;
     font-size: 17px;
     font-weight: 600;
@@ -199,22 +229,35 @@
     width: 34px;
     height: 34px;
     place-items: center;
-    border: 1px solid rgba(212, 175, 55, 0.17);
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 17%,
+        transparent
+      );
     border-radius: 9px;
-    color: #c9c3b4;
+    color: var(--admin-on-surface-variant, #c9c3b4);
     transition:
       border-color 140ms ease,
       background-color 140ms ease,
       color 140ms ease;
   }
   .admin-records-month-picker-nav:hover:not(:disabled) {
-    border-color: rgba(242, 202, 80, 0.48);
-    background: rgba(242, 202, 80, 0.1);
-    color: #f2ca50;
+    border-color: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 48%,
+      transparent
+    );
+    background: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 10%,
+      transparent
+    );
+    color: var(--admin-primary, #f2ca50);
   }
   .admin-records-month-picker-nav:disabled {
     cursor: default;
-    color: #52525b;
+    color: var(--admin-outline-variant, #52525b);
     opacity: 0.4;
   }
   .admin-records-month-picker-nav .material-symbols-outlined {
@@ -228,10 +271,19 @@
   .admin-records-month-picker-option {
     min-height: 38px;
     padding: 7px 8px;
-    border: 1px solid rgba(212, 175, 55, 0.14);
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 14%,
+        transparent
+      );
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.02);
-    color: #d3cec2;
+    background: color-mix(
+      in srgb,
+      var(--admin-on-surface, #ffffff) 2%,
+      transparent
+    );
+    color: var(--admin-on-surface-variant, #d3cec2);
     font-size: 11px;
     text-align: center;
     transition:
@@ -241,18 +293,34 @@
   }
   .admin-records-month-picker-option:disabled {
     cursor: not-allowed;
-    color: #5e5a52;
+    color: var(--admin-outline, #5e5a52);
     opacity: 0.42;
   }
   .admin-records-month-picker-option:hover {
-    border-color: rgba(242, 202, 80, 0.48);
-    background: rgba(242, 202, 80, 0.12);
-    color: #f2ca50;
+    border-color: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 48%,
+      transparent
+    );
+    background: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 12%,
+      transparent
+    );
+    color: var(--admin-primary, #f2ca50);
   }
   .admin-records-month-picker-option.is-selected {
-    border-color: rgba(242, 202, 80, 0.72);
-    background: linear-gradient(145deg, #f3d567, #c99f27);
-    color: #211a08;
+    border-color: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 72%,
+      transparent
+    );
+    background: linear-gradient(
+      145deg,
+      var(--admin-primary, #f3d567),
+      var(--admin-primary, #c99f27)
+    );
+    color: var(--admin-on-primary, #211a08);
     font-weight: 700;
   }
   .admin-records-month-picker-footer {
@@ -262,22 +330,31 @@
     gap: 12px;
     margin-top: 13px;
     padding-top: 12px;
-    border-top: 1px solid rgba(212, 175, 55, 0.14);
-    color: #c6b679;
+    border-top: 1px solid
+      color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 14%,
+        transparent
+      );
+    color: var(--admin-primary, #c6b679);
     font-size: 10px;
     font-weight: 600;
   }
   .admin-records-month-picker-all {
     padding: 6px 8px;
     border-radius: 7px;
-    color: #c6b679;
+    color: var(--admin-primary, #c6b679);
     font-size: 11px;
     font-weight: 600;
   }
   .admin-records-month-picker-all:hover,
   .admin-records-month-picker-all[aria-pressed="true"] {
-    background: rgba(242, 202, 80, 0.1);
-    color: #f2ca50;
+    background: color-mix(
+      in srgb,
+      var(--admin-primary, #f2ca50) 10%,
+      transparent
+    );
+    color: var(--admin-primary, #f2ca50);
   }
   @keyframes admin-records-month-picker-appear {
     from {
@@ -304,12 +381,18 @@
     justify-content: space-between;
     gap: 16px;
     padding: 16px 24px;
-    border: 1px solid #ffffff0d;
-    border-top: 2px solid #d4af3766;
+    border: 1px solid
+      color-mix(in srgb, var(--admin-on-surface, #ffffff) 5.1%, transparent);
+    border-top: 2px solid
+      color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 40%,
+        transparent
+      );
     border-radius: 12px;
-    background: #111;
+    background: var(--admin-surface-container-lowest, #111111);
     box-shadow: 0 12px 28px #0003;
-    color: #a1a1aa;
+    color: var(--admin-outline, #a1a1aa);
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-size: 11px;
 
@@ -339,7 +422,7 @@
   }
 
   .admin-records-pagination-label {
-    color: #71717a;
+    color: var(--admin-outline, #71717a);
     font-size: 10px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -347,20 +430,21 @@
 
   .admin-records-pagination-range-value {
     padding: 5px 10px;
-    border: 1px solid #ffffff0d;
+    border: 1px solid
+      color-mix(in srgb, var(--admin-on-surface, #ffffff) 5.1%, transparent);
     border-radius: 4px;
-    background: #191919;
-    color: #fff;
+    background: var(--admin-surface-container-low, #191919);
+    color: var(--admin-on-surface, #ffffff);
     font-weight: 500;
     white-space: nowrap;
   }
 
   .admin-records-pagination-separator {
-    color: #52525b;
+    color: var(--admin-outline-variant, #52525b);
   }
 
   .admin-records-pagination-total {
-    color: #a1a1aa;
+    color: var(--admin-outline, #a1a1aa);
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -369,7 +453,11 @@
     display: none;
     width: 1px;
     height: 16px;
-    background: #ffffff1a;
+    background: color-mix(
+      in srgb,
+      var(--admin-on-surface, #ffffff) 10.2%,
+      transparent
+    );
 
     @media (min-width: 640px) {
       display: block;
@@ -385,7 +473,8 @@
     display: inline-flex;
     gap: 2px;
     padding: 3px;
-    border: 1px solid #ffffff1a;
+    border: 1px solid
+      color-mix(in srgb, var(--admin-on-surface, #ffffff) 10.2%, transparent);
     border-radius: 6px;
     background: #0006;
   }
@@ -396,7 +485,7 @@
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: #a1a1aa;
+    color: var(--admin-outline, #a1a1aa);
     font-family: inherit;
     font-size: 11px;
     line-height: 16px;
@@ -405,12 +494,12 @@
       background-color 150ms;
 
     &:hover {
-      color: #fff;
+      color: var(--admin-on-surface, #ffffff);
     }
 
     &.is-active {
-      background: #d4af37;
-      color: #111;
+      background: var(--admin-primary-container, #d4af37);
+      color: var(--admin-on-primary, #111111);
       font-weight: 700;
     }
   }
@@ -420,9 +509,10 @@
     align-items: center;
     gap: 2px;
     padding: 4px;
-    border: 1px solid #ffffff1a;
+    border: 1px solid
+      color-mix(in srgb, var(--admin-on-surface, #ffffff) 10.2%, transparent);
     border-radius: 9px;
-    background: #171717;
+    background: var(--admin-surface-container-low, #171717);
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-size: 11px;
     white-space: nowrap;
@@ -437,7 +527,7 @@
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #d4d4d8;
+    color: var(--admin-on-surface-variant, #d4d4d8);
     transition:
       color 150ms,
       background-color 150ms;
@@ -448,12 +538,16 @@
     }
 
     &:hover:not(:disabled) {
-      background: #d4af371a;
-      color: #d4af37;
+      background: color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 10.2%,
+        transparent
+      );
+      color: var(--admin-primary-container, #d4af37);
     }
 
     &:disabled {
-      color: #52525b;
+      color: var(--admin-outline-variant, #52525b);
       opacity: 0.4;
     }
   }
@@ -463,10 +557,10 @@
     align-items: center;
     gap: 6px;
     padding: 0 10px;
-    color: #a1a1aa;
+    color: var(--admin-outline, #a1a1aa);
 
     span:first-child {
-      color: #d4af37;
+      color: var(--admin-primary-container, #d4af37);
       font-weight: 700;
     }
   }
@@ -481,7 +575,7 @@
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: #99907c;
+    color: var(--admin-outline, #99907c);
     transition:
       color 150ms,
       background-color 150ms;
@@ -512,27 +606,27 @@
       place-items: center;
       border: 1px solid currentColor;
       border-radius: 50%;
-      background: #111;
+      background: var(--admin-surface-container-lowest, #111111);
       font-size: 8px;
       line-height: 1;
     }
     &:hover {
-      background: #201f1f;
-      color: #f2ca50;
+      background: var(--admin-surface-container, #201f1f);
+      color: var(--admin-primary, #f2ca50);
     }
     &--cancel:hover {
       background: #93000a33;
-      color: #ffb4ab;
+      color: var(--admin-danger, #ffb4ab);
     }
   }
 
   .tab-btn[aria-pressed="false"] {
     background: transparent;
-    color: #d0c5af;
+    color: var(--admin-on-surface-variant, #d0c5af);
     box-shadow: none;
   }
   min-width: 0;
-  background: #131313;
+  background: var(--admin-surface, #131313);
   font-family: Inter, sans-serif;
   -webkit-font-smoothing: antialiased;
   [hidden],
@@ -549,12 +643,12 @@
     opacity: 0.45;
   }
   :focus-visible {
-    outline: 2px solid #f2ca50;
+    outline: 2px solid var(--admin-primary, #f2ca50);
     outline-offset: 3px;
   }
   .tab-btn[aria-pressed="true"] {
-    background: #2a2a2a;
-    color: #f2ca50;
+    background: var(--admin-surface-container-high, #2a2a2a);
+    color: var(--admin-primary, #f2ca50);
   }
   .admin-records-inspector-backdrop {
     position: fixed;
@@ -572,8 +666,8 @@
     max-height: min(921px, calc(100vh - 48px));
     overflow: auto;
     padding: 24px;
-    background: #0e0e0e;
-    border: 1px solid #2a2721;
+    background: var(--admin-surface-container-lowest, #0e0e0e);
+    border: 1px solid var(--admin-surface-container-high, #2a2721);
     border-radius: 28px;
     box-shadow: 0 24px 80px #000b;
     display: flex;
@@ -587,14 +681,14 @@
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    color: #a9a08d;
+    color: var(--admin-outline, #a9a08d);
     transition:
       background-color 150ms ease,
       color 150ms ease;
   }
   .admin-records-inspector-close:hover {
-    background: #2a2a2a;
-    color: #f5f1e7;
+    background: var(--admin-surface-container-high, #2a2a2a);
+    color: var(--admin-on-surface, #f5f1e7);
   }
   @media (min-width: 640px) {
     .admin-records-inspector {
@@ -627,9 +721,9 @@
     tbody tr {
       margin: 12px 0;
       padding: 12px;
-      border: 1px solid #4d4635;
+      border: 1px solid var(--admin-outline-variant, #4d4635);
       border-radius: 16px;
-      background: #1c1b1b;
+      background: var(--admin-surface-container-low, #1c1b1b);
     }
     tbody td {
       display: flex;
@@ -643,7 +737,7 @@
     tbody td::before {
       content: attr(data-label);
       font-size: 10px;
-      color: #99907c;
+      color: var(--admin-outline, #99907c);
       text-transform: uppercase;
       text-align: left;
     }

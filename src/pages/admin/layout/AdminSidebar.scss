@@ -7,9 +7,9 @@
 .admin-sidebar {
   overflow-y: auto;
   a[aria-current="page"] {
-    background: #2a2a2a;
-    color: #f2ca50;
-    border-left: 2px solid #f2ca50;
+    background: var(--admin-surface-container-high, #2a2a2a);
+    color: var(--admin-primary, #f2ca50);
+    border-left: 2px solid var(--admin-primary, #f2ca50);
     font-weight: 700;
   }
 }
@@ -17,7 +17,7 @@
 .admin-content:has(:is(.admin-records-page, .dashboard-overview)) > main {
   padding-left: 32px;
   padding-right: 32px;
-  background: #131313 !important;
+  background: var(--admin-surface, #131313) !important;
 }
 
 @media (max-width: 1023px) {
@@ -52,5 +52,63 @@
 
   .admin-sidebar > div:first-child > div:first-child {
     padding-left: 64px;
+  }
+}
+.admin-sidebar > div:first-child > div:first-child {
+  justify-content: space-between;
+}
+.admin-sidebar-collapse,
+.admin-sidebar-restore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--admin-on-surface-variant, #d0c5af);
+  border: 1px solid var(--admin-outline-variant, #39352d);
+  background: var(--admin-surface-container-low, #1c1b1b);
+  border-radius: 4px;
+}
+.admin-sidebar-collapse:hover,
+.admin-sidebar-restore:hover,
+.admin-sidebar-collapse:focus-visible,
+.admin-sidebar-restore:focus-visible {
+  color: var(--admin-primary, #f2ca50);
+  border-color: var(--admin-primary, #f2ca50);
+}
+@media (min-width: 577px) {
+  .admin-sidebar {
+    transition:
+      transform 240ms ease,
+      visibility 240ms;
+  }
+  .admin-sidebar-hidden .admin-sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+  .admin-content {
+    transition: padding-left 240ms ease;
+  }
+  .admin-content .admin-header {
+    transition: left 240ms ease;
+  }
+  .admin-sidebar-hidden .admin-content {
+    padding-left: 0 !important;
+  }
+  .admin-sidebar-hidden .admin-header {
+    left: 0 !important;
+  }
+}
+@media (max-width: 576px) {
+  .admin-sidebar-collapse,
+  .admin-sidebar-restore {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-content,
+  .admin-content .admin-header {
+    transition: none !important;
   }
 }

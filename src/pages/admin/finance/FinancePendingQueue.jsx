@@ -18,6 +18,8 @@ import {
   markPendingMoneyEntryPaid,
 } from "../../../services/admin/pending-money.js";
 import "./Finance.scss";
+import { usePageContent } from "../shared/admin-page-content.js";
+import pendingContent from "../../../data/admin/content/pending-money-content.json";
 
 const FILTER_TABS = [
   { value: "ALL", label: "All" },
@@ -211,6 +213,9 @@ function EntryModal({ onClose, onSave }) {
 }
 
 export default function FinancePendingQueue() {
+  const pageContent = usePageContent();
+  const copy = pageContent.screens?.pendingMoney ?? pendingContent.content;
+  const table = { ...TABLE, columns: copy.columns };
   const [result, setResult] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -278,6 +283,7 @@ export default function FinancePendingQueue() {
   const counts = result?.counts ?? {};
   const tabs = FILTER_TABS.map((tab) => ({
     ...tab,
+    label: copy.tabs[FILTER_TABS.indexOf(tab)],
     count:
       counts[
         {
@@ -293,7 +299,7 @@ export default function FinancePendingQueue() {
     selectedMonth === "ALL" ? "All periods" : selectedMonth.slice(0, 4);
   const summaryCards = [
     {
-      label: `Total Pending (${yearLabel})`,
+      label: `${copy.cards[0]} (${yearLabel})`,
       value: summary.pendingAmount.toLocaleString("en-IN"),
       currency: "₹",
       icon: "payments",
@@ -301,7 +307,7 @@ export default function FinancePendingQueue() {
       right: `${summary.pendingCount} Pending`,
     },
     {
-      label: "From Customers",
+      label: copy.cards[1],
       value: summary.customerAmount.toLocaleString("en-IN"),
       currency: "₹",
       icon: "person",
@@ -309,7 +315,7 @@ export default function FinancePendingQueue() {
       right: `${summary.customerCount} Entries`,
     },
     {
-      label: "From Owners",
+      label: copy.cards[2],
       value: summary.ownerAmount.toLocaleString("en-IN"),
       currency: "₹",
       icon: "directions_car",
@@ -317,7 +323,7 @@ export default function FinancePendingQueue() {
       right: `${summary.ownerCount} Entries`,
     },
     {
-      label: "Total Paid",
+      label: copy.cards[3],
       value: summary.paidAmount.toLocaleString("en-IN"),
       currency: "₹",
       icon: "task_alt",
@@ -382,17 +388,12 @@ export default function FinancePendingQueue() {
       <div className="flex w-full flex-col gap-4 pb-16">
         <AdminHeader
           breadcrumbTrail="financePending"
-          header={{
-            title: "Pending Queue",
-            description: "Track amounts pending from customers and owners.",
-            createLabel: "Add Pending Entry",
-            createIcon: "add",
-          }}
+          header={copy.header}
           actions={[
             {
               id: "add-pending-entry",
               icon: "add",
-              label: "Add Pending Entry",
+              label: copy.header.createLabel,
               variant: "primary",
               onClick: () => setIsAddOpen(true),
             },
@@ -422,7 +423,7 @@ export default function FinancePendingQueue() {
         <AdminRecordsFilters
           search={{
             id: "pending-dues-search",
-            placeholder: "Search by name or comments...",
+            placeholder: copy.searchPlaceholder,
           }}
           query={searchQuery}
           setSearch={(value) => {
@@ -449,7 +450,7 @@ export default function FinancePendingQueue() {
         </AdminRecordsFilters>
 
         <AdminRecordsTable
-          table={TABLE}
+          table={table}
           visibleRows={data}
           pagination={pagination}
           renderRow={(entry) => (

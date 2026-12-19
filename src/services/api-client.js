@@ -44,7 +44,18 @@ export async function apiRequest(
       },
     );
   }
-  return response.status === 204 ? null : response.json();
+  const payload = response.status === 204 ? null : await response.json();
+  if (
+    payload?.content &&
+    path.startsWith("/admin/") &&
+    path !== "/admin/context" &&
+    typeof window !== "undefined"
+  ) {
+    window.dispatchEvent(
+      new CustomEvent("admin-page-content", { detail: payload.content }),
+    );
+  }
+  return payload;
 }
 
 export async function getContent(key, options) {

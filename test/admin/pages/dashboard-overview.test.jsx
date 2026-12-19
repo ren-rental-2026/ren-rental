@@ -28,6 +28,13 @@ import {
 } from "../../../src/services/admin/records.js";
 import { getFinanceLedger } from "../../../src/services/admin/finance.js";
 import { listPendingMoneyEntries } from "../../../src/services/admin/pending-money.js";
+import { isLocalMockAdminRecords } from "../../../src/services/admin/records-mode.js";
+import { apiRequest } from "../../../src/services/api-client.js";
+
+vi.mock("../../../src/services/admin/records-mode.js", () => ({
+  isLocalMockAdminRecords: vi.fn(() => true),
+}));
+vi.mock("../../../src/services/api-client.js", () => ({ apiRequest: vi.fn() }));
 
 vi.mock("../../../src/services/admin/records.js", () => ({
   getAdminReservations: vi.fn(),
@@ -113,6 +120,7 @@ it("opens, dismisses and selects a dashboard year", () => {
 });
 beforeEach(() => {
   vi.resetAllMocks();
+  isLocalMockAdminRecords.mockReturnValue(true);
   getAdminReservations.mockResolvedValue({
     reservations: [
       reservation,
@@ -141,6 +149,60 @@ beforeEach(() => {
   listPendingMoneyEntries.mockResolvedValue({
     summary: { pendingAmount: 100, customerAmount: 70, ownerAmount: 30 },
   });
+});
+
+it("uses one dashboard request in API mode and handles invalid responses", async () => {
+  isLocalMockAdminRecords.mockReturnValue(false);
+  apiRequest.mockResolvedValueOnce({
+    data: {
+      overview: { recentReservations: [] },
+      reservations: { total: 3 },
+      invoices: { total: 2 },
+    },
+  });
+  const result = await loadDashboard();
+  expect(result.reservationCounts.total).toBe(3);
+  expect(result.invoiceCount).toBe(2);
+  expect(apiRequest).toHaveBeenCalledTimes(1);
+  expect(apiRequest.mock.calls[0][0]).toBe("/admin/dashboard");
+  expect(getAdminReservations).not.toHaveBeenCalled();
+  apiRequest.mockResolvedValueOnce({ data: {} });
+  expect(await loadDashboard()).toEqual({ error: true });
+  apiRequest.mockRejectedValueOnce(new Error("offline"));
+  expect(await loadDashboard()).toEqual({ error: true });
+  await loadDashboard(new AbortController().signal);
+});
+
+it("retries an API failure and renders the aggregate dashboard", async () => {
+  isLocalMockAdminRecords.mockReturnValue(false);
+  apiRequest.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({
+    data: {
+      reservations: { total: 3, confirmed: 1, completed: 1, cancelled: 1 },
+      invoices: { total: 1 },
+      overview: {
+        vehicleCount: 1,
+        rentedCount: 1,
+        invoiceTotalAmount: 500,
+        currentRental: {
+          vehicle: { id: "v1", make: "Renault", model: "Triber" },
+          customerName: "Client",
+          returnAt: "2026-12-01",
+        },
+        recentReservations: [reservation],
+        invoices: [invoice],
+        finance: { selectedMonth: "2026-12", currentBalanceRupees: 400 },
+        pending: {
+          summary: { pendingAmount: 100, customerAmount: 70, ownerAmount: 30 },
+        },
+        history: [{ month: "2026-12", credit: 500, debit: 100 }],
+        transactions: [],
+      },
+    },
+  });
+  render(<DashboardOverview header={{ title: "Dashboard" }} />);
+  fireEvent.click(await screen.findByRole("button", { name: /try again/i }));
+  await screen.findByText("Renault Triber");
+  expect(apiRequest).toHaveBeenCalledTimes(2);
 });
 
 it("groups chart data for the selected year and weekly periods", () => {

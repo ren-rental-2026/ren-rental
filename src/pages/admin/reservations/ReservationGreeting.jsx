@@ -60,16 +60,16 @@ export default function ReservationGreeting({
     paymentStatus;
   const isVoidedBilling = isBilling && paymentStatus === "VOID";
   return (
-    <section className="reservation-greeting mb-4 p-6 rounded-md bg-gradient-to-r from-[#171510] via-[#141414] to-[#121212] border border-[#f5c542]/30 shadow-lg relative overflow-hidden backdrop-blur-md">
-      <div className="absolute -right-12 -top-12 w-48 h-48 bg-[#f5c542]/5 rounded-full blur-2xl pointer-events-none" />
-      <div className="reservation-greeting-heading flex flex-row items-center justify-between gap-3 pb-4 border-b border-[#282727] relative z-10">
+    <section className="reservation-greeting mb-4 p-6 rounded-md bg-gradient-to-r from-[var(--admin-surface,_#171510)] via-[var(--admin-surface,_#141414)] to-[var(--admin-surface,_#121212)] border border-[var(--admin-primary,_#f5c542)]/30 shadow-lg relative overflow-hidden backdrop-blur-md">
+      <div className="absolute -right-12 -top-12 w-48 h-48 bg-[var(--admin-primary,_#f5c542)]/5 rounded-full blur-2xl pointer-events-none" />
+      <div className="reservation-greeting-heading flex flex-row items-center justify-between gap-3 pb-4 border-b border-[var(--admin-surface-container-high,_#282727)] relative z-10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-lg bg-[#f5c542]/10 border border-[#f5c542]/40 flex items-center justify-center text-[#f5c542] shadow-sm">
+          <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--admin-primary,_#f5c542)]/10 border border-[var(--admin-primary,_#f5c542)]/40 flex items-center justify-center text-[var(--admin-primary,_#f5c542)] shadow-sm">
             <Shield />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-bold tracking-widest text-[#f5c542] uppercase">
+              <span className="text-[10px] font-mono font-bold tracking-widest text-[var(--admin-primary,_#f5c542)] uppercase">
                 {isBilling
                   ? copy.eyebrow
                   : normalizedReservationStatus === "CANCELLED" ||
@@ -93,7 +93,7 @@ export default function ReservationGreeting({
           </div>
         </div>
         <span
-          className={`w-fit shrink-0 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${isVoidedBilling ? "bg-rose-950/40 text-rose-300 border-rose-500/40" : "bg-[#1c1a12] text-[#f5c542] border-[#f5c542]/30"}`}
+          className={`w-fit shrink-0 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${isVoidedBilling ? "bg-rose-950/40 text-rose-300 border-rose-500/40" : "bg-[var(--admin-surface-container-low,_#1c1a12)] text-[var(--admin-primary,_#f5c542)] border-[var(--admin-primary,_#f5c542)]/30"}`}
         >
           {isBilling && paymentStatus === "PAID" ? (
             <span
@@ -139,14 +139,14 @@ export default function ReservationGreeting({
           {isBilling ? (
             <>
               {copy.title}{" "}
-              <span className="text-[#f5c542]">
+              <span className="text-[var(--admin-primary,_#f5c542)]">
                 {form.customerName || copy.fallbackCustomer}
               </span>
             </>
           ) : (
             <>
               {confirmed ? copy.heading : copy.draftHeading}
-              <span className="text-[#f5c542]">
+              <span className="text-[var(--admin-primary,_#f5c542)]">
                 {date(form.pickupDate)} – {date(form.returnDate)}
               </span>
             </>
@@ -158,19 +158,19 @@ export default function ReservationGreeting({
             : `${copy.thanks} ${form.customerName}. ${form.vehicleName} — ${confirmed ? copy.description : copy.draftDescription}`}
         </p>
       </div>
-      <div className="mt-4 pt-3 border-t border-[#202020] flex flex-wrap items-center gap-2 relative z-10">
+      <div className="mt-4 pt-3 border-t border-[var(--admin-surface-container,_#202020)] flex flex-wrap items-center gap-2 relative z-10">
         {isBilling ? (
-          <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-neutral-300 font-mono font-medium flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-[14px] text-[#f5c542]">
+          <span className="px-2.5 py-1 rounded bg-[var(--admin-surface-container-low,_#181818)] border border-[var(--admin-surface-container-high,_#272626)] text-[11px] text-neutral-300 font-mono font-medium flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[14px] text-[var(--admin-primary,_#f5c542)]">
               confirmation_number
             </span>
             {copy.reservationLabel}:{" "}
             {form.bookingId || displayText.preview.emptyValue}
           </span>
         ) : (
-          <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-neutral-300 font-mono font-medium flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded bg-[var(--admin-surface-container-low,_#181818)] border border-[var(--admin-surface-container-high,_#272626)] text-[11px] text-neutral-300 font-mono font-medium flex items-center gap-1.5">
             <svg
-              className="w-3.5 h-3.5 shrink-0 text-[#f5c542]"
+              className="w-3.5 h-3.5 shrink-0 text-[var(--admin-primary,_#f5c542)]"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
@@ -183,13 +183,13 @@ export default function ReservationGreeting({
             {date(form.returnDate)}, {time(form.returnTime)}
           </span>
         )}
-        <span className="px-2.5 py-1 rounded bg-[#181818] border border-[#272626] text-[11px] text-emerald-400 font-mono font-medium flex items-center gap-1.5">
+        <span className="px-2.5 py-1 rounded bg-[var(--admin-surface-container-low,_#181818)] border border-[var(--admin-surface-container-high,_#272626)] text-[11px] text-emerald-400 font-mono font-medium flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           {isBilling ? copy.vehicleLabel : copy.vehicle}:{" "}
           {isBilling ? form.vehicle : form.vehicleName}
         </span>
         <span
-          className={`px-2.5 py-1 rounded bg-[#181818] border text-[11px] font-mono font-medium flex items-center gap-1.5 ${isVoidedBilling ? "border-rose-500/30 text-rose-300" : "border-[#272626] text-[#f5c542]"}`}
+          className={`px-2.5 py-1 rounded bg-[var(--admin-surface-container-low,_#181818)] border text-[11px] font-mono font-medium flex items-center gap-1.5 ${isVoidedBilling ? "border-rose-500/30 text-rose-300" : "border-[var(--admin-surface-container-high,_#272626)] text-[var(--admin-primary,_#f5c542)]"}`}
         >
           {isBilling && paymentStatus === "PAID" ? (
             <span
