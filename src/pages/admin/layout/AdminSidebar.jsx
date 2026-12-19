@@ -68,7 +68,7 @@ export default function AdminSidebar({
               onClick={onCollapse}
             >
               <span className="material-symbols-outlined" aria-hidden="true">
-                left_panel_close
+                menu_open
               </span>
             </button>
           )}

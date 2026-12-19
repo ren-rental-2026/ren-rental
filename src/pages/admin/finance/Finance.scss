@@ -248,6 +248,36 @@
     font-size: 0.95rem;
   }
 }
+.pending-dues-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pending-dues-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  color: var(--admin-on-surface-variant, #d0c5af);
+  background: transparent;
+}
+.pending-dues-paid-icon {
+  color: var(--admin-primary, #f2ca50);
+}
+.pending-dues-icon-button .material-symbols-outlined {
+  font-size: 17px;
+}
+.pending-dues-icon-button:hover,
+.pending-dues-icon-button:focus-visible {
+  color: var(--admin-primary, #f2ca50);
+}
+.pending-dues-delete:hover,
+.pending-dues-delete:focus-visible {
+  color: var(--admin-danger, #f87171);
+}
 
 .pending-dues-paid-label {
   color: var(--finance-green, var(--admin-success, #4ade80));

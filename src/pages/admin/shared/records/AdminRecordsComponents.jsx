@@ -329,9 +329,7 @@ export function AdminRecordActions({ actions, recordId, handlers }) {
                 : "admin-records-table-action"
             }
             title={action.title}
-            aria-label={
-              action.ariaLabel ? `${action.ariaLabel} ${recordId}` : undefined
-            }
+            aria-label={`${action.ariaLabel || action.title} ${recordId}`}
             onClick={() => handlers[action.id](recordId)}
           >
             <span
@@ -340,23 +338,9 @@ export function AdminRecordActions({ actions, recordId, handlers }) {
                   ? "material-symbols-outlined text-[16px]"
                   : "material-symbols-outlined"
               }
-              aria-hidden={action.ariaLabel ? "true" : undefined}
+              aria-hidden="true"
             >
-              {action.id === "createBill" ? (
-                <span className="admin-records-table-action__create-bill-icon">
-                  <span className="material-symbols-outlined">
-                    {action.icon}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined admin-records-table-action__create-bill-plus"
-                  >
-                    add
-                  </span>
-                </span>
-              ) : (
-                action.icon
-              )}
+              {action.icon}
             </span>
           </button>
         ) : (

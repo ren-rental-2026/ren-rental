@@ -203,3 +203,48 @@ export async function markPendingMoneyEntryPaid(id) {
   );
   return response.data;
 }
+
+export async function updatePendingMoneyEntry(id, input) {
+  if (isLocalMockAdminRecords()) {
+    const entries = readMockEntries();
+    const entry = entries.find(
+      (item) => item.id === id && item.status === "Pending",
+    );
+    if (!entry)
+      throw new Error("Pending entry was not found or is already paid.");
+    Object.assign(entry, input);
+    writeMockEntries(entries);
+    return entry;
+  }
+  const { amount, ...fields } = input;
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.pendingMoney}/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      expectedStatus: 200,
+      body: JSON.stringify({
+        ...fields,
+        partyType: input.partyType.toUpperCase(),
+        amountRupees: amount,
+      }),
+    },
+  );
+  return response.data;
+}
+
+export async function deletePendingMoneyEntry(id) {
+  if (isLocalMockAdminRecords()) {
+    const entries = readMockEntries();
+    if (!entries.some((item) => item.id === id && item.status === "Pending"))
+      throw new Error("Pending entry was not found or is already paid.");
+    writeMockEntries(entries.filter((item) => item.id !== id));
+    return;
+  }
+  await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.pendingMoney}/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+      expectedStatus: 200,
+    },
+  );
+}

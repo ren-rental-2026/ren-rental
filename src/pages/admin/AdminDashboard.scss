@@ -19,10 +19,9 @@
     height: 44px;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: var(--admin-primary, #f2ca50);
-    color: var(--admin-on-primary, #241a00);
-    box-shadow: 0 4px 16px #0006;
+    border: 0;
+    background: transparent;
+    color: var(--admin-primary, #f2ca50);
   }
 
   .admin-menu-backdrop {

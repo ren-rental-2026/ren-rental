@@ -9,8 +9,10 @@ vi.mock("../../../src/services/api-client.js", () => ({
 }));
 import {
   createPendingMoneyEntry,
+  deletePendingMoneyEntry,
   listPendingMoneyEntries,
   markPendingMoneyEntryPaid,
+  updatePendingMoneyEntry,
 } from "../../../src/services/admin/pending-money.js";
 
 const filters = {};
@@ -23,6 +25,46 @@ afterEach(() => {
 });
 
 describe("standalone pending money service", () => {
+  it("edits and removes only pending local entries", async () => {
+    const input = {
+      name: "Updated",
+      partyType: "Owner",
+      pendingSince: "2026-12-14",
+      details: "Correction",
+      amount: 100,
+    };
+    expect(await updatePendingMoneyEntry("pm-1", input)).toMatchObject(input);
+    await deletePendingMoneyEntry("pm-1");
+    expect(
+      (await listPendingMoneyEntries(filters)).data.some(
+        ({ id }) => id === "pm-1",
+      ),
+    ).toBe(false);
+    await expect(updatePendingMoneyEntry("pm-7", input)).rejects.toThrow();
+    await expect(deletePendingMoneyEntry("pm-7")).rejects.toThrow();
+  });
+
+  it("sends edit and delete requests to the API", async () => {
+    mocks.local = false;
+    mocks.apiRequest.mockResolvedValue({ data: { id: "x" } });
+    await updatePendingMoneyEntry("id/part", {
+      name: "A",
+      partyType: "Owner",
+      amount: 10,
+    });
+    expect(mocks.apiRequest).toHaveBeenLastCalledWith(
+      "/admin/pending-money/id%2Fpart",
+      expect.objectContaining({
+        method: "PATCH",
+        body: expect.stringContaining('"partyType":"OWNER"'),
+      }),
+    );
+    await deletePendingMoneyEntry("id/part");
+    expect(mocks.apiRequest).toHaveBeenLastCalledWith(
+      "/admin/pending-money/id%2Fpart",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
   it("seeds local preview records and computes month summaries and search filters", async () => {
     const result = await listPendingMoneyEntries({
       ...filters,

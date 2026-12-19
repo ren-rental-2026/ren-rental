@@ -77,11 +77,22 @@ const pendingMocks = vi.hoisted(() => ({
     const entry = this.entries.find((item) => item.id === id);
     if (entry) entry.status = "Paid";
   },
+  async update(id, input) {
+    Object.assign(
+      this.entries.find((entry) => entry.id === id),
+      input,
+    );
+  },
+  async remove(id) {
+    this.entries = this.entries.filter((entry) => entry.id !== id);
+  },
 }));
 vi.mock("../../../src/services/admin/pending-money.js", () => ({
   listPendingMoneyEntries: (...args) => pendingMocks.list(...args),
   createPendingMoneyEntry: (...args) => pendingMocks.create(...args),
   markPendingMoneyEntryPaid: (...args) => pendingMocks.paid(...args),
+  updatePendingMoneyEntry: (...args) => pendingMocks.update(...args),
+  deletePendingMoneyEntry: (...args) => pendingMocks.remove(...args),
 }));
 import FinancePendingQueue from "../../../src/pages/admin/finance/FinancePendingQueue.jsx";
 
@@ -351,6 +362,33 @@ describe("Pending Queue screen", () => {
     vi.restoreAllMocks();
   });
 
+  it("edits pending entries and confirms deletion, keeping paid entries read-only", async () => {
+    await renderQueue();
+    expect(
+      screen.queryByRole("button", { name: "Edit Karthik Rajan" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Logapriyan" }));
+    expect(
+      screen.getByRole("heading", { name: "Edit Pending Entry" }),
+    ).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Name"), {
+      target: { value: "Updated name" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    await waitFor(() => expect(screen.getByText("Updated name")).toBeVisible());
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete Updated name" }),
+    );
+    expect(screen.getByRole("alertdialog")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Updated name")).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Delete Updated name" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete Entry" }));
+    await waitFor(() => expect(screen.queryByText("Updated name")).toBeNull());
+  });
+
   it("shows pending totals and filters entries by type, status, and search", async () => {
     await renderQueue();
 
@@ -450,7 +488,7 @@ describe("Pending Queue screen", () => {
     await renderQueue();
     const row = rowFor("Vikramaditya Singhania");
 
-    fireEvent.click(within(row).getByRole("button", { name: "Mark as Paid" }));
+    fireEvent.click(within(row).getByRole("button", { name: /Mark as paid/i }));
 
     await waitFor(() => expect(within(row).getByText("Paid")).toBeVisible());
     expect(within(row).getByText("✓ Paid")).toBeVisible();
@@ -460,7 +498,7 @@ describe("Pending Queue screen", () => {
       ),
     );
     expect(
-      screen.getAllByRole("button", { name: "Mark as Paid" }),
+      screen.getAllByRole("button", { name: /Mark as paid/i }),
     ).toHaveLength(5);
   });
 
@@ -555,14 +593,14 @@ describe("Pending Queue screen", () => {
     await renderQueue();
     pendingMocks.paidError = new Error("Payment update failed.");
     const row = rowFor("Vikramaditya Singhania");
-    fireEvent.click(within(row).getByRole("button", { name: "Mark as Paid" }));
+    fireEvent.click(within(row).getByRole("button", { name: /Mark as paid/i }));
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(
         "Payment update failed.",
       ),
     );
     pendingMocks.paidError = new Error("");
-    fireEvent.click(within(row).getByRole("button", { name: "Mark as Paid" }));
+    fireEvent.click(within(row).getByRole("button", { name: /Mark as paid/i }));
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(
         "Could not update this entry.",
