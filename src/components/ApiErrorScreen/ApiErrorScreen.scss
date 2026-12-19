@@ -9,8 +9,20 @@
 
 .api-error-panel.is-blocking::backdrop {
   background:
-    linear-gradient(rgba(14, 14, 14, 0.87), rgba(14, 14, 14, 0.95)),
-    url("/images/renault-triber.png") center / cover no-repeat #0e0e0e;
+    linear-gradient(
+      color-mix(
+        in srgb,
+        var(--admin-surface-container-lowest, #0e0e0e) 87%,
+        transparent
+      ),
+      color-mix(
+        in srgb,
+        var(--admin-surface-container-lowest, #0e0e0e) 95%,
+        transparent
+      )
+    ),
+    url("/images/renault-triber.png") center / cover no-repeat
+      var(--admin-surface-container-lowest, #0e0e0e);
 }
 .api-error-panel {
   position: fixed;
@@ -21,17 +33,32 @@
   padding: 0;
   overflow: auto;
   font-family: Inter, system-ui, sans-serif;
-  border: 1px solid rgba(77, 70, 53, 0.65);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-outline-variant, #4d4635) 65%, transparent);
   border-radius: 18px;
-  background: rgba(28, 27, 27, 0.97);
-  color: #e5e2e1;
+  background: color-mix(
+    in srgb,
+    var(--admin-surface-container-low, #1c1b1b) 97%,
+    transparent
+  );
+  color: var(--admin-on-surface, #e5e2e1);
   box-shadow:
     0 24px 90px rgba(0, 0, 0, 0.6),
-    0 0 80px rgba(212, 175, 55, 0.06);
+    0 0 80px
+      color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 6%,
+        transparent
+      );
 }
 .api-error-accent {
   height: 2px;
-  background: linear-gradient(90deg, transparent, #d4af37, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--admin-primary-container, #d4af37),
+    transparent
+  );
 }
 .api-error-close {
   position: absolute;
@@ -42,13 +69,13 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #d0c5af;
+  color: var(--admin-on-surface-variant, #d0c5af);
   font-size: 26px;
   cursor: pointer;
 }
 .api-error-close:hover {
-  background: #353534;
-  color: #f2ca50;
+  background: var(--admin-surface-container-highest, #353534);
+  color: var(--admin-primary, #f2ca50);
 }
 .api-error-hero {
   display: flex;
@@ -59,7 +86,7 @@
 }
 .api-error-eyebrow {
   margin: 0 0 14px;
-  color: #f2ca50;
+  color: var(--admin-primary, #f2ca50);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -74,13 +101,17 @@
 .api-error-description {
   max-width: 610px;
   margin: 0;
-  color: #d0c5af;
+  color: var(--admin-on-surface-variant, #d0c5af);
   font-size: 16px;
   line-height: 1.65;
 }
 .api-error-code {
   padding-top: 20px;
-  color: rgba(212, 175, 55, 0.24);
+  color: color-mix(
+    in srgb,
+    var(--admin-primary-container, #d4af37) 24%,
+    transparent
+  );
   font-size: clamp(46px, 8vw, 82px);
   font-weight: 700;
   line-height: 1;
@@ -89,7 +120,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 56px;
-  border-block: 1px solid rgba(77, 70, 53, 0.65);
+  border-block: 1px solid
+    color-mix(in srgb, var(--admin-outline-variant, #4d4635) 65%, transparent);
 }
 .api-error-details div {
   display: flex;
@@ -98,10 +130,11 @@
   padding: 22px 18px;
 }
 .api-error-details div + div {
-  border-left: 1px solid rgba(77, 70, 53, 0.65);
+  border-left: 1px solid
+    color-mix(in srgb, var(--admin-outline-variant, #4d4635) 65%, transparent);
 }
 .api-error-details span {
-  color: #d0c5af;
+  color: var(--admin-on-surface-variant, #d0c5af);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -117,7 +150,11 @@
   justify-content: space-between;
   gap: 12px;
   padding: 26px 56px;
-  background: rgba(14, 14, 14, 0.55);
+  background: color-mix(
+    in srgb,
+    var(--admin-surface-container-lowest, #0e0e0e) 55%,
+    transparent
+  );
 }
 .api-error-actions button {
   min-height: 44px;
@@ -128,14 +165,14 @@
   cursor: pointer;
 }
 .api-error-secondary {
-  border: 1px solid #4d4635;
+  border: 1px solid var(--admin-outline-variant, #4d4635);
   background: transparent;
-  color: #e5e2e1;
+  color: var(--admin-on-surface, #e5e2e1);
 }
 .api-error-primary {
-  border: 1px solid #d4af37;
-  background: #f2ca50;
-  color: #3c2f00;
+  border: 1px solid var(--admin-primary-container, #d4af37);
+  background: var(--admin-primary, #f2ca50);
+  color: var(--admin-on-primary, #3c2f00);
 }
 .api-error-actions button:disabled {
   cursor: wait;
@@ -163,7 +200,7 @@
 .api-error-secondary:hover,
 .api-error-details a,
 .api-error-inline button {
-  color: #f2ca50;
+  color: var(--admin-primary, #f2ca50);
 }
 
 .api-error-panel a {
@@ -180,19 +217,19 @@
 }
 
 .api-error-primary:hover {
-  background: #ffe088;
+  background: var(--admin-primary-fixed, #ffe088);
 }
 
 .api-error-reference {
   margin: 0;
   overflow-wrap: anywhere;
-  color: #d0c5af;
+  color: var(--admin-on-surface-variant, #d0c5af);
   font-size: 12px;
 }
 
 .api-error-guidance {
   margin: 12px 0 0;
-  color: #d0c5af;
+  color: var(--admin-on-surface-variant, #d0c5af);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -216,9 +253,10 @@
   height: 42px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(77, 70, 53, 0.85);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-outline-variant, #4d4635) 85%, transparent);
   border-radius: 50%;
-  color: #d0c5af;
+  color: var(--admin-on-surface-variant, #d0c5af);
   transition:
     color 160ms ease,
     border-color 160ms ease,
@@ -226,9 +264,9 @@
 }
 
 .api-error-contact-links a:hover {
-  border-color: #d4af37;
-  background: rgba(242, 202, 80, 0.08);
-  color: #f2ca50;
+  border-color: var(--admin-primary-container, #d4af37);
+  background: color-mix(in srgb, var(--admin-primary, #f2ca50) 8%, transparent);
+  color: var(--admin-primary, #f2ca50);
 }
 
 .api-error-contact-links svg {
@@ -260,7 +298,7 @@
   height: 8px;
   margin-right: 8px;
   border-radius: 50%;
-  background: #f2ca50;
+  background: var(--admin-primary, #f2ca50);
   animation: api-error-pulse 1.5s ease-in-out infinite alternate;
 }
 
@@ -294,7 +332,8 @@
   }
   .api-error-details div + div {
     border-left: 0;
-    border-top: 1px solid rgba(77, 70, 53, 0.45);
+    border-top: 1px solid
+      color-mix(in srgb, var(--admin-outline-variant, #4d4635) 45%, transparent);
   }
   .api-error-actions {
     padding: 20px 24px;

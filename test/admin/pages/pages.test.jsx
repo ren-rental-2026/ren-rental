@@ -19,6 +19,9 @@ import { AdminContentContext } from "../../../src/pages/admin/shared/admin-conte
 import reservationDataJson from "../../../src/data/admin/fixtures/reservation-details.json";
 import reservationUi from "../../../src/data/admin/content/reservation-history-content.json";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
+import settingsContent from "../../../src/data/admin/content/settings-content.json";
+import themeCatalog from "../../../src/data/admin/themes/themes.json";
+import settingsValues from "../../../src/pages/admin/settings/settings-preview.json";
 import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";
 
 function mockDataFetch() {
@@ -57,7 +60,7 @@ describe("admin page flows", () => {
     const onNavigate = vi.fn();
     render(<AllReservations onNavigate={onNavigate} />);
     expect(
-      await screen.findByRole("heading", { name: "Reservations" }),
+      await screen.findByRole("heading", { name: "Reservation History" }),
     ).toBeInTheDocument();
     expect(screen.getByText("1 Vehicle")).toBeInTheDocument();
     expect(screen.getByText("13")).toBeInTheDocument();
@@ -236,7 +239,27 @@ describe("admin page flows", () => {
     const onBack = vi.fn();
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+      vi.fn(async (url) =>
+        Response.json({
+          ...(url.endsWith("/admin/context") && {
+            content: localAdminContent.content,
+            data: {
+              theme: themeCatalog.themes[0],
+              defaultThemeId: themeCatalog.defaultThemeId,
+              display: settingsValues.display,
+            },
+          }),
+          ...(!url.endsWith("/admin/context") && {
+            data: url.endsWith("/admin/settings")
+              ? {
+                  content: settingsContent.content,
+                  catalog: themeCatalog,
+                  values: settingsValues,
+                }
+              : localAdminContent,
+          }),
+        }),
+      ),
     );
     render(
       <AdminDashboard
@@ -246,6 +269,8 @@ describe("admin page flows", () => {
       />,
     );
     expect((await screen.findAllByText("Settings")).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Hide sidebar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show sidebar" }));
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(
       screen.getAllByRole("button", { name: "Close navigation" }).length,

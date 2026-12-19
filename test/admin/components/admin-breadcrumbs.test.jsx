@@ -6,6 +6,19 @@ import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import AdminBreadcrumbs from "../../../src/pages/admin/layout/AdminBreadcrumbs.jsx";
 import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
+
+it("uses distinct reservation and billing history breadcrumbs", () => {
+  render(
+    <AdminContentContext.Provider value={localAdminContent.content}>
+      <AdminBreadcrumbs trail="reservationHistory" />
+      <AdminBreadcrumbs trail="billingHistory" />
+    </AdminContentContext.Provider>,
+  );
+  const trails = screen.getAllByRole("navigation");
+  expect(trails[0]).toHaveTextContent("Admin/Reservations/Reservation History");
+  expect(trails[1]).toHaveTextContent("Admin/Billing/Billing History");
+});
 
 it("renders a single current breadcrumb without a separator", () => {
   const content = {

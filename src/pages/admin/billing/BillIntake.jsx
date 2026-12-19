@@ -4,7 +4,8 @@
  */
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import LoadingScreen from "../../../components/LoadingScreen/LoadingScreen.jsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../shared/use-pdf-title.js";
 import { useAdminContent } from "../shared/admin-content-context.js";
@@ -74,6 +75,9 @@ export default function Billing({
   invoiceReservationId = "",
   reservationReference = "",
 }) {
+  const theme = useContext(AdminThemeContext);
+  const paymentDefaults =
+    theme?.settings?.values.payments ?? theme?.preferences?.payments;
   const adminContent = useAdminContent();
   const defaultVehicle = getDefaultIntakeVehicle(adminContent);
   const { billing, reservation } = adminContent.screens;
@@ -560,7 +564,12 @@ export default function Billing({
   };
 
   const openPaymentCapture = () => {
-    setPaymentMethodForCapture(getPaymentCaptureMethod(savedInvoice, form));
+    setPaymentMethodForCapture(
+      paymentDefaults?.method || getPaymentCaptureMethod(savedInvoice, form),
+    );
+    setPaymentCollectionForCapture(
+      paymentDefaults?.collection ?? "AFTER_RETURN",
+    );
     setPaymentReferenceForCapture("");
     setPaymentNotice("");
     pendingPaymentRequestId.current = crypto.randomUUID();
@@ -872,7 +881,7 @@ export default function Billing({
                         aria-pressed={form.billingScheme === id}
                         className={`flex items-center justify-center gap-2 rounded-DEFAULT px-3 py-2 font-label-caps text-[11px] font-bold uppercase transition-all ${
                           form.billingScheme === id
-                            ? "bg-primary text-on-primary shadow-[0_0_15px_rgba(242,202,80,0.2)]"
+                            ? "bg-primary text-on-primary shadow-[0_0_15px_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_20%,_transparent)]"
                             : "text-on-surface-variant hover:text-on-surface"
                         }`}
                         key={id}
@@ -1399,11 +1408,12 @@ export default function Billing({
                 className="flex flex-col gap-1 rounded-DEFAULT p-4 shadow-lg"
                 style={{
                   background:
-                    "linear-gradient(135deg, #e4be4a 0%, #d4af37 45%, #b58d22 100%)",
-                  color: "#1a1500",
-                  border: "1px solid rgba(255, 240, 160, 0.4)",
+                    "linear-gradient(135deg, var(--admin-primary, #e4be4a) 0%, var(--admin-primary-container, #d4af37) 45%, var(--admin-primary, #b58d22) 100%)",
+                  color: "var(--admin-on-primary, #1a1500)",
+                  border:
+                    "1px solid color-mix(in srgb, var(--admin-primary, #fff0a0) 40%, transparent)",
                   boxShadow:
-                    "0 10px 25px rgba(212, 175, 55, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.6)",
+                    "0 10px 25px color-mix(in srgb, var(--admin-primary-container, #d4af37) 30%, transparent), inset 0 1px 2px color-mix(in srgb, var(--admin-on-surface, #ffffff) 60%, transparent)",
                 }}
               >
                 <span className="font-label-caps text-[10px] font-bold uppercase tracking-widest">
@@ -1419,10 +1429,11 @@ export default function Billing({
               className="relative my-1 overflow-hidden rounded-DEFAULT p-4 shadow-xl"
               style={{
                 background:
-                  "radial-gradient(circle at 100% 0%, rgba(242, 202, 80, 0.22) 0%, transparent 60%), linear-gradient(135deg, rgba(38, 33, 20, 0.95) 0%, rgba(20, 18, 14, 0.98) 100%)",
-                border: "1.5px solid rgba(242, 202, 80, 0.45)",
+                  "radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--admin-primary, #f2ca50) 22%, transparent) 0%, transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--admin-surface-container, #262114) 95%, transparent) 0%, color-mix(in srgb, var(--admin-surface-container-lowest, #14120e) 98%, transparent) 100%)",
+                border:
+                  "1.5px solid color-mix(in srgb, var(--admin-primary, #f2ca50) 45%, transparent)",
                 boxShadow:
-                  "0 12px 35px -8px rgba(0, 0, 0, 0.8), 0 0 25px rgba(212, 175, 55, 0.18), inset 0 1px 1px rgba(255, 235, 160, 0.3)",
+                  "0 12px 35px -8px rgba(0, 0, 0, 0.8), 0 0 25px color-mix(in srgb, var(--admin-primary-container, #d4af37) 18%, transparent), inset 0 1px 1px color-mix(in srgb, var(--admin-primary, #ffeba0) 30%, transparent)",
               }}
             >
               <div className="mb-2 flex items-center justify-between">
@@ -1455,7 +1466,8 @@ export default function Billing({
                     <span
                       className="text-[26px] font-bold leading-none tracking-tight text-primary"
                       style={{
-                        textShadow: "0 0 18px rgba(242, 202, 80, 0.4)",
+                        textShadow:
+                          "0 0 18px color-mix(in srgb, var(--admin-primary, #f2ca50) 40%, transparent)",
                       }}
                     >
                       {formatMoney(totals.discount)}
@@ -1502,7 +1514,7 @@ export default function Billing({
                   <span>{check.label}</span>
                   <input
                     checked={dispatchChecks.includes(check.id)}
-                    className="h-4 w-4 accent-[#f2ca50]"
+                    className="h-4 w-4 accent-[var(--admin-primary,_#f2ca50)]"
                     onChange={() => toggleDispatchCheck(check.id)}
                     type="checkbox"
                   />
@@ -1552,7 +1564,7 @@ export default function Billing({
               {displayText.actions.preview}
             </button>
             <button
-              className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_rgba(242,202,80,0.2)] transition-all hover:bg-primary-fixed sm:px-5"
+              className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_20%,_transparent)] transition-all hover:bg-primary-fixed sm:px-5"
               disabled={isSubmitting}
               onClick={handleGenerateBill}
               type="button"

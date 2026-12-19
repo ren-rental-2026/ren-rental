@@ -25,7 +25,7 @@ describe("application routing shell", () => {
     );
     render(<App />);
     expect((await screen.findAllByText("Settings")).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("link", { name: /Reservations/i }));
+    fireEvent.click(screen.getByRole("link", { name: /Reservation History/i }));
     expect(window.location.pathname).toBe("/admin/reservations");
     window.history.pushState({}, "", "/");
     fireEvent.popState(window);

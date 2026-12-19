@@ -38,7 +38,7 @@
         "path": "/admin/reservations",
         "page": "reservations",
         "icon": "calendar_month",
-        "label": "Reservations",
+        "label": "Reservation History",
         "section": "reservations",
         "sectionLabel": "Reservations",
         "sortOrder": 1
@@ -122,7 +122,7 @@
         "headerIcon": "space_dashboard"
       },
       "reservations": {
-        "title": "Reservations",
+        "title": "Reservation History",
         "description": "Create and manage vehicle reservations."
       },
       "settings": {
@@ -137,6 +137,7 @@
       "labels": {
         "admin": "Admin",
         "reservationArea": "Reservations",
+        "reservationHistory": "Reservation History",
         "fleetArea": "Fleet Operations",
         "rentals": "Rentals",
         "billingArea": "Billing",
@@ -149,7 +150,11 @@
         "newReservation": ["dashboard", "reservationArea", "reservations"],
         "editReservation": ["dashboard", "reservationArea", "editReservation"],
         "billing": ["dashboard", "rentals", "billing"],
-        "reservationHistory": ["admin", "reservationArea", "all-reservations"],
+        "reservationHistory": [
+          "admin",
+          "reservationArea",
+          "reservationHistory"
+        ],
         "billingHistory": ["admin", "billingArea", "billing-history"],
         "finance": ["admin", "financialArea", "finance"],
         "financePending": ["admin", "financialArea", "pendingQueue"],

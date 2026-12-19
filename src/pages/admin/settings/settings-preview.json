@@ -1,0 +1,50 @@
+{
+  "business": {
+    "company": "Ren Rental",
+    "tagline": "Premium Self-Drive Rentals",
+    "phone": "",
+    "email": "",
+    "hub": "",
+    "gstin": ""
+  },
+  "billing": {
+    "currency": "INR (₹)",
+    "gst": "18%",
+    "invoicePrefix": "INV-",
+    "reservationPrefix": "REN-",
+    "deposit": "",
+    "fuel": "Full-to-Full Tank"
+  },
+  "security": {
+    "timeout": "",
+    "mfa": false
+  },
+  "notifications": {
+    "enquiry": false,
+    "booking": false,
+    "returns": false,
+    "payments": false
+  },
+  "system": {
+    "date": "DD MMM YYYY",
+    "timezone": "Asia/Kolkata",
+    "rows": "25"
+  },
+  "themes": {
+    "selected": "gold",
+    "compact": false,
+    "border": "Crisp"
+  },
+  "display": {
+    "showSidebarToggle": true,
+    "graphPeriod": "monthly"
+  },
+  "reservations": {
+    "scheme": "day",
+    "deposit": ""
+  },
+  "payments": {
+    "method": "",
+    "collection": "AFTER_RETURN"
+  }
+}

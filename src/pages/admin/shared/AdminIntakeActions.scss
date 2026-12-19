@@ -10,7 +10,7 @@
     width: 100%;
     padding: 12px;
     gap: 10px;
-    background: #1c1b1b;
+    background: var(--admin-surface-container-low, #1c1b1b);
   }
 
   .reservation-actions > div,

@@ -3,6 +3,8 @@
  * GitHub: sathiskumar-c
  */
 const REQUIRED_FIELDS = {
+  "dashboard-content": ["heading", "cards", "sections", "labels"],
+  "settings-content": ["tabs"],
   "admin-shell-content": [
     "brandName",
     "systemStatus",

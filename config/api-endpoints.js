@@ -19,14 +19,17 @@ export const CONTENT_ENDPOINTS = Object.freeze({
 
 export const DATA_ENDPOINTS = Object.freeze({
   session: "/session",
+  adminContext: "/admin/context",
+  adminForms: "/admin/forms",
   inquiries: "/inquiries",
-  dashboard: "/dashboard",
+  dashboard: "/admin/dashboard",
   customers: "/customers",
   vehicles: "/vehicles",
   reservations: "/reservations",
   invoices: "/invoices",
   finance: "/finance",
   pendingMoney: "/pending-money",
+  settings: "/settings",
   drafts: "/drafts",
 });
 
@@ -35,11 +38,15 @@ export const DATA_ENDPOINTS = Object.freeze({
 export const PAGES_FUNCTION_ENDPOINTS = Object.freeze({
   homeContent: "/public/content/home",
   adminContent: "/admin/content",
+  adminContext: "/admin/context",
+  adminForms: "/admin/forms",
+  dashboard: "/admin/dashboard",
   vehicles: "/admin/vehicles",
   reservations: "/admin/reservations",
   invoices: "/admin/invoices",
   finance: "/admin/finance",
   pendingMoney: "/admin/pending-money",
+  settings: "/admin/settings",
 });
 
 // Expose only the content endpoints currently used by the public UI.

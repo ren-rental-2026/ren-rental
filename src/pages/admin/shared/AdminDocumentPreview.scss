@@ -25,10 +25,15 @@
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  border: 1px solid rgba(52, 211, 153, 0.25);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-success, #34d399) 25%, transparent);
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.1);
-  color: #6ee7b7;
+  background: color-mix(
+    in srgb,
+    var(--admin-success, #10b981) 10%,
+    transparent
+  );
+  color: var(--admin-success, #6ee7b7);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -53,10 +58,15 @@
 .billing-payment-dialog {
   width: min(560px, 100%);
   padding: 22px;
-  border: 1px solid rgba(245, 197, 66, 0.32);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-primary, #f5c542) 32%, transparent);
   border-radius: 14px;
-  color: #f4f0e5;
-  background: linear-gradient(145deg, #1b1a17, #111110);
+  color: var(--admin-on-surface, #f4f0e5);
+  background: linear-gradient(
+    145deg,
+    var(--admin-surface-container-low, #1b1a17),
+    var(--admin-surface-container-lowest, #111110)
+  );
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
 }
 
@@ -66,11 +76,12 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--admin-on-surface, #ffffff) 10%, transparent);
 }
 
 .billing-payment-dialog-eyebrow {
-  color: #b7a669;
+  color: var(--admin-primary, #b7a669);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -86,7 +97,7 @@
 
 .billing-payment-dialog-header p {
   margin: 0;
-  color: #aaa69b;
+  color: var(--admin-outline, #aaa69b);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -97,15 +108,19 @@
   height: 36px;
   flex: 0 0 auto;
   place-items: center;
-  color: #aaa69b;
+  color: var(--admin-outline, #aaa69b);
   transition:
     color 150ms ease,
     background-color 150ms ease;
 }
 
 .billing-payment-dialog-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--admin-on-surface, #ffffff);
+  background: color-mix(
+    in srgb,
+    var(--admin-on-surface, #ffffff) 8%,
+    transparent
+  );
 }
 
 .billing-payment-dialog-fields {
@@ -121,7 +136,7 @@
 
 .billing-payment-dialog-error {
   margin: 14px 0 0;
-  color: #ff8b8b;
+  color: var(--admin-danger, #ff8b8b);
   font-size: 12px;
 }
 
@@ -131,7 +146,8 @@
   gap: 10px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid
+    color-mix(in srgb, var(--admin-on-surface, #ffffff) 10%, transparent);
 }
 
 .billing-payment-cancel,
@@ -147,21 +163,26 @@
 }
 
 .billing-payment-cancel {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #d1cdc2;
+  border: 1px solid
+    color-mix(in srgb, var(--admin-on-surface, #ffffff) 15%, transparent);
+  color: var(--admin-on-surface-variant, #d1cdc2);
 }
 
 .billing-payment-cancel:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(
+    in srgb,
+    var(--admin-on-surface, #ffffff) 8%,
+    transparent
+  );
 }
 
 .billing-payment-confirm {
-  color: #17130a;
-  background: #f5c542;
+  color: var(--admin-on-primary, #17130a);
+  background: var(--admin-primary, #f5c542);
 }
 
 .billing-payment-confirm:hover {
-  background: #ffda66;
+  background: var(--admin-primary, #ffda66);
 }
 
 .billing-payment-cancel:disabled,
@@ -189,14 +210,19 @@
   line-height: normal;
   margin: 0 auto 16px;
   padding: 16px 20px;
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 22%, transparent);
   border-radius: 14px;
-  background: linear-gradient(145deg, #1a1917, #10100f);
+  background: linear-gradient(
+    145deg,
+    var(--admin-surface-container-low, #1a1917),
+    var(--admin-surface-container-lowest, #10100f)
+  );
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
 }
 
 .billing-invoice-toolbar-eyebrow {
-  color: #b7a669;
+  color: var(--admin-primary, #b7a669);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -204,14 +230,14 @@
 
 .billing-invoice-toolbar h1 {
   margin: 4px 0 4px;
-  color: #f4f0e5;
+  color: var(--admin-on-surface, #f4f0e5);
   font-family: Sora, sans-serif;
   font-size: 20px;
   font-weight: 600;
 }
 
 .billing-invoice-toolbar p {
-  color: #9c9688;
+  color: var(--admin-outline, #9c9688);
   font-size: 11px;
 }
 
@@ -240,22 +266,35 @@
   justify-content: center;
   gap: 7px;
   padding: 0 14px !important;
-  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  border: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 28%, transparent) !important;
   border-radius: 8px;
-  color: #d3c8a9;
+  color: var(--admin-on-surface-variant, #d3c8a9);
   font-size: 11px;
   font-weight: 700;
 }
 
 .billing-invoice-close:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  background: color-mix(
+    in srgb,
+    var(--admin-on-surface, #ffffff) 5%,
+    transparent
+  );
+  color: var(--admin-on-surface, #ffffff);
 }
 
 .billing-invoice-print {
-  border-color: rgba(242, 202, 80, 0.55) !important;
-  background: linear-gradient(135deg, #f0cc5b, #ba9223) !important;
-  color: #1c1500;
+  border-color: color-mix(
+    in srgb,
+    var(--admin-primary, #f2ca50) 55%,
+    transparent
+  ) !important;
+  background: linear-gradient(
+    135deg,
+    var(--admin-primary, #f0cc5b),
+    var(--admin-primary, #ba9223)
+  ) !important;
+  color: var(--admin-on-primary, #1c1500);
 }
 
 .billing-invoice-print:hover {
@@ -269,19 +308,25 @@
 .billing-invoice-sheet {
   width: 100%;
   padding: 22px;
-  border: 1px solid rgba(212, 175, 55, 0.24);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 24%, transparent);
   border-radius: 16px;
   background:
     radial-gradient(
       ellipse at 82% 0%,
-      rgba(212, 175, 55, 0.055),
+      color-mix(
+        in srgb,
+        var(--admin-primary-container, #d4af37) 5.5%,
+        transparent
+      ),
       transparent 38%
     ),
-    #0e0e0e;
+    var(--admin-surface-container-lowest, #0e0e0e);
   box-shadow:
     0 24px 70px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  color: #e5e2e1;
+    inset 0 1px 0
+      color-mix(in srgb, var(--admin-on-surface, #ffffff) 3.5%, transparent);
+  color: var(--admin-on-surface, #e5e2e1);
 }
 
 .billing-invoice-header {
@@ -291,7 +336,8 @@
   gap: 18px;
   margin-bottom: 16px;
   padding: 0 2px 14px;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 22%, transparent);
 }
 
 .billing-invoice-brand {
@@ -303,7 +349,7 @@
 .billing-invoice-brand > .material-symbols-outlined {
   display: block;
   line-height: 1;
-  color: #f2ca50;
+  color: var(--admin-primary, #f2ca50);
   font-size: 32px;
 }
 
@@ -327,7 +373,7 @@
 }
 
 .billing-invoice-brand strong {
-  color: #f4f0e5;
+  color: var(--admin-on-surface, #f4f0e5);
   font-family: Sora, sans-serif;
   font-size: 18px;
   font-weight: 700;
@@ -336,13 +382,13 @@
 }
 
 .billing-invoice-brand-divider {
-  color: #756f61;
+  color: var(--admin-outline, #756f61);
   font-size: 14px;
   line-height: 1;
 }
 
 .billing-invoice-brand-copy > .billing-invoice-tagline {
-  color: #99907c;
+  color: var(--admin-outline, #99907c);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -356,19 +402,19 @@
 }
 
 .billing-invoice-meta > span {
-  color: #c6b679;
+  color: var(--admin-primary, #c6b679);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.15em;
 }
 
 .billing-invoice-meta strong {
-  color: #f2ca50;
+  color: var(--admin-primary, #f2ca50);
   font-size: 12px;
 }
 
 .billing-invoice-meta small {
-  color: #99907c;
+  color: var(--admin-outline, #99907c);
   font-size: 9px;
 }
 
@@ -393,21 +439,31 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  border: 1px solid rgba(212, 175, 55, 0.18);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 18%, transparent);
   border-radius: 12px;
   background: linear-gradient(
     145deg,
-    rgba(24, 24, 24, 0.92),
-    rgba(15, 15, 15, 0.97)
+    color-mix(
+      in srgb,
+      var(--admin-surface-container-low, #181818) 92%,
+      transparent
+    ),
+    color-mix(
+      in srgb,
+      var(--admin-surface-container-lowest, #0f0f0f) 97%,
+      transparent
+    )
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: inset 0 1px 0
+    color-mix(in srgb, var(--admin-on-surface, #ffffff) 2.5%, transparent);
 }
 
 .billing-invoice-section-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #f2ca50;
+  color: var(--admin-primary, #f2ca50);
   font-family: Inter, sans-serif;
   font-size: 11px;
   font-weight: 700;
@@ -433,7 +489,7 @@
 }
 
 .billing-invoice-field > span {
-  color: #928a78;
+  color: var(--admin-outline, #928a78);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -443,7 +499,7 @@
 
 .billing-invoice-field > strong {
   overflow-wrap: anywhere;
-  color: #e3ded2;
+  color: var(--admin-on-surface, #e3ded2);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.3;
@@ -460,13 +516,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  color: #b8b1a3;
+  color: var(--admin-on-surface-variant, #b8b1a3);
   font-size: 10px;
 }
 
 .billing-invoice-row > strong {
   flex: 0 0 auto;
-  color: #e5e2e1;
+  color: var(--admin-on-surface, #e5e2e1);
   font-size: 10px;
   font-weight: 600;
   text-align: right;
@@ -474,13 +530,14 @@
 
 .billing-invoice-row.is-emphasis {
   padding-top: 8px;
-  border-top: 1px solid rgba(212, 175, 55, 0.15);
-  color: #e5e2e1;
+  border-top: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 15%, transparent);
+  color: var(--admin-on-surface, #e5e2e1);
   font-weight: 700;
 }
 
 .billing-invoice-row.is-emphasis > strong {
-  color: #f2ca50;
+  color: var(--admin-primary, #f2ca50);
 }
 
 .billing-invoice-payment-summary {
@@ -489,11 +546,15 @@
   gap: 9px;
   padding: 12px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.045);
+  background: color-mix(
+    in srgb,
+    var(--admin-on-surface, #ffffff) 4.5%,
+    transparent
+  );
 }
 
 .billing-invoice-payment-summary > span {
-  color: #a99d78;
+  color: var(--admin-outline, #a99d78);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -504,11 +565,18 @@
   flex-direction: column;
   gap: 4px;
   padding: 12px;
-  border: 1px solid rgba(255, 240, 160, 0.4);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-primary, #fff0a0) 40%, transparent);
   border-radius: 10px;
-  background: linear-gradient(135deg, #e4be4a 0%, #d4af37 48%, #b58d22 100%);
-  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.2);
-  color: #1a1500;
+  background: linear-gradient(
+    135deg,
+    var(--admin-primary, #e4be4a) 0%,
+    var(--admin-primary-container, #d4af37) 48%,
+    var(--admin-primary, #b58d22) 100%
+  );
+  box-shadow: 0 8px 20px
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 20%, transparent);
+  color: var(--admin-on-primary, #1a1500);
 }
 
 .billing-invoice-total > span {
@@ -524,14 +592,30 @@
 }
 
 .billing-invoice-discount-card {
-  border-color: rgba(242, 202, 80, 0.34);
+  border-color: color-mix(
+    in srgb,
+    var(--admin-primary, #f2ca50) 34%,
+    transparent
+  );
   background:
     radial-gradient(
       circle at 100% 0%,
-      rgba(242, 202, 80, 0.12),
+      color-mix(in srgb, var(--admin-primary, #f2ca50) 12%, transparent),
       transparent 60%
     ),
-    linear-gradient(145deg, rgba(38, 33, 20, 0.82), rgba(20, 18, 14, 0.98));
+    linear-gradient(
+      145deg,
+      color-mix(
+        in srgb,
+        var(--admin-surface-container, #262114) 82%,
+        transparent
+      ),
+      color-mix(
+        in srgb,
+        var(--admin-surface-container-lowest, #14120e) 98%,
+        transparent
+      )
+    );
 }
 
 .billing-invoice-discount-total {
@@ -542,17 +626,22 @@
 }
 
 .billing-invoice-discount-total > strong {
-  color: #f2ca50;
+  color: var(--admin-primary, #f2ca50);
   font-family: Sora, sans-serif;
   font-size: 21px;
-  text-shadow: 0 0 18px rgba(242, 202, 80, 0.3);
+  text-shadow: 0 0 18px
+    color-mix(in srgb, var(--admin-primary, #f2ca50) 30%, transparent);
 }
 
 .billing-invoice-discount-total > span {
   padding: 4px 7px;
   border-radius: 999px;
-  background: rgba(242, 202, 80, 0.15);
-  color: #f2ca50;
+  background: color-mix(
+    in srgb,
+    var(--admin-primary, #f2ca50) 15%,
+    transparent
+  );
+  color: var(--admin-primary, #f2ca50);
   font-size: 8px;
   font-weight: 800;
 }
@@ -564,8 +653,9 @@
   gap: 12px;
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid rgba(212, 175, 55, 0.15);
-  color: #817a6d;
+  border-top: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 15%, transparent);
+  color: var(--admin-outline, #817a6d);
   font-size: 8px;
 }
 
@@ -583,9 +673,10 @@
   align-items: center;
   gap: 5px;
   padding: 0 8px;
-  border: 1px solid rgba(212, 175, 55, 0.22);
+  border: 1px solid
+    color-mix(in srgb, var(--admin-primary-container, #d4af37) 22%, transparent);
   border-radius: 999px;
-  color: #c6b679;
+  color: var(--admin-primary, #c6b679);
   font-size: 8px;
   font-weight: 600;
   text-decoration: none;
@@ -596,9 +687,13 @@
 }
 
 .billing-invoice-social-link:hover {
-  border-color: rgba(242, 202, 80, 0.55);
-  background: rgba(242, 202, 80, 0.08);
-  color: #f2ca50;
+  border-color: color-mix(
+    in srgb,
+    var(--admin-primary, #f2ca50) 55%,
+    transparent
+  );
+  background: color-mix(in srgb, var(--admin-primary, #f2ca50) 8%, transparent);
+  color: var(--admin-primary, #f2ca50);
 }
 
 .billing-invoice-social-link .material-symbols-outlined {
@@ -752,8 +847,8 @@
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #0e0e0e !important;
-    color: #e5e2e1 !important;
+    background: var(--admin-surface-container-lowest, #0e0e0e) !important;
+    color: var(--admin-on-surface, #e5e2e1) !important;
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }
@@ -770,7 +865,7 @@
     inset: auto !important;
     overflow: visible !important;
     padding: 5mm !important;
-    background: #0e0e0e !important;
+    background: var(--admin-surface-container-lowest, #0e0e0e) !important;
     backdrop-filter: none !important;
   }
 

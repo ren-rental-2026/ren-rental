@@ -1,0 +1,48 @@
+/* Theme variables are set on the document while an admin theme is active.
+   The selectors here cover utilities and shared controls that use semantic colors. */
+:root[data-admin-theme] {
+  color-scheme: dark;
+}
+:root[data-admin-theme="light"] {
+  color-scheme: light;
+  --color-emerald-200: #0c6c40;
+  --color-emerald-300: #087443;
+  --color-emerald-400: #087443;
+  --color-emerald-500: #16a34a;
+  --color-emerald-950: #dcfce7;
+  --color-amber-400: #946200;
+  --color-amber-500: #b77900;
+  --color-rose-200: #9f1239;
+  --color-rose-300: #a31530;
+  --color-rose-400: #be123c;
+  --color-rose-500: #e11d48;
+  --color-rose-950: #ffe4e6;
+}
+:root[data-admin-theme] .reservation-greeting .text-white {
+  color: var(--admin-on-surface);
+}
+:root[data-admin-theme] .reservation-greeting .text-neutral-400,
+:root[data-admin-theme] .reservation-greeting .text-neutral-300 {
+  color: var(--admin-on-surface-variant);
+}
+:root[data-admin-theme] .vehicle-card__category {
+  color: #e5e7eb;
+}
+:root[data-admin-theme="light"] .admin-header {
+  box-shadow: 0 4px 20px rgb(0 0 0 / 10%);
+}
+:root[data-admin-theme] .admin-records-pagination-density button.is-active {
+  color: var(--admin-on-primary);
+}
+:root[data-admin-theme] .admin-app *,
+:root[data-admin-theme] .modal-scroll-content,
+:root[data-admin-theme] body {
+  scrollbar-color: var(--admin-primary)
+    color-mix(in srgb, var(--admin-on-surface) 8%, transparent);
+}
+:root[data-admin-theme] .admin-app ::-webkit-scrollbar-thumb,
+:root[data-admin-theme] .modal-scroll-content::-webkit-scrollbar-thumb,
+:root[data-admin-theme]::-webkit-scrollbar-thumb,
+:root[data-admin-theme] body::-webkit-scrollbar-thumb {
+  background: var(--admin-primary);
+}

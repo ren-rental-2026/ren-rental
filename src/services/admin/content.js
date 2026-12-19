@@ -12,6 +12,7 @@ import {
   localAdminContent,
 } from "../../data/admin/content/admin-content-bundle.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../api-client.js";
+import { isLocalMockAdminRecords } from "./records-mode.js";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -104,11 +105,13 @@ function withAdminContentFallbacks(data) {
   ];
   const nextNavigationLabels = {
     ...(navigation.labels || {}),
+    reservationHistory: fallbackNavigation.labels.reservationHistory,
     pendingQueue:
       navigation.labels?.pendingQueue ?? fallbackNavigation.labels.pendingQueue,
   };
   const nextBreadcrumbTrails = {
     ...(navigation.breadcrumbTrails || {}),
+    reservationHistory: fallbackNavigation.breadcrumbTrails.reservationHistory,
     financePending:
       navigation.breadcrumbTrails?.financePending ??
       fallbackNavigation.breadcrumbTrails.financePending,
@@ -117,11 +120,25 @@ function withAdminContentFallbacks(data) {
   const nextScreens = { ...screens };
   const nextPages = { ...pages };
   didUpdate ||=
+    navigation.labels?.reservationHistory !==
+      fallbackNavigation.labels.reservationHistory ||
+    JSON.stringify(navigation.breadcrumbTrails?.reservationHistory) !==
+      JSON.stringify(fallbackNavigation.breadcrumbTrails.reservationHistory) ||
     navigation.labels?.pendingQueue == null ||
     navigation.breadcrumbTrails?.financePending == null;
 
   for (const screenId of screenIds) {
     const header = screens[screenId]?.header;
+    if (screenId === "reservationHistory" && header?.title === "Reservations") {
+      nextScreens[screenId] = {
+        ...screens[screenId],
+        header: {
+          ...header,
+          title: localAdminContent.content.screens[screenId].header.title,
+        },
+      };
+      didUpdate = true;
+    }
     const fallbackDescription =
       localAdminContent.content.screens[screenId].header.description;
     if (
@@ -132,8 +149,19 @@ function withAdminContentFallbacks(data) {
     }
 
     nextScreens[screenId] = {
-      ...screens[screenId],
-      header: { ...header, description: fallbackDescription },
+      ...nextScreens[screenId],
+      header: {
+        ...nextScreens[screenId].header,
+        description: fallbackDescription,
+      },
+    };
+    didUpdate = true;
+  }
+
+  if (pages.reservations?.title === "Reservations") {
+    nextPages.reservations = {
+      ...pages.reservations,
+      title: localAdminContent.content.pages.reservations.title,
     };
     didUpdate = true;
   }
@@ -169,6 +197,29 @@ function withAdminContentFallbacks(data) {
         },
       }
     : data;
+}
+
+export async function getAdminContext() {
+  if (!isLocalMockAdminRecords()) {
+    const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.adminContext, {
+      method: "GET",
+      expectedStatus: 200,
+      signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
+    });
+    const content = response?.content;
+    if (
+      !Array.isArray(content?.navigationItems) ||
+      !content.navigation ||
+      !response.data?.theme
+    )
+      throw new Error("Invalid admin context response.");
+    return {
+      ...localAdminContent.content,
+      ...content,
+      contextPreferences: response.data,
+    };
+  }
+  return getAdminContent();
 }
 
 export async function getAdminContent() {

@@ -18,11 +18,12 @@ export function SectionCard({ children, className = "gap-4" }) {
       className={`bg-surface-container-low p-5 rounded-DEFAULT shadow-sm flex flex-col ${className}`}
       style={{
         background:
-          "linear-gradient(145deg, rgba(24, 24, 24, 0.75) 0%, rgba(14, 14, 14, 0.95) 100%)",
+          "linear-gradient(145deg, color-mix(in srgb, var(--admin-surface-container-low, #181818) 75%, transparent) 0%, color-mix(in srgb, var(--admin-surface-container-lowest, #0e0e0e) 95%, transparent) 100%)",
         backdropFilter: "blur(20px)",
-        border: "1px solid rgba(212, 175, 55, 0.2)",
+        border:
+          "1px solid color-mix(in srgb, var(--admin-primary-container, #d4af37) 20%, transparent)",
         boxShadow:
-          "0 14px 35px -8px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
+          "0 14px 35px -8px rgba(0, 0, 0, 0.85), inset 0 1px 0 color-mix(in srgb, var(--admin-on-surface, #ffffff) 4%, transparent)",
       }}
     >
       {children}
@@ -110,6 +111,7 @@ export function Field({
 
 export function DropdownField({
   label,
+  hideLabel = false,
   value,
   onChange,
   placeholder,
@@ -139,9 +141,11 @@ export function DropdownField({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
-        {label}
-      </span>
+      {!hideLabel && (
+        <span className="font-label-caps text-[10px] uppercase text-on-surface-variant">
+          {label}
+        </span>
+      )}
       <div className="admin-dropdown-field" ref={dropdownRef}>
         <button
           aria-expanded={isOpen}
@@ -167,6 +171,7 @@ export function DropdownField({
             {options.map((option) => (
               <button
                 aria-selected={value === option.value}
+                disabled={option.disabled}
                 className={`admin-dropdown-option${value === option.value ? " is-selected" : ""}`}
                 key={option.value}
                 onClick={() => {

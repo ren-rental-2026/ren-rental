@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "ui": {
     "header": {
-      "title": "Reservations",
+      "title": "Reservation History",
       "description": "Track reservations, review trip details, and manage booking statuses.",
       "badge": "50 reservations",
       "badgeTone": "primary",

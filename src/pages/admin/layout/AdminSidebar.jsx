@@ -29,7 +29,12 @@ function navigationGroups(items) {
     }, []);
 }
 
-export default function AdminSidebar({ menuOpen, onNavigate }) {
+export default function AdminSidebar({
+  menuOpen,
+  onNavigate,
+  onCollapse,
+  showCollapseButton,
+}) {
   const { brandName, navigationItems, systemStatus } = useAdminContent();
   const currentPath = window.location.pathname;
   const groups = navigationGroups(navigationItems);
@@ -53,6 +58,20 @@ export default function AdminSidebar({ menuOpen, onNavigate }) {
           <span className="font-headline-md text-body-md font-bold tracking-widest text-on-surface">
             {brandName}
           </span>
+          {showCollapseButton && (
+            <button
+              type="button"
+              className="admin-sidebar-collapse"
+              aria-label="Hide sidebar"
+              aria-controls="admin-sidebar"
+              aria-expanded={true}
+              onClick={onCollapse}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                left_panel_close
+              </span>
+            </button>
+          )}
         </div>
         <div className="p-4">
           <nav
@@ -89,7 +108,10 @@ export default function AdminSidebar({ menuOpen, onNavigate }) {
                         onNavigate(item.path);
                       }}
                     >
-                      <span className="material-symbols-outlined text-[18px]">
+                      <span
+                        aria-hidden="true"
+                        className="material-symbols-outlined text-[18px]"
+                      >
                         {item.icon}
                       </span>
                       <span className="font-body-md text-[14px]">

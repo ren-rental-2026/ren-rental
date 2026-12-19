@@ -69,7 +69,12 @@ it.each([
       "aria-busy",
       "true",
     );
-    act(() => vi.advanceTimersByTime(1500));
+    act(() => vi.advanceTimersByTime(1249));
+    expect(document.querySelector("[aria-busy]")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    act(() => vi.advanceTimersByTime(1));
     expect(document.querySelector("[aria-busy]")).toHaveAttribute(
       "aria-busy",
       "false",

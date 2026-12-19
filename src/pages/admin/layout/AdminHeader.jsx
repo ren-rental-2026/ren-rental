@@ -35,7 +35,7 @@ export function AdminCreateButton({ label, icon, onClick, className }) {
       type="button"
       className={
         className ||
-        "flex items-center gap-2 rounded bg-gradient-to-r from-primary via-primary-container to-primary-fixed-dim px-4 py-2.5 text-xs font-semibold tracking-wide text-on-primary shadow-sm transition-all duration-200 hover:shadow-[0_0_20px_rgba(242,202,80,0.3)]"
+        "flex items-center gap-2 rounded bg-gradient-to-r from-primary via-primary-container to-primary-fixed-dim px-4 py-2.5 text-xs font-semibold tracking-wide text-on-primary shadow-sm transition-all duration-200 hover:shadow-[0_0_20px_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_30%,_transparent)]"
       }
       onClick={onClick}
     >

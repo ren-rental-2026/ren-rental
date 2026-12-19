@@ -20,8 +20,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #f2ca50;
-    color: #241a00;
+    background: var(--admin-primary, #f2ca50);
+    color: var(--admin-on-primary, #241a00);
     box-shadow: 0 4px 16px #0006;
   }
 
