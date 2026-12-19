@@ -232,7 +232,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
       ) : (
         <>
           {exportError && <p role="alert">{copy.labels.error}</p>}
-          {Object.values(data).some((value) => value === null) && (
+          {!overview && Object.values(data).some((value) => value === null) && (
             <div role="alert">
               {copy.labels.error}{" "}
               <button

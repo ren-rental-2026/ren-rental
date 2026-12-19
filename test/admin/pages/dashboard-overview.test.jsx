@@ -173,6 +173,33 @@ it("uses one dashboard request in API mode and handles invalid responses", async
   await loadDashboard(new AbortController().signal);
 });
 
+it("treats no current rental as a successful dashboard response", async () => {
+  isLocalMockAdminRecords.mockReturnValue(false);
+  apiRequest.mockResolvedValueOnce({
+    data: {
+      reservations: { total: 0, confirmed: 0, completed: 0, cancelled: 0 },
+      invoices: { total: 0, totalAmountRupees: 0 },
+      overview: {
+        vehicleCount: 0,
+        rentedCount: 0,
+        currentRental: null,
+        recentReservations: [],
+        invoices: [],
+        finance: { selectedMonth: null, currentBalanceRupees: null },
+        pending: {
+          summary: { pendingAmount: 0, customerAmount: 0, ownerAmount: 0 },
+        },
+        history: [],
+        transactions: [],
+      },
+    },
+  });
+  render(<DashboardOverview header={{ title: "Dashboard" }} />);
+  await waitFor(() => expect(apiRequest).toHaveBeenCalledTimes(1));
+  await screen.findByText(/total invoiced/i);
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
 it("retries an API failure and renders the aggregate dashboard", async () => {
   isLocalMockAdminRecords.mockReturnValue(false);
   apiRequest.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({
