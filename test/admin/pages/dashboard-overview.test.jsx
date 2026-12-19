@@ -310,6 +310,48 @@ it("shows idle fleet totals and exports missing invoice references", async () =>
   vi.unstubAllGlobals();
 });
 
+it("loads the complete invoice list for export and reports failures", async () => {
+  isLocalMockAdminRecords.mockReturnValue(false);
+  apiRequest.mockResolvedValue({
+    data: {
+      overview: {
+        vehicleCount: 0,
+        rentedCount: 0,
+        recentReservations: [],
+        invoices: [invoice],
+        history: [],
+        transactions: [],
+        pending: { summary: {} },
+      },
+      reservations: { total: 0, confirmed: 0, completed: 0, cancelled: 0 },
+      invoices: { total: 10, totalAmountRupees: 5000 },
+    },
+  });
+  getAdminInvoices.mockRejectedValueOnce(new Error("offline"));
+  render(<DashboardOverview header={{ title: "Dashboard" }} />);
+  const button = await screen.findByRole("button", { name: /Export Report/ });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  const create = vi.fn(() => "blob:test");
+  const revoke = vi.fn();
+  vi.stubGlobal(
+    "URL",
+    Object.assign(class extends URL {}, {
+      createObjectURL: create,
+      revokeObjectURL: revoke,
+    }),
+  );
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {});
+  fireEvent.click(button);
+  await waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:test"));
+  expect(getAdminInvoices).toHaveBeenCalledTimes(2);
+  click.mockRestore();
+  vi.unstubAllGlobals();
+});
+
 it("shows unknown fleet counts when reservations are unavailable", async () => {
   getAdminReservations.mockRejectedValueOnce(new Error("offline"));
   getAdminVehicles.mockResolvedValueOnce([]);

@@ -54,6 +54,7 @@ function AdminHeaderAction({ action }) {
   if (action.variant === "secondary") {
     return (
       <button
+        disabled={action.disabled}
         className={
           action.className ||
           "group flex items-center gap-2 px-4 py-2.5 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface text-xs font-medium tracking-wide transition-all duration-200 shadow-sm"
