@@ -292,8 +292,8 @@
 }
 .dashboard-line-chart text {
   fill: var(--admin-on-surface-variant, #b9ae96);
-  font: 11px inherit;
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 8px;
 }
 .dashboard-donut {
   width: 150px;

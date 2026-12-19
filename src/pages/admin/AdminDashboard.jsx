@@ -3,7 +3,14 @@
  * GitHub: sathiskumar-c
  */
 import AdminSidebar from "./layout/AdminSidebar.jsx";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { getAdminContext } from "../../services/admin/content.js";
 import { apiRequest } from "../../services/api-client.js";
 import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/api-endpoints.js";
@@ -19,6 +26,11 @@ import "../../styles/admin.css";
 import "../../styles/admin-theme.scss";
 import "./AdminDashboard.scss";
 import LoadingScreen from "../../components/LoadingScreen/LoadingScreen.jsx";
+import AdminContentLoading from "./shared/AdminContentLoading.jsx";
+import {
+  AdminLoadingHeaderContext,
+  getLoadingHeader,
+} from "./shared/admin-loading-header.js";
 import ApiErrorScreen from "../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 
 const AdminSettings = lazy(() => import("./settings/AdminSettings.jsx"));
@@ -56,6 +68,17 @@ export default function AdminDashboard({
   });
   const [retryCount, setRetryCount] = useState(0);
   const contentRequest = useRef(null);
+  const mainRef = useRef(null);
+  const [initialPageLoading, setInitialPageLoading] = useState(true);
+  const previousPage = useRef(activePage);
+  const [transitionPage, setTransitionPage] = useState(null);
+  useLayoutEffect(() => {
+    if (previousPage.current === activePage) return;
+    previousPage.current = activePage;
+    setTransitionPage(activePage);
+    const timer = window.setTimeout(() => setTransitionPage(null), 1000);
+    return () => window.clearTimeout(timer);
+  }, [activePage]);
   const [portalRoot, setPortalRoot] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarHidden, setSidebarHidden] = useState(false);
@@ -71,6 +94,30 @@ export default function AdminDashboard({
     error: false,
   });
   const [formRetry, setFormRetry] = useState(0);
+  useLayoutEffect(() => {
+    if (
+      contentState.status !== "loaded" ||
+      !initialPageLoading ||
+      !mainRef.current
+    )
+      return;
+    const main = mainRef.current;
+    let frame;
+    const check = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        if (!main.querySelector(".admin-content-loading"))
+          setInitialPageLoading(false);
+      });
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(main, { childList: true, subtree: true });
+    check();
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
+  }, [contentState.status, initialPageLoading]);
   const formKind =
     activePage === "reservation-intake"
       ? "reservation"
@@ -127,37 +174,24 @@ export default function AdminDashboard({
       />
     );
   }
+  const contextContent = contentState.content;
   const adminContent = {
-    ...contentState.content,
+    ...contextContent,
     ...(pageContent.vehicles && { vehicles: pageContent.vehicles }),
-    pages: { ...contentState.content.pages, ...pageContent.pages },
-    screens: { ...contentState.content.screens, ...pageContent.screens },
+    pages: contextContent.pages,
+    screens: { ...contextContent.screens, ...pageContent.screens },
   };
   const { pages: adminPageDetails, navigation } = adminContent;
-  if (
-    formKind &&
-    !isLocalMockAdminRecords() &&
-    (formState.page !== formKind || formState.retry !== formRetry)
-  )
-    return <LoadingScreen />;
-  if (formKind && formState.error)
-    return (
-      <ApiErrorScreen
-        blocking
-        error={formState.error}
-        onRetry={() => setFormRetry((count) => count + 1)}
-        onBack={onBack}
-      />
-    );
+  const loadingHeader = getLoadingHeader(
+    contextContent,
+    activePage,
+    Boolean(reservationId),
+  );
   const page = isDashboard ? (
     <DashboardOverview
       header={{
-        title:
-          pageContent.pages?.dashboard?.title ??
-          adminPageDetails.dashboard.title,
-        description:
-          pageContent.pages?.dashboard?.description ??
-          adminPageDetails.dashboard.description,
+        title: adminPageDetails.dashboard.title,
+        description: adminPageDetails.dashboard.description,
       }}
       onNavigate={onNavigate}
     />
@@ -202,134 +236,168 @@ export default function AdminDashboard({
   return (
     <AdminContentContext.Provider value={adminContent}>
       <AdminThemeContext.Provider value={theme}>
-        <div
-          className={`billing-page bg-background font-body-md text-body-md text-on-surface ${sidebarHidden ? "admin-sidebar-hidden" : ""}`}
-          ref={setPortalRoot}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setMenuOpen(false);
-          }}
-        >
-          <button
-            type="button"
-            className="admin-menu-toggle"
-            aria-label={menuOpen ? navigation.menu.close : navigation.menu.open}
-            aria-expanded={menuOpen}
-            aria-controls="admin-sidebar"
-            onClick={() => setMenuOpen((open) => !open)}
+        <AdminLoadingHeaderContext.Provider value={loadingHeader}>
+          <div
+            inert={initialPageLoading}
+            className={`billing-page bg-background font-body-md text-body-md text-on-surface ${sidebarHidden ? "admin-sidebar-hidden" : ""}`}
+            ref={setPortalRoot}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setMenuOpen(false);
+            }}
           >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              {menuOpen ? "close" : "menu"}
-            </span>
-          </button>
-          {menuOpen && (
             <button
               type="button"
-              className="admin-menu-backdrop"
-              aria-label={navigation.menu.close}
-              onClick={() => setMenuOpen(false)}
-            />
-          )}
-          <AdminSidebar
-            menuOpen={menuOpen}
-            showCollapseButton={
-              adminTheme.preferences?.display?.showSidebarToggle ??
-              adminTheme.settings?.values.display?.showSidebarToggle ??
-              true
-            }
-            onCollapse={() => {
-              setSidebarHidden(true);
-              setMenuOpen(false);
-            }}
-            onNavigate={(path) => {
-              setMenuOpen(false);
-              onNavigate(path);
-            }}
-          />
-
-          <div className="admin-content pl-72">
-            <header className="admin-header fixed top-0 left-72 right-0 h-20 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/30 z-40 px-8 flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-              <div className="flex items-center gap-6">
-                {sidebarHidden && (
-                  <button
-                    type="button"
-                    className="admin-sidebar-restore"
-                    aria-label="Show sidebar"
-                    aria-controls="admin-sidebar"
-                    aria-expanded={false}
-                    onClick={() => setSidebarHidden(false)}
-                  >
-                    <span
-                      className="material-symbols-outlined"
-                      aria-hidden="true"
-                    >
-                      left_panel_open
-                    </span>
-                  </button>
-                )}
-                <a
-                  className="flex items-center gap-2 px-3 py-1.5 rounded border border-outline-variant/40 text-on-surface-variant hover:border-primary hover:text-primary transition-all duration-200"
-                  href="/"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    onBack?.();
-                  }}
-                >
-                  <span className="material-symbols-outlined text-[16px]">
-                    arrow_back
-                  </span>
-                  <span className="font-label-caps text-[11px] tracking-wider uppercase">
-                    {navigation.menu.backToPublicSite}
-                  </span>
-                </a>
-                <div className="hidden xl:flex items-center gap-2 text-outline">
-                  <span className="material-symbols-outlined text-[16px]">
-                    schedule
-                  </span>
-                  <span className="font-label-caps text-on-surface-variant text-[11px] tracking-wider">
-                    {new Intl.DateTimeFormat("en-IN", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                      timeZone: "Asia/Kolkata",
-                    }).format(new Date())}{" "}
-                    {navigation.header.timeZoneLabel}
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-6">
-                <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded bg-surface-container border border-primary/30">
-                  <span className="font-label-caps text-[10px] text-primary tracking-widest font-bold uppercase">
-                    {navigation.header.securityClearance}
-                  </span>
-                  <span className="material-symbols-outlined text-primary text-[14px]">
-                    verified_user
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
-                  <div className="flex flex-col text-right">
-                    <span className="font-body-md text-[13px] font-semibold text-on-surface leading-tight">
-                      {navigation.header.staffLabel}
-                    </span>
-                  </div>
-                  <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                    <span className="material-symbols-outlined text-on-primary text-[18px]">
-                      person
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </header>
-
-            <main
-              className="min-h-screen w-full bg-background px-gutter pb-gutter pt-20 mt-8"
-              style={{
-                background:
-                  "radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--admin-primary-container, #d4af37) 4%, transparent) 0%, transparent 45%), radial-gradient(circle at 10% 70%, color-mix(in srgb, var(--admin-primary-container, #d4af37) 3%, transparent) 0%, transparent 50%), var(--admin-surface-container-lowest, #0e0e0e)",
-              }}
+              className="admin-menu-toggle"
+              aria-label={
+                menuOpen ? navigation.menu.close : navigation.menu.open
+              }
+              aria-expanded={menuOpen}
+              aria-controls="admin-sidebar"
+              onClick={() => setMenuOpen((open) => !open)}
             >
-              <Suspense fallback={<LoadingScreen />}>{page}</Suspense>
-            </main>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                {menuOpen ? "close" : "menu"}
+              </span>
+            </button>
+            {menuOpen && (
+              <button
+                type="button"
+                className="admin-menu-backdrop"
+                aria-label={navigation.menu.close}
+                onClick={() => setMenuOpen(false)}
+              />
+            )}
+            <AdminSidebar
+              menuOpen={menuOpen}
+              showCollapseButton={
+                adminTheme.preferences?.display?.showSidebarToggle ??
+                adminTheme.settings?.values.display?.showSidebarToggle ??
+                true
+              }
+              onCollapse={() => {
+                setSidebarHidden(true);
+                setMenuOpen(false);
+              }}
+              onNavigate={(path) => {
+                setMenuOpen(false);
+                onNavigate(path);
+              }}
+            />
+
+            <div className="admin-content pl-72">
+              <header className="admin-header fixed top-0 left-72 right-0 h-20 bg-surface-container-lowest/90 backdrop-blur-xl border-b border-outline-variant/30 z-40 px-8 flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+                <div className="flex items-center gap-6">
+                  {sidebarHidden && (
+                    <button
+                      type="button"
+                      className="admin-sidebar-restore"
+                      aria-label="Show sidebar"
+                      aria-controls="admin-sidebar"
+                      aria-expanded={false}
+                      onClick={() => setSidebarHidden(false)}
+                    >
+                      <span
+                        className="material-symbols-outlined"
+                        aria-hidden="true"
+                      >
+                        left_panel_open
+                      </span>
+                    </button>
+                  )}
+                  <a
+                    className="flex items-center gap-2 px-3 py-1.5 rounded border border-outline-variant/40 text-on-surface-variant hover:border-primary hover:text-primary transition-all duration-200"
+                    href="/"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onBack?.();
+                    }}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">
+                      arrow_back
+                    </span>
+                    <span className="font-label-caps text-[11px] tracking-wider uppercase">
+                      {navigation.menu.backToPublicSite}
+                    </span>
+                  </a>
+                  <div className="hidden xl:flex items-center gap-2 text-outline">
+                    <span className="material-symbols-outlined text-[16px]">
+                      schedule
+                    </span>
+                    <span className="font-label-caps text-on-surface-variant text-[11px] tracking-wider">
+                      {new Intl.DateTimeFormat("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Asia/Kolkata",
+                      }).format(new Date())}{" "}
+                      {navigation.header.timeZoneLabel}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-6">
+                  <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded bg-surface-container border border-primary/30">
+                    <span className="font-label-caps text-[10px] text-primary tracking-widest font-bold uppercase">
+                      {navigation.header.securityClearance}
+                    </span>
+                    <span className="material-symbols-outlined text-primary text-[14px]">
+                      verified_user
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
+                    <div className="flex flex-col text-right">
+                      <span className="font-body-md text-[13px] font-semibold text-on-surface leading-tight">
+                        {navigation.header.staffLabel}
+                      </span>
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                      <span className="material-symbols-outlined text-on-primary text-[18px]">
+                        person
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </header>
+
+              <main
+                ref={mainRef}
+                className="min-h-screen w-full bg-background px-gutter pb-gutter pt-20 mt-8"
+                style={{
+                  background:
+                    "radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--admin-primary-container, #d4af37) 4%, transparent) 0%, transparent 45%), radial-gradient(circle at 10% 70%, color-mix(in srgb, var(--admin-primary-container, #d4af37) 3%, transparent) 0%, transparent 50%), var(--admin-surface-container-lowest, #0e0e0e)",
+                }}
+              >
+                <Suspense
+                  fallback={
+                    <AdminContentLoading label="Loading page…" showHeader />
+                  }
+                >
+                  {formKind &&
+                  formState.page === formKind &&
+                  formState.retry === formRetry &&
+                  formState.error ? (
+                    <ApiErrorScreen
+                      error={formState.error}
+                      onRetry={() => setFormRetry((count) => count + 1)}
+                      onBack={onBack}
+                    />
+                  ) : formKind &&
+                    !isLocalMockAdminRecords() &&
+                    (formState.page !== formKind ||
+                      formState.retry !== formRetry) ? (
+                    <AdminContentLoading label="Loading form…" showHeader />
+                  ) : (
+                    <>
+                      <div hidden={transitionPage === activePage}>{page}</div>
+                      {transitionPage === activePage && (
+                        <AdminContentLoading label="Loading page…" showHeader />
+                      )}
+                    </>
+                  )}
+                </Suspense>
+              </main>
+            </div>
           </div>
-        </div>
+          {initialPageLoading && <LoadingScreen />}
+        </AdminLoadingHeaderContext.Provider>
       </AdminThemeContext.Provider>
     </AdminContentContext.Provider>
   );

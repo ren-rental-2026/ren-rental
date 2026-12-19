@@ -13,7 +13,7 @@ import AdminHeader from "../layout/AdminHeader.jsx";
 import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.jsx";
 import { DropdownField } from "../shared/AdminFormComponents.jsx";
 import FinanceLedgerPreview from "./FinanceLedgerPreview.jsx";
-import LoadingScreen from "../../../components/LoadingScreen/LoadingScreen.jsx";
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import {
   completeFinanceMonth,
@@ -585,10 +585,25 @@ export default function Finance() {
     ? shiftMonth(selectedMonth)
     : selectedMonth;
 
-  if (isLoading) return <LoadingScreen />;
   if (ledgerError && !ledger)
     return (
       <ApiErrorScreen blocking error={ledgerError} onRetry={refreshLedger} />
+    );
+  if (isLoading)
+    return (
+      <section className="admin-records-page finance-page">
+        <AdminHeader
+          breadcrumbTrail="finance"
+          header={{
+            title: copy.header.title,
+            description: copy.header.description,
+          }}
+          actions={[]}
+          showBadge={false}
+          showExport={false}
+        />
+        <AdminContentLoading label="Loading finance ledger…" />
+      </section>
     );
   if (!ledger || !account) return null;
 

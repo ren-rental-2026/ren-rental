@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import { useState } from "react";
 import VehicleCard from "./components/VehicleCard/VehicleCard.jsx";
@@ -141,9 +142,7 @@ export default function Vehicles() {
           )}
         </>
       ) : (
-        <p className="mt-6" role="status">
-          {copy.messages.loading}
-        </p>
+        <AdminContentLoading label={copy.messages.loading} />
       )}
       {selected && (
         <VehicleDetailsDialog

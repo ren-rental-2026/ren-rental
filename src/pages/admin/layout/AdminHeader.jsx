@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import AdminBreadcrumbs from "./AdminBreadcrumbs.jsx";
+import { useLoadingHeader } from "../shared/admin-loading-header.js";
 import "./AdminHeader.scss";
 
 export function AdminHeaderStatus({ icon, label }) {
@@ -94,6 +95,11 @@ export default function AdminHeader({
   trailingContent,
   strongDivider = false,
 }) {
+  const sharedHeader = useLoadingHeader();
+  if (sharedHeader) {
+    header = { ...header, ...sharedHeader.header };
+    breadcrumbTrail = sharedHeader.breadcrumbTrail;
+  }
   const {
     title,
     badge,

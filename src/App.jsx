@@ -45,7 +45,7 @@ function App() {
 
   const showNavigation = useCallback((path) => {
     window.clearTimeout(loadingTimer.current);
-    setIsNavigating(true);
+    setIsNavigating(!path.startsWith("/admin"));
     setCurrentLocation(path);
     window.scrollTo(0, 0);
     loadingTimer.current = window.setTimeout(() => {

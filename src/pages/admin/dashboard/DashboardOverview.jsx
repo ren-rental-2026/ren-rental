@@ -23,6 +23,7 @@ import {
   DashboardIcon,
 } from "./DashboardComponents.jsx";
 import "./DashboardOverview.scss";
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import {
   DashboardContentContext,
   useDashboardContent,
@@ -214,7 +215,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
         showBadge={false}
       />
       {!data ? (
-        <p role="status">{copy.labels.period}…</p>
+        <AdminContentLoading label={`${copy.labels.period}…`} />
       ) : data.error ? (
         <div role="alert">
           {copy.labels.error}{" "}

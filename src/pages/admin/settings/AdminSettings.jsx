@@ -1,3 +1,4 @@
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import { useContext, useState } from "react";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { Field, DropdownField } from "../shared/AdminFormComponents.jsx";
@@ -220,7 +221,7 @@ export default function AdminSettings({ header }) {
           />
         </>
       ) : (
-        <p role="status">Loading settings…</p>
+        <AdminContentLoading label="Loading settings…" />
       )}
     </div>
   );

@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import {
   AdminRecordActions,
@@ -197,7 +198,8 @@ export default function AllReservations({ initialReservationId, onNavigate }) {
   const { content, error, retry } = useAdminRecordsData(getAdminReservations);
   const [dismissedError, setDismissedError] = useState(null);
 
-  if (!content && !error && !dismissedError) return null;
+  if (!content && !error && !dismissedError)
+    return <AdminContentLoading label="Loading reservations…" showHeader />;
 
   return (
     <>

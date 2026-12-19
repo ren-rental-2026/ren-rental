@@ -1,3 +1,4 @@
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -412,11 +413,7 @@ export default function FinancePendingQueue() {
             {notice}
           </p>
         )}
-        {isLoading && (
-          <p className="pending-dues-preview-note" role="status">
-            Loading pending entries…
-          </p>
-        )}
+        {isLoading && <AdminContentLoading label="Loading pending entries…" />}
 
         <AdminRecordsSummary cards={summaryCards} columns={4} />
 
