@@ -9,6 +9,30 @@ import { onRequestGet } from "../../../functions/api/v1/admin/content.js";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
 import { getAdminContent } from "../../../src/services/admin/content.js";
+import { getLoadingHeader } from "../../../src/pages/admin/shared/admin-loading-header.js";
+
+it("resolves edit and missing loading headers", () => {
+  const content = localAdminContent.content;
+  expect(getLoadingHeader(content, "reservation-intake", true)?.header).toBe(
+    content.pages.editReservation,
+  );
+  expect(getLoadingHeader(content, "unknown")).toBeNull();
+});
+
+it("preserves current content and fills a missing finance breadcrumb", async () => {
+  const data = structuredClone(localAdminContent);
+  data.content.navigation.labels.pendingQueue = "Pending Queue";
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  expect(await getAdminContent()).toEqual(data.content);
+  delete data.content.navigation.labels.pendingQueue;
+  delete data.content.navigation.breadcrumbTrails.financePending;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  expect(
+    (await getAdminContent()).navigation.breadcrumbTrails.financePending,
+  ).toEqual(
+    localAdminContent.content.navigation.breadcrumbTrails.financePending,
+  );
+});
 
 vi.mock("../../../src/pages/admin/dashboard/dashboard-data.js", () => ({
   loadDashboard: vi.fn(() => Promise.resolve({})),

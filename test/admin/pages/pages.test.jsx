@@ -32,6 +32,37 @@ function mockDataFetch() {
 }
 
 describe("admin page flows", () => {
+  it("finishes the loading transition after switching pages", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) =>
+        url.endsWith("/admin/context")
+          ? Response.json({
+              content: localAdminContent.content,
+              data: {
+                theme: themeCatalog.themes[0],
+                defaultThemeId: themeCatalog.defaultThemeId,
+                display: settingsValues.display,
+              },
+            })
+          : Response.json({
+              data: {
+                content: settingsContent.content,
+                catalog: themeCatalog,
+                values: settingsValues,
+              },
+            }),
+      ),
+    );
+    const { rerender } = render(<AdminDashboard activePage="settings" />);
+    await screen.findAllByText("Settings");
+    rerender(<AdminDashboard activePage="dashboard" />);
+    await waitFor(
+      () => expect(document.querySelector(".admin-content-loading")).toBeNull(),
+      { timeout: 4000 },
+    );
+  });
+
   beforeEach(() => vi.stubEnv("DEV", false));
 
   afterEach(() => {
