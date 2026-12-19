@@ -15,8 +15,10 @@ import AdminRecordsMonthPicker from "../shared/records/AdminRecordsMonthPicker.j
 import { formatRecordDate } from "../shared/records/admin-records-utils.js";
 import {
   createPendingMoneyEntry,
+  deletePendingMoneyEntry,
   listPendingMoneyEntries,
   markPendingMoneyEntryPaid,
+  updatePendingMoneyEntry,
 } from "../../../services/admin/pending-money.js";
 import "./Finance.scss";
 import { usePageContent } from "../shared/admin-page-content.js";
@@ -52,12 +54,14 @@ function newEntryDate() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-function EntryModal({ onClose, onSave }) {
-  const [name, setName] = useState("");
-  const [partyType, setPartyType] = useState("Customer");
-  const [pendingSince, setPendingSince] = useState(newEntryDate());
-  const [details, setDetails] = useState("");
-  const [amount, setAmount] = useState("");
+function EntryModal({ entry, saving, onClose, onSave }) {
+  const [name, setName] = useState(entry?.name ?? "");
+  const [partyType, setPartyType] = useState(entry?.partyType ?? "Customer");
+  const [pendingSince, setPendingSince] = useState(
+    entry?.pendingSince ?? newEntryDate(),
+  );
+  const [details, setDetails] = useState(entry?.details ?? "");
+  const [amount, setAmount] = useState(entry?.amount ?? "");
   const [datePickerOpen, setDatePickerOpen] = useState(false);
 
   return (
@@ -96,10 +100,12 @@ function EntryModal({ onClose, onSave }) {
                 className="admin-modal-heading__title"
                 id="pending-dues-modal-title"
               >
-                Add Pending Entry
+                {entry ? "Edit Pending Entry" : "Add Pending Entry"}
               </h2>
               <p className="admin-modal-heading__description">
-                Record an amount due from a customer or owner.
+                {entry
+                  ? "Update the details of this pending amount."
+                  : "Record an amount due from a customer or owner."}
               </p>
             </div>
             <button
@@ -203,8 +209,12 @@ function EntryModal({ onClose, onSave }) {
             >
               Cancel
             </button>
-            <button className="finance-primary-button" type="submit">
-              Save Entry
+            <button
+              className="finance-primary-button"
+              disabled={saving}
+              type="submit"
+            >
+              {entry ? "Save Changes" : "Save Entry"}
             </button>
           </footer>
         </form>
@@ -226,6 +236,8 @@ export default function FinancePendingQueue() {
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [selectedMonth, setSelectedMonth] = useState("ALL");
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingEntry, setEditingEntry] = useState(null);
+  const [deletingEntry, setDeletingEntry] = useState(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [reloadKey, setReloadKey] = useState(0);
@@ -369,16 +381,37 @@ export default function FinancePendingQueue() {
     setSaving(true);
     setLoadError("");
     try {
-      await createPendingMoneyEntry(entry);
+      if (editingEntry) await updatePendingMoneyEntry(editingEntry.id, entry);
+      else await createPendingMoneyEntry(entry);
       setSelectedMonth("ALL");
       setActiveFilter("ALL");
       setSearchQuery("");
       setPage(1);
       setIsAddOpen(false);
-      setNotice("Pending entry saved.");
+      setEditingEntry(null);
+      setNotice(
+        editingEntry ? "Pending entry updated." : "Pending entry saved.",
+      );
       setReloadKey((value) => value + 1);
     } catch (error) {
       setLoadError(error.message || "Could not save this entry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteEntry() {
+    if (!deletingEntry) return;
+    setSaving(true);
+    setLoadError("");
+    setNotice("");
+    try {
+      await deletePendingMoneyEntry(deletingEntry.id);
+      setDeletingEntry(null);
+      setNotice("Pending entry deleted.");
+      setReloadKey((value) => value + 1);
+    } catch (error) {
+      setLoadError(error.message || "Could not delete this entry.");
     } finally {
       setSaving(false);
     }
@@ -490,20 +523,53 @@ export default function FinancePendingQueue() {
               </td>
               <td data-label="Actions" className="px-4 py-3.5 text-right pr-6">
                 {entry.status === "Pending" ? (
-                  <button
-                    className="pending-dues-paid-button"
-                    disabled={saving}
-                    onClick={() => markAsPaid(entry.id)}
-                    type="button"
-                  >
-                    <span
-                      className="material-symbols-outlined"
-                      aria-hidden="true"
+                  <div className="pending-dues-actions">
+                    <button
+                      className="pending-dues-icon-button"
+                      disabled={saving}
+                      aria-label={`Edit ${entry.name}`}
+                      title="Edit entry"
+                      onClick={() => setEditingEntry(entry)}
+                      type="button"
                     >
-                      task_alt
-                    </span>
-                    Mark as Paid
-                  </button>
+                      <span
+                        className="material-symbols-outlined"
+                        aria-hidden="true"
+                      >
+                        edit
+                      </span>
+                    </button>
+                    <button
+                      className="pending-dues-icon-button pending-dues-delete"
+                      disabled={saving}
+                      aria-label={`Delete ${entry.name}`}
+                      title="Delete entry"
+                      onClick={() => setDeletingEntry(entry)}
+                      type="button"
+                    >
+                      <span
+                        className="material-symbols-outlined"
+                        aria-hidden="true"
+                      >
+                        delete
+                      </span>
+                    </button>
+                    <button
+                      className="pending-dues-icon-button pending-dues-paid-icon"
+                      disabled={saving}
+                      onClick={() => markAsPaid(entry.id)}
+                      aria-label={`Mark as paid ${entry.name}`}
+                      title="Mark as Paid"
+                      type="button"
+                    >
+                      <span
+                        className="material-symbols-outlined"
+                        aria-hidden="true"
+                      >
+                        check_circle
+                      </span>
+                    </button>
+                  </div>
                 ) : (
                   <span className="pending-dues-paid-label">✓ Paid</span>
                 )}
@@ -512,8 +578,57 @@ export default function FinancePendingQueue() {
           )}
         />
       </div>
-      {isAddOpen && (
-        <EntryModal onClose={() => setIsAddOpen(false)} onSave={saveEntry} />
+      {(isAddOpen || editingEntry) && (
+        <EntryModal
+          entry={editingEntry}
+          saving={saving}
+          onClose={() => {
+            setIsAddOpen(false);
+            setEditingEntry(null);
+          }}
+          onSave={saveEntry}
+        />
+      )}
+      {deletingEntry && (
+        <div className="finance-modal-backdrop">
+          <section
+            className="finance-payment-modal pending-dues-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-pending-title"
+          >
+            <header className="finance-modal-header admin-modal-heading">
+              <h2
+                id="delete-pending-title"
+                className="admin-modal-heading__title"
+              >
+                Delete Pending Entry?
+              </h2>
+            </header>
+            <p>
+              Remove the pending entry for {deletingEntry.name}? This action
+              will be recorded in the audit history.
+            </p>
+            <footer className="finance-modal-action-buttons">
+              <button
+                className="finance-cancel-button"
+                disabled={saving}
+                onClick={() => setDeletingEntry(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="finance-primary-button"
+                disabled={saving}
+                onClick={deleteEntry}
+                type="button"
+              >
+                Delete Entry
+              </button>
+            </footer>
+          </section>
+        </div>
       )}
     </section>
   );

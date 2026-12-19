@@ -482,8 +482,8 @@
   .admin-records-pagination-segment {
     min-width: 28px;
     padding: 3px 7px;
-    border: 0;
-    border-radius: 4px;
+    border: 1px solid var(--admin-outline-variant, #39352d);
+    border-radius: 2px;
     background: transparent;
     color: var(--admin-outline, #a1a1aa);
     font-family: inherit;

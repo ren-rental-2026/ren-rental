@@ -65,16 +65,35 @@
   width: 34px;
   height: 34px;
   color: var(--admin-on-surface-variant, #d0c5af);
-  border: 1px solid var(--admin-outline-variant, #39352d);
-  background: var(--admin-surface-container-low, #1c1b1b);
-  border-radius: 4px;
+  border: 0;
+  background: transparent;
 }
 .admin-sidebar-collapse:hover,
 .admin-sidebar-restore:hover,
 .admin-sidebar-collapse:focus-visible,
 .admin-sidebar-restore:focus-visible {
   color: var(--admin-primary, #f2ca50);
-  border-color: var(--admin-primary, #f2ca50);
+}
+.admin-sidebar-collapse:focus-visible,
+.admin-sidebar-restore:focus-visible {
+  outline: 2px solid var(--admin-primary, #f2ca50);
+  outline-offset: 2px;
+}
+.admin-sidebar-collapse:hover .material-symbols-outlined,
+.admin-sidebar-restore:hover .material-symbols-outlined {
+  animation: sidebar-toggle-nudge 320ms ease-in-out;
+}
+@keyframes sidebar-toggle-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  35% {
+    transform: translateX(-3px);
+  }
+  70% {
+    transform: translateX(2px);
+  }
 }
 @media (min-width: 577px) {
   .admin-sidebar {
@@ -106,6 +125,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .admin-sidebar-collapse:hover .material-symbols-outlined,
+  .admin-sidebar-restore:hover .material-symbols-outlined {
+    animation: none;
+  }
   .admin-sidebar,
   .admin-content,
   .admin-content .admin-header {

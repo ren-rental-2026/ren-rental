@@ -256,7 +256,7 @@ export default function AdminDashboard({
               onClick={() => setMenuOpen((open) => !open)}
             >
               <span className="material-symbols-outlined" aria-hidden="true">
-                {menuOpen ? "close" : "menu"}
+                menu_open
               </span>
             </button>
             {menuOpen && (
@@ -300,7 +300,7 @@ export default function AdminDashboard({
                         className="material-symbols-outlined"
                         aria-hidden="true"
                       >
-                        left_panel_open
+                        menu_open
                       </span>
                     </button>
                   )}
@@ -319,19 +319,6 @@ export default function AdminDashboard({
                       {navigation.menu.backToPublicSite}
                     </span>
                   </a>
-                  <div className="hidden xl:flex items-center gap-2 text-outline">
-                    <span className="material-symbols-outlined text-[16px]">
-                      schedule
-                    </span>
-                    <span className="font-label-caps text-on-surface-variant text-[11px] tracking-wider">
-                      {new Intl.DateTimeFormat("en-IN", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "Asia/Kolkata",
-                      }).format(new Date())}{" "}
-                      {navigation.header.timeZoneLabel}
-                    </span>
-                  </div>
                 </div>
                 <div className="flex items-center gap-6">
                   <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded bg-surface-container border border-primary/30">
