@@ -44,7 +44,11 @@ it.each([
       onNavigate={vi.fn()}
     />,
   );
-  expect(await screen.findByText(text)).toBeInTheDocument();
+  expect(
+    activePage === "finance"
+      ? await screen.findByRole("heading", { name: text })
+      : await screen.findByText(text),
+  ).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
   fireEvent.keyDown(document.querySelector(".billing-page"), { key: "Tab" });
   expect(

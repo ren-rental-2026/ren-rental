@@ -2,7 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../../../functions/api/v1/admin/content.js";
@@ -39,11 +39,15 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   data.content.pages.dashboard.title = "Live Admin Dashboard";
   data.content.navigationItems.find(({ id }) => id === "dashboard").label =
     "Staff area";
+  data.content.navigation.labels.admin = "Staff area";
   data.content.screens.reservation.displayText.page.createTitle =
     "Live reservation";
+  data.content.pages["reservation-intake"].title = "Live reservation";
   data.content.screens.reservation.pricing.dailyRate = 4500;
   data.content.screens.billing.displayText.page.title = "Live bill";
+  data.content.pages["bill-intake"].title = "Live bill";
   data.content.screens.vehicles.heading = "Live vehicle fleet";
+  data.content.pages.vehicles.title = "Live vehicle fleet";
   const fetch = vi
     .fn()
     .mockImplementation(async (url) =>
@@ -78,7 +82,9 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   expect(
     await screen.findByRole("heading", { name: "Live reservation" }),
   ).toBeInTheDocument();
-  expect(screen.getByLabelText("Daily Rate (₹ / day)")).toHaveValue("4500");
+  await waitFor(() =>
+    expect(screen.getByLabelText("Daily Rate (₹ / day)")).toHaveValue("4500"),
+  );
   expect(
     within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText(
       "Staff area",
@@ -90,9 +96,11 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   ).toBeInTheDocument();
 
   rerender(<AdminDashboard activePage="bill-intake" />);
-  expect(
-    await screen.findByRole("heading", { name: "Live bill" }),
-  ).toBeInTheDocument();
+  await waitFor(() =>
+    expect(
+      screen.getByRole("heading", { name: "Live bill" }),
+    ).toBeInTheDocument(),
+  );
   expect(
     within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText(
       "Staff area",

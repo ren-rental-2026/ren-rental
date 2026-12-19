@@ -3,7 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
-import LoadingScreen from "../../../components/LoadingScreen/LoadingScreen.jsx";
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import { createPortal } from "react-dom";
@@ -701,7 +701,9 @@ export default function Billing({
     <>
       {(invoiceId || invoiceReservationId) &&
         invoicePreviewStatus === "loading" &&
-        !invoicePreviewError && <LoadingScreen />}
+        !invoicePreviewError && (
+          <AdminContentLoading label="Loading invoice…" />
+        )}
       {invoicePreviewError && (
         <ApiErrorScreen
           blocking

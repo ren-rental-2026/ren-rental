@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import {
   AdminRecordActions,
@@ -141,7 +142,8 @@ export default function BillingHistory({ onNavigate }) {
   const { content, error, retry } = useAdminRecordsData(getAdminInvoices);
   const [dismissedError, setDismissedError] = useState(null);
 
-  if (!content && !error && !dismissedError) return null;
+  if (!content && !error && !dismissedError)
+    return <AdminContentLoading label="Loading billing history…" showHeader />;
 
   return (
     <>

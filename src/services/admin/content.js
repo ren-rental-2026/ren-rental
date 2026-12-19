@@ -207,15 +207,42 @@ export async function getAdminContext() {
       signal: AbortSignal.timeout(CONTENT_REQUEST_TIMEOUT_MS),
     });
     const content = response?.content;
+    const pageKeys = [
+      "dashboard",
+      "reservations",
+      "vehicles",
+      "billing-history",
+      "finance",
+      "finance-pending",
+      "settings",
+      "reservation-intake",
+      "editReservation",
+      "bill-intake",
+    ];
     if (
       !Array.isArray(content?.navigationItems) ||
       !content.navigation ||
-      !response.data?.theme
+      !response.data?.theme ||
+      !pageKeys.every((key) => {
+        const page = content.pages?.[key];
+        return (
+          typeof page?.title === "string" &&
+          page.title.trim() &&
+          typeof page.description === "string" &&
+          page.description.trim() &&
+          Array.isArray(
+            content.navigation.breadcrumbTrails?.[page.breadcrumbTrail],
+          )
+        );
+      })
     )
       throw new Error("Invalid admin context response.");
     return {
       ...localAdminContent.content,
       ...content,
+      pages: content.pages,
+      navigation: content.navigation,
+      navigationItems: content.navigationItems,
       contextPreferences: response.data,
     };
   }
