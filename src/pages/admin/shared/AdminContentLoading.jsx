@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import CarLoadingArtwork from "../../../components/LoadingScreen/CarLoadingArtwork.jsx";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { useLoadingHeader } from "./admin-loading-header.js";

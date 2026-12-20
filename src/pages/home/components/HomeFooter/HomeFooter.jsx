@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { InstagramIcon } from "../../../../components/SocialIcons/SocialIcons.jsx";
 import "./HomeFooter.scss";
 

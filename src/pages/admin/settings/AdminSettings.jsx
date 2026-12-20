@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import { useContext, useState } from "react";
 import AdminHeader from "../layout/AdminHeader.jsx";

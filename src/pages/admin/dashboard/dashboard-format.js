@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import dashboard from "../../../data/admin/content/dashboard-content.json";
 
 export const dashboardContent = dashboard.content;

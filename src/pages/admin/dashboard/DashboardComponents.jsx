@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useId, useState } from "react";
 import { DropdownField } from "../shared/AdminFormComponents.jsx";
 import { formatDashboardPeriod, formatRupees } from "./dashboard-format.js";

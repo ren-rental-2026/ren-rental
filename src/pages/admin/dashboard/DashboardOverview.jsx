@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useContext, useEffect, useState } from "react";
 import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import AdminHeader from "../layout/AdminHeader.jsx";

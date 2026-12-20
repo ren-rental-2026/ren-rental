@@ -1,3 +1,8 @@
+<!--
+@author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+GitHub: sathiskumar-c
+-->
+
 # Ren Rental UI Repository Guide
 
 > **Scope:** This document describes the current UI repository at `F:\Ren\ren-rental`, including its React app and its Cloudflare Pages Functions. It does not document the separate API repository, its database schema, or backend internals. Treat source code as authoritative when this guide and older README text disagree.

@@ -62,7 +62,9 @@
             { "key": "seatCount", "label": "Seating" },
             { "key": "engine", "label": "Engine" },
             { "key": "transmission", "label": "Transmission" },
-            { "key": "fuelType", "label": "Fuel Type" }
+            { "key": "fuelType", "label": "Fuel Type" },
+            { "key": "power", "label": "Power" },
+            { "key": "torque", "label": "Torque" }
           ]
         },
         {
