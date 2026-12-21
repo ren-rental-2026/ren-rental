@@ -45,6 +45,7 @@ const ReservationIntake = lazy(
   () => import("./reservations/ReservationIntake.jsx"),
 );
 const Vehicles = lazy(() => import("./vehicles/Vehicles.jsx"));
+const VehicleIntake = lazy(() => import("./vehicles/VehicleIntake.jsx"));
 const Finance = lazy(() => import("./finance/Finance.jsx"));
 const FinancePendingQueue = lazy(
   () => import("./finance/FinancePendingQueue.jsx"),
@@ -52,6 +53,7 @@ const FinancePendingQueue = lazy(
 
 export default function AdminDashboard({
   activePage,
+  vehicleId,
   invoiceId,
   invoiceReservationId,
   reservationReference,
@@ -185,7 +187,7 @@ export default function AdminDashboard({
   const loadingHeader = getLoadingHeader(
     contextContent,
     activePage,
-    Boolean(reservationId),
+    Boolean(reservationId || vehicleId),
   );
   const page = isDashboard ? (
     <DashboardOverview
@@ -201,7 +203,13 @@ export default function AdminDashboard({
       onNavigate={onNavigate}
     />
   ) : activePage === "vehicles" ? (
-    <Vehicles />
+    <Vehicles onNavigate={onNavigate} />
+  ) : activePage === "vehicle-intake" ? (
+    <VehicleIntake
+      key={vehicleId || "new"}
+      vehicleId={vehicleId}
+      onNavigate={onNavigate}
+    />
   ) : activePage === "billing-history" ? (
     <BillingHistory onNavigate={onNavigate} />
   ) : activePage === "bill-intake" ? (

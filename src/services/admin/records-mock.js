@@ -117,13 +117,18 @@ export const localAdminRecords = {
     }
 
     return vehicles
-      .filter(({ status }) => status === "ACTIVE")
+      .filter(
+        ({ status, vehicleId }) =>
+          status === "ACTIVE" &&
+          vehicleOverrides.get(vehicleId)?.active !== false,
+      )
       .map(({ vehicleId, seatingCapacity, ...vehicle }) => ({
         ...vehicle,
         id: vehicleId,
         active: true,
         seatCount: seatingCapacity,
         availability: availabilityByVehicleId.get(vehicleId),
+        ...vehicleOverrides.get(vehicleId),
       }));
   },
 };
@@ -220,4 +225,18 @@ export function voidLocalMockInvoice(invoiceId, reason) {
   return localAdminRecords
     .invoices()
     .find((record) => record.invoiceId === invoiceId);
+}
+
+const vehicleOverrides = new Map();
+
+export function updateLocalMockVehicle(id, data) {
+  if (!vehiclesById.has(id))
+    throw new Error("The mock vehicle could not be found.");
+  vehicleOverrides.set(id, { ...vehicleOverrides.get(id), ...data });
+}
+
+export function deleteLocalMockVehicle(id) {
+  if (!vehiclesById.has(id))
+    throw new Error("The mock vehicle could not be found.");
+  vehicleOverrides.set(id, { ...vehicleOverrides.get(id), active: false });
 }

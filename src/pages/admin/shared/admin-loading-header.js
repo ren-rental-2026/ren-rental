@@ -8,7 +8,11 @@ export const AdminLoadingHeaderContext = createContext(null);
 
 export function getLoadingHeader(content, page, editing = false) {
   const pageKey =
-    page === "reservation-intake" && editing ? "editReservation" : page;
+    page === "reservation-intake" && editing
+      ? "editReservation"
+      : page === "vehicle-intake" && editing
+        ? "vehicle-edit"
+        : page;
   const header = content.pages?.[pageKey];
   return header?.title && header.breadcrumbTrail
     ? { breadcrumbTrail: header.breadcrumbTrail, header }

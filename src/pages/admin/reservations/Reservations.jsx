@@ -701,7 +701,7 @@ function AllReservationsContent({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-surface-container-low rounded-DEFAULT p-6 shadow-xl flex flex-col gap-4">
+          <div className="w-full max-w-md bg-surface-container-low rounded-[10px] p-6 shadow-xl flex flex-col gap-4">
             <div className="w-10 h-10 rounded-full bg-error-container/30 text-error flex items-center justify-center">
               <span className="material-symbols-outlined text-[20px]">
                 warning
@@ -758,7 +758,7 @@ function AllReservationsContent({
           aria-labelledby="complete-modal-title"
           aria-describedby="complete-modal-description"
         >
-          <div className="w-full max-w-md bg-surface-container-low rounded-DEFAULT p-6 shadow-xl flex flex-col gap-4">
+          <div className="w-full max-w-md bg-surface-container-low rounded-[10px] p-6 shadow-xl flex flex-col gap-4">
             <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
               <span className="material-symbols-outlined text-[20px]">
                 task_alt

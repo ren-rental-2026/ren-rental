@@ -430,7 +430,7 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
           <section
             aria-labelledby="void-invoice-title"
             aria-modal="true"
-            className="w-full max-w-lg rounded-xl border border-outline-variant/30 bg-surface-container-low p-6 shadow-2xl"
+            className="w-full max-w-lg rounded-[10px] border border-outline-variant/30 bg-surface-container-low p-6 shadow-2xl"
             role="alertdialog"
           >
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-400">

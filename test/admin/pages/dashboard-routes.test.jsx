@@ -59,3 +59,22 @@ it.each([
     screen.getByRole("button", { name: "Open navigation" }),
   ).toBeInTheDocument();
 });
+it("loads the vehicle intake from the admin shell", async () => {
+  render(
+    <Dashboard
+      activePage="vehicle-intake"
+      vehicleId="vehicle-1"
+      onNavigate={vi.fn()}
+    />,
+  );
+  await screen.findByRole("button", { name: "Open navigation" });
+  expect(
+    await screen.findByRole("heading", { name: "Edit Vehicle" }),
+  ).toBeInTheDocument();
+});
+it("loads a new vehicle from the admin shell", async () => {
+  render(<Dashboard activePage="vehicle-intake" onNavigate={vi.fn()} />);
+  expect(
+    await screen.findByRole("heading", { name: "Add New Vehicle" }),
+  ).toBeInTheDocument();
+});

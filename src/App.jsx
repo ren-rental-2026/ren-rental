@@ -21,6 +21,7 @@ ADMIN_PAGE_BY_PATH[ADMIN_PATHS.finance] = "finance";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.financePending] = "finance-pending";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.reservations] = "reservations";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newReservation] = "reservation-intake";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newVehicle] = "vehicle-intake";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.invoices] = "billing-history";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newInvoice] = "bill-intake";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.settings] = "settings";
@@ -104,6 +105,7 @@ function App() {
   );
   const {
     page: adminPage,
+    vehicleId,
     reservationId,
     reservationPreviewId,
     invoiceId,
@@ -115,6 +117,7 @@ function App() {
     page = (
       <AdminDashboard
         activePage={adminPage}
+        vehicleId={vehicleId}
         invoiceId={invoiceId}
         invoiceReservationId={invoiceReservationId}
         onReturn={navigateBack}

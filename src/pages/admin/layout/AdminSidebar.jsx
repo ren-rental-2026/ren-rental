@@ -44,7 +44,7 @@ export default function AdminSidebar({
       (item) =>
         currentPath === item.path ||
         (currentPath.startsWith(`${item.path}/`) &&
-          currentPath !== `${item.path}/new`),
+          (item.id === "vehicles" || currentPath !== `${item.path}/new`)),
     )
     .sort((left, right) => right.path.length - left.path.length)[0];
 
