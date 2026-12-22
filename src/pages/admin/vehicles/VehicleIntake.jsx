@@ -1,3 +1,6 @@
+import PendingSubmission from "../shared/PendingSubmission.jsx";
+import usePendingSubmission from "../shared/use-pending-submission.js";
+import { submitIdempotentRequest } from "../../../services/admin/idempotent-request.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -28,6 +31,7 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
   const [recordLoaded, setRecordLoaded] = useState(!vehicleId);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const submission = usePendingSubmission("vehicle-create");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,6 +111,29 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
     setValues((current) => ({ ...current, [key]: value }));
     setError("");
   }
+  async function saveNewVehicle(original) {
+    setSaving(true);
+    setError("");
+    try {
+      await submission.run(original, async (item) => {
+        const response = await submitIdempotentRequest(
+          PAGES_FUNCTION_ENDPOINTS.vehicles,
+          {
+            method: "POST",
+            expectedStatus: 201,
+            headers: { "Idempotency-Key": item.requestId },
+            body: JSON.stringify(item.payload),
+          },
+        );
+        onNavigate(ADMIN_PATHS.vehicles);
+        return response;
+      });
+    } catch (failure) {
+      setError(failure.message || content.messages.saveError);
+    } finally {
+      setSaving(false);
+    }
+  }
   async function submit(event) {
     event.preventDefault();
     if (!content || saving) return;
@@ -160,16 +187,21 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
             delete payload[key];
         }
       }
-      if (vehicleId && isLocalMockAdminRecords()) {
+      if (!vehicleId) {
+        await saveNewVehicle({ requestId: crypto.randomUUID(), payload });
+        return;
+      }
+      if (isLocalMockAdminRecords()) {
         const { updateLocalMockVehicle } =
           await import("../../../services/admin/records-mock.js");
         updateLocalMockVehicle(vehicleId, payload);
       } else {
         await apiRequest(
           PAGES_FUNCTION_ENDPOINTS.vehicles +
-            (vehicleId ? "/" + encodeURIComponent(vehicleId) : ""),
+            "/" +
+            encodeURIComponent(vehicleId),
           {
-            method: vehicleId ? "PATCH" : "POST",
+            method: "PATCH",
             body: JSON.stringify(payload),
           },
         );
@@ -204,7 +236,11 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
                 type="submit"
                 form="vehicle-intake-form"
                 className="settings-save-button"
-                disabled={!dirty || saving}
+                disabled={
+                  !dirty ||
+                  saving ||
+                  (!vehicleId && Boolean(submission.pending))
+                }
               >
                 <span className="material-symbols-outlined" aria-hidden="true">
                   save
@@ -219,6 +255,13 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
           ) : undefined
         }
       />
+      {!vehicleId && submission.pending && (
+        <PendingSubmission
+          label="Vehicle"
+          busy={saving}
+          onRetry={() => saveNewVehicle(submission.pending)}
+        />
+      )}
       {loadError ? (
         <ApiErrorScreen
           error={loadError}

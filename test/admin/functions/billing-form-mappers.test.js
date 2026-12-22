@@ -118,6 +118,22 @@ it("merges payment API results and supplies safe fallback values", () => {
   });
 });
 
+it("does not count a replayed payment twice, including an authoritative payment list", () => {
+  const payment = { id: "payment-1", amountRupees: 250 };
+  const current = { paidAmountInRupees: 250, payments: [payment] };
+  expect(mergeInvoicePaymentResult(current, {}, 250, payment)).toMatchObject(
+    current,
+  );
+  expect(
+    mergeInvoicePaymentResult(
+      current,
+      { invoice: { payments: [payment] } },
+      250,
+      payment,
+    ),
+  ).toMatchObject(current);
+});
+
 it("builds a safe billing form from sparse reservation data", () => {
   expect(reservationBillingForm({}, defaultVehicle)).toMatchObject({
     customerName: "",

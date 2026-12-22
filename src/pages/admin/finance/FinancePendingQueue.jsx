@@ -1,3 +1,5 @@
+import PendingSubmission from "../shared/PendingSubmission.jsx";
+import usePendingSubmission from "../shared/use-pending-submission.js";
 import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
@@ -377,12 +379,23 @@ export default function FinancePendingQueue() {
     }
   }
 
-  async function saveEntry(entry) {
+  const submission = usePendingSubmission("pending-money-create");
+
+  async function saveEntry(entry, retry = false) {
     setSaving(true);
     setLoadError("");
     try {
-      if (editingEntry) await updatePendingMoneyEntry(editingEntry.id, entry);
-      else await createPendingMoneyEntry(entry);
+      if (editingEntry && !retry)
+        await updatePendingMoneyEntry(editingEntry.id, entry);
+      else {
+        await submission.run(
+          retry
+            ? submission.pending
+            : { requestId: crypto.randomUUID(), entry },
+          (original) =>
+            createPendingMoneyEntry(original.entry, original.requestId),
+        );
+      }
       setSelectedMonth("ALL");
       setActiveFilter("ALL");
       setSearchQuery("");
@@ -394,6 +407,7 @@ export default function FinancePendingQueue() {
       );
       setReloadKey((value) => value + 1);
     } catch (error) {
+      setIsAddOpen(false);
       setLoadError(error.message || "Could not save this entry.");
     } finally {
       setSaving(false);
@@ -428,13 +442,26 @@ export default function FinancePendingQueue() {
               icon: "add",
               label: copy.header.createLabel,
               variant: "primary",
-              onClick: () => setIsAddOpen(true),
+              onClick: () => {
+                if (!submission.pending) setIsAddOpen(true);
+              },
             },
           ]}
           showBadge={false}
           showExport={false}
         />
 
+        {submission.pending && (
+          <PendingSubmission
+            label="Pending entry"
+            busy={saving}
+            onRetry={() => {
+              setIsAddOpen(false);
+              setEditingEntry(null);
+              void saveEntry(submission.pending.entry, true);
+            }}
+          />
+        )}
         {loadError && (
           <p className="pending-dues-preview-note" role="alert">
             {loadError}

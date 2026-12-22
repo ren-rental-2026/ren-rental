@@ -5,6 +5,7 @@
 import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/api-endpoints.js";
 import { toIndiaTimestamp } from "../../utils/date-time.js";
 import { apiRequest } from "../api-client.js";
+import { submitIdempotentRequest } from "./idempotent-request.js";
 import { displayReservationReference } from "../../pages/admin/shared/admin-form-utils.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 
@@ -74,11 +75,16 @@ export function createReservationUpdatePayload(form, dispatchChecks) {
 }
 
 export async function createReservationInApi(form, dispatchChecks) {
-  return apiRequest(`${PAGES_FUNCTION_ENDPOINTS.reservations}/intake`, {
-    method: "POST",
-    expectedStatus: 201,
-    body: JSON.stringify(createReservationIntakePayload(form, dispatchChecks)),
-  });
+  return submitIdempotentRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.reservations}/intake`,
+    {
+      method: "POST",
+      expectedStatus: 201,
+      body: JSON.stringify(
+        createReservationIntakePayload(form, dispatchChecks),
+      ),
+    },
+  );
 }
 
 export async function updateReservationInApi(id, form, dispatchChecks) {
@@ -123,8 +129,10 @@ export async function createInvoiceInApi({
   customCharges,
   dispatchChecks,
   requestId,
+  reservationId,
 }) {
-  const reservation = await findReservation(form.bookingId.trim());
+  const linkedReservationId =
+    reservationId || (await findReservation(form.bookingId.trim())).id;
   const intake = {
     createdBy: form.createdBy,
     referredBy: form.referredBy,
@@ -161,14 +169,14 @@ export async function createInvoiceInApi({
       : undefined,
     dispatchChecks,
   };
-  const response = await apiRequest(
+  const response = await submitIdempotentRequest(
     `${PAGES_FUNCTION_ENDPOINTS.invoices}/intake`,
     {
       method: "POST",
       expectedStatus: 201,
       body: JSON.stringify({
         requestId,
-        reservationId: reservation.id,
+        reservationId: linkedReservationId,
         intake,
       }),
     },
@@ -198,7 +206,7 @@ export async function recordInvoicePaymentInApi({
     return recordLocalMockInvoicePayment(invoiceId, payment);
   }
 
-  const response = await apiRequest(
+  const response = await submitIdempotentRequest(
     `${PAGES_FUNCTION_ENDPOINTS.invoices}/${encodeURIComponent(invoiceId)}/payments`,
     {
       method: "POST",

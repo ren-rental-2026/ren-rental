@@ -173,6 +173,22 @@ describe("standalone pending money service", () => {
         body: expect.stringContaining('"amountRupees":10'),
       }),
     );
+    await createPendingMoneyEntry(
+      {
+        name: "Owner",
+        partyType: "Owner",
+        pendingSince: "2026-12-14",
+        details: "Due",
+        amount: 10,
+      },
+      "22222222-2222-4222-8222-222222222222",
+    );
+    expect(mocks.apiRequest).toHaveBeenLastCalledWith(
+      expect.stringContaining("pending-money"),
+      expect.objectContaining({
+        headers: { "Idempotency-Key": "22222222-2222-4222-8222-222222222222" },
+      }),
+    );
     await markPendingMoneyEntryPaid("id/part");
     expect(mocks.apiRequest).toHaveBeenLastCalledWith(
       expect.stringContaining("id%2Fpart/paid"),

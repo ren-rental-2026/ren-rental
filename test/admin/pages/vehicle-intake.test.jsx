@@ -140,22 +140,20 @@ it("creates a vehicle across tabs and shows save failures", async () => {
   expect(fetch.mock.calls.at(-1)[1].method).toBe("POST");
 });
 it("loads legacy transmissions and reports missing records", async () => {
-  const fetch = vi
-    .fn()
-    .mockImplementation((url) =>
-      Promise.resolve(
-        url.endsWith("/forms/vehicle")
-          ? formResponse()
-          : Response.json({
-              data: {
-                ...vehicle,
-                transmission: "6-speed automatic",
-                extra: {},
-                imageUrl: null,
-              },
-            }),
-      ),
-    );
+  const fetch = vi.fn().mockImplementation((url) =>
+    Promise.resolve(
+      url.endsWith("/forms/vehicle")
+        ? formResponse()
+        : Response.json({
+            data: {
+              ...vehicle,
+              transmission: "6-speed automatic",
+              extra: {},
+              imageUrl: null,
+            },
+          }),
+    ),
+  );
   vi.stubGlobal("fetch", fetch);
   const view = render(
     <VehicleIntake vehicleId="vehicle-1" onNavigate={vi.fn()} />,
@@ -276,7 +274,7 @@ it("covers canceled requests and absent transmission values", async () => {
 it("saves a new vehicle successfully and handles unclassified save errors", async () => {
   const fetch = vi.fn().mockImplementation((url) => {
     if (url.endsWith("/forms/vehicle")) return Promise.resolve(formResponse());
-    return Promise.resolve(Response.json({ data: vehicle }));
+    return Promise.resolve(Response.json({ data: vehicle }, { status: 201 }));
   });
   vi.stubGlobal("fetch", fetch);
   const navigate = vi.fn();
@@ -305,7 +303,9 @@ it("saves a new vehicle successfully and handles unclassified save errors", asyn
   expect(await screen.findByRole("alert")).toHaveTextContent(
     form.content.messages.saveError,
   );
-  fireEvent.click(save);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry original submission" }),
+  );
   await waitFor(() => expect(navigate).toHaveBeenCalledWith("/admin/vehicles"));
 });
 it("ignores repeat submissions while a save is in progress", async () => {

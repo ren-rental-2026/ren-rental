@@ -40,6 +40,8 @@ import {
   updateReservationInApi,
 } from "../../../services/admin/intake.js";
 import "./ReservationIntake.scss";
+import usePendingSubmission from "../shared/use-pending-submission.js";
+import PendingSubmission from "../shared/PendingSubmission.jsx";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
 
@@ -161,6 +163,7 @@ export default function Reservations({ onNavigate, reservationId }) {
     [defaultVehicle, defaultRates, defaults],
   );
   const isEditMode = Boolean(reservationId);
+  const reservationSubmission = usePendingSubmission("reservation");
   const [form, setForm] = useState(() =>
     getInitialReservationForm(reservationId, initialForm),
   );
@@ -372,7 +375,9 @@ export default function Reservations({ onNavigate, reservationId }) {
   const resetForm = () => {
     setForm({
       ...initialForm,
+      requestId: crypto.randomUUID(),
     });
+    setConfirmedSnapshot(null);
     setDispatchChecks([]);
     setNotice("");
     setVehicleEditOpen(false);
@@ -396,23 +401,25 @@ export default function Reservations({ onNavigate, reservationId }) {
   };
 
   const saveReservation = async (reservationForm, checks) => {
+    if (reservationSubmission.busy.current) return;
     setIsSubmitting(true);
     try {
-      const savedReservation = await createReservationInApi(
-        reservationForm,
-        checks,
-      );
+      const { result: savedReservation, submission } =
+        await reservationSubmission.run(
+          { form: reservationForm, checks },
+          (original) => createReservationInApi(original.form, original.checks),
+        );
       const savedForm = {
-        ...reservationForm,
+        ...submission.form,
         reservationId: savedReservation.data.reference,
         vehicleName:
-          savedReservation.data.vehicleName ?? reservationForm.vehicleName,
+          savedReservation.data.vehicleName ?? submission.form.vehicleName,
         vehicleRegistration:
           savedReservation.data.vehicleRegistrationNumber ??
-          reservationForm.vehicleRegistration,
-        requestId: crypto.randomUUID(),
+          submission.form.vehicleRegistration,
       };
       setForm(savedForm);
+      setDispatchChecks(submission.checks);
       setSubmissionFailure(null);
       setConfirmedSnapshot(JSON.stringify(savedForm));
       setPrintAfterPreview(true);
@@ -426,6 +433,15 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const createReservation = async (event) => {
     event.preventDefault();
+    if (isEditMode && isSubmitting) return;
+    if (!isEditMode && confirmedSnapshot && !isLocalMockAdminRecords()) return;
+    if (!isEditMode && reservationSubmission.pending) {
+      await saveReservation(
+        reservationSubmission.pending.form,
+        reservationSubmission.pending.checks,
+      );
+      return;
+    }
     if (!duration.valid) {
       setNotice(displayText.messages.invalidSchedule);
       return;
@@ -565,9 +581,30 @@ export default function Reservations({ onNavigate, reservationId }) {
           message={
             isEditMode
               ? "We couldn’t save these reservation changes. Review the details and try again."
-              : "Before creating another reservation, check All Reservations. The request may have reached us even though we couldn’t confirm it."
+              : "Retry the original reservation to recover its result."
           }
           onClose={() => setSubmissionFailure(null)}
+          onRetry={
+            !isEditMode && reservationSubmission.pending
+              ? () =>
+                  saveReservation(
+                    reservationSubmission.pending.form,
+                    reservationSubmission.pending.checks,
+                  )
+              : undefined
+          }
+        />
+      )}
+      {!isEditMode && reservationSubmission.pending && (
+        <PendingSubmission
+          label="Reservation"
+          busy={isSubmitting}
+          onRetry={() =>
+            saveReservation(
+              reservationSubmission.pending.form,
+              reservationSubmission.pending.checks,
+            )
+          }
         />
       )}
       <form className="flex w-full flex-col" onSubmit={createReservation}>
@@ -1214,6 +1251,7 @@ export default function Reservations({ onNavigate, reservationId }) {
             <button
               className="flex items-center gap-1.5 rounded-DEFAULT border border-white/10 px-3 py-2 font-label-caps text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors hover:text-on-surface"
               onClick={resetForm}
+              disabled={Boolean(reservationSubmission.pending)}
               type="button"
             >
               <span className="material-symbols-outlined text-[15px]">
@@ -1254,7 +1292,12 @@ export default function Reservations({ onNavigate, reservationId }) {
             </button>
             <button
               className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_20%,_transparent)] transition-all hover:bg-primary-fixed sm:px-5"
-              disabled={isSubmitting}
+              disabled={
+                isSubmitting ||
+                (!isEditMode &&
+                  Boolean(confirmedSnapshot) &&
+                  !isLocalMockAdminRecords())
+              }
               type="submit"
             >
               <span className="material-symbols-outlined text-[16px]">
@@ -1262,9 +1305,11 @@ export default function Reservations({ onNavigate, reservationId }) {
               </span>
               {isSubmitting
                 ? "Saving…"
-                : isEditMode
-                  ? displayText.actions.saveChanges
-                  : displayText.page.createTitle}
+                : reservationSubmission.pending && !isEditMode
+                  ? "Retry saved request"
+                  : isEditMode
+                    ? displayText.actions.saveChanges
+                    : displayText.page.createTitle}
             </button>
           </div>
         </div>

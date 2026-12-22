@@ -1,3 +1,4 @@
+import { submitIdempotentRequest } from "./idempotent-request.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -163,7 +164,7 @@ export async function listPendingMoneyEntries(filters, signal) {
   );
 }
 
-export async function createPendingMoneyEntry(input) {
+export async function createPendingMoneyEntry(input, requestId) {
   if (isLocalMockAdminRecords()) {
     const entries = readMockEntries();
     const entry = {
@@ -176,15 +177,19 @@ export async function createPendingMoneyEntry(input) {
     return entry;
   }
   const { amount, ...fields } = input;
-  const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.pendingMoney, {
-    method: "POST",
-    expectedStatus: 201,
-    body: JSON.stringify({
-      ...fields,
-      partyType: input.partyType.toUpperCase(),
-      amountRupees: amount,
-    }),
-  });
+  const response = await (requestId ? submitIdempotentRequest : apiRequest)(
+    PAGES_FUNCTION_ENDPOINTS.pendingMoney,
+    {
+      method: "POST",
+      ...(requestId ? { headers: { "Idempotency-Key": requestId } } : {}),
+      expectedStatus: 201,
+      body: JSON.stringify({
+        ...fields,
+        partyType: input.partyType.toUpperCase(),
+        amountRupees: amount,
+      }),
+    },
+  );
   return response.data;
 }
 

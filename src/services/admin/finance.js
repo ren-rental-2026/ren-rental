@@ -8,6 +8,7 @@ import {
 } from "../../../config/api-endpoints.js";
 import financeMockData from "../../data/admin/fixtures/finance-ledger.json";
 import { apiRequest } from "../api-client.js";
+import { submitIdempotentRequest } from "./idempotent-request.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 
 function mockSummary(month, transactions) {
@@ -151,7 +152,7 @@ export async function createFinanceTransaction(transaction) {
     financeMockData.transactions.push(row);
     return row;
   }
-  const response = await apiRequest(
+  const response = await submitIdempotentRequest(
     `${PAGES_FUNCTION_ENDPOINTS.finance}/transactions`,
     {
       method: "POST",

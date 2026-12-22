@@ -207,15 +207,23 @@ export function mergeInvoicePaymentResult(
   amountRupees,
   recordedPayment,
 ) {
+  const existingPayments = current.payments || [];
+  const alreadyRecorded = existingPayments.some(
+    (payment) => recordedPayment.id && payment.id === recordedPayment.id,
+  );
+  const payments =
+    result.invoice?.payments ||
+    (alreadyRecorded
+      ? existingPayments
+      : [...existingPayments, recordedPayment]);
   return {
     ...current,
     status: result.invoice?.status || "PAID",
     paidAmountInRupees:
       result.invoice?.paidAmountInRupees ??
-      current.paidAmountInRupees + amountRupees,
-    payments: result.invoice?.payments || [
-      ...(current.payments || []),
-      recordedPayment,
-    ],
+      (result.invoice?.payments
+        ? payments.reduce((total, payment) => total + payment.amountRupees, 0)
+        : current.paidAmountInRupees + (alreadyRecorded ? 0 : amountRupees)),
+    payments,
   };
 }
