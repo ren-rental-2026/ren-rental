@@ -274,7 +274,7 @@ it("covers canceled requests and absent transmission values", async () => {
 it("saves a new vehicle successfully and handles unclassified save errors", async () => {
   const fetch = vi.fn().mockImplementation((url) => {
     if (url.endsWith("/forms/vehicle")) return Promise.resolve(formResponse());
-    return Promise.resolve(Response.json({ data: vehicle }));
+    return Promise.resolve(Response.json({ data: vehicle }, { status: 201 }));
   });
   vi.stubGlobal("fetch", fetch);
   const navigate = vi.fn();
@@ -303,7 +303,9 @@ it("saves a new vehicle successfully and handles unclassified save errors", asyn
   expect(await screen.findByRole("alert")).toHaveTextContent(
     form.content.messages.saveError,
   );
-  fireEvent.click(save);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry original submission" }),
+  );
   await waitFor(() => expect(navigate).toHaveBeenCalledWith("/admin/vehicles"));
 });
 it("ignores repeat submissions while a save is in progress", async () => {

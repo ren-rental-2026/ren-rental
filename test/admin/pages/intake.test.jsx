@@ -1717,6 +1717,230 @@ it("submits new reservations to the API outside local mock mode and reports API 
   );
 });
 
+it("recovers the reservation from the error dialog and after a refresh", async () => {
+  vi.stubEnv("DEV", false);
+  vi.mocked(createReservationInApi)
+    .mockRejectedValueOnce(new TypeError("Network lost"))
+    .mockRejectedValueOnce(new TypeError("Still offline"))
+    .mockResolvedValue({ data: { reference: "RES-RECOVERED" } });
+  const view = render(<Reservations />);
+  selectReservationParty();
+  dates();
+  fireEvent.submit(document.querySelector("form"));
+  await screen.findByRole("dialog");
+  const first = createReservationInApi.mock.calls[0];
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(createReservationInApi).toHaveBeenCalledTimes(2));
+  expect(createReservationInApi.mock.calls[1]).toEqual(first);
+  view.unmount();
+  render(<Reservations />);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry original submission" }),
+  );
+  await waitFor(() => expect(createReservationInApi).toHaveBeenCalledTimes(3));
+  expect(createReservationInApi.mock.calls[2]).toEqual(first);
+  await waitFor(() =>
+    expect(sessionStorage.getItem("ren-rental-pending:reservation")).toBeNull(),
+  );
+  fireEvent.submit(document.querySelector("form"));
+  expect(createReservationInApi).toHaveBeenCalledTimes(3);
+});
+
+it("ignores a duplicate submission while a reservation request is running", async () => {
+  vi.stubEnv("DEV", false);
+  let resolve;
+  vi.mocked(createReservationInApi).mockImplementation(
+    () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  );
+  render(<Reservations />);
+  selectReservationParty();
+  dates();
+  const form = document.querySelector("form");
+  fireEvent.submit(form);
+  fireEvent.submit(form);
+  expect(createReservationInApi).toHaveBeenCalledOnce();
+  await act(async () => {
+    resolve({ data: { reference: "RES-ONE" } });
+  });
+});
+
+it("replays a pending invoice after reopening the screen", async () => {
+  vi.stubEnv("DEV", false);
+  const reservations = structuredClone(reservationDetails.reservations);
+  reservations.find(
+    ({ reservationId }) => reservationId === "REN-8843",
+  ).status = "COMPLETED";
+  vi.stubGlobal("fetch", (url) =>
+    Promise.resolve(createAdminRecordsResponse(url, { reservations })),
+  );
+  vi.mocked(createInvoiceInApi)
+    .mockRejectedValueOnce(new TypeError("Network lost"))
+    .mockRejectedValueOnce(new TypeError("Still offline"))
+    .mockResolvedValue({ reference: "BILL-RECOVERED" });
+  const view = renderBilling();
+  await continueWithReservation();
+  click(/Create Final Bill/i);
+  await screen.findByRole("dialog", {
+    name: "We couldn’t complete that request.",
+  });
+  const first = createInvoiceInApi.mock.calls[0][0];
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await waitFor(() => expect(createInvoiceInApi).toHaveBeenCalledTimes(2));
+  view.unmount();
+  renderBilling();
+  const retry = screen.getByRole("button", {
+    name: "Retry original submission",
+  });
+  act(() => {
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+  });
+  await waitFor(() => expect(createInvoiceInApi).toHaveBeenCalledTimes(3));
+  expect(createInvoiceInApi.mock.calls[2][0]).toEqual(first);
+  await screen.findByRole("dialog", { name: /Final Bill Preview/i });
+  expect(sessionStorage.getItem("ren-rental-pending:invoice")).toBeNull();
+  click("Close");
+  click(/Create Final Bill/i);
+  expect(createInvoiceInApi).toHaveBeenCalledTimes(3);
+});
+
+it("reconciles a pending payment through the invoice preview and after refresh", async () => {
+  const submission = {
+    invoiceId: "INV-ED-2026-1046",
+    method: "upi",
+    collection: "AFTER_RETURN",
+    amountRupees: 6500,
+    externalReference: "UPI-1",
+    requestId: "stable-payment",
+  };
+  sessionStorage.setItem(
+    "ren-rental-pending:invoice-payment",
+    JSON.stringify(submission),
+  );
+  vi.mocked(recordInvoicePaymentInApi).mockResolvedValue({
+    payment: { id: "paid-1", amountRupees: 6500 },
+    invoice: {
+      status: "PAID",
+      payments: [{ id: "paid-1", amountRupees: 6500 }],
+    },
+  });
+  render(<Billing invoiceId="INV-ED-2026-1046" portalRoot={document.body} />);
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  const retry = within(preview).getByRole("button", {
+    name: "Retry original submission",
+  });
+  act(() => {
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+  });
+  await waitFor(() =>
+    expect(recordInvoicePaymentInApi).toHaveBeenCalledWith(submission),
+  );
+  expect(
+    await within(preview).findByRole("status", {
+      name: "Invoice payment status: Paid",
+    }),
+  ).toBeInTheDocument();
+  expect(
+    sessionStorage.getItem("ren-rental-pending:invoice-payment"),
+  ).toBeNull();
+});
+
+it.each([true, false])(
+  "recovers a payment from the billing entry screen and routes to its original invoice (reference: %s)",
+  async (hasReference) => {
+    const submission = {
+      invoiceId: "original-invoice",
+      method: "cash",
+      collection: "AFTER_RETURN",
+      amountRupees: 500,
+      externalReference: "",
+      requestId: "pending-payment",
+    };
+    sessionStorage.setItem(
+      "ren-rental-pending:invoice-payment",
+      JSON.stringify(submission),
+    );
+    vi.mocked(recordInvoicePaymentInApi).mockResolvedValueOnce(
+      hasReference
+        ? { invoice: { reference: "BILL-ORIGINAL", status: "PAID" } }
+        : {},
+    );
+    const navigate = vi.fn();
+    render(<Billing onNavigate={navigate} portalRoot={document.body} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Retry original submission" }),
+    );
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(
+        hasReference
+          ? "/admin/invoices/BILL-ORIGINAL"
+          : "/admin/invoices/original-invoice",
+      ),
+    );
+    expect(recordInvoicePaymentInApi).toHaveBeenCalledWith(submission);
+    expect(screen.getByText(/payment recorded/i)).toBeInTheDocument();
+  },
+);
+
+it("retains the same payment key when confirmation is retried in the modal", async () => {
+  vi.mocked(recordInvoicePaymentInApi)
+    .mockRejectedValueOnce(new TypeError("Lost"))
+    .mockResolvedValue({
+      invoice: { status: "PAID", paidAmountInRupees: 6500 },
+    });
+  render(<Billing invoiceId="INV-ED-2026-1046" portalRoot={document.body} />);
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  fireEvent.click(
+    within(preview).getByRole("button", { name: /Mark as paid/ }),
+  );
+  const modal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  const confirm = within(modal).getByRole("button", {
+    name: "Confirm payment",
+  });
+  fireEvent.click(confirm);
+  await within(modal).findByRole("alert");
+  fireEvent.click(confirm);
+  await waitFor(() =>
+    expect(recordInvoicePaymentInApi).toHaveBeenCalledTimes(2),
+  );
+  expect(recordInvoicePaymentInApi.mock.calls[0]).toEqual(
+    recordInvoicePaymentInApi.mock.calls[1],
+  );
+});
+
+it("clears an invoice submission after a definitive validation error", async () => {
+  vi.stubEnv("DEV", false);
+  const reservations = structuredClone(reservationDetails.reservations);
+  reservations.find(
+    ({ reservationId }) => reservationId === "REN-8843",
+  ).status = "COMPLETED";
+  vi.stubGlobal("fetch", (url) =>
+    Promise.resolve(createAdminRecordsResponse(url, { reservations })),
+  );
+  vi.mocked(createInvoiceInApi).mockRejectedValue({
+    status: 400,
+    message: "Invalid invoice",
+  });
+  renderBilling();
+  await continueWithReservation();
+  click(/Create Final Bill/i);
+  const error = await screen.findByRole("dialog", {
+    name: "We couldn’t complete that request.",
+  });
+  expect(within(error).queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(sessionStorage.getItem("ren-rental-pending:invoice")).toBeNull();
+});
+
 it("saves reservation edits through the API and refreshes the saved form", async () => {
   vi.stubEnv("DEV", false);
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
@@ -1754,6 +1978,7 @@ it("saves reservation edits through the API and refreshes the saved form", async
   change("customerName", "Edited Guest");
   change("emergencyContact", "9876543210");
   change("destination", "New destination");
+  fireEvent.submit(document.querySelector("form"));
   fireEvent.submit(document.querySelector("form"));
   expect(await screen.findByRole("status")).toHaveTextContent(
     "Reservation changes saved successfully.",

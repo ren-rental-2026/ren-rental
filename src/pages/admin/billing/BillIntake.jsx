@@ -64,6 +64,8 @@ import {
 import ReservationPickerModal from "./components/ReservationPickerModal/ReservationPickerModal.jsx";
 import ReservationGreeting from "../reservations/ReservationGreeting.jsx";
 import "./BillIntake.scss";
+import usePendingSubmission from "../shared/use-pending-submission.js";
+import PendingSubmission from "../shared/PendingSubmission.jsx";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
 
@@ -128,8 +130,8 @@ export default function Billing({
     useState("");
   const [isRecordingPayment, setIsRecordingPayment] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState("");
-  const pendingInvoiceRequestId = useRef("");
-  const pendingPaymentRequestId = useRef("");
+  const invoiceSubmission = usePendingSubmission("invoice");
+  const paymentSubmission = usePendingSubmission("invoice-payment");
   const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false);
   const [printAfterPreview, setPrintAfterPreview] = useState(false);
   usePdfTitle(isBillPreviewOpen, displayText.preview.pdfTitle, form.pickupDate);
@@ -293,6 +295,7 @@ export default function Billing({
   const isReservationPickerVisible =
     !invoiceId &&
     !invoiceReservationId &&
+    !invoiceSubmission.pending &&
     (isReservationPickerOpen ||
       (reservationReference &&
         reservationReference !== selectedReservation?.reference) ||
@@ -500,6 +503,10 @@ export default function Billing({
   };
 
   const handleGenerateBill = async () => {
+    if (savedInvoice && !isLocalMockAdminRecords()) {
+      setIsBillPreviewOpen(true);
+      return;
+    }
     if (!selectedReservation) {
       setIsReservationPickerOpen(true);
       return;
@@ -525,10 +532,10 @@ export default function Billing({
       return;
     }
 
-    const requestId = pendingInvoiceRequestId.current || crypto.randomUUID();
-    pendingInvoiceRequestId.current = requestId;
+    const requestId = crypto.randomUUID();
     await saveInvoice({
       form: submissionForm,
+      reservationId: selectedReservation.apiId,
       customCharges,
       dispatchChecks,
       requestId,
@@ -536,15 +543,19 @@ export default function Billing({
   };
 
   const saveInvoice = async (submission) => {
+    if (invoiceSubmission.busy.current) return;
     setIsSubmitting(true);
     setNotice("");
     try {
-      const invoice = await createInvoiceInApi(submission);
+      const { result: invoice, submission: original } =
+        await invoiceSubmission.run(submission, createInvoiceInApi);
       setSubmissionFailure(null);
       setInvoiceReference(invoice.reference);
       setSavedInvoice(mapInvoiceRecord(invoice));
-      setForm(submission.form);
-      pendingInvoiceRequestId.current = "";
+      setForm(original.form);
+      setCustomCharges(original.customCharges);
+      setDispatchChecks(original.dispatchChecks);
+      setIsReservationPickerOpen(false);
       setPrintAfterPreview(true);
       setIsBillPreviewOpen(true);
     } catch (error) {
@@ -572,11 +583,14 @@ export default function Billing({
     );
     setPaymentReferenceForCapture("");
     setPaymentNotice("");
-    pendingPaymentRequestId.current = crypto.randomUUID();
     setIsPaymentCaptureOpen(true);
   };
 
   const handleMarkInvoicePaid = async () => {
+    if (paymentSubmission.pending) {
+      await savePayment(paymentSubmission.pending);
+      return;
+    }
     if (!savedInvoice || !paymentMethodForCapture) {
       setPaymentNotice(displayText.messages.paymentMethodRequired);
       return;
@@ -587,33 +601,49 @@ export default function Billing({
       return;
     }
 
+    await savePayment({
+      invoiceId: getInvoicePaymentIdentifier(savedInvoice),
+      method: paymentMethodForCapture,
+      collection: paymentCollectionForCapture,
+      amountRupees,
+      externalReference: paymentReferenceForCapture,
+      requestId: crypto.randomUUID(),
+    });
+  };
+
+  const savePayment = async (submission) => {
+    if (paymentSubmission.busy.current) return;
     setIsRecordingPayment(true);
     setPaymentNotice("");
     try {
-      const result = await recordInvoicePaymentInApi({
-        invoiceId: getInvoicePaymentIdentifier(savedInvoice),
-        method: paymentMethodForCapture,
-        collection: paymentCollectionForCapture,
-        amountRupees,
-        externalReference: paymentReferenceForCapture,
-        requestId: pendingPaymentRequestId.current,
-      });
-      const recordedPayment = result.payment || {
-        method: paymentMethodForCapture.toUpperCase(),
-        collection: paymentCollectionForCapture,
-        amountRupees,
-        paidAt: new Date().toISOString(),
-        externalReference: paymentReferenceForCapture || null,
-      };
-      setSavedInvoice((current) =>
-        mergeInvoicePaymentResult(
-          current,
-          result,
-          amountRupees,
-          recordedPayment,
-        ),
+      const { result, submission: original } = await paymentSubmission.run(
+        submission,
+        recordInvoicePaymentInApi,
       );
-      pendingPaymentRequestId.current = "";
+      const recordedPayment = result.payment || {
+        method: original.method.toUpperCase(),
+        collection: original.collection,
+        amountRupees: original.amountRupees,
+        paidAt: new Date().toISOString(),
+        externalReference: original.externalReference || null,
+      };
+      if (
+        savedInvoice &&
+        getInvoicePaymentIdentifier(savedInvoice) === original.invoiceId
+      ) {
+        setSavedInvoice((current) =>
+          mergeInvoicePaymentResult(
+            current,
+            result,
+            original.amountRupees,
+            recordedPayment,
+          ),
+        );
+      } else {
+        onNavigate?.(
+          getInvoicePath(result.invoice?.reference || original.invoiceId),
+        );
+      }
       setIsPaymentCaptureOpen(false);
       setPaymentNotice(displayText.messages.paymentRecorded);
     } catch (error) {
@@ -733,10 +763,34 @@ export default function Billing({
           />,
           document.body,
         )}
+      {invoiceSubmission.pending && !invoiceId && (
+        <PendingSubmission
+          label="Invoice"
+          busy={isSubmitting}
+          onRetry={() => saveInvoice(invoiceSubmission.pending)}
+        />
+      )}
+      {paymentSubmission.pending && !isBillPreviewOpen && (
+        <PendingSubmission
+          label="Invoice payment"
+          busy={isRecordingPayment}
+          onRetry={() => savePayment(paymentSubmission.pending)}
+        />
+      )}
+      {paymentNotice && !isBillPreviewOpen && (
+        <p role="status" className="text-sm text-primary">
+          {paymentNotice}
+        </p>
+      )}
       {submissionFailure && (
         <ApiErrorScreen
           error={submissionFailure.error}
-          message="Before creating another bill, check Billing History. The request may have reached us even though we couldn’t confirm it."
+          message="Retry the original invoice to recover its result."
+          onRetry={
+            invoiceSubmission.pending
+              ? () => saveInvoice(invoiceSubmission.pending)
+              : undefined
+          }
           onClose={() => setSubmissionFailure(null)}
         />
       )}
@@ -1567,7 +1621,7 @@ export default function Billing({
             </button>
             <button
               className="flex items-center gap-2 rounded-DEFAULT border border-primary/50 bg-primary px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-primary shadow-[0_0_20px_color-mix(in_srgb,_var(--admin-primary,_#f2ca50)_20%,_transparent)] transition-all hover:bg-primary-fixed sm:px-5"
-              disabled={isSubmitting}
+              disabled={isSubmitting || Boolean(invoiceSubmission.pending)}
               onClick={handleGenerateBill}
               type="button"
             >
@@ -1601,10 +1655,18 @@ export default function Billing({
                     <p>{displayText.preview.description}</p>
                   </div>
                   <div className="billing-invoice-toolbar-actions">
+                    {paymentSubmission.pending && (
+                      <PendingSubmission
+                        label={`Invoice payment (${formatMoney(paymentSubmission.pending.amountRupees)})`}
+                        busy={isRecordingPayment}
+                        onRetry={() => savePayment(paymentSubmission.pending)}
+                      />
+                    )}
                     {savedInvoice?.status === "PENDING" ? (
                       <button
                         className="inline-flex min-h-[38px] items-center gap-1.5 rounded-DEFAULT border border-emerald-500/40 bg-emerald-500/10 px-3 text-[11px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
                         onClick={openPaymentCapture}
+                        disabled={Boolean(paymentSubmission.pending)}
                         type="button"
                       >
                         <span className="material-symbols-outlined billing-mark-paid-icon">

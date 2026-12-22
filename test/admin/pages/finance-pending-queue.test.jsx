@@ -389,6 +389,19 @@ describe("Pending Queue screen", () => {
     await waitFor(() => expect(screen.queryByText("Updated name")).toBeNull());
   });
 
+  it("reports edit failures and leaves the entry available", async () => {
+    await renderQueue();
+    const update = vi
+      .spyOn(pendingMocks, "update")
+      .mockRejectedValueOnce(new Error("Edit failed"));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Logapriyan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Edit failed"),
+    );
+    update.mockRestore();
+  });
+
   it("reports deletion failures and keeps the entry available for retry", async () => {
     await renderQueue();
     const remove = vi
@@ -626,7 +639,7 @@ describe("Pending Queue screen", () => {
     );
   });
 
-  it("keeps the entry modal open and reports create failures", async () => {
+  it("offers recovery after an uncertain create failure", async () => {
     await renderQueue();
     pendingMocks.createError = new Error("");
     fireEvent.click(screen.getByRole("button", { name: "Add Pending Entry" }));
@@ -647,8 +660,17 @@ describe("Pending Queue screen", () => {
       ),
     );
     expect(
-      screen.getByRole("dialog", { name: "Add Pending Entry" }),
-    ).toBeInTheDocument();
+      screen.getByRole("button", { name: "Retry original submission" }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Add Pending Entry" }));
+    expect(
+      screen.queryByRole("dialog", { name: "Add Pending Entry" }),
+    ).not.toBeInTheDocument();
+    pendingMocks.createError = null;
+    fireEvent.click(
+      screen.getByRole("button", { name: "Retry original submission" }),
+    );
+    await screen.findByText("Pending entry saved.");
   });
 
   it("ignores a rejected request after its filter request was aborted", async () => {

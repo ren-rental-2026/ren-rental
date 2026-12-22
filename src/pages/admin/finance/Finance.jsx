@@ -23,6 +23,8 @@ import {
   updateFinanceTransaction,
 } from "../../../services/admin/finance.js";
 import "./Finance.scss";
+import usePendingSubmission from "../shared/use-pending-submission.js";
+import PendingSubmission from "../shared/PendingSubmission.jsx";
 
 const EMPTY_FINANCE_LIST = Object.freeze([]);
 
@@ -368,7 +370,7 @@ export default function Finance() {
   const [editingId, setEditingId] = useState(null);
   const [deletingTransaction, setDeletingTransaction] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const pendingTransactionRequestId = useRef("");
+  const transactionSubmission = usePendingSubmission("finance-transaction");
   const loadedLedgerRef = useRef(null);
   const [formError, setFormError] = useState("");
   const [payment, setPayment] = useState({
@@ -470,6 +472,9 @@ export default function Finance() {
   }, [activeFilter, monthTransactions, searchQuery]);
 
   function openRegisterModal() {
+    if (transactionSubmission.pending) {
+      return;
+    }
     setEditingId(null);
     setFormError("");
     setPayment({
@@ -509,6 +514,11 @@ export default function Finance() {
 
   async function savePayment(event) {
     event.preventDefault();
+    if (isSaving) return;
+    if (editingId === null && transactionSubmission.pending) {
+      await recoverTransaction();
+      return;
+    }
     const amountRupees = Number(payment.amount);
     if (!payment.category) {
       setFormError("Choose a payment category.");
@@ -524,8 +534,7 @@ export default function Finance() {
       ...(editingId === null
         ? {
             month: selectedMonth,
-            requestId:
-              pendingTransactionRequestId.current || crypto.randomUUID(),
+            requestId: crypto.randomUUID(),
           }
         : {}),
       date: payment.date,
@@ -534,17 +543,34 @@ export default function Finance() {
       description: payment.usage.trim(),
       amountRupees,
     };
-    if (editingId === null)
-      pendingTransactionRequestId.current = payload.requestId ?? "";
     setIsSaving(true);
     try {
-      if (editingId === null) await createFinanceTransaction(payload);
+      if (editingId === null)
+        await transactionSubmission.run(payload, createFinanceTransaction);
       else await updateFinanceTransaction(editingId, payload);
-      if (editingId === null) pendingTransactionRequestId.current = "";
       closeModal();
       refreshLedger();
     } catch (error) {
       setFormError(error.message || "Could not save this transaction.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function recoverTransaction() {
+    if (transactionSubmission.busy.current) return;
+    setIsSaving(true);
+    try {
+      await transactionSubmission.run(
+        transactionSubmission.pending,
+        createFinanceTransaction,
+      );
+      closeModal();
+      refreshLedger();
+    } catch (error) {
+      if (isModalOpen)
+        setFormError(error.message || "Could not save this transaction.");
+      else setLedgerError(error);
     } finally {
       setIsSaving(false);
     }
@@ -635,6 +661,13 @@ export default function Finance() {
           showExport={false}
         />
 
+        {transactionSubmission.pending && (
+          <PendingSubmission
+            label="Finance transaction"
+            busy={isSaving}
+            onRetry={recoverTransaction}
+          />
+        )}
         {ledgerError && (
           <ApiErrorScreen
             error={ledgerError}

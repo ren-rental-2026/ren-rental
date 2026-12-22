@@ -2,7 +2,13 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import financeUi from "../../../src/data/admin/content/finance-content.json";
 import Finance from "../../../src/pages/admin/finance/Finance.jsx";
@@ -129,6 +135,83 @@ it("keeps the form open and shows the API message when saving fails", async () =
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Could not save this transaction.",
   );
+});
+
+it("ignores repeat finance form submissions while the request is pending", async () => {
+  let resolve;
+  finance.createFinanceTransaction.mockImplementation(
+    () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  );
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  completeForm();
+  fireEvent.submit(document.querySelector(".finance-payment-form"));
+  expect(finance.createFinanceTransaction).toHaveBeenCalledOnce();
+  resolve({ id: "one" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("replays the original finance transaction after a refresh", async () => {
+  const submission = {
+    requestId: "stable-id",
+    month: "2026-12",
+    date: "2026-12-15",
+    type: "Credit",
+    category: "Customer",
+    description: "Recovered transaction",
+    amountRupees: 500,
+  };
+  sessionStorage.setItem(
+    "ren-rental-pending:finance-transaction",
+    JSON.stringify(submission),
+  );
+  finance.createFinanceTransaction
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValueOnce({ id: "one" });
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  expect(finance.createFinanceTransaction).not.toHaveBeenCalled();
+  const retry = screen.getByRole("button", {
+    name: "Retry original submission",
+  });
+  act(() => {
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+  });
+  await screen.findByRole("dialog");
+  expect(finance.createFinanceTransaction).toHaveBeenCalledWith(submission);
+  fireEvent.click(screen.getByRole("button", { name: "Close error" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry original submission" }),
+  );
+  await waitFor(() =>
+    expect(
+      sessionStorage.getItem("ren-rental-pending:finance-transaction"),
+    ).toBeNull(),
+  );
+  expect(finance.createFinanceTransaction).toHaveBeenCalledTimes(2);
+});
+
+it("shows the generic finance save error and keeps retry data", async () => {
+  finance.createFinanceTransaction.mockRejectedValueOnce(new Error(""));
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  completeForm();
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Could not save this transaction.",
+  );
+  expect(
+    sessionStorage.getItem("ren-rental-pending:finance-transaction"),
+  ).not.toBeNull();
 });
 
 it("falls back to an empty request key when the browser does not provide one", async () => {

@@ -2,7 +2,13 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import AdminSettings from "../../../src/pages/admin/settings/AdminSettings.jsx";
 import {
@@ -260,4 +266,19 @@ it("retries a failed settings request", async () => {
   expect(
     await screen.findByRole("tab", { name: "Themes" }),
   ).toBeInTheDocument();
+});
+
+it("ignores a settings response after unmounting", async () => {
+  let resolve;
+  getAdminSettings.mockImplementation(
+    () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  );
+  const view = render(<SettingsHarness header={header} />);
+  view.unmount();
+  await act(async () => {
+    resolve(mockSettings());
+  });
 });
