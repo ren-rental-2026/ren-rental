@@ -140,22 +140,20 @@ it("creates a vehicle across tabs and shows save failures", async () => {
   expect(fetch.mock.calls.at(-1)[1].method).toBe("POST");
 });
 it("loads legacy transmissions and reports missing records", async () => {
-  const fetch = vi
-    .fn()
-    .mockImplementation((url) =>
-      Promise.resolve(
-        url.endsWith("/forms/vehicle")
-          ? formResponse()
-          : Response.json({
-              data: {
-                ...vehicle,
-                transmission: "6-speed automatic",
-                extra: {},
-                imageUrl: null,
-              },
-            }),
-      ),
-    );
+  const fetch = vi.fn().mockImplementation((url) =>
+    Promise.resolve(
+      url.endsWith("/forms/vehicle")
+        ? formResponse()
+        : Response.json({
+            data: {
+              ...vehicle,
+              transmission: "6-speed automatic",
+              extra: {},
+              imageUrl: null,
+            },
+          }),
+    ),
+  );
   vi.stubGlobal("fetch", fetch);
   const view = render(
     <VehicleIntake vehicleId="vehicle-1" onNavigate={vi.fn()} />,
