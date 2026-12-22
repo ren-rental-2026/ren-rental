@@ -77,7 +77,7 @@ it("loads the local vehicle fixture without requesting the API when enabled", as
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
   await import("../../../src/services/admin/records-mock.js");
-  render(<Vehicles />);
+  render(<Vehicles onNavigate={vi.fn()} />);
 
   expect(
     await screen.findByRole("heading", { name: /Renault Triber/ }),
@@ -117,13 +117,15 @@ it("loads all API vehicles once and reuses admin search and status filters", asy
     ]),
   );
   vi.stubGlobal("fetch", fetch);
-  render(<Vehicles />);
+  const onNavigate = vi.fn();
+  render(<Vehicles onNavigate={onNavigate} />);
 
   expect(screen.getByRole("status")).toHaveTextContent("Loading vehicles");
   const addVehicle = screen.getByRole("button", { name: "Add New Car" });
   const initialUrl = window.location.href;
   expect(addVehicle).toBeEnabled();
   fireEvent.click(addVehicle);
+  expect(onNavigate).toHaveBeenCalledWith("/admin/vehicles/new");
   expect(window.location.href).toBe(initialUrl);
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(
@@ -181,7 +183,7 @@ it("does not claim availability when the API omits the status", async () => {
   ).toBeNull();
 });
 
-it("shows all available API vehicle details in a read-only dialog", async () => {
+it("shows all available API vehicle details and actions in the dialog", async () => {
   const fetch = vi.fn().mockResolvedValue(page([availableVehicle]));
   vi.stubGlobal("fetch", fetch);
   render(<Vehicles />);
@@ -217,7 +219,12 @@ it("shows all available API vehicle details in a read-only dialog", async () => 
     "src",
     availableVehicle.imageUrl,
   );
-  expect(within(dialog).getAllByRole("button")).toHaveLength(1);
+  expect(
+    within(dialog).getByRole("button", { name: "Edit Vehicle" }),
+  ).toBeInTheDocument();
+  expect(
+    within(dialog).getByRole("button", { name: "Delete Vehicle" }),
+  ).toBeInTheDocument();
   expect(dialog.querySelector("input")).toBeNull();
   expect(fetch).toHaveBeenCalledTimes(1);
   fireEvent(dialog, new Event("cancel", { cancelable: true }));
@@ -245,4 +252,148 @@ it("keeps the API in production even when the mock flag is enabled", async () =>
   render(<Vehicles />);
   expect(await screen.findByRole("dialog")).toHaveTextContent("HTTP 502");
   expect(screen.queryByRole("article")).toBeNull();
+});
+it("confirms vehicle deletion, handles errors and navigates to edit", async () => {
+  const onNavigate = vi.fn();
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(page([availableVehicle]))
+    .mockResolvedValueOnce(
+      Response.json(
+        { error: { message: "Active reservation" } },
+        { status: 409 },
+      ),
+    )
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(page([]));
+  vi.stubGlobal("fetch", fetch);
+  render(<Vehicles onNavigate={onNavigate} />);
+  fireEvent.click(await screen.findByRole("button", { name: "View Details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Vehicle" }));
+  let confirm = screen.getByRole("alertdialog");
+  fireEvent.click(within(confirm).getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Delete Vehicle" }));
+  confirm = screen.getByRole("alertdialog");
+  fireEvent.click(
+    within(confirm).getByRole("button", { name: "Delete Vehicle" }),
+  );
+  expect(await within(confirm).findByRole("alert")).toHaveTextContent(
+    "Active reservation",
+  );
+  fireEvent.click(
+    within(confirm).getByRole("button", { name: "Delete Vehicle" }),
+  );
+  expect(
+    await screen.findByText("No vehicles are listed."),
+  ).toBeInTheDocument();
+  expect(fetch.mock.calls[2][1].method).toBe("DELETE");
+});
+
+it("opens the edit page from vehicle details", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page([availableVehicle])));
+  const onNavigate = vi.fn();
+  render(<Vehicles onNavigate={onNavigate} />);
+  fireEvent.click(await screen.findByRole("button", { name: "View Details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Edit Vehicle" }));
+  expect(onNavigate).toHaveBeenCalledWith("/admin/vehicles/vehicle-1/edit");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+it("handles confirmation escape and generic deletion failures", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page([availableVehicle])));
+  render(<Vehicles onNavigate={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("button", { name: "View Details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Vehicle" }));
+  const confirm = screen.getByRole("alertdialog");
+  fireEvent(confirm, new Event("cancel", { cancelable: true }));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+
+it("keeps the details open while deletion fails", async () => {
+  const { default: VehicleDetailsDialog } =
+    await import("../../../src/pages/admin/vehicles/VehicleDetailsDialog.jsx");
+  const { localAdminContent } =
+    await import("../../../src/data/admin/content/admin-content-bundle.js");
+  render(
+    <VehicleDetailsDialog
+      vehicle={availableVehicle}
+      title="Triber"
+      copy={localAdminContent.content.screens.vehicles.details}
+      pricing={{ label: "Rate", amount: "₹2500" }}
+      onClose={vi.fn()}
+      onEdit={vi.fn()}
+      onDelete={vi.fn().mockRejectedValue(new Error())}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Delete Vehicle" }));
+  const confirm = screen.getByRole("alertdialog");
+  fireEvent.click(
+    within(confirm).getByRole("button", { name: "Delete Vehicle" }),
+  );
+  expect(await within(confirm).findByRole("alert")).toHaveTextContent(
+    "Could not delete vehicle.",
+  );
+});
+it("uses the local delete path when mock records are enabled", async () => {
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
+  render(<Vehicles onNavigate={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("button", { name: "View Details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Vehicle" }));
+  fireEvent.click(
+    within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Delete Vehicle",
+    }),
+  );
+  expect(
+    await screen.findByText("No vehicles are listed."),
+  ).toBeInTheDocument();
+});
+
+it("keeps the parent open during confirmation", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page([availableVehicle])));
+  render(<Vehicles onNavigate={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("button", { name: "View Details" }));
+  const parent = screen.getByRole("dialog", { name: "Vehicle Details" });
+  fireEvent.click(screen.getByRole("button", { name: "Delete Vehicle" }));
+  fireEvent(parent, new Event("cancel", { cancelable: true }));
+  expect(parent).toBeInTheDocument();
+});
+it("reports unknown local vehicle IDs", async () => {
+  const { updateLocalMockVehicle, deleteLocalMockVehicle } =
+    await import("../../../src/services/admin/records-mock.js");
+  expect(() => updateLocalMockVehicle("missing", {})).toThrow(
+    "could not be found",
+  );
+  expect(() => deleteLocalMockVehicle("missing")).toThrow("could not be found");
+});
+it("prevents dismissing confirmation while deletion is pending", async () => {
+  let reject;
+  const { default: VehicleDetailsDialog } =
+    await import("../../../src/pages/admin/vehicles/VehicleDetailsDialog.jsx");
+  const { localAdminContent } =
+    await import("../../../src/data/admin/content/admin-content-bundle.js");
+  render(
+    <VehicleDetailsDialog
+      vehicle={availableVehicle}
+      title="Triber"
+      copy={localAdminContent.content.screens.vehicles.details}
+      pricing={{ label: "Rate", amount: "₹2500" }}
+      onClose={vi.fn()}
+      onEdit={vi.fn()}
+      onDelete={() =>
+        new Promise((_, fail) => {
+          reject = fail;
+        })
+      }
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Delete Vehicle" }));
+  const confirm = screen.getByRole("alertdialog");
+  fireEvent.click(
+    within(confirm).getByRole("button", { name: "Delete Vehicle" }),
+  );
+  fireEvent(confirm, new Event("cancel", { cancelable: true }));
+  expect(confirm).toBeInTheDocument();
+  reject(new Error("Failed"));
+  expect(await within(confirm).findByRole("alert")).toHaveTextContent("Failed");
 });

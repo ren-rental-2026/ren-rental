@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AdminRecordsSummary } from "../shared/records/AdminRecordsComponents.jsx";

@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/api-endpoints.js";
 import { ADMIN_RECORDS_REQUEST_TIMEOUT_MS } from "../../../config/api-endpoints.js";
 import { apiRequest } from "../api-client.js";

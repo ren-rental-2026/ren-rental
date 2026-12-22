@@ -17,14 +17,14 @@
 .vehicle-dialog {
   position: fixed;
   inset: 0;
-  inline-size: min(calc(100% - 2rem), 40rem);
+  inline-size: min(calc(100% - 2rem), 48rem);
   max-block-size: calc(100dvh - 2rem);
   margin: auto;
   padding: clamp(1.125rem, 3vw, 1.75rem) clamp(1.25rem, 4vw, 2rem);
   overflow: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-radius: clamp(1.5rem, 3vw, 3rem);
+  border-radius: 10px;
   background: var(
     --color-surface-container-lowest,
     var(--admin-surface-container-lowest, #101010)
@@ -151,4 +151,60 @@
   padding-block-start: 1rem;
   border-block-start: 1px solid
     color-mix(in srgb, var(--admin-on-surface, #ffffff) 6%, transparent);
+}
+
+.vehicle-dialog__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vehicle-dialog__action {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  color: var(--admin-primary, #f2ca50);
+  border-radius: 6px;
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 20px;
+  }
+  &:hover,
+  &:focus-visible {
+    background: var(--admin-surface-container, #242424);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.vehicle-dialog__action--delete {
+  color: #f87171;
+}
+
+.vehicle-delete-confirmation {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(calc(100% - 2rem), 28rem);
+  max-block-size: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--admin-surface-container-low, #1c1b1b);
+  color: var(--admin-on-surface, #e5e2e1);
+  box-shadow: 0 20px 40px rgb(0 0 0 / 35%);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  &::backdrop {
+    background: rgb(0 0 0 / 55%);
+    backdrop-filter: blur(6px);
+  }
 }

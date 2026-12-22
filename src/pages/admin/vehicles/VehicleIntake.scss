@@ -1,0 +1,74 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+.vehicle-intake {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 64rem;
+}
+
+.vehicle-intake .settings-panel[hidden] {
+  display: none;
+}
+
+.vehicle-intake__preview {
+  max-width: 16rem;
+  max-height: 12rem;
+  object-fit: contain;
+  margin-top: 1rem;
+}
+
+.vehicle-intake__section {
+  border: 1px solid var(--admin-outline-variant, #454139);
+  background: var(--admin-surface-container-low, #1b1b1b);
+  padding: 1.25rem;
+}
+
+.vehicle-intake__section legend {
+  padding: 0 0.5rem;
+  font-weight: 600;
+}
+
+.vehicle-intake__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.vehicle-intake__field {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.vehicle-intake__field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--admin-outline-variant, #454139);
+  background: var(--admin-surface-container-lowest, #101010);
+  color: inherit;
+}
+
+.vehicle-intake__field :is(input, select):focus-visible {
+  outline: 2px solid var(--admin-primary, #f2ca50);
+  outline-offset: 1px;
+}
+
+.vehicle-intake__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.vehicle-intake__actions button {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--admin-outline-variant, #454139);
+  cursor: pointer;
+}
+
+.vehicle-intake__actions button[type="submit"] {
+  background: var(--admin-primary, #f2ca50);
+  color: var(--admin-on-primary, #181500);
+}

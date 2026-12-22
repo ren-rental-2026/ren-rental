@@ -11,6 +11,7 @@ export const ADMIN_PATHS = Object.freeze({
   finance: "/admin/finance",
   financePending: "/admin/finance/pending",
   vehicles: "/admin/vehicles",
+  newVehicle: "/admin/vehicles/new",
   settings: "/admin/settings",
 });
 
@@ -32,6 +33,10 @@ export function getInvoiceReference(activeInvoice) {
   return (
     activeInvoice.reference || activeInvoice.invoiceId || activeInvoice.id || ""
   );
+}
+
+export function getVehicleEditPath(id) {
+  return ADMIN_PATHS.vehicles + "/" + encodeURIComponent(id) + "/edit";
 }
 
 export function getInvoicePath(invoiceId) {
@@ -62,6 +67,12 @@ export function canonicalizeAdminPath(path) {
 
 export function getAdminRoute(path, pageByPath) {
   const canonicalPath = canonicalizeAdminPath(path);
+  const vehicleEdit = canonicalPath.match(/^\/admin\/vehicles\/([^/]+)\/edit$/);
+  if (vehicleEdit)
+    return {
+      page: "vehicle-intake",
+      vehicleId: decodeURIComponent(vehicleEdit[1]),
+    };
   const reservationEdit = canonicalPath.match(
     /^\/admin\/reservations\/([^/]+)\/edit$/,
   );

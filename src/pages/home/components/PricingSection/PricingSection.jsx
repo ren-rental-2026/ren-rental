@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import "./PricingSection.scss";
 
 export default function PricingSection({ content, onBookClick, sectionRef }) {

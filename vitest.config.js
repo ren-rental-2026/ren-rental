@@ -15,6 +15,7 @@ export default defineConfig({
     testTimeout: 10000,
     coverage: {
       provider: "v8",
+      reportOnFailure: true,
       reporter: ["text", "html", "json-summary", "json"],
       reportsDirectory: "coverage",
       include: ["src/**/*.{js,jsx}", "scripts/**/*.js"],

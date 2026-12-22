@@ -5,12 +5,58 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
+
+function localVehicleFormContent() {
+  return {
+    name: "local-vehicle-form-content",
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (
+          request.method !== "GET" ||
+          request.url?.split("?")[0] !== "/api/v1/admin/forms/vehicle"
+        ) {
+          return next();
+        }
+        try {
+          const form = JSON.parse(
+            readFileSync(
+              new URL(
+                "./src/data/admin/content/vehicle-intake-content.json",
+                import.meta.url,
+              ),
+              "utf8",
+            ),
+          );
+          response.writeHead(200, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          });
+          response.end(JSON.stringify({ content: form.content }));
+        } catch {
+          response.writeHead(500, { "Content-Type": "application/json" });
+          response.end(
+            JSON.stringify({
+              error: { message: "Could not load vehicle form." },
+            }),
+          );
+        }
+      });
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "VITE_");
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      ...(env.VITE_USE_MOCK_ADMIN_RECORDS === "true"
+        ? [localVehicleFormContent()]
+        : []),
+    ],
     server: {
       proxy: {
         "/api": {

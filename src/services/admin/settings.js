@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { apiRequest } from "../api-client.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 import {

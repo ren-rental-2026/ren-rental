@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import "./ExperienceSection.scss";
 
 export default function ExperienceSection({ content, sectionRef }) {

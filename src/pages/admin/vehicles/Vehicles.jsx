@@ -19,6 +19,10 @@ import {
   formatMoney,
 } from "../shared/admin-form-utils.js";
 import VehicleDetailsDialog from "./VehicleDetailsDialog.jsx";
+import { ADMIN_PATHS, getVehicleEditPath } from "../admin-routes.js";
+import { apiRequest } from "../../../services/api-client.js";
+import { PAGES_FUNCTION_ENDPOINTS } from "../../../../config/api-endpoints.js";
+import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import "./Vehicles.scss";
 
 function vehicleTitle({ make, model, variant, modelYear }) {
@@ -58,7 +62,7 @@ function vehiclePresentation(vehicle, copy, emptyValue) {
   };
 }
 
-export default function Vehicles() {
+export default function Vehicles({ onNavigate }) {
   const { screens, shared } = useAdminContent();
   const copy = screens.vehicles;
   const emptyValue = shared.formControls.emptyValue;
@@ -102,6 +106,7 @@ export default function Vehicles() {
           <AdminRecordsCreateButton
             label={copy.addVehicleButton.label}
             icon={copy.addVehicleButton.icon}
+            onClick={() => onNavigate(ADMIN_PATHS.newVehicle)}
           />
         }
       />
@@ -152,6 +157,26 @@ export default function Vehicles() {
           availabilityLabel={selected.availabilityLabel}
           pricing={selected.pricing}
           copy={copy.details}
+          onEdit={() => {
+            setSelectedVehicle(null);
+            onNavigate(getVehicleEditPath(selectedVehicle.id));
+          }}
+          onDelete={async () => {
+            if (isLocalMockAdminRecords()) {
+              const { deleteLocalMockVehicle } =
+                await import("../../../services/admin/records-mock.js");
+              deleteLocalMockVehicle(selectedVehicle.id);
+            } else {
+              await apiRequest(
+                PAGES_FUNCTION_ENDPOINTS.vehicles +
+                  "/" +
+                  encodeURIComponent(selectedVehicle.id),
+                { method: "DELETE" },
+              );
+            }
+            setSelectedVehicle(null);
+            retry();
+          }}
           onClose={() => setSelectedVehicle(null)}
         />
       )}

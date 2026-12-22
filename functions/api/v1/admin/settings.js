@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 export { onRequestGet, onRequestPatch };
 import { proxyAdminCollection } from "../../../_shared/admin-api-proxy.js";
 

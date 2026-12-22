@@ -121,10 +121,10 @@ describe("static data contracts", () => {
     );
     expect(adminVehicles).toHaveLength(1);
     expect(vehicle).toMatchObject({
-      name: "Renault Triber - 2026 (7 Seater)",
+      name: "Renault Triber Techno (2026)",
       registrationNumber: "TN34MC7845",
       seatCount: 7,
-      transmission: "Manual",
+      transmission: "5-speed manual",
     });
     expect(reservation.content.terrainProfiles.length).toBeGreaterThan(0);
     expect(reservation.content.paymentModes.length).toBeGreaterThan(0);

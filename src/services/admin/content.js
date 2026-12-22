@@ -211,6 +211,7 @@ export async function getAdminContext() {
       "dashboard",
       "reservations",
       "vehicles",
+      "vehicle-intake",
       "billing-history",
       "finance",
       "finance-pending",

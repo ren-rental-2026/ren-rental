@@ -1,3 +1,7 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
 import { expect, it } from "vitest";
 import catalog from "../../../src/data/admin/themes/themes.json";
 
