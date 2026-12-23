@@ -25,6 +25,7 @@ ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newVehicle] = "vehicle-intake";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.invoices] = "billing-history";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.newInvoice] = "bill-intake";
 ADMIN_PAGE_BY_PATH[ADMIN_PATHS.settings] = "settings";
+ADMIN_PAGE_BY_PATH[ADMIN_PATHS.activity] = "activity-history";
 const ADMIN_ENTRY_PATH = ADMIN_PATHS.dashboard;
 
 function App() {

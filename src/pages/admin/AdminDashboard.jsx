@@ -50,6 +50,7 @@ const Finance = lazy(() => import("./finance/Finance.jsx"));
 const FinancePendingQueue = lazy(
   () => import("./finance/FinancePendingQueue.jsx"),
 );
+const ActivityHistory = lazy(() => import("./activity/ActivityHistory.jsx"));
 
 export default function AdminDashboard({
   activePage,
@@ -237,6 +238,8 @@ export default function AdminDashboard({
     <Finance />
   ) : activePage === "finance-pending" ? (
     <FinancePendingQueue />
+  ) : activePage === "activity-history" ? (
+    <ActivityHistory />
   ) : (
     <AdminSettings header={adminPageDetails.settings} />
   );

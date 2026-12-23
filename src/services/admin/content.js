@@ -12,24 +12,13 @@ import {
   localAdminContent,
 } from "../../data/admin/content/admin-content-bundle.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../api-client.js";
-import { isLocalMockAdminRecords } from "./records-mode.js";
-
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
-
-function isLocalDevelopment() {
-  return (
-    import.meta.env.DEV &&
-    typeof window !== "undefined" &&
-    LOOPBACK_HOSTS.has(window.location.hostname)
-  );
-}
 
 function matchesContent(value, reference) {
   if (reference === null) return value === null || Number.isFinite(value);
   if (Array.isArray(reference)) {
     return (
       Array.isArray(value) &&
-      value.length > 0 &&
+      (reference.length === 0 || value.length > 0) &&
       value.every((item) =>
         reference.some((sample) => matchesContent(item, sample)),
       )
@@ -51,12 +40,13 @@ function matchesContent(value, reference) {
 function withAdminContentFallbacks(data) {
   const content = data?.content;
   if (!content) return data;
+  if (!Array.isArray(content.navigationItems)) return data;
 
   const screens = content.screens || {};
   const pages = content.pages || {};
   const navigation = content.navigation || {};
   const fallbackNavigation = localAdminContent.content.navigation;
-  const navigationItems = content.navigationItems || [];
+  const navigationItems = content.navigationItems;
   const navigationOverrideIds = new Set([
     "all-reservations",
     "reservations",
@@ -199,8 +189,15 @@ function withAdminContentFallbacks(data) {
     : data;
 }
 
+function isLocalAdminContentEnabled() {
+  return (
+    import.meta.env.DEV &&
+    import.meta.env.VITE_USE_MOCK_ADMIN_CONTENT === "true"
+  );
+}
+
 export async function getAdminContext() {
-  if (!isLocalMockAdminRecords()) {
+  if (!isLocalAdminContentEnabled()) {
     const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.adminContext, {
       method: "GET",
       expectedStatus: 200,
@@ -216,6 +213,7 @@ export async function getAdminContext() {
       "finance",
       "finance-pending",
       "settings",
+      "activity-history",
       "reservation-intake",
       "editReservation",
       "bill-intake",
@@ -251,6 +249,8 @@ export async function getAdminContext() {
 }
 
 export async function getAdminContent() {
+  if (isLocalAdminContentEnabled()) return localAdminContent.content;
+
   const endpoint = import.meta.env.VITE_CONTENT_API_ORIGIN
     ? CONTENT_ENDPOINTS.admin
     : PAGES_FUNCTION_ENDPOINTS.adminContent;
@@ -273,7 +273,7 @@ export async function getAdminContent() {
     }
     throw new Error("Admin content API returned an invalid response.");
   } catch (error) {
-    if (isLocalDevelopment()) return localAdminContent.content;
+    if (import.meta.env.DEV) return localAdminContent.content;
     throw error;
   }
 }

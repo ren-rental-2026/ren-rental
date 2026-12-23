@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "local-activity-1",
+      "actorId": "Ren Team",
+      "module": "billing",
+      "action": "payment recorded",
+      "entityId": "local-invoice-1",
+      "reference": "INV-1001",
+      "financial": true,
+      "details": { "amountRupees": 7500, "status": "PAID" },
+      "createdAt": "2026-12-23T10:30:00.000Z"
+    },
+    {
+      "id": "local-activity-2",
+      "actorId": "Ren Team",
+      "module": "reservations",
+      "action": "created",
+      "entityId": "local-reservation-1",
+      "reference": "REN-8843",
+      "financial": false,
+      "details": {},
+      "createdAt": "2026-12-23T09:15:00.000Z"
+    },
+    {
+      "id": "local-activity-3",
+      "actorId": "Ren Team",
+      "module": "vehicles",
+      "action": "updated",
+      "entityId": "VEH-0001",
+      "reference": "TN 01 EL 0007",
+      "financial": false,
+      "details": { "changedFields": ["availability"] },
+      "createdAt": "2026-12-22T11:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+@use "../shared/records/admin-records-shared";
+
+.admin-records-page.activity-history {
+  background: transparent;
+
+  .activity-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 12px;
+    border-radius: 4px;
+    background: var(--admin-surface-container-low, #202020);
+
+    gap: 10px;
+
+    .activity-filter-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .activity-years-retry {
+      color: var(--admin-primary, #f2ca50);
+      font-size: 12px;
+    }
+
+    .activity-filter-label {
+      color: var(--admin-on-surface-variant, #d0c5af);
+      font-size: 12px;
+    }
+  }
+
+  .admin-records-table-actions {
+    grid-template-columns: 28px;
+  }
+
+  > .mt-4 {
+    margin-top: 0;
+  }
+
+  .activity-state {
+    padding: 28px;
+    text-align: center;
+
+    button {
+      padding: 8px 12px;
+      border: 1px solid var(--admin-outline-variant, #39352d);
+      background: var(--admin-surface-container-low, #202020);
+      color: var(--admin-on-surface, #e5e2e1);
+    }
+  }
+
+  .activity-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    color: var(--admin-on-surface, #e5e2e1);
+    width: min(540px, calc(100% - 32px));
+    max-height: 85vh;
+    overflow: auto;
+    padding: 24px;
+    background: var(--admin-surface-container-low, #202020);
+    border: 1px solid var(--admin-outline-variant, #39352d);
+    border-radius: 10px;
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    dl > div {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--admin-outline-variant, #39352d);
+    }
+    dt {
+      color: var(--admin-on-surface-variant, #d0c5af);
+    }
+    dd {
+      overflow-wrap: anywhere;
+    }
+  }
+  .activity-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+  }
+}

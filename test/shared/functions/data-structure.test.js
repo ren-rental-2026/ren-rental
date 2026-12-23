@@ -12,6 +12,32 @@ import finance from "../../../src/data/admin/content/finance-content.json";
 import { validateContentDocument } from "../../../src/data/shared/validation/content-document-validation.js";
 
 describe("static data contracts", () => {
+  it("rejects missing required content and invalid finance headers", () => {
+    expect(() =>
+      validateContentDocument("settings-content", {
+        schemaVersion: 1,
+        content: { tabs: [] },
+      }),
+    ).toThrow("missing tabs");
+    expect(() =>
+      validateContentDocument("settings-content", {
+        schemaVersion: 1,
+        content: { tabs: "" },
+      }),
+    ).toThrow("missing tabs");
+    expect(() =>
+      validateContentDocument("finance-content", {
+        ...finance,
+        ui: { ...finance.ui, header: { ...finance.ui.header, title: null } },
+      }),
+    ).toThrow("invalid header fields");
+    expect(() =>
+      validateContentDocument("settings-content", {
+        schemaVersion: 1,
+        content: [],
+      }),
+    ).toThrow("missing content object");
+  });
   const adminContentDocuments = import.meta.glob(
     "../../../src/data/admin/content/*.json",
     { eager: true, import: "default" },

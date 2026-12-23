@@ -3,8 +3,13 @@
  * GitHub: sathiskumar-c
  */
 import { defineConfig } from "vitest/config";
+import process from "node:process";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+
+process.env.VITE_USE_MOCK_HOME_CONTENT = "false";
+process.env.VITE_USE_MOCK_ADMIN_CONTENT = "false";
+process.env.VITE_USE_MOCK_ADMIN_RECORDS = "false";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -13,6 +18,11 @@ export default defineConfig({
     setupFiles: ["./test/setup.js"],
     maxWorkers: 4,
     testTimeout: 10000,
+    env: {
+      VITE_USE_MOCK_HOME_CONTENT: "false",
+      VITE_USE_MOCK_ADMIN_CONTENT: "false",
+      VITE_USE_MOCK_ADMIN_RECORDS: "false",
+    },
     coverage: {
       provider: "v8",
       reportOnFailure: true,
