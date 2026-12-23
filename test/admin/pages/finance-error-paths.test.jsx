@@ -315,3 +315,37 @@ it("ignores abort errors from the ledger loader", async () => {
     }),
   ).not.toBeInTheDocument();
 });
+
+it("rejects unsafe finance descriptions, impossible dates and excessive amounts", async () => {
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  fireEvent.change(screen.getByLabelText("Amount (₹)"), {
+    target: { value: "50" },
+  });
+  fireEvent.change(screen.getByLabelText("Usage / Description"), {
+    target: { value: "<script>" },
+  });
+  fireEvent.submit(document.querySelector(".finance-payment-form"));
+  expect(screen.getByRole("alert")).toHaveTextContent("HTML");
+  finance.calendarDate = "2026-12-32";
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  completeForm();
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    financeUi.ui.paymentModal.dateValidation,
+  );
+  finance.calendarDate = "2026-12-15";
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  fireEvent.change(screen.getByLabelText("Amount (₹)"), {
+    target: { value: "20000001" },
+  });
+  fireEvent.submit(document.querySelector(".finance-payment-form"));
+  expect(screen.getByRole("alert")).toHaveTextContent("positive amount");
+  expect(finance.createFinanceTransaction).not.toHaveBeenCalled();
+});

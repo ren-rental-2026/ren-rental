@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import { settingsError } from "../../../utils/input-validation.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import {
   getAdminSettings,
@@ -96,6 +97,11 @@ export function useAdminTheme(
   }
 
   async function save() {
+    const validation = settingsError(draft);
+    if (validation) {
+      setSaveStatus(validation);
+      return;
+    }
     setSaving(true);
     setSaveStatus(null);
     try {

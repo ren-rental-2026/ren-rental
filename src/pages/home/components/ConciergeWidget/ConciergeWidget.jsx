@@ -184,7 +184,7 @@ export default function ConciergeWidget({
         });
       })
       .catch((error) => {
-        console.error("Callback request submission failed:", error);
+        console.error("Callback request submission failed.");
         setSubmitFeedback({
           type: "error",
           message:

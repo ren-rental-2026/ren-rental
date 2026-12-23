@@ -1,3 +1,4 @@
+import { csvCell, textError } from "../../../utils/input-validation.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -287,6 +288,11 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
       setVoidError(copy.voidReasonValidation);
       return;
     }
+    const validation = textError(reason, "Void reason", 300, 1);
+    if (validation) {
+      setVoidError(validation);
+      return;
+    }
     setIsVoiding(true);
     setVoidError("");
     try {
@@ -312,7 +318,7 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
           row.createdAt,
           row.totalAmountInRupees,
         ]
-          .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
+          .map(csvCell)
           .join(","),
       ),
     ].join("\r\n");

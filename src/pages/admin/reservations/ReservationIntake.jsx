@@ -41,6 +41,7 @@ import {
 } from "../../../services/admin/intake.js";
 import "./ReservationIntake.scss";
 import usePendingSubmission from "../shared/use-pending-submission.js";
+import { rentalFormError } from "../../../utils/input-validation.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
@@ -471,6 +472,11 @@ export default function Reservations({ onNavigate, reservationId }) {
     }
     if (form.paymentMode !== "not-paid" && amountCollected === 0) {
       setNotice(displayText.messages.paymentAmountRequired);
+      return;
+    }
+    const validation = rentalFormError(form);
+    if (validation) {
+      setNotice(validation);
       return;
     }
     const localMock = isLocalMockAdminRecords();

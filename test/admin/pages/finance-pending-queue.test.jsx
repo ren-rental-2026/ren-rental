@@ -533,6 +533,30 @@ describe("Pending Queue screen", () => {
     ).toHaveLength(5);
   });
 
+  it("rejects malicious pending entry details and fractional amounts", async () => {
+    await renderQueue();
+    fireEvent.click(screen.getByRole("button", { name: "Add Pending Entry" }));
+    const dialog = screen.getByRole("dialog", { name: "Add Pending Entry" });
+    fireEvent.change(within(dialog).getByLabelText("Name"), {
+      target: { value: "Test" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Comments / Details"), {
+      target: { value: "<script>" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Amount (₹)"), {
+      target: { value: "10" },
+    });
+    fireEvent.submit(dialog.querySelector("form"));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("HTML");
+    fireEvent.change(within(dialog).getByLabelText("Comments / Details"), {
+      target: { value: "Test charge" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Amount (₹)"), {
+      target: { value: "10.5" },
+    });
+    fireEvent.submit(dialog.querySelector("form"));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("whole rupee");
+  });
   it("adds an owner entry, supports changing date, and resets filters after save", async () => {
     await renderQueue();
     fireEvent.click(screen.getByRole("button", { name: "Owners (2)" }));

@@ -1,3 +1,4 @@
+import { csvCell } from "../../../utils/input-validation.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -180,9 +181,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
       reportInvoices
         .map((invoice) =>
           [invoice.invoiceId, invoice.status, invoice.totalAmountInRupees]
-            .map(
-              (value) => '"' + String(value ?? "").replaceAll('"', '""') + '"',
-            )
+            .map(csvCell)
             .join(","),
         )
         .join("\n");

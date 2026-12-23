@@ -2,6 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
+import { safeAssetUrl } from "../../../utils/input-validation.js";
 import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
 import { useState } from "react";
@@ -31,7 +32,7 @@ function vehicleTitle({ make, model, variant, modelYear }) {
 
 function vehicleImage({ imageUrl, make, model }, modelImageUrls) {
   const modelKey = `${make.trim()} ${model.trim()}`.toLowerCase();
-  return imageUrl || modelImageUrls[modelKey];
+  return safeAssetUrl(imageUrl) ? imageUrl : modelImageUrls[modelKey];
 }
 
 function vehicleMatchesSearch(vehicle, search) {

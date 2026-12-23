@@ -4,6 +4,8 @@
  */
 import { CONTENT_PATH, API_BASE_PATH } from "../../config/api-endpoints.js";
 
+import { validatePayload } from "../utils/input-validation.js";
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || API_BASE_PATH
 ).replace(/\/$/, "");
@@ -20,6 +22,14 @@ export async function apiRequest(
     ...options
   } = {},
 ) {
+  if (options.body) {
+    const error = validatePayload(JSON.parse(options.body));
+    if (error)
+      throw Object.assign(new Error(error), {
+        status: 400,
+        code: "VALIDATION_ERROR",
+      });
+  }
   const response = await fetch(`${baseUrl}${path}`, {
     ...options,
     credentials,

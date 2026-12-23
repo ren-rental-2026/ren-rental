@@ -1251,3 +1251,18 @@ it.each([AllReservations, BillingHistory])(
     ).toBeInTheDocument();
   },
 );
+
+it("blocks markup in invoice void reasons", async () => {
+  render(<BillingHistory onNavigate={vi.fn()} />);
+  await screen.findByRole("heading", { name: "Billing History" });
+  click(/Pending \(/);
+  fireEvent.click(screen.getAllByTitle("Void Invoice")[0]);
+  const dialog = screen.getByRole("alertdialog", {
+    name: "Void this invoice?",
+  });
+  fireEvent.change(within(dialog).getByLabelText("Reason for voiding"), {
+    target: { value: "<script>" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Void invoice" }));
+  expect(within(dialog).getByRole("alert")).toHaveTextContent("HTML");
+});

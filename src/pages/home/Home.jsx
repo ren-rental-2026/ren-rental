@@ -155,8 +155,8 @@ export default function Home({ onAdminOpen }) {
           limitRate: { id: "ren-rental-callback", throttle: 60000 },
         },
       );
-    } catch (error) {
-      console.error("EmailJS callback delivery failed:", error);
+    } catch {
+      console.error("EmailJS callback delivery failed.");
       return { emailSent: false, whatsappPopupOpened, whatsappUrl };
     }
 
