@@ -13,6 +13,7 @@ export const ADMIN_PATHS = Object.freeze({
   vehicles: "/admin/vehicles",
   newVehicle: "/admin/vehicles/new",
   settings: "/admin/settings",
+  activity: "/admin/activity",
 });
 
 export const ADMIN_NAVIGATION_PATHS = Object.freeze({
@@ -25,6 +26,7 @@ export const ADMIN_NAVIGATION_PATHS = Object.freeze({
   "billing-history": ADMIN_PATHS.invoices,
   billing: ADMIN_PATHS.newInvoice,
   settings: ADMIN_PATHS.settings,
+  "activity-history": ADMIN_PATHS.activity,
 });
 
 export function getInvoiceReference(activeInvoice) {

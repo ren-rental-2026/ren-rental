@@ -20,6 +20,7 @@ export const CONTENT_ENDPOINTS = Object.freeze({
 export const DATA_ENDPOINTS = Object.freeze({
   session: "/session",
   adminContext: "/admin/context",
+  activity: "/admin/activity",
   adminForms: "/admin/forms",
   inquiries: "/inquiries",
   dashboard: "/admin/dashboard",
@@ -39,6 +40,7 @@ export const PAGES_FUNCTION_ENDPOINTS = Object.freeze({
   homeContent: "/public/content/home",
   adminContent: "/admin/content",
   adminContext: "/admin/context",
+  activity: "/admin/activity",
   adminForms: "/admin/forms",
   dashboard: "/admin/dashboard",
   vehicles: "/admin/vehicles",

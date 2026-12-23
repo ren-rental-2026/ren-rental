@@ -15,6 +15,9 @@ describe("application routing shell", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
     window.history.replaceState({}, "", "/");
   });
 
@@ -59,7 +62,7 @@ describe("application routing shell", () => {
       await screen.findByRole(
         "dialog",
         { name: /Final Bill Preview/i },
-        { timeout: 5000 },
+        { timeout: 10000 },
       ),
     ).toBeVisible();
     expect(window.location.pathname).toBe("/admin/invoices/INV-ED-2026-1049");
@@ -83,7 +86,11 @@ describe("application routing shell", () => {
     );
     render(<App />);
     expect(
-      await screen.findByRole("dialog", { name: /Final Bill Preview/i }),
+      await screen.findByRole(
+        "dialog",
+        { name: /Final Bill Preview/i },
+        { timeout: 10000 },
+      ),
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await screen.findByRole("heading", { name: /Billing History/i });

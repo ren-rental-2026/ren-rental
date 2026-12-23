@@ -216,6 +216,7 @@ export async function getAdminContext() {
       "finance",
       "finance-pending",
       "settings",
+      "activity-history",
       "reservation-intake",
       "editReservation",
       "bill-intake",
