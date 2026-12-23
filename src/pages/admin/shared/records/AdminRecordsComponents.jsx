@@ -171,6 +171,8 @@ export function AdminRecordsTable({
   visibleRows,
   renderRow,
   pagination,
+  paginationContent,
+  emptyMessage = "No matching records found.",
 }) {
   return (
     <div className="mt-4 rounded-[1px] bg-surface-container-lowest overflow-hidden shadow-xl">
@@ -195,7 +197,7 @@ export function AdminRecordsTable({
                   colSpan={table.columns.length}
                   className="p-6 text-center text-outline"
                 >
-                  No matching records found.
+                  {emptyMessage}
                 </td>
               </tr>
             )}
@@ -204,104 +206,109 @@ export function AdminRecordsTable({
         </table>
       </div>
       {/* Bottom Pagination Strip */}
-      <div className="admin-records-pagination">
-        <div className="admin-records-pagination-data">
-          <div className="admin-records-pagination-range">
-            <span className="admin-records-pagination-label">Range:</span>
-            <span className="admin-records-pagination-range-value">
-              {String(pagination.rangeStart).padStart(2, "0")} —{" "}
-              {String(pagination.rangeEnd).padStart(2, "0")}
-            </span>
-            <span className="admin-records-pagination-separator">//</span>
-            <span className="admin-records-pagination-total">
-              {pagination.total} Total Records
-            </span>
-          </div>
-          <span
-            className="admin-records-pagination-divider"
-            aria-hidden="true"
-          />
-          <div className="admin-records-pagination-density">
-            <span className="admin-records-pagination-label">
-              Page Density:
-            </span>
-            <div
-              className="admin-records-pagination-segments"
-              role="group"
-              aria-label="Records per page"
-            >
-              {pagination.pageSizeOptions.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  className={`admin-records-pagination-segment${size === pagination.pageSize ? " is-active" : ""}`}
-                  aria-pressed={size === pagination.pageSize}
-                  onClick={() => pagination.setPageSize(size)}
+      {paginationContent ??
+        (pagination && (
+          <div className="admin-records-pagination">
+            <div className="admin-records-pagination-data">
+              <div className="admin-records-pagination-range">
+                <span className="admin-records-pagination-label">Range:</span>
+                <span className="admin-records-pagination-range-value">
+                  {String(pagination.rangeStart).padStart(2, "0")} —{" "}
+                  {String(pagination.rangeEnd).padStart(2, "0")}
+                </span>
+                <span className="admin-records-pagination-separator">//</span>
+                <span className="admin-records-pagination-total">
+                  {pagination.total} Total Records
+                </span>
+              </div>
+              <span
+                className="admin-records-pagination-divider"
+                aria-hidden="true"
+              />
+              <div className="admin-records-pagination-density">
+                <span className="admin-records-pagination-label">
+                  Page Density:
+                </span>
+                <div
+                  className="admin-records-pagination-segments"
+                  role="group"
+                  aria-label="Records per page"
                 >
-                  {size}
-                </button>
-              ))}
+                  {pagination.pageSizeOptions.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      className={`admin-records-pagination-segment${size === pagination.pageSize ? " is-active" : ""}`}
+                      aria-pressed={size === pagination.pageSize}
+                      onClick={() => pagination.setPageSize(size)}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div
+              className="admin-records-page-navigation"
+              aria-label="Table pagination"
+            >
+              <button
+                type="button"
+                className="admin-records-page-navigation-button"
+                aria-label="First page"
+                disabled={pagination.currentPage === 1}
+                onClick={() => pagination.setPage(1)}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  first_page
+                </span>
+              </button>
+              <button
+                type="button"
+                className="admin-records-page-navigation-button"
+                aria-label="Previous page"
+                disabled={pagination.currentPage === 1}
+                onClick={() => pagination.setPage(pagination.currentPage - 1)}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  chevron_left
+                </span>
+              </button>
+              <div
+                className="admin-records-page-navigation-count"
+                aria-live="polite"
+              >
+                <span>
+                  PAGE {String(pagination.currentPage).padStart(2, "0")}
+                </span>
+                <span className="admin-records-pagination-separator">/</span>
+                <span>{String(pagination.pageCount).padStart(2, "0")}</span>
+              </div>
+              <button
+                type="button"
+                className="admin-records-page-navigation-button"
+                aria-label="Next page"
+                disabled={pagination.currentPage === pagination.pageCount}
+                onClick={() => pagination.setPage(pagination.currentPage + 1)}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  chevron_right
+                </span>
+              </button>
+              <button
+                type="button"
+                className="admin-records-page-navigation-button"
+                aria-label="Last page"
+                disabled={pagination.currentPage === pagination.pageCount}
+                onClick={() => pagination.setPage(pagination.pageCount)}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  last_page
+                </span>
+              </button>
             </div>
           </div>
-        </div>
-        <div
-          className="admin-records-page-navigation"
-          aria-label="Table pagination"
-        >
-          <button
-            type="button"
-            className="admin-records-page-navigation-button"
-            aria-label="First page"
-            disabled={pagination.currentPage === 1}
-            onClick={() => pagination.setPage(1)}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              first_page
-            </span>
-          </button>
-          <button
-            type="button"
-            className="admin-records-page-navigation-button"
-            aria-label="Previous page"
-            disabled={pagination.currentPage === 1}
-            onClick={() => pagination.setPage(pagination.currentPage - 1)}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              chevron_left
-            </span>
-          </button>
-          <div
-            className="admin-records-page-navigation-count"
-            aria-live="polite"
-          >
-            <span>PAGE {String(pagination.currentPage).padStart(2, "0")}</span>
-            <span className="admin-records-pagination-separator">/</span>
-            <span>{String(pagination.pageCount).padStart(2, "0")}</span>
-          </div>
-          <button
-            type="button"
-            className="admin-records-page-navigation-button"
-            aria-label="Next page"
-            disabled={pagination.currentPage === pagination.pageCount}
-            onClick={() => pagination.setPage(pagination.currentPage + 1)}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              chevron_right
-            </span>
-          </button>
-          <button
-            type="button"
-            className="admin-records-page-navigation-button"
-            aria-label="Last page"
-            disabled={pagination.currentPage === pagination.pageCount}
-            onClick={() => pagination.setPage(pagination.pageCount)}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              last_page
-            </span>
-          </button>
-        </div>
-      </div>
+        ))}
     </div>
   );
 }

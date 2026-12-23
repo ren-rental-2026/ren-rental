@@ -24,7 +24,23 @@ vi.mock("../../../src/pages/admin/reservations/ReservationIntake", () => ({
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",
-    vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
+    vi.fn().mockImplementation((url) =>
+      Promise.resolve(
+        Response.json(
+          String(url).includes("/admin/forms/")
+            ? { data: {} }
+            : {
+                content: localAdminContent.content,
+                data: {
+                  theme: themeCatalog.themes.find(
+                    (theme) => theme.id === themeCatalog.defaultThemeId,
+                  ),
+                  defaultThemeId: themeCatalog.defaultThemeId,
+                },
+              },
+        ),
+      ),
+    ),
   );
 });
 it.each([
@@ -87,19 +103,27 @@ it("loads activity history from the admin shell", async () => {
     vi.fn((url) =>
       Promise.resolve(
         Response.json(
-          new URL(String(url), window.location.origin).pathname.endsWith(
-            "/admin/activity",
+          new URL(String(url), window.location.origin).pathname.includes(
+            "/admin/forms/",
           )
-            ? { data: [], nextCursor: null }
-            : {
-                content: localAdminContent.content,
-                data: {
-                  theme: themeCatalog.themes.find(
-                    (theme) => theme.id === themeCatalog.defaultThemeId,
-                  ),
-                  defaultThemeId: themeCatalog.defaultThemeId,
-                },
-              },
+            ? { data: {} }
+            : new URL(String(url), window.location.origin).pathname.endsWith(
+                  "/activity/years",
+                )
+              ? []
+              : new URL(String(url), window.location.origin).pathname.endsWith(
+                    "/admin/activity",
+                  )
+                ? { data: [], nextCursor: null }
+                : {
+                    content: localAdminContent.content,
+                    data: {
+                      theme: themeCatalog.themes.find(
+                        (theme) => theme.id === themeCatalog.defaultThemeId,
+                      ),
+                      defaultThemeId: themeCatalog.defaultThemeId,
+                    },
+                  },
         ),
       ),
     ),

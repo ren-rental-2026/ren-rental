@@ -253,7 +253,12 @@ function waitBeforeRetry(delay, signal) {
 }
 
 export async function getHomeContent({ signal, getDataFromMock = false } = {}) {
-  if (getDataFromMock) return homeMock.content;
+  if (
+    getDataFromMock ||
+    (import.meta.env.DEV &&
+      import.meta.env.VITE_USE_MOCK_HOME_CONTENT === "true")
+  )
+    return homeMock.content;
 
   const endpoint = import.meta.env.VITE_CONTENT_API_ORIGIN
     ? CONTENT_ENDPOINTS.home

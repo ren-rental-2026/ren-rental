@@ -12,9 +12,10 @@ import {
 } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import ActivityHistory from "../../../src/pages/admin/activity/ActivityHistory.jsx";
-const mocks = vi.hoisted(() => ({ list: vi.fn() }));
+const mocks = vi.hoisted(() => ({ list: vi.fn(), years: vi.fn() }));
 vi.mock("../../../src/services/admin/activity.js", () => ({
   listActivity: mocks.list,
+  listActivityYears: mocks.years,
 }));
 
 Object.defineProperties(HTMLDialogElement.prototype, {
@@ -42,8 +43,52 @@ const base = {
   details: {},
 };
 beforeEach(() => {
+  mocks.years.mockReset().mockResolvedValue(["2026", "invalid", 3]);
   mocks.list.mockReset();
   mocks.list.mockResolvedValue({ data: [], nextCursor: null });
+});
+
+it("filters by year and month, resets selections and retries year loading", async () => {
+  mocks.years.mockResolvedValueOnce(null).mockResolvedValueOnce(["2026"]);
+  render(<ActivityHistory />);
+  fireEvent.click(await screen.findByRole("button", { name: "Retry years" }));
+  fireEvent.click(screen.getByRole("button", { name: "Filter by module" }));
+  fireEvent.click(screen.getByRole("option", { name: "All modules" }));
+  fireEvent.click(screen.getByRole("button", { name: "Filter by year" }));
+  fireEvent.click(await screen.findByRole("option", { name: "2026" }));
+  fireEvent.click(screen.getByRole("button", { name: "Filter by year" }));
+  fireEvent.click(screen.getByRole("option", { name: "2026" }));
+  fireEvent.click(screen.getByRole("button", { name: "Filter by month" }));
+  fireEvent.click(screen.getByRole("option", { name: "December" }));
+  await waitFor(() =>
+    expect(mocks.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ year: "2026", month: "12" }),
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Filter by month" }));
+  fireEvent.click(screen.getByRole("option", { name: "December" }));
+  fireEvent.click(screen.getByRole("button", { name: "Filter by year" }));
+  fireEvent.click(screen.getByRole("option", { name: "All years" }));
+  expect(
+    screen.getByRole("button", { name: "Filter by month" }),
+  ).toBeDisabled();
+});
+
+it("ignores a year request rejection after unmount and handles missing actor", async () => {
+  let reject;
+  mocks.years.mockReturnValueOnce(
+    new Promise((_, r) => {
+      reject = r;
+    }),
+  );
+  mocks.list.mockResolvedValueOnce({
+    data: [{ ...base, actorId: null }],
+    nextCursor: null,
+  });
+  const view = render(<ActivityHistory />);
+  await screen.findByText("Invoice issued");
+  view.unmount();
+  await act(async () => reject(new Error("aborted")));
 });
 it("filters, pages, and opens financial details", async () => {
   mocks.list.mockResolvedValueOnce({
@@ -112,14 +157,14 @@ it("filters, pages, and opens financial details", async () => {
     new Event("cancel", { cancelable: true }),
   );
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
   await waitFor(() =>
     expect(mocks.list).toHaveBeenLastCalledWith(
       expect.objectContaining({ cursor: "next" }),
     ),
   );
   await screen.findByText("No activity recorded yet.");
-  fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+  fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
   await waitFor(() =>
     expect(mocks.list).toHaveBeenLastCalledWith(
       expect.objectContaining({ cursor: null }),
@@ -131,9 +176,8 @@ it("filters, pages, and opens financial details", async () => {
       expect.objectContaining({ tab: "financial" }),
     ),
   );
-  fireEvent.change(screen.getByLabelText("Module"), {
-    target: { value: "billing" },
-  });
+  fireEvent.click(screen.getByRole("button", { name: "Filter by module" }));
+  fireEvent.click(screen.getByRole("option", { name: "Billing" }));
   await waitFor(() =>
     expect(mocks.list).toHaveBeenLastCalledWith(
       expect.objectContaining({ module: "billing" }),

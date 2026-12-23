@@ -4,7 +4,16 @@
  */
 import { useEffect, useRef, useState } from "react";
 
-export default function AdminRecordsSortPicker({ options, value, onChange }) {
+export default function AdminRecordsSortPicker({
+  options,
+  value,
+  onChange,
+  label = "Sort reservations",
+  menuLabel = "Sort reservation records",
+  placeholder = "Sort records",
+  icon = "swap_vert",
+  disabled = false,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const pickerRef = useRef(null);
   const selectedOption = options.find((option) => option.value === value);
@@ -31,20 +40,21 @@ export default function AdminRecordsSortPicker({ options, value, onChange }) {
     <div className="admin-records-sort-picker" ref={pickerRef}>
       <button
         aria-expanded={isOpen}
+        disabled={disabled}
         aria-haspopup="listbox"
-        aria-label="Sort reservations"
+        aria-label={label}
         className={`admin-records-sort-picker-trigger${isOpen ? " is-active" : ""}`}
         onClick={() => setIsOpen((open) => !open)}
         type="button"
       >
-        <span>{selectedOption?.label || "Sort records"}</span>
+        <span>{selectedOption?.label || placeholder}</span>
         <span className="material-symbols-outlined" aria-hidden="true">
-          swap_vert
+          {icon}
         </span>
       </button>
       {isOpen && (
         <div
-          aria-label="Sort reservation records"
+          aria-label={menuLabel}
           className="admin-records-sort-picker-menu"
           role="listbox"
         >

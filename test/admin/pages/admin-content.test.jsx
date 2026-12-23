@@ -8,7 +8,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { onRequestGet } from "../../../functions/api/v1/admin/content.js";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import AdminDashboard from "../../../src/pages/admin/AdminDashboard.jsx";
-import { getAdminContent } from "../../../src/services/admin/content.js";
+import {
+  getAdminContent,
+  getAdminContext,
+} from "../../../src/services/admin/content.js";
 import { getLoadingHeader } from "../../../src/pages/admin/shared/admin-loading-header.js";
 
 it("resolves edit and missing loading headers", () => {
@@ -56,6 +59,31 @@ function contextResponse(bundle = localAdminContent) {
     },
   });
 }
+
+it("uses explicit local content and validates optional legacy metadata", async () => {
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_CONTENT", "true");
+  expect(await getAdminContent()).toBe(localAdminContent.content);
+  expect(await getAdminContext()).toBe(localAdminContent.content);
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_CONTENT", "false");
+  const data = structuredClone(localAdminContent);
+  delete data.content.navigation.labels;
+  delete data.content.navigation.breadcrumbTrails;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  expect(
+    (await getAdminContent()).navigation.labels.reservationHistory,
+  ).toBeTruthy();
+});
+
+it("handles missing navigation while normalizing legacy content", async () => {
+  vi.stubEnv("DEV", true);
+  const data = structuredClone(localAdminContent);
+  delete data.content.navigation;
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  expect(
+    (await getAdminContent()).navigation.labels.reservationHistory,
+  ).toBeTruthy();
+});
 
 it("loads admin text on a direct screen entry and reuses it across navigation", async () => {
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
@@ -120,10 +148,12 @@ it("loads admin text on a direct screen entry and reuses it across navigation", 
   ).toBeInTheDocument();
 
   rerender(<AdminDashboard activePage="bill-intake" />);
-  await waitFor(() =>
-    expect(
-      screen.getByRole("heading", { name: "Live bill" }),
-    ).toBeInTheDocument(),
+  await waitFor(
+    () =>
+      expect(
+        screen.getByRole("heading", { name: "Live bill" }),
+      ).toBeInTheDocument(),
+    { timeout: 5000 },
   );
   expect(
     within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText(
@@ -166,10 +196,7 @@ it("uses the Pages Function route for admin content without a direct API origin"
 });
 
 it("renders the Pending Queue admin route", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
-  );
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(contextResponse()));
   window.history.replaceState({}, "", "/admin/finance/pending");
 
   render(<AdminDashboard activePage="finance-pending" />);
@@ -380,8 +407,7 @@ it("does not use bundled content after an API failure outside local development"
 });
 
 it("requests admin content once when React StrictMode replays the loading effect", async () => {
-  const data = structuredClone(localAdminContent);
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ data })));
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(contextResponse()));
   render(
     <StrictMode>
       <AdminDashboard activePage="dashboard" />

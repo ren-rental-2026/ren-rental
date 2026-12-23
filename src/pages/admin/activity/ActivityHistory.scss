@@ -1,89 +1,60 @@
-.activity-history {
-  padding-bottom: 4rem;
-  .activity-tabs {
+/*
+ * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
+ * GitHub: sathiskumar-c
+ */
+@use "../shared/records/admin-records-shared";
+
+.admin-records-page.activity-history {
+  background: transparent;
+
+  .activity-filter {
     display: flex;
-    overflow-x: auto;
-    border-bottom: 1px solid var(--admin-outline-variant, #39352d);
-    button {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 12px;
+    border-radius: 4px;
+    background: var(--admin-surface-container-low, #202020);
+
+    gap: 10px;
+
+    .activity-filter-field {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
-      white-space: nowrap;
+      gap: 10px;
+    }
+
+    .activity-years-retry {
+      color: var(--admin-primary, #f2ca50);
+      font-size: 12px;
+    }
+
+    .activity-filter-label {
       color: var(--admin-on-surface-variant, #d0c5af);
-      border-bottom: 2px solid transparent;
-      font-size: 13px;
-      &[aria-selected="true"] {
-        color: var(--admin-primary, #f2ca50);
-        border-color: var(--admin-primary, #f2ca50);
-      }
+      font-size: 12px;
     }
   }
-  .activity-filter {
-    padding: 16px 0;
+
+  .admin-records-table-actions {
+    grid-template-columns: 28px;
   }
-  .activity-filter label {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
+
+  > .mt-4 {
+    margin-top: 0;
   }
-  select,
-  .activity-state button,
-  .activity-pagination button {
-    background: var(--admin-surface-container-low, #202020);
-    color: var(--admin-on-surface, #e5e2e1);
-    border: 1px solid var(--admin-outline-variant, #39352d);
-    padding: 8px 12px;
-  }
-  .activity-table-wrap {
-    overflow-x: auto;
-    background: var(--admin-surface-container-lowest, #0e0e0e);
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 13px;
-  }
-  th {
-    background: var(--admin-surface-container-low, #202020);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 10px;
-  }
-  th,
-  td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--admin-outline-variant, #39352d);
-  }
-  td {
-    overflow-wrap: anywhere;
-  }
-  .activity-module {
-    border: 1px solid var(--admin-outline-variant, #39352d);
-    padding: 3px 8px;
-    border-radius: 4px;
-  }
-  .activity-view {
-    color: var(--admin-primary, #f2ca50);
-  }
-  .activity-empty,
+
   .activity-state {
     padding: 28px;
     text-align: center;
+
+    button {
+      padding: 8px 12px;
+      border: 1px solid var(--admin-outline-variant, #39352d);
+      background: var(--admin-surface-container-low, #202020);
+      color: var(--admin-on-surface, #e5e2e1);
+    }
   }
-  .activity-pagination {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-  }
-  button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+
   .activity-dialog {
     position: fixed;
     inset: 0;

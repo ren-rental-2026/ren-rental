@@ -14,7 +14,10 @@
   }
 }
 
-.admin-content:has(:is(.admin-records-page, .dashboard-overview)) > main {
+.admin-content:has(
+    :is(.admin-records-page:not(.activity-history), .dashboard-overview)
+  )
+  > main {
   padding-left: 32px;
   padding-right: 32px;
   background: var(--admin-surface, #131313) !important;
@@ -31,7 +34,10 @@
       display: none;
     }
   }
-  .admin-content:has(:is(.admin-records-page, .dashboard-overview)) > main {
+  .admin-content:has(
+      :is(.admin-records-page:not(.activity-history), .dashboard-overview)
+    )
+    > main {
     padding-left: 12px;
     padding-right: 12px;
   }

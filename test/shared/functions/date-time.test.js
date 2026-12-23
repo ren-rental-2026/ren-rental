@@ -27,6 +27,9 @@ describe("calendar date utilities", () => {
   });
 
   it("creates India-time UTC timestamps", () => {
+    expect(toIndiaTimestamp("2026-12-01", "20:30:00")).toBe(
+      "2026-12-01T15:00:00.000Z",
+    );
     expect(toIndiaTimestamp("2026-12-01", "20:30")).toBe(
       "2026-12-01T15:00:00.000Z",
     );

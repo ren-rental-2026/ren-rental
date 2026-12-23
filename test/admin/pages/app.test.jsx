@@ -6,6 +6,19 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
+import themeCatalog from "../../../src/data/admin/themes/themes.json";
+
+function adminContextResponse() {
+  return Response.json({
+    content: localAdminContent.content,
+    data: {
+      theme: themeCatalog.themes.find(
+        (theme) => theme.id === themeCatalog.defaultThemeId,
+      ),
+      defaultThemeId: themeCatalog.defaultThemeId,
+    },
+  });
+}
 
 describe("application routing shell", () => {
   beforeEach(() => {
@@ -22,10 +35,7 @@ describe("application routing shell", () => {
   });
 
   it("renders an admin route, navigates through the sidebar, and responds to browser history", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(Response.json({ data: localAdminContent })),
-    );
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(adminContextResponse()));
     render(<App />);
     expect((await screen.findAllByText("Settings")).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("link", { name: /Reservation History/i }));
@@ -50,6 +60,8 @@ describe("application routing shell", () => {
       "fetch",
       vi.fn((url) => {
         const pathname = new URL(String(url), window.location.origin).pathname;
+        if (pathname.endsWith("/admin/context"))
+          return Promise.resolve(adminContextResponse());
         if (pathname.endsWith("/admin/content")) {
           return Promise.resolve(Response.json({ data: localAdminContent }));
         }
@@ -82,7 +94,7 @@ describe("application routing shell", () => {
     window.history.replaceState({}, "", "/admin/invoices/INV-ED-2026-1049");
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Response.json({ data: localAdminContent })),
+      vi.fn(() => adminContextResponse()),
     );
     render(<App />);
     expect(
