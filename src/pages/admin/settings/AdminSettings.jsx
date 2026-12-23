@@ -208,14 +208,12 @@ export default function AdminSettings({ header }) {
         <>
           {saveStatus && (
             <p
-              role={saveStatus === "failed" ? "alert" : "status"}
+              role={saveStatus === "saved" ? "status" : "alert"}
               className="settings-theme-status"
             >
-              {
-                content.tabs.find((item) => item.id === "themes").actions[
-                  saveStatus
-                ]
-              }
+              {content.tabs.find((item) => item.id === "themes").actions[
+                saveStatus
+              ] ?? saveStatus}
             </p>
           )}
           <SettingsPanel

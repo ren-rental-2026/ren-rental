@@ -282,3 +282,14 @@ it("ignores a settings response after unmounting", async () => {
     resolve(mockSettings());
   });
 });
+
+it("rejects unsafe settings input before saving", async () => {
+  getAdminSettings.mockResolvedValue(mockSettings());
+  render(<SettingsHarness header={header} />);
+  fireEvent.change(await screen.findByDisplayValue("Ren Rental"), {
+    target: { value: "<script>" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("HTML");
+  expect(saveAdminSettings).not.toHaveBeenCalled();
+});

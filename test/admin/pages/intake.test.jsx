@@ -2257,3 +2257,50 @@ it("calculates and persists billing charges across day, kilometre and package sc
   click(/Save Draft/);
   expect(screen.getByText(/Could not save the draft/)).toBeInTheDocument();
 });
+
+it("blocks malicious reservation and billing form values before submit", async () => {
+  const view = render(<Reservations />);
+  guest();
+  selectReservationParty("UPI");
+  dates();
+  change("destination", "<script>");
+  change("dailyRate", "2000");
+  change("advancePaid", "500");
+  fireEvent.submit(document.querySelector("form"));
+  expect(screen.getByText(/cannot contain HTML tags/)).toBeInTheDocument();
+  view.unmount();
+  makeReservationBillable();
+  renderBilling();
+  await continueWithReservation();
+  change("dailyRate", "2000000001");
+  click(/Create Final Bill/i);
+  expect(screen.getByText(/must be a whole number/)).toBeInTheDocument();
+});
+it("blocks a malicious invoice payment reference", async () => {
+  render(
+    <Billing
+      invoiceId="INV-ED-2026-1046"
+      onReturn={vi.fn()}
+      portalRoot={document.body}
+    />,
+  );
+  const preview = await screen.findByRole("dialog", {
+    name: /Final Bill Preview/i,
+  });
+  fireEvent.click(
+    within(preview).getByRole("button", { name: /Mark as paid/ }),
+  );
+  const modal = await screen.findByRole("dialog", {
+    name: /Record final payment/i,
+  });
+  fireEvent.click(
+    within(modal).getByRole("button", { name: "Payment Method" }),
+  );
+  fireEvent.click(screen.getByRole("option", { name: "UPI" }));
+  change("paymentReference", "<script>");
+  fireEvent.click(
+    within(modal).getByRole("button", { name: "Confirm payment" }),
+  );
+  expect(screen.getByText(/cannot contain HTML tags/)).toBeInTheDocument();
+  expect(recordInvoicePaymentInApi).not.toHaveBeenCalled();
+});

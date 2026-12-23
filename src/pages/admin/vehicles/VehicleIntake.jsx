@@ -1,3 +1,4 @@
+import { isPlainText, safeHttpUrl } from "../../../utils/input-validation.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
 import usePendingSubmission from "../shared/use-pending-submission.js";
 import { submitIdempotentRequest } from "../../../services/admin/idempotent-request.js";
@@ -141,6 +142,12 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
       const invalid = tab.fields.some((field) => {
         const value = values[field.key] ?? "";
         if (!value.trim()) return Boolean(field.required);
+        if (!isPlainText(value)) return true;
+        if (
+          field.key === "registrationNumber" &&
+          !/^[a-z0-9 -]{4,20}$/i.test(value.trim())
+        )
+          return true;
         if (field.type === "number") {
           const number = Number(value);
           return (
@@ -150,11 +157,7 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
           );
         }
         if (field.type === "url") {
-          try {
-            return !["http:", "https:"].includes(new URL(value).protocol);
-          } catch {
-            return true;
-          }
+          return !safeHttpUrl(value);
         }
         return (
           (field.maxLength != null && value.length > field.maxLength) ||
@@ -350,7 +353,7 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
                       />
                       {field.type === "url" &&
                         values[field.key] &&
-                        /^https?:\/\//i.test(values[field.key]) && (
+                        safeHttpUrl(values[field.key]) && (
                           <img
                             className="vehicle-intake__preview"
                             src={values[field.key]}

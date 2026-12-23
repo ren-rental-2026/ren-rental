@@ -88,7 +88,7 @@ it("handles form errors, retries and cancels", async () => {
   await screen.findByText("We couldn’t complete that request.", {
     exact: false,
   });
-  fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+  fireEvent.click(await screen.findByRole("button", { name: /try again/i }));
   const save = await screen.findByRole("button", { name: "Save Vehicle" });
   expect(save).toBeDisabled();
   fireEvent.change(screen.getByLabelText("Make"), {
@@ -190,6 +190,22 @@ it("validates numeric, select and URL fields and previews a photo", async () => 
   ]) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   }
+  fireEvent.change(screen.getByLabelText("Make"), {
+    target: { value: "<script>" },
+  });
+  fireEvent.click(save);
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Make"), {
+    target: { value: "Renault" },
+  });
+  fireEvent.change(screen.getByLabelText("Registration number"), {
+    target: { value: "TN01@TEST" },
+  });
+  fireEvent.click(save);
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Registration number"), {
+    target: { value: "TN01EL0007" },
+  });
   fireEvent.click(screen.getByRole("tab", { name: "Specifications" }));
   fireEvent.click(screen.getByRole("button", { name: /Transmission/ }));
   fireEvent.click(screen.getByRole("option", { name: "Manual" }));

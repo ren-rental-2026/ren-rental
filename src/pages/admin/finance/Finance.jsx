@@ -23,6 +23,7 @@ import {
   updateFinanceTransaction,
 } from "../../../services/admin/finance.js";
 import "./Finance.scss";
+import { textError, isCalendarDate } from "../../../utils/input-validation.js";
 import usePendingSubmission from "../shared/use-pending-submission.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
 
@@ -528,7 +529,26 @@ export default function Finance() {
       setFormError(copy.paymentModal.dateValidation);
       return;
     }
-    if (!Number.isFinite(amountRupees) || amountRupees <= 0) return;
+    const validation =
+      textError(payment.category, "Category", 60, 1) ||
+      textError(payment.usage, "Description", 120, 1);
+    if (validation) {
+      setFormError(validation);
+      return;
+    }
+    if (!isCalendarDate(payment.date)) {
+      setFormError(copy.paymentModal.dateValidation);
+      return;
+    }
+    if (
+      !Number.isFinite(amountRupees) ||
+      amountRupees <= 0 ||
+      amountRupees > 20_000_000 ||
+      Math.abs(amountRupees * 100 - Math.round(amountRupees * 100)) >= 1e-6
+    ) {
+      setFormError("Enter a positive amount with up to two decimal places.");
+      return;
+    }
 
     const payload = {
       ...(editingId === null

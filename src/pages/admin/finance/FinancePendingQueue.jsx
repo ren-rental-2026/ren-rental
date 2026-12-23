@@ -1,4 +1,5 @@
 import PendingSubmission from "../shared/PendingSubmission.jsx";
+import { textError, isCalendarDate } from "../../../utils/input-validation.js";
 import usePendingSubmission from "../shared/use-pending-submission.js";
 import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 /*
@@ -65,6 +66,7 @@ function EntryModal({ entry, saving, onClose, onSave }) {
   const [details, setDetails] = useState(entry?.details ?? "");
   const [amount, setAmount] = useState(entry?.amount ?? "");
   const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [validationError, setValidationError] = useState("");
 
   return (
     <div
@@ -84,6 +86,25 @@ function EntryModal({ entry, saving, onClose, onSave }) {
           className="pending-dues-entry-form"
           onSubmit={(event) => {
             event.preventDefault();
+            const issue =
+              textError(name, "Name", 120, 1) ||
+              textError(details, "Details", 240, 1);
+            if (issue) {
+              setValidationError(issue);
+              return;
+            }
+            if (
+              !Number.isInteger(Number(amount)) ||
+              Number(amount) <= 0 ||
+              Number(amount) > 2_000_000_000 ||
+              !isCalendarDate(pendingSince)
+            ) {
+              setValidationError(
+                "Enter a valid date and positive whole rupee amount.",
+              );
+              return;
+            }
+            setValidationError("");
             onSave({
               name: name.trim(),
               partyType,
@@ -219,6 +240,7 @@ function EntryModal({ entry, saving, onClose, onSave }) {
               {entry ? "Save Changes" : "Save Entry"}
             </button>
           </footer>
+          {validationError && <p role="alert">{validationError}</p>}
         </form>
       </section>
     </div>

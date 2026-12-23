@@ -65,6 +65,7 @@ import ReservationPickerModal from "./components/ReservationPickerModal/Reservat
 import ReservationGreeting from "../reservations/ReservationGreeting.jsx";
 import "./BillIntake.scss";
 import usePendingSubmission from "../shared/use-pending-submission.js";
+import { rentalFormError, textError } from "../../../utils/input-validation.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
@@ -526,6 +527,11 @@ export default function Billing({
       setNotice(validationNotice);
       return;
     }
+    const securityError = rentalFormError(submissionForm, customCharges);
+    if (securityError) {
+      setNotice(securityError);
+      return;
+    }
     if (isLocalMockAdminRecords()) {
       setPrintAfterPreview(true);
       setIsBillPreviewOpen(true);
@@ -601,6 +607,15 @@ export default function Billing({
       return;
     }
 
+    const referenceError = textError(
+      paymentReferenceForCapture,
+      "Payment reference",
+      100,
+    );
+    if (referenceError) {
+      setPaymentNotice(referenceError);
+      return;
+    }
     await savePayment({
       invoiceId: getInvoicePaymentIdentifier(savedInvoice),
       method: paymentMethodForCapture,

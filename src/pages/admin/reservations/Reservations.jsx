@@ -1,3 +1,4 @@
+import { csvCell } from "../../../utils/input-validation.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -589,7 +590,7 @@ function AllReservationsContent({
           row.returnAt,
           row.pricing.totalAmountInRupees,
         ]
-          .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
+          .map(csvCell)
           .join(","),
       ),
     ].join("\r\n");
