@@ -170,33 +170,37 @@ export default function VehicleDetailsDialog({
           </p>
         </div>
         <div className="vehicle-dialog__actions">
-          <button
-            type="button"
-            className="vehicle-dialog__action"
-            onClick={onEdit}
-            aria-label={copy.editLabel}
-            title={copy.editLabel}
-            disabled={deleting || confirming}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              edit
-            </span>
-          </button>
-          <button
-            type="button"
-            className="vehicle-dialog__action vehicle-dialog__action--delete"
-            aria-label={copy.deleteLabel}
-            title={copy.deleteLabel}
-            disabled={deleting || confirming}
-            onClick={() => {
-              setDeleteError("");
-              setConfirming(true);
-            }}
-          >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              delete
-            </span>
-          </button>
+          {onEdit && (
+            <button
+              type="button"
+              className="vehicle-dialog__action"
+              onClick={onEdit}
+              aria-label={copy.editLabel}
+              title={copy.editLabel}
+              disabled={deleting || confirming}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                edit
+              </span>
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              className="vehicle-dialog__action vehicle-dialog__action--delete"
+              aria-label={copy.deleteLabel}
+              title={copy.deleteLabel}
+              disabled={deleting || confirming}
+              onClick={() => {
+                setDeleteError("");
+                setConfirming(true);
+              }}
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">
+                delete
+              </span>
+            </button>
+          )}
           <button
             type="button"
             className="vehicle-dialog__close"

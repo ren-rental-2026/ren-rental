@@ -65,10 +65,10 @@ it.each([
     fill(handler);
     submit();
     await waitFor(() =>
-      expect(
-        screen.getByRole(emailSent ? "status" : "alert"),
-      ).toHaveTextContent(
-        emailSent ? "Your request email was sent" : "Your email was not sent",
+      expect(screen.getByRole("status")).toHaveTextContent(
+        emailSent
+          ? "Your request email was sent"
+          : "Email delivery is unconfirmed",
       ),
     );
     expect(handler).toHaveBeenCalledOnce();

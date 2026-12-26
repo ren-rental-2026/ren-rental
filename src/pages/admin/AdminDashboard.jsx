@@ -91,6 +91,20 @@ export default function AdminDashboard({
     contentState.content?.contextPreferences,
   );
   const pageContent = usePageContent();
+  const allowedPages = contentState.content?.contextPreferences?.allowedPages;
+  const permissionPage =
+    activePage === "bill-intake" && (invoiceId || invoiceReservationId)
+      ? "billing-history"
+      : activePage;
+  const pageDenied =
+    Array.isArray(allowedPages) && !allowedPages.includes(permissionPage);
+  const defaultAllowedPath = contentState.content?.navigationItems.find(
+    ({ page }) => page !== "dashboard" && allowedPages?.includes(page),
+  )?.path;
+  useEffect(() => {
+    if (pageDenied && activePage === "dashboard" && defaultAllowedPath)
+      onNavigate?.(defaultAllowedPath, { replace: true });
+  }, [activePage, defaultAllowedPath, onNavigate, pageDenied]);
   const [formState, setFormState] = useState({
     page: null,
     retry: -1,
@@ -128,7 +142,13 @@ export default function AdminDashboard({
         ? "billing"
         : null;
   useEffect(() => {
-    if (!formKind || isLocalMockAdminRecords()) return;
+    if (
+      !formKind ||
+      pageDenied ||
+      contentState.status !== "loaded" ||
+      isLocalMockAdminRecords()
+    )
+      return;
     const controller = new AbortController();
     apiRequest(PAGES_FUNCTION_ENDPOINTS.adminForms + "/" + formKind, {
       signal: controller.signal,
@@ -142,7 +162,7 @@ export default function AdminDashboard({
           setFormState({ page: formKind, retry: formRetry, error });
       });
     return () => controller.abort();
-  }, [formKind, formRetry]);
+  }, [formKind, formRetry, pageDenied, contentState.status]);
   const theme = adminTheme;
   const isDashboard = activePage === "dashboard";
   useEffect(() => () => clearPageContent(), []);
@@ -190,7 +210,13 @@ export default function AdminDashboard({
     activePage,
     Boolean(reservationId || vehicleId),
   );
-  const page = isDashboard ? (
+  const page = pageDenied ? (
+    <ApiErrorScreen
+      blocking
+      error={{ status: 403, code: "ACCESS_DENIED" }}
+      onBack={onBack}
+    />
+  ) : isDashboard ? (
     <DashboardOverview
       header={{
         title: adminPageDetails.dashboard.title,

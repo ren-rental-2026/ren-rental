@@ -68,6 +68,60 @@ async function getRecords(collection, signal, mapRecord) {
   return mapRecord ? records.map(mapRecord) : records;
 }
 
+function historyEndpoint(kind, { search, month, status, sort }) {
+  const query = new URLSearchParams({ history: "1" });
+  if (search.trim()) query.set("search", search.trim().slice(0, 100));
+  if (month && month !== "ALL") {
+    const [year, monthNumber] = month.split("-");
+    query.set("year", year);
+    query.set("month", String(Number(monthNumber)));
+  }
+  if (status !== "ALL") query.set("status", status);
+  else if (kind === "invoices") query.set("excludeVoid", "1");
+  if (kind === "reservations") {
+    query.set(
+      "sort",
+      sort === "amountHighToLow" ? "totalAmountRupees" : "pickupAt",
+    );
+    query.set("order", sort === "departureEarliest" ? "asc" : "desc");
+  }
+  return `${PAGES_FUNCTION_ENDPOINTS[kind]}?${query}`;
+}
+
+const historyMappers = {
+  reservations: mapReservationRecord,
+  invoices: mapInvoiceRecord,
+  vehicles: (row) => row,
+};
+
+export async function getHistoryPage(
+  kind,
+  filters,
+  { page, pageSize },
+  signal,
+) {
+  const timeout = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+  const response = await apiRequest(
+    `${historyEndpoint(kind, filters)}&page=${page}&pageSize=${pageSize}`,
+    {
+      expectedStatus: 200,
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    },
+  );
+  if (
+    !Array.isArray(response?.data) ||
+    !Number.isInteger(response.pagination?.total) ||
+    !response.history
+  )
+    throw new Error("The history API returned an invalid response.");
+  return { ...response, data: response.data.map(historyMappers[kind]) };
+}
+
+export async function exportHistory(kind, filters) {
+  const rows = await getAllRecords(historyEndpoint(kind, filters), kind);
+  return rows.map(historyMappers[kind]);
+}
+
 export function getAdminReservations(signal) {
   if (isLocalMockAdminRecords()) {
     return getRecords("reservations", signal, mapReservationRecord).then(
@@ -120,7 +174,46 @@ async function getReservationsList(signal) {
   };
 }
 
-export async function getAdminReservationById(id, signal) {
+export async function getBillingReservationOptionsPage(
+  { search, page, pageSize },
+  signal,
+) {
+  const timeout = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+  const query = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+    unbilled: "1",
+  });
+  if (search.trim()) query.set("search", search.trim().slice(0, 100));
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.billingReservationOptions}?${query}`,
+    {
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    },
+  );
+  if (
+    !Array.isArray(response?.data) ||
+    !Number.isInteger(response.pagination?.total)
+  )
+    throw new Error("The reservation picker received an invalid response.");
+  return {
+    reservations: response.data.map(mapReservationRecord),
+    pagination: response.pagination,
+  };
+}
+
+export async function getBillingReservationOptions(signal, permissions) {
+  if (!permissions || permissions.includes("reservations:read"))
+    return getAdminReservations(signal);
+  const data = await getAllRecords(
+    PAGES_FUNCTION_ENDPOINTS.billingReservationOptions,
+    "billing reservations",
+    signal,
+  );
+  return { reservations: data.map(mapReservationRecord) };
+}
+
+export async function getAdminReservationById(id, signal, permissions) {
   if (!id) throw new Error("A reservation identifier is required.");
 
   if (isLocalMockAdminRecords()) {
@@ -131,14 +224,15 @@ export async function getAdminReservationById(id, signal) {
   }
 
   const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
-  const { data } = await apiRequest(
-    `${PAGES_FUNCTION_ENDPOINTS.reservations}/${encodeURIComponent(id)}`,
-    {
-      method: "GET",
-      expectedStatus: 200,
-      signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
-    },
-  );
+  const endpoint =
+    permissions && !permissions.includes("reservations:read")
+      ? PAGES_FUNCTION_ENDPOINTS.billingReservationOptions
+      : PAGES_FUNCTION_ENDPOINTS.reservations;
+  const { data } = await apiRequest(`${endpoint}/${encodeURIComponent(id)}`, {
+    method: "GET",
+    expectedStatus: 200,
+    signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
+  });
 
   if (!data || typeof data !== "object")
     throw new Error("The reservation detail API returned an invalid response.");
@@ -230,12 +324,25 @@ export async function voidAdminInvoice(invoice, reason) {
 
 export async function getAdminInvoiceById(invoiceId, signal) {
   if (!invoiceId) throw new Error("An invoice identifier is required.");
-  const invoices = await getAdminInvoices(signal);
-  const invoice = invoices.find(
-    (record) => record.invoiceId === invoiceId || record.apiId === invoiceId,
+  if (isLocalMockAdminRecords()) {
+    const invoices = await getAdminInvoices(signal);
+    const invoice = invoices.find(
+      (record) => record.invoiceId === invoiceId || record.apiId === invoiceId,
+    );
+    if (!invoice) throw new Error("The invoice could not be found.");
+    return invoice;
+  }
+  const timeout = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.invoices}/${encodeURIComponent(invoiceId)}`,
+    {
+      expectedStatus: 200,
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    },
   );
-  if (!invoice) throw new Error("The invoice could not be found.");
-  return invoice;
+  if (!response?.data?.id)
+    throw new Error("The invoice API returned an invalid response.");
+  return mapInvoiceRecord(response.data);
 }
 
 export async function getAdminInvoicesForReservation(

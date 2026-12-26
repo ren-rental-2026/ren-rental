@@ -4,6 +4,7 @@
  */
 import "./App.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import ApiErrorScreen from "./components/ApiErrorScreen/ApiErrorScreen.jsx";
 import Home from "./pages/home/Home.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import LoadingScreen from "./components/LoadingScreen/LoadingScreen.jsx";
@@ -106,6 +107,7 @@ function App() {
   );
   const {
     page: adminPage,
+    invalid: invalidAdminRoute,
     vehicleId,
     reservationId,
     reservationPreviewId,
@@ -114,7 +116,15 @@ function App() {
   } = getAdminRoute(activePath, ADMIN_PAGE_BY_PATH);
 
   let page;
-  if (adminPage) {
+  if (invalidAdminRoute) {
+    page = (
+      <ApiErrorScreen
+        blocking
+        error={{ status: 400, code: "INVALID_URL" }}
+        onBack={() => navigate(ADMIN_ENTRY_PATH)}
+      />
+    );
+  } else if (adminPage) {
     page = (
       <AdminDashboard
         activePage={adminPage}
@@ -130,9 +140,6 @@ function App() {
       />
     );
   } else {
-    if (currentPath.startsWith("/admin/")) {
-      window.history.replaceState({}, "", "/");
-    }
     page = (
       <Home onAdminOpen={() => window.location.assign(ADMIN_ENTRY_PATH)} />
     );

@@ -141,3 +141,33 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
+
+it("retries a failed form request", async () => {
+  vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+  let attempts = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url) => {
+      if (String(url).includes("/admin/forms/")) {
+        attempts++;
+        return attempts === 1
+          ? Response.json(
+              { error: { message: "Unavailable" } },
+              { status: 503 },
+            )
+          : Response.json({ data: {} });
+      }
+      return Response.json({
+        content: localAdminContent.content,
+        data: {
+          theme: themeCatalog.themes[0],
+          defaultThemeId: themeCatalog.defaultThemeId,
+        },
+      });
+    }),
+  );
+  render(<Dashboard activePage="reservation-intake" onNavigate={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("button", { name: /try again/i }));
+  expect(await screen.findByText("Intake new")).toBeVisible();
+  expect(attempts).toBe(2);
+});

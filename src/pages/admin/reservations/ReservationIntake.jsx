@@ -437,10 +437,12 @@ export default function Reservations({ onNavigate, reservationId }) {
     if (isEditMode && isSubmitting) return;
     if (!isEditMode && confirmedSnapshot && !isLocalMockAdminRecords()) return;
     if (!isEditMode && reservationSubmission.pending) {
-      await saveReservation(
-        reservationSubmission.pending.form,
-        reservationSubmission.pending.checks,
-      );
+      if (reservationSubmission.hasPayload)
+        await saveReservation(
+          reservationSubmission.original.form,
+          reservationSubmission.original.checks,
+        );
+      else await reservationSubmission.check();
       return;
     }
     if (!duration.valid) {
@@ -591,24 +593,25 @@ export default function Reservations({ onNavigate, reservationId }) {
           }
           onClose={() => setSubmissionFailure(null)}
           onRetry={
-            !isEditMode && reservationSubmission.pending
+            !isEditMode && reservationSubmission.hasPayload
               ? () =>
                   saveReservation(
-                    reservationSubmission.pending.form,
-                    reservationSubmission.pending.checks,
+                    reservationSubmission.original?.form,
+                    reservationSubmission.original?.checks,
                   )
               : undefined
           }
         />
       )}
-      {!isEditMode && reservationSubmission.pending && (
+      {!isEditMode && (
         <PendingSubmission
           label="Reservation"
+          recovery={reservationSubmission}
           busy={isSubmitting}
           onRetry={() =>
             saveReservation(
-              reservationSubmission.pending.form,
-              reservationSubmission.pending.checks,
+              reservationSubmission.original?.form,
+              reservationSubmission.original?.checks,
             )
           }
         />

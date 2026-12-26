@@ -2,12 +2,17 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   formatRecordDate,
   formatRecordTime,
 } from "../../../shared/records/admin-records-utils.js";
 import "./ReservationPickerModal.scss";
+import { getBillingReservationOptionsPage } from "../../../../../services/admin/records.js";
+import useAdminRecordsData from "../../../shared/records/use-admin-records-data.js";
+import { useDialogFocus } from "../../../shared/use-dialog-focus.js";
+
+const EMPTY_RESERVATIONS = [];
 
 function reservationVehicleName(vehicle = {}) {
   return (
@@ -23,10 +28,11 @@ function reservationDateTime(value) {
 }
 
 export default function ReservationPickerModal({
-  reservations,
-  isLoading,
+  reservations: localReservations,
+  serverPaging = false,
+  isLoading: parentLoading,
   isContinuing = false,
-  error,
+  error: parentError,
   notice,
   existingBillPath,
   onRetry,
@@ -35,23 +41,54 @@ export default function ReservationPickerModal({
 }) {
   const [search, setSearch] = useState("");
   const [selectedReference, setSelectedReference] = useState("");
+  const [page, setPage] = useState(1);
+  const loadPage = useCallback(
+    async (signal) => {
+      if (!serverPaging) return null;
+      if (search.trim())
+        await new Promise((resolve) => setTimeout(resolve, 180));
+      signal.throwIfAborted();
+      const first = await getBillingReservationOptionsPage(
+        { page, pageSize: 10, search },
+        signal,
+      );
+      const last = Math.max(1, first.pagination.totalPages);
+      return page > last
+        ? getBillingReservationOptionsPage(
+            { page: last, pageSize: 10, search },
+            signal,
+          )
+        : first;
+    },
+    [serverPaging, page, search],
+  );
+  const records = useAdminRecordsData(loadPage);
+  const reservations = serverPaging
+    ? (records.content?.reservations ?? EMPTY_RESERVATIONS)
+    : localReservations;
+  const error =
+    parentError ||
+    (records.error
+      ? records.error.message ||
+        "Reservations could not be loaded. Check your connection and try again."
+      : "");
+  const isLoading =
+    parentLoading || (serverPaging && !records.content && !error);
+  const pageCount = Math.max(1, records.content?.pagination.totalPages ?? 1);
+  const currentPage = records.content?.pagination.page ?? page;
 
+  const dialogRef = useDialogFocus(true, () => onCancel());
   useEffect(() => {
     const previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") onCancel();
-    };
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousBodyOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onCancel]);
+  }, []);
 
   const filteredReservations = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return reservations;
+    if (!query || serverPaging) return reservations;
     return reservations.filter((reservation) => {
       const customer = reservation.customerSnapshot || {};
       const vehicle = reservationVehicleName(reservation.vehicleSnapshot);
@@ -66,7 +103,7 @@ export default function ReservationPickerModal({
         .toLowerCase()
         .includes(query);
     });
-  }, [reservations, search]);
+  }, [reservations, search, serverPaging]);
   const selectedReservation = reservations.find(
     (reservation) => reservation.reference === selectedReference,
   );
@@ -78,6 +115,8 @@ export default function ReservationPickerModal({
         aria-modal="true"
         className="reservation-picker-dialog"
         role="dialog"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <header className="reservation-picker-header admin-modal-heading">
           <div className="admin-modal-heading__content">
@@ -130,8 +169,13 @@ export default function ReservationPickerModal({
             search
           </span>
           <input
+            data-initial-focus
             autoComplete="off"
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+              setSelectedReference("");
+            }}
             placeholder="Search reference, customer, or vehicle"
             type="search"
             value={search}
@@ -146,7 +190,7 @@ export default function ReservationPickerModal({
             <p>{error}</p>
             <button
               className="reservation-picker-secondary"
-              onClick={onRetry}
+              onClick={parentError ? onRetry : records.retry}
               type="button"
             >
               Try again
@@ -235,6 +279,38 @@ export default function ReservationPickerModal({
           </div>
         )}
 
+        {serverPaging && pageCount > 1 && (
+          <nav
+            aria-label="Reservation pages"
+            className="reservation-picker-footer"
+          >
+            <button
+              type="button"
+              className="reservation-picker-secondary"
+              disabled={currentPage === 1}
+              onClick={() => {
+                setPage(currentPage - 1);
+                setSelectedReference("");
+              }}
+            >
+              Previous
+            </button>
+            <span aria-live="polite">
+              Page {currentPage} / {pageCount}
+            </span>
+            <button
+              type="button"
+              className="reservation-picker-secondary"
+              disabled={currentPage >= pageCount}
+              onClick={() => {
+                setPage(currentPage + 1);
+                setSelectedReference("");
+              }}
+            >
+              Next
+            </button>
+          </nav>
+        )}
         <footer className="reservation-picker-footer">
           <span>
             {selectedReservation

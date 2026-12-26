@@ -7,6 +7,7 @@ import {
   CONTENT_ENDPOINTS,
   CONTENT_REQUEST_TIMEOUT_MS,
 } from "../../../../config/api-endpoints.js";
+import { proxyError } from "../../../_shared/proxy-error.js";
 import { getAccessAssertion } from "../../../_shared/admin-api-proxy.js";
 
 const headers = { "Cache-Control": "no-store" };
@@ -39,8 +40,10 @@ export async function onRequestGet({ env, request }) {
     // Admin assertions are forwarded only over the Worker service binding.
   }
 
-  return Response.json(
-    { error: { message: "Admin content is temporarily unavailable." } },
-    { status: 502, headers },
+  return proxyError(
+    502,
+    "UPSTREAM_UNAVAILABLE",
+    "Admin content is temporarily unavailable.",
+    headers,
   );
 }

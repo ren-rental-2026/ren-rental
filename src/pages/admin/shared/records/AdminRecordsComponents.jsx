@@ -177,7 +177,10 @@ export function AdminRecordsTable({
   return (
     <div className="mt-4 rounded-[1px] bg-surface-container-lowest overflow-hidden shadow-xl">
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse" id={table.id}>
+        <table
+          className="admin-records-table w-full text-left border-collapse"
+          id={table.id}
+        >
           <thead>
             <tr className="bg-surface-container-low text-outline uppercase font-label-caps text-[10px] tracking-[0.16em] border-b border-outline-variant/15 select-none">
               {table.columns.map((column) => (

@@ -258,11 +258,12 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
           ) : undefined
         }
       />
-      {!vehicleId && submission.pending && (
+      {!vehicleId && (
         <PendingSubmission
           label="Vehicle"
+          recovery={submission}
           busy={saving}
-          onRetry={() => saveNewVehicle(submission.pending)}
+          onRetry={() => saveNewVehicle(submission.original)}
         />
       )}
       {loadError ? (

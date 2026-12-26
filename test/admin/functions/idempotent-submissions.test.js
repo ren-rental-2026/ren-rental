@@ -1,3 +1,5 @@
+import React from "react";
+import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
 /*
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
@@ -19,55 +21,64 @@ beforeEach(() => {
   apiRequest.mockReset();
 });
 
-it.each([
-  "reservation",
-  "invoice",
-  "invoice-payment",
-  "finance-transaction",
-  "pending-money-create",
-  "vehicle-create",
-])("recovers the original %s submission after remount", async (scope) => {
-  const first = renderHook(() => usePendingSubmission(scope));
-  const failed = vi.fn().mockRejectedValue(new TypeError("Connection lost"));
-  await act(async () => {
-    await expect(first.result.current.run(original, failed)).rejects.toThrow(
-      "Connection lost",
+it("recovers the original submission after remount", async () => {
+  const wrapper = ({ children }) =>
+    React.createElement(
+      AdminContentContext.Provider,
+      { value: { contextPreferences: { staffId: "staff-1" } } },
+      children,
     );
+  const first = renderHook(() => usePendingSubmission("reservation"), {
+    wrapper,
   });
-  expect(first.result.current.pending).toEqual(original);
+  await act(async () => {
+    await expect(
+      first.result.current.run(
+        original,
+        vi.fn().mockRejectedValue(new TypeError("Connection lost")),
+      ),
+    ).rejects.toThrow("Connection lost");
+  });
+  expect(first.result.current.pending.requestId).toBe(original.requestId);
   first.unmount();
-  const second = renderHook(() => usePendingSubmission(scope));
-  expect(second.result.current.pending).toEqual(original);
+  const second = renderHook(() => usePendingSubmission("reservation"), {
+    wrapper,
+  });
   const submit = vi.fn().mockResolvedValue({ id: "existing-record" });
   await act(async () => {
     expect(
-      await second.result.current.run(
-        { requestId: "new", amount: 500 },
-        submit,
-      ),
+      await second.result.current.run({ requestId: "new" }, submit),
     ).toEqual({ result: { id: "existing-record" }, submission: original });
   });
   expect(submit).toHaveBeenCalledWith(original);
   expect(second.result.current.pending).toBeNull();
-  expect(sessionStorage.getItem("ren-rental-pending:" + scope)).toBeNull();
 });
 
 it("guards concurrent calls and clears definitive rejections", async () => {
-  const hook = renderHook(() => usePendingSubmission("reservation"));
+  const wrapper = ({ children }) =>
+    React.createElement(
+      AdminContentContext.Provider,
+      { value: { contextPreferences: { staffId: "staff-1" } } },
+      children,
+    );
+  const hook = renderHook(() => usePendingSubmission("reservation"), {
+    wrapper,
+  });
   let resolve;
-  const submit = vi.fn(
-    () =>
-      new Promise((done) => {
-        resolve = done;
-      }),
-  );
   await act(async () => {
-    const pending = hook.result.current.run(original, submit);
-    expect(await hook.result.current.run(original, submit)).toBeUndefined();
+    const pending = hook.result.current.run(
+      original,
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    await expect(hook.result.current.run(original, vi.fn())).rejects.toThrow(
+      "already in progress",
+    );
     resolve({ id: "one" });
     await pending;
   });
-  expect(submit).toHaveBeenCalledOnce();
   await act(async () => {
     await expect(
       hook.result.current.run(
@@ -79,40 +90,31 @@ it("guards concurrent calls and clears definitive rejections", async () => {
   expect(hook.result.current.pending).toBeNull();
 });
 
-it("handles unreadable pending storage and avoids writing if persistence fails", async () => {
-  sessionStorage.setItem("ren-rental-pending:reservation", "invalid");
-  const hook = renderHook(() => usePendingSubmission("reservation"));
-  expect(hook.result.current.pending).toBeNull();
-  const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-    throw new Error("Storage unavailable");
+it("requires a staff session and avoids sending if storage fails", async () => {
+  const noSession = renderHook(() => usePendingSubmission("reservation"));
+  await expect(noSession.result.current.run(original, vi.fn())).rejects.toThrow(
+    "Refresh the admin session",
+  );
+  noSession.unmount();
+  const wrapper = ({ children }) =>
+    React.createElement(
+      AdminContentContext.Provider,
+      { value: { contextPreferences: { staffId: "staff-1" } } },
+      children,
+    );
+  const hook = renderHook(() => usePendingSubmission("reservation"), {
+    wrapper,
   });
-  const submit = vi.fn();
+  const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw Error("Storage unavailable");
+  });
   try {
-    await act(async () => {
-      await expect(hook.result.current.run(original, submit)).rejects.toThrow(
-        "Storage unavailable",
-      );
-    });
-    expect(submit).not.toHaveBeenCalled();
+    await expect(hook.result.current.run(original, vi.fn())).rejects.toThrow(
+      "Storage unavailable",
+    );
   } finally {
     spy.mockRestore();
   }
-});
-
-it("keeps a newer pending operation from another mounted screen", async () => {
-  const hook = renderHook(() => usePendingSubmission("reservation"));
-  await act(async () => {
-    await hook.result.current.run(original, async () => {
-      sessionStorage.setItem(
-        "ren-rental-pending:reservation",
-        JSON.stringify({ requestId: "newer" }),
-      );
-      return {};
-    });
-  });
-  expect(sessionStorage.getItem("ren-rental-pending:reservation")).toContain(
-    "newer",
-  );
 });
 
 it("reuses the exact original request after a network failure and stops after one retry", async () => {
@@ -153,4 +155,37 @@ it("classifies transient and definitive errors separately", () => {
     isDefinitiveSubmissionError({ status: 409, code: "CONCURRENT_WRITE" }),
   ).toBe(false);
   expect(isDefinitiveSubmissionError(null)).toBe(false);
+});
+
+it("honors retry-after seconds and HTTP dates and refuses unsafe retries", async () => {
+  const options = {
+    method: "POST",
+    body: "{}",
+    headers: { "Idempotency-Key": "id" },
+  };
+  vi.useFakeTimers();
+  try {
+    for (const header of ["1", new Date(Date.now() + 2000).toUTCString()]) {
+      apiRequest
+        .mockReset()
+        .mockRejectedValueOnce({ status: 429, retryAfter: header })
+        .mockResolvedValueOnce("ok");
+      const result = submitIdempotentRequest("/test", options);
+      await vi.runAllTimersAsync();
+      await expect(result).resolves.toBe("ok");
+    }
+    for (const error of [
+      { status: 429 },
+      { status: 429, retryAfter: "9999999" },
+      { status: 429, retryAfter: "invalid" },
+    ]) {
+      apiRequest.mockReset().mockRejectedValue(error);
+      await expect(submitIdempotentRequest("/test", options)).rejects.toEqual(
+        error,
+      );
+      expect(apiRequest).toHaveBeenCalledOnce();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });

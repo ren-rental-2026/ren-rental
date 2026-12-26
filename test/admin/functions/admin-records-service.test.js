@@ -52,32 +52,26 @@ describe("admin record API adapters", () => {
       "An invoice identifier is required.",
     );
 
-    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
-    stubApiPages([{ data: [], pagination: { totalPages: 1 } }]);
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
     await expect(getAdminInvoiceById("missing")).rejects.toThrow(
       "The invoice could not be found.",
     );
-
+    await expect(
+      getAdminInvoiceById(invoices[0].invoiceId),
+    ).resolves.toMatchObject({ invoiceId: invoices[0].invoiceId });
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
     stubApiPages([
-      {
-        data: [{ id: "db-invoice", reference: "INV-100", reservation: {} }],
-        pagination: { totalPages: 1 },
-      },
+      { data: { id: "db-invoice", reference: "INV-100", reservation: {} } },
     ]);
     await expect(getAdminInvoiceById("INV-100")).resolves.toMatchObject({
       invoiceId: "INV-100",
       apiId: "db-invoice",
     });
-    stubApiPages([
-      {
-        data: [{ id: "db-invoice", reference: "INV-100", reservation: {} }],
-        pagination: { totalPages: 1 },
-      },
-    ]);
-    await expect(getAdminInvoiceById("db-invoice")).resolves.toMatchObject({
-      invoiceId: "INV-100",
-      apiId: "db-invoice",
-    });
+    stubApiPages([{ data: null }]);
+    await expect(getAdminInvoiceById("missing")).rejects.toThrow(
+      "invalid response",
+    );
   });
 
   it("rejects an absent or invalid reservation detail response", async () => {
@@ -428,7 +422,8 @@ describe("admin record API adapters", () => {
 
     const { reservations, summary } = await getAdminReservations();
     expect(fetch).toHaveBeenCalledOnce();
-    expect(String(fetch.mock.calls[0][0])).not.toContain("?");
+    expect(String(fetch.mock.calls[0][0])).toContain("page=1");
+    expect(String(fetch.mock.calls[0][0])).toContain("pageSize=100");
     expect(reservations[0]).toMatchObject({
       reservationId: "REN-100",
       customerSnapshot: {
@@ -606,4 +601,46 @@ describe("admin record API adapters", () => {
     stubApiPages([{ data: [] }]);
     await expect(getAdminInvoices()).resolves.toEqual([]);
   });
+});
+
+import {
+  getHistoryPage,
+  exportHistory,
+  getBillingReservationOptionsPage,
+  getBillingReservationOptions,
+} from "../../../src/services/admin/records.js";
+it("validates history and billing picker contracts and forwards permissions", async () => {
+  const filters = { search: "", month: "ALL", status: "ALL", sort: "recent" };
+  stubApiPages([
+    { data: [], pagination: { total: 0 }, history: { counts: {}, months: [] } },
+  ]);
+  await expect(
+    getHistoryPage("vehicles", filters, { page: 1, pageSize: 12 }),
+  ).resolves.toMatchObject({ data: [] });
+  stubApiPages([{ data: null }]);
+  await expect(
+    getHistoryPage("invoices", filters, { page: 1, pageSize: 5 }),
+  ).rejects.toThrow("invalid response");
+  stubApiPages([{ data: [], pagination: { total: 0 } }]);
+  await expect(
+    getBillingReservationOptionsPage({ search: "abc", page: 1, pageSize: 5 }),
+  ).resolves.toMatchObject({ reservations: [] });
+  stubApiPages([{ data: null }]);
+  await expect(
+    getBillingReservationOptionsPage({ search: "", page: 1, pageSize: 5 }),
+  ).rejects.toThrow("invalid response");
+  stubApiPages([{ data: [], pagination: { totalPages: 1 } }]);
+  await expect(
+    getBillingReservationOptions(undefined, ["billing:read"]),
+  ).resolves.toEqual({ reservations: [] });
+  stubApiPages([{ data: [], pagination: { totalPages: 1 } }]);
+  await expect(
+    getBillingReservationOptions(undefined, ["reservations:read"]),
+  ).resolves.toMatchObject({ reservations: [] });
+  stubApiPages([{ data: [], pagination: { totalPages: 1 } }]);
+  await expect(exportHistory("invoices", filters)).resolves.toEqual([]);
+  stubApiPages([{ data: { id: "db-r", reference: "R1" } }]);
+  await expect(
+    getAdminReservationById("db-r", undefined, ["billing:read"]),
+  ).resolves.toMatchObject({ reservationId: "R1" });
 });

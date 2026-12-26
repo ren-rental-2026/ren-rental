@@ -31,6 +31,9 @@ import {
 } from "../../../services/admin/records.js";
 import { useState } from "react";
 import "./BillingHistory.scss";
+import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
+import { exportHistory } from "../../../services/admin/records.js";
+import { useHistoryPage } from "../shared/records/use-history-page.js";
 
 function invoiceCustomer(invoice) {
   return invoice.customerSnapshot;
@@ -140,10 +143,13 @@ function RecordRow({ row, actions, onDetails, onVoid }) {
   );
 }
 export default function BillingHistory({ onNavigate }) {
-  const { content, error, retry } = useAdminRecordsData(getAdminInvoices);
+  const local = isLocalMockAdminRecords();
+  const { content, error, retry } = useAdminRecordsData(
+    local ? getAdminInvoices : noLocalInvoices,
+  );
   const [dismissedError, setDismissedError] = useState(null);
 
-  if (!content && !error && !dismissedError)
+  if (local && !content && !error && !dismissedError)
     return <AdminContentLoading label="Loading billing history…" showHeader />;
 
   return (
@@ -163,8 +169,12 @@ export default function BillingHistory({ onNavigate }) {
     </>
   );
 }
-function BillingHistoryContent({ invoices, onNavigate, retry }) {
+const noLocalInvoices = () => null;
+
+function BillingHistoryContent({ invoices: mockInvoices, onNavigate, retry }) {
   const adminContent = useAdminContent();
+  const permissions = adminContent.contextPreferences?.permissions;
+  const canWrite = !permissions || permissions.includes("billing:write");
   const { billingHistory: ui } = adminContent.screens;
   const { copy, header, search: searchConfig, table } = ui;
   const [search, setSearch] = useState("");
@@ -175,8 +185,16 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
   const [voidError, setVoidError] = useState("");
   const [isVoiding, setIsVoiding] = useState(false);
   const [notice, setNotice] = useState("");
+  const local = isLocalMockAdminRecords();
+  const filters = { search, month, status };
+  const server = useHistoryPage("invoices", filters, table, !local);
+  const invoices = local ? mockInvoices : (server.content?.data ?? []);
+  const history = server.content?.history;
+  const stats = history?.stats;
   const monthOptions = getMonthOptions(
-    invoices.map((invoice) => invoice.createdAt),
+    history
+      ? history.months.map((value) => value + "-15T12:00:00Z")
+      : invoices.map((invoice) => invoice.createdAt),
   );
   const unfilteredRows = invoices.filter(
     (row) =>
@@ -190,34 +208,44 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
       : activeRows.filter((row) => status === "ALL" || row.status === status);
   const tabs = ui.tabs.map((tab) => ({
     ...tab,
-    count:
-      tab.value === "ALL"
+    count: history
+      ? tab.value === "ALL"
+        ? (history.counts.PAID ?? 0) + (history.counts.PENDING ?? 0)
+        : (history.counts[tab.value] ?? 0)
+      : tab.value === "ALL"
         ? activeRows.length
         : unfilteredRows.filter((row) => row.status === tab.value).length,
   }));
-  const pagination = useAdminRecordsPagination(
+  const localPagination = useAdminRecordsPagination(
     visibleRows,
     table.pageSizeOptions,
     table.defaultPageSize,
   );
+  const pagination = local ? localPagination : server.pagination;
   const activeInvoices = invoices.filter(
     (invoice) => invoice.status !== "VOID",
   );
-  const totalInvoiced = activeInvoices.reduce(
-    (sum, invoice) => sum + invoice.totalAmountInRupees,
-    0,
-  );
-  const paidTotal = activeInvoices.reduce(
-    (sum, invoice) => sum + invoice.paidAmountInRupees,
-    0,
-  );
+  const invoiceCount = stats?.invoiceCount ?? activeInvoices.length;
+  const totalInvoiced =
+    stats?.totalInvoiced ??
+    activeInvoices.reduce(
+      (sum, invoice) => sum + invoice.totalAmountInRupees,
+      0,
+    );
+  const paidTotal =
+    stats?.paidTotal ??
+    activeInvoices.reduce(
+      (sum, invoice) => sum + invoice.paidAmountInRupees,
+      0,
+    );
   const appliedPaidTotal = Math.min(paidTotal, totalInvoiced);
   const pendingInvoices = activeInvoices.filter(
     (invoice) => invoice.status === "PENDING",
   );
-  const customerCount = new Set(
-    activeInvoices.map((invoice) => invoice.customerId).filter(Boolean),
-  ).size;
+  const customerCount =
+    stats?.customerCount ??
+    new Set(activeInvoices.map((invoice) => invoice.customerId).filter(Boolean))
+      .size;
   const summaryCards = ui.cards.map((card, index) => {
     if (index === 0) {
       return {
@@ -225,7 +253,7 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
         value: totalInvoiced.toLocaleString("en-IN"),
         left: card.left.replace(
           /^\s*[\d,]+/,
-          activeInvoices.length.toLocaleString("en-IN"),
+          invoiceCount.toLocaleString("en-IN"),
         ),
         right: card.right.replace(
           /^\s*[\d,]+/,
@@ -244,30 +272,37 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
       };
     }
     if (index === 2) {
-      const balance = pendingInvoices.reduce(
-        (sum, invoice) =>
-          sum +
-          Math.max(0, invoice.totalAmountInRupees - invoice.paidAmountInRupees),
-        0,
-      );
+      const balance =
+        stats?.balance ??
+        pendingInvoices.reduce(
+          (sum, invoice) =>
+            sum +
+            Math.max(
+              0,
+              invoice.totalAmountInRupees - invoice.paidAmountInRupees,
+            ),
+          0,
+        );
       return {
         ...card,
         value: balance.toLocaleString("en-IN"),
         left: card.left.replace(
           /^\s*[\d,]+/,
-          pendingInvoices.length.toLocaleString("en-IN"),
+          (stats?.pendingCount ?? pendingInvoices.length).toLocaleString(
+            "en-IN",
+          ),
         ),
       };
     }
     if (index === 3) {
-      const averageInvoiceValue = activeInvoices.length
-        ? Math.round(totalInvoiced / activeInvoices.length)
+      const averageInvoiceValue = invoiceCount
+        ? Math.round(totalInvoiced / invoiceCount)
         : 0;
       return {
         ...card,
         value: averageInvoiceValue.toLocaleString("en-IN"),
-        left: activeInvoices.length
-          ? `₹${totalInvoiced.toLocaleString("en-IN")} total ÷ ${activeInvoices.length.toLocaleString("en-IN")} invoices`
+        left: invoiceCount
+          ? `₹${totalInvoiced.toLocaleString("en-IN")} total ÷ ${invoiceCount.toLocaleString("en-IN")} invoices`
           : "No active invoices",
       };
     }
@@ -300,17 +335,25 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
       setInvoiceToVoid(null);
       setVoidReason("");
       setNotice(copy.voidSuccess);
-      await retry?.();
+      if (local) retry?.();
+      else server.retry();
     } catch (error) {
       setVoidError(error.message || copy.voidFailure);
     } finally {
       setIsVoiding(false);
     }
   }
-  function exportLedger() {
+  async function exportLedger() {
+    let rows;
+    try {
+      rows = local ? visibleRows : await exportHistory("invoices", filters);
+    } catch {
+      setNotice("Could not export invoices. Please try again.");
+      return;
+    }
     const csv = [
       "Invoice Number,Status,Reservation Number,Created At,Total Amount",
-      ...visibleRows.map((row) =>
+      ...rows.map((row) =>
         [
           row.invoiceId,
           row.status,
@@ -345,15 +388,25 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
               variant: "secondary",
               onClick: exportLedger,
             },
-            {
-              id: "create-bill",
-              icon: header.createIcon,
-              label: header.createLabel,
-              variant: "primary",
-              onClick: () => onNavigate(ADMIN_PATHS.newInvoice),
-            },
+            ...(canWrite
+              ? [
+                  {
+                    id: "create-bill",
+                    icon: header.createIcon,
+                    label: header.createLabel,
+                    variant: "primary",
+                    onClick: () => onNavigate(ADMIN_PATHS.newInvoice),
+                  },
+                ]
+              : []),
           ]}
         />
+        {server.error && (
+          <ApiErrorScreen error={server.error} onRetry={server.retry} />
+        )}
+        {!local && !server.content && !server.error && (
+          <AdminContentLoading label="Loading billing history…" />
+        )}
         <AdminRecordsSummary cards={summaryCards} columns={4} />
         <AdminRecordsFilters
           search={searchConfig}
@@ -372,6 +425,7 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
           {/* Right: Month-based billing period */}
           <div className="flex items-center gap-3">
             <AdminRecordsMonthPicker
+              key={monthOptions.map(({ value }) => value).join(",")}
               options={monthOptions}
               title="billing period"
               value={month}
@@ -392,7 +446,11 @@ function BillingHistoryContent({ invoices, onNavigate, retry }) {
               row={row}
               onDetails={openInvoice}
               onVoid={openVoidDialog}
-              actions={ui.actions}
+              actions={
+                canWrite
+                  ? ui.actions
+                  : ui.actions.filter(({ id }) => id !== "void")
+              }
             />
           )}
         />

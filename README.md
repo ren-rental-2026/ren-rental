@@ -68,7 +68,7 @@ npm run preview
 
 ## Home content API
 
-Browser-facing Pages Function paths are grouped under `PAGES_FUNCTION_ENDPOINTS`; backend Worker resource paths remain in `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/api-endpoints.js`. Locally, set `VITE_CONTENT_API_ORIGIN` in the ignored `.env.local` file to call the content Worker directly from the browser. The Worker must allow `http://localhost:5173` in its `CORS_ORIGIN` setting. In Cloudflare Pages, leave `VITE_CONTENT_API_ORIGIN` unset and keep `VITE_API_BASE_URL=/api/v1` so the browser uses the same-origin Pages Functions. Keep the existing Service binding named `CONTENT_API` targeting `ren-rental-api` under the Pages project's Settings > Bindings. Set it for Production and any Preview environment that needs live content. For deployments without the service binding, `CONTENT_API_ORIGIN` can point to an API origin reachable by the Pages Function.
+Browser-facing Pages Function paths are grouped under `PAGES_FUNCTION_ENDPOINTS`; backend Worker resource paths remain in `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/api-endpoints.js`. Locally, set `VITE_CONTENT_API_ORIGIN` in the ignored `.env.local` file to call the content Worker directly from the browser. The Worker must allow `http://localhost:5173` in its `CORS_ORIGIN` setting. In Cloudflare Pages, leave `VITE_CONTENT_API_ORIGIN` unset and keep `VITE_API_BASE_URL=/api/v1` so the browser uses the same-origin Pages Functions. Keep the existing Service binding named `CONTENT_API` targeting `ren-rental-api` under the Pages project's Settings > Bindings. Set it for Production and any Preview environment that needs live content. Configure a Pages rate limit for `/api/v1/telemetry` if an environment-wide limit is required. The checked-in handler also caps telemetry per instance. For deployments without the service binding, `CONTENT_API_ORIGIN` can point to an API origin reachable by the Pages Function.
 
 Home loads feature cards, rental plans, policy notes, and founder profiles from one `GET /api/v1/public/content/home` Pages Function request. Local development calls the Worker origin directly at its existing `/api/v1/content/home` endpoint; Vite rewrites the namespaced local route to that backend path. The Pages route at `functions/api/v1/public/content/[key].js` forwards production requests and permits only endpoints listed in `PUBLIC_CONTENT_ROUTES`.
 
@@ -150,3 +150,7 @@ Billing drafts, reservation drafts, and new intake submissions are still stored 
 ## Brochure asset
 
 The landing page's **BROCHURE** action downloads `public/images/brochure.png`.
+
+### Cross-repository contract check
+
+Update `config/api-contract-revision.txt` to the full approved API commit SHA for this UI release. Commit and publish the API revision first so CI can fetch it. The checked-in SHA currently names the last published API revision. Bump it before releasing UI changes that require the new Finance, history, or recovery contracts. If the API repository is private, set the `API_CONTRACT_READ_TOKEN` Actions secret to a credential with read-only access to the API repository. Protected secrets are unavailable to fork pull requests, so run the cross-repo check from a trusted branch when needed. Local checks can use the sibling API checkout or set `REN_RENTAL_API_ROOT` to an explicit checkout.

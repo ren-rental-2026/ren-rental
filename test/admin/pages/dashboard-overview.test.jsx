@@ -471,3 +471,42 @@ it("handles missing optional fields, unavailable data and fallback fleet allocat
   render(<DashboardOverview header={{ title: "Dashboard" }} />);
   expect(await screen.findByRole("alert")).toBeInTheDocument();
 });
+
+it("hides actions and quick links for restricted staff", async () => {
+  const { AdminContentContext } =
+    await import("../../../src/pages/admin/shared/admin-content-context.js");
+  const { localAdminContent } =
+    await import("../../../src/data/admin/content/admin-content-bundle.js");
+  const content = {
+    ...localAdminContent.content,
+    contextPreferences: { permissions: [], allowedPages: [] },
+  };
+  render(
+    <AdminContentContext.Provider value={content}>
+      <DashboardOverview header={{ title: "Dashboard" }} />
+    </AdminContentContext.Provider>,
+  );
+  await screen.findByRole("heading", { name: "Dashboard" });
+  expect(
+    screen.queryByRole("button", { name: /Create Reservation/i }),
+  ).not.toBeInTheDocument();
+});
+
+it("ignores dashboard data after unmount", async () => {
+  let resolve;
+  const pending = new Promise((done) => {
+    resolve = done;
+  });
+  const module =
+    await import("../../../src/pages/admin/dashboard/dashboard-data.js");
+  const spy = vi.spyOn(module, "loadDashboard").mockReturnValueOnce(pending);
+  const view = render(<DashboardOverview header={{ title: "Dashboard" }} />);
+  view.unmount();
+  await import("@testing-library/react").then(({ act }) =>
+    act(async () => {
+      resolve({});
+      await pending;
+    }),
+  );
+  spy.mockRestore();
+});

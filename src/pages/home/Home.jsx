@@ -21,11 +21,60 @@ import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/api-endpoints.js";
 
 const HOME_SECTIONS = ["Fleet", "Experience", "Packages", "Enquiry"];
 const CALLBACK_REQUEST_KEY = "ren-rental-pending-callback";
+const CALLBACK_REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
 
-function readCallbackRequestId() {
+async function callbackFingerprint(salt, serializedPayload) {
+  const bytes = new TextEncoder().encode(
+    JSON.stringify([salt, serializedPayload]),
+  );
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (value) =>
+    value.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+async function readCallbackRequestState() {
   try {
-    return window.sessionStorage.getItem(CALLBACK_REQUEST_KEY);
+    const saved = window.sessionStorage.getItem(CALLBACK_REQUEST_KEY);
+    if (!saved) return null;
+    const state = JSON.parse(saved);
+    if (
+      typeof state?.requestId === "string" &&
+      typeof state.salt === "string" &&
+      typeof state.fingerprint === "string" &&
+      state.expiresAt > Date.now()
+    )
+      return state;
+    window.sessionStorage.removeItem(CALLBACK_REQUEST_KEY);
+    if (
+      typeof state?.requestId === "string" &&
+      typeof state.payload === "string"
+    ) {
+      // Upgrade a pending request from the previous UI without retaining raw contact details.
+      const salt = crypto.randomUUID();
+      const upgraded = {
+        requestId: state.requestId,
+        salt,
+        fingerprint: await callbackFingerprint(salt, state.payload),
+        expiresAt: Date.now() + CALLBACK_REQUEST_TTL_MS,
+      };
+      try {
+        window.sessionStorage.setItem(
+          CALLBACK_REQUEST_KEY,
+          JSON.stringify(upgraded),
+        );
+      } catch {
+        /* The raw payload has been removed. */
+      }
+      return upgraded;
+    }
+    return null;
   } catch {
+    try {
+      window.sessionStorage.removeItem(CALLBACK_REQUEST_KEY);
+    } catch {
+      /* Storage is unavailable. */
+    }
     return null;
   }
 }
@@ -36,7 +85,11 @@ export default function Home({ onAdminOpen }) {
   const [scrolled, setScrolled] = useState(false);
   const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
   const logoTapsRef = useRef({ start: 0, count: 0 });
-  const callbackRequestIdRef = useRef(readCallbackRequestId());
+  const callbackRequestStateRef = useRef(null);
+  const callbackStorageRef = useRef(null);
+  useEffect(() => {
+    callbackStorageRef.current ??= readCallbackRequestState();
+  }, []);
 
   const heroRef = useRef(null);
   const experienceRef = useRef(null);
@@ -141,10 +194,32 @@ export default function Home({ onAdminOpen }) {
       console.error("Could not open WhatsApp:", error);
     }
 
-    const requestId = callbackRequestIdRef.current ?? crypto.randomUUID();
-    callbackRequestIdRef.current = requestId;
+    const payload = { travelDate, mobile, name, email, source: "callback" };
+    const previous =
+      callbackRequestStateRef.current ??
+      (await (callbackStorageRef.current ??= readCallbackRequestState()));
+    const salt =
+      previous?.expiresAt > Date.now() ? previous.salt : crypto.randomUUID();
+    const fingerprint = await callbackFingerprint(
+      salt,
+      JSON.stringify(payload),
+    );
+    const state =
+      previous?.expiresAt > Date.now() && previous.fingerprint === fingerprint
+        ? previous
+        : {
+            requestId: crypto.randomUUID(),
+            salt,
+            fingerprint,
+            expiresAt: Date.now() + CALLBACK_REQUEST_TTL_MS,
+          };
+    const { requestId } = state;
+    callbackRequestStateRef.current = state;
     try {
-      window.sessionStorage.setItem(CALLBACK_REQUEST_KEY, requestId);
+      window.sessionStorage.setItem(
+        CALLBACK_REQUEST_KEY,
+        JSON.stringify(state),
+      );
     } catch {
       // Keep the in-memory request ID if browser storage is unavailable.
     }
@@ -155,19 +230,18 @@ export default function Home({ onAdminOpen }) {
         credentials: "omit",
         expectedStatus: 201,
         signal: AbortSignal.timeout(15_000),
-        body: JSON.stringify({
-          travelDate,
-          mobile,
-          name,
-          email,
-          source: "callback",
-          requestId,
-        }),
+        body: JSON.stringify({ ...payload, requestId }),
       },
     );
-    const emailSent = response?.data?.emailSent === true;
+    if (
+      response?.data?.status !== "RECEIVED" ||
+      typeof response.data.emailSent !== "boolean"
+    )
+      throw new Error("The callback response could not be confirmed.");
+    const emailSent = response.data.emailSent;
     if (emailSent) {
-      callbackRequestIdRef.current = null;
+      callbackRequestStateRef.current = null;
+      callbackStorageRef.current = Promise.resolve(null);
       try {
         window.sessionStorage.removeItem(CALLBACK_REQUEST_KEY);
       } catch {

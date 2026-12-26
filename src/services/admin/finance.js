@@ -119,39 +119,74 @@ function financeSignal(signal) {
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
+export async function getFinanceLedgerPage(
+  { month, page, pageSize, type, search },
+  signal,
+) {
+  if (isLocalMockAdminRecords()) {
+    const data = getMockLedger(month);
+    const query = search.trim().toLowerCase();
+    const rows = data.transactions
+      .filter((row) => {
+        const [year, monthNumber, day] = row.date.split("-").map(Number);
+        return (
+          (type === "All" || row.type === type) &&
+          [
+            row.reference,
+            row.usage,
+            row.category,
+            `${monthNumber}/${day}/${String(year).slice(-2)}`,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(query)
+        );
+      })
+      .sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) ||
+          String(a.id).localeCompare(String(b.id), undefined, {
+            numeric: true,
+          }),
+      );
+    return {
+      ...data,
+      transactions: rows.slice((page - 1) * pageSize, page * pageSize),
+      pagination: {
+        total: rows.length,
+        totalPages: Math.ceil(rows.length / pageSize),
+      },
+    };
+  }
+  const query = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+  if (month) query.set("month", month);
+  if (type !== "All") query.set("type", type.toUpperCase());
+  if (search.trim()) query.set("search", search.trim().slice(0, 120));
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.finance}?${query}`,
+    { expectedStatus: 200, cache: "no-store", signal: financeSignal(signal) },
+  );
+  if (
+    !Array.isArray(response?.data?.transactions) ||
+    !Number.isInteger(response.pagination?.total)
+  )
+    throw new Error("The finance API returned an invalid response.");
+  return { ...response.data, pagination: response.pagination };
+}
+
 export async function getFinanceLedger(month, signal) {
   if (isLocalMockAdminRecords()) return getMockLedger(month);
-  let page = 1;
-  let totalPages;
-  let firstData;
-  const transactions = [];
-  do {
-    const query = new URLSearchParams({
-      page: String(page),
-      pageSize: "100",
-    });
-    if (month) query.set("month", month);
-    const response = await apiRequest(
-      `${PAGES_FUNCTION_ENDPOINTS.finance}?${query.toString()}`,
-      {
-        method: "GET",
-        expectedStatus: 200,
-        cache: "no-store",
-        signal: financeSignal(signal),
-      },
-    );
-    if (!Array.isArray(response?.data?.transactions))
-      throw new Error("The finance API returned an invalid response.");
-    firstData ??= response.data;
-    transactions.push(...response.data.transactions);
-    const nextTotalPages = response.pagination?.totalPages;
-    totalPages =
-      Number.isInteger(nextTotalPages) && nextTotalPages > 0
-        ? nextTotalPages
-        : 1;
-    page += 1;
-  } while (page <= totalPages);
-  return { ...firstData, transactions };
+  const query = month ? "?" + new URLSearchParams({ month }) : "";
+  const response = await apiRequest(
+    `${PAGES_FUNCTION_ENDPOINTS.finance}${query}`,
+    { expectedStatus: 200, cache: "no-store", signal: financeSignal(signal) },
+  );
+  if (!Array.isArray(response?.data?.transactions))
+    throw new Error("The finance API returned an invalid response.");
+  return response.data;
 }
 
 export async function createFinanceTransaction(transaction) {

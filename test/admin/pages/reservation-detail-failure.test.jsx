@@ -10,10 +10,12 @@ vi.mock("../../../src/services/admin/records.js", () => ({
   getAdminInvoicesForReservation: vi.fn(),
   getAdminReservationById: vi.fn(),
   getAdminReservations: vi.fn(),
+  getHistoryPage: vi.fn(),
   markAdminReservationCompleted: vi.fn(),
 }));
 
 import {
+  getHistoryPage,
   getAdminReservationById,
   getAdminReservations,
 } from "../../../src/services/admin/records.js";
@@ -21,7 +23,14 @@ import { localAdminRecords } from "../../../src/services/admin/records-mock.js";
 import Reservations from "../../../src/pages/admin/reservations/Reservations.jsx";
 
 describe("reservation detail request errors", () => {
+  const navigate = vi.fn();
   beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(getHistoryPage).mockImplementation(async () => ({
+      data: await getAdminReservations(),
+      pagination: { total: 2, totalPages: 1, page: 1, pageSize: 10 },
+      history: { months: [], counts: {} },
+    }));
     const reservation = localAdminRecords
       .reservations()
       .find(({ reservationId }) => reservationId === "REN-8842");
@@ -33,7 +42,7 @@ describe("reservation detail request errors", () => {
 
   it("shows an error when the selected reservation detail request fails", async () => {
     render(
-      <Reservations initialReservationId="REN-8842" onNavigate={vi.fn()} />,
+      <Reservations initialReservationId="REN-8842" onNavigate={navigate} />,
     );
 
     expect(
@@ -55,7 +64,7 @@ describe("reservation detail request errors", () => {
       });
     });
     const page = render(
-      <Reservations initialReservationId="REN-8842" onNavigate={vi.fn()} />,
+      <Reservations initialReservationId="REN-8842" onNavigate={navigate} />,
     );
     await waitFor(() => expect(rejectDetails).toBeTypeOf("function"));
     page.unmount();
@@ -85,7 +94,7 @@ describe("reservation detail request errors", () => {
       },
     ]);
 
-    render(<Reservations onNavigate={vi.fn()} />);
+    render(<Reservations onNavigate={navigate} />);
 
     expect(await screen.findByText("1 Vehicle")).toBeInTheDocument();
     expect(screen.getByText("7,500")).toBeInTheDocument();

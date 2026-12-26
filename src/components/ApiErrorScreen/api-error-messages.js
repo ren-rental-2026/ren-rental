@@ -113,6 +113,9 @@ export const API_ERROR_MESSAGES = {
   FINANCE_MONTH_CLOSED: shared(
     "Transactions in a closed finance month cannot be changed.",
   ),
+  FINANCE_BALANCE_OUT_OF_RANGE: shared(
+    "Correct the open month balance before saving this change or closing the month.",
+  ),
   FINANCE_MONTH_NOT_ACTIVE: shared(
     "This finance month is not active. Refresh the ledger and try again.",
   ),

@@ -1,3 +1,5 @@
+import { useDialogFocus } from "../shared/use-dialog-focus.js";
+import { useAdminPermission } from "../shared/admin-content-context.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
 import { textError, isCalendarDate } from "../../../utils/input-validation.js";
 import usePendingSubmission from "../shared/use-pending-submission.js";
@@ -67,6 +69,9 @@ function EntryModal({ entry, saving, onClose, onSave }) {
   const [amount, setAmount] = useState(entry?.amount ?? "");
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [validationError, setValidationError] = useState("");
+  const dialogRef = useDialogFocus(true, () => {
+    if (!saving) onClose();
+  });
 
   return (
     <div
@@ -80,6 +85,8 @@ function EntryModal({ entry, saving, onClose, onSave }) {
         aria-modal="true"
         className="finance-payment-modal pending-dues-modal"
         role="dialog"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="finance-modal-accent" aria-hidden="true" />
         <form
@@ -402,6 +409,10 @@ export default function FinancePendingQueue() {
   }
 
   const submission = usePendingSubmission("pending-money-create");
+  const canWrite = useAdminPermission("finance:write");
+  const deleteDialogRef = useDialogFocus(Boolean(deletingEntry), () => {
+    if (!saving) setDeletingEntry(null);
+  });
 
   async function saveEntry(entry, retry = false) {
     setSaving(true);
@@ -412,7 +423,7 @@ export default function FinancePendingQueue() {
       else {
         await submission.run(
           retry
-            ? submission.pending
+            ? submission.original
             : { requestId: crypto.randomUUID(), entry },
           (original) =>
             createPendingMoneyEntry(original.entry, original.requestId),
@@ -458,29 +469,34 @@ export default function FinancePendingQueue() {
         <AdminHeader
           breadcrumbTrail="financePending"
           header={copy.header}
-          actions={[
-            {
-              id: "add-pending-entry",
-              icon: "add",
-              label: copy.header.createLabel,
-              variant: "primary",
-              onClick: () => {
-                if (!submission.pending) setIsAddOpen(true);
-              },
-            },
-          ]}
+          actions={
+            canWrite
+              ? [
+                  {
+                    id: "add-pending-entry",
+                    icon: "add",
+                    label: copy.header.createLabel,
+                    variant: "primary",
+                    onClick: () => {
+                      if (!submission.pending) setIsAddOpen(true);
+                    },
+                  },
+                ]
+              : []
+          }
           showBadge={false}
           showExport={false}
         />
 
-        {submission.pending && (
+        {canWrite && (
           <PendingSubmission
             label="Pending entry"
+            recovery={submission}
             busy={saving}
             onRetry={() => {
               setIsAddOpen(false);
               setEditingEntry(null);
-              void saveEntry(submission.pending.entry, true);
+              void saveEntry(submission.original?.entry, true);
             }}
           />
         )}
@@ -570,11 +586,11 @@ export default function FinancePendingQueue() {
                 </span>
               </td>
               <td data-label="Actions" className="px-4 py-3.5 text-right pr-6">
-                {entry.status === "Pending" ? (
+                {entry.status === "Pending" && canWrite ? (
                   <div className="pending-dues-actions">
                     <button
                       className="pending-dues-icon-button"
-                      disabled={saving}
+                      disabled={!canWrite || saving}
                       aria-label={`Edit ${entry.name}`}
                       title="Edit entry"
                       onClick={() => setEditingEntry(entry)}
@@ -589,7 +605,7 @@ export default function FinancePendingQueue() {
                     </button>
                     <button
                       className="pending-dues-icon-button pending-dues-delete"
-                      disabled={saving}
+                      disabled={!canWrite || saving}
                       aria-label={`Delete ${entry.name}`}
                       title="Delete entry"
                       onClick={() => setDeletingEntry(entry)}
@@ -604,7 +620,7 @@ export default function FinancePendingQueue() {
                     </button>
                     <button
                       className="pending-dues-icon-button pending-dues-paid-icon"
-                      disabled={saving}
+                      disabled={!canWrite || saving}
                       onClick={() => markAsPaid(entry.id)}
                       aria-label={`Mark as paid ${entry.name}`}
                       title="Mark as Paid"
@@ -618,9 +634,9 @@ export default function FinancePendingQueue() {
                       </span>
                     </button>
                   </div>
-                ) : (
+                ) : entry.status === "Paid" ? (
                   <span className="pending-dues-paid-label">✓ Paid</span>
-                )}
+                ) : null}
               </td>
             </tr>
           )}
@@ -642,6 +658,8 @@ export default function FinancePendingQueue() {
           <section
             className="finance-payment-modal pending-dues-modal"
             role="alertdialog"
+            ref={deleteDialogRef}
+            tabIndex={-1}
             aria-modal="true"
             aria-labelledby="delete-pending-title"
           >

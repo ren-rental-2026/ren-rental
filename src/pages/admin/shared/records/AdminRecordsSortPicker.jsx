@@ -16,6 +16,7 @@ export default function AdminRecordsSortPicker({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const pickerRef = useRef(null);
+  const triggerRef = useRef(null);
   const selectedOption = options.find((option) => option.value === value);
 
   useEffect(() => {
@@ -25,7 +26,11 @@ export default function AdminRecordsSortPicker({
       if (!pickerRef.current?.contains(event.target)) setIsOpen(false);
     };
     const closeOnEscape = (event) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape" && pickerRef.current?.contains(event.target)) {
+        event.preventDefault();
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
     };
 
     document.addEventListener("pointerdown", closeOnOutsideClick);
@@ -36,9 +41,24 @@ export default function AdminRecordsSortPicker({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (isOpen)
+      (
+        pickerRef.current?.querySelector('[aria-selected="true"]') ??
+        pickerRef.current?.querySelector('[role="option"]')
+      )?.focus();
+  }, [isOpen]);
+
   return (
     <div className="admin-records-sort-picker" ref={pickerRef}>
       <button
+        ref={triggerRef}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         aria-expanded={isOpen}
         disabled={disabled}
         aria-haspopup="listbox"
@@ -57,6 +77,22 @@ export default function AdminRecordsSortPicker({
           aria-label={menuLabel}
           className="admin-records-sort-picker-menu"
           role="listbox"
+          onKeyDown={(event) => {
+            const items = [
+              ...event.currentTarget.querySelectorAll('[role="option"]'),
+            ];
+            const index = items.indexOf(event.target);
+            if (index < 0) return;
+            let next;
+            if (event.key === "ArrowDown") next = (index + 1) % items.length;
+            else if (event.key === "ArrowUp")
+              next = (index + items.length - 1) % items.length;
+            else if (event.key === "Home") next = 0;
+            else if (event.key === "End") next = items.length - 1;
+            else return;
+            event.preventDefault();
+            items[next]?.focus();
+          }}
         >
           {options.map((option) => (
             <button
@@ -66,6 +102,7 @@ export default function AdminRecordsSortPicker({
               onClick={() => {
                 onChange(option.value);
                 setIsOpen(false);
+                triggerRef.current?.focus();
               }}
               role="option"
               type="button"

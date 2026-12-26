@@ -17,14 +17,27 @@ const finance = vi.hoisted(() => ({
   getFinanceLedger: vi.fn(),
   createFinanceTransaction: vi.fn(),
   updateFinanceTransaction: vi.fn(),
+  deleteFinanceTransaction: vi.fn(),
   completeFinanceMonth: vi.fn(),
   calendarDate: "2026-12-15",
+  pages: 1,
 }));
 
+vi.mock("../../../src/services/admin/records-mode.js", () => ({
+  isLocalMockAdminRecords: () => true,
+}));
 vi.mock("../../../src/services/admin/finance.js", () => ({
   getFinanceLedger: finance.getFinanceLedger,
+  getFinanceLedgerPage: async (_query, signal) => ({
+    ...(await finance.getFinanceLedger(_query.month, signal)),
+    pagination:
+      _query.pageSize === 20 && finance.pages
+        ? { totalPages: finance.pages }
+        : { totalPages: 1 },
+  }),
   createFinanceTransaction: finance.createFinanceTransaction,
   updateFinanceTransaction: finance.updateFinanceTransaction,
+  deleteFinanceTransaction: finance.deleteFinanceTransaction,
   completeFinanceMonth: finance.completeFinanceMonth,
 }));
 
@@ -79,18 +92,28 @@ const ledger = {
 };
 
 beforeEach(() => {
+  sessionStorage.clear();
   finance.getFinanceLedger.mockResolvedValue(structuredClone(ledger));
   finance.createFinanceTransaction.mockReset();
   finance.updateFinanceTransaction.mockReset();
+  finance.deleteFinanceTransaction.mockReset();
   finance.completeFinanceMonth.mockReset();
   finance.calendarDate = "2026-12-15";
+  finance.pages = 1;
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  sessionStorage.clear();
+  vi.restoreAllMocks();
+});
 
 async function renderFinance() {
   render(<Finance />);
-  await screen.findByRole("heading", { name: financeUi.ui.header.title });
+  await waitFor(() =>
+    expect(
+      screen.queryByText("Loading finance ledger…"),
+    ).not.toBeInTheDocument(),
+  );
 }
 
 function completeForm() {
@@ -157,45 +180,28 @@ it("ignores repeat finance form submissions while the request is pending", async
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
-it("replays the original finance transaction after a refresh", async () => {
-  const submission = {
-    requestId: "stable-id",
-    month: "2026-12",
-    date: "2026-12-15",
-    type: "Credit",
-    category: "Customer",
-    description: "Recovered transaction",
-    amountRupees: 500,
-  };
+it("requires review of a submission after a refresh", async () => {
   sessionStorage.setItem(
-    "ren-rental-pending:finance-transaction",
-    JSON.stringify(submission),
+    "ren-rental-recovery:local:finance-transaction",
+    JSON.stringify({
+      requestId: "stable-id",
+      expiresAt: Date.now() + 60000,
+    }),
   );
-  finance.createFinanceTransaction
-    .mockRejectedValueOnce(new Error("Offline"))
-    .mockResolvedValueOnce({ id: "one" });
   await renderFinance();
   fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
-  expect(finance.createFinanceTransaction).not.toHaveBeenCalled();
-  const retry = screen.getByRole("button", {
-    name: "Retry original submission",
-  });
-  act(() => {
-    fireEvent.click(retry);
-    fireEvent.click(retry);
-  });
-  await screen.findByRole("dialog");
-  expect(finance.createFinanceTransaction).toHaveBeenCalledWith(submission);
-  fireEvent.click(screen.getByRole("button", { name: "Close error" }));
   fireEvent.click(
-    screen.getByRole("button", { name: "Retry original submission" }),
+    screen.getByRole("button", { name: "Check original submission" }),
   );
-  await waitFor(() =>
-    expect(
-      sessionStorage.getItem("ren-rental-pending:finance-transaction"),
-    ).toBeNull(),
+  expect(screen.getByRole("status")).toHaveTextContent(/signed-in staff/i);
+  expect(finance.createFinanceTransaction).not.toHaveBeenCalled();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Clear after reviewing records" }),
   );
-  expect(finance.createFinanceTransaction).toHaveBeenCalledTimes(2);
+  expect(
+    sessionStorage.getItem("ren-rental-recovery:local:finance-transaction"),
+  ).toBeNull();
 });
 
 it("shows the generic finance save error and keeps retry data", async () => {
@@ -210,7 +216,7 @@ it("shows the generic finance save error and keeps retry data", async () => {
     "Could not save this transaction.",
   );
   expect(
-    sessionStorage.getItem("ren-rental-pending:finance-transaction"),
+    sessionStorage.getItem("ren-rental-recovery:local:finance-transaction"),
   ).not.toBeNull();
 });
 
@@ -276,7 +282,7 @@ it("opens a statement preview and formats an empty edited transaction date", asy
     }),
   );
   expect(
-    screen.getByRole("dialog", { name: /December 2026/i }),
+    await screen.findByRole("dialog", { name: /December 2026/i }),
   ).toBeInTheDocument();
   fireEvent.click(
     screen.getByRole("button", { name: financeUi.ui.preview.close }),
@@ -348,4 +354,230 @@ it("rejects unsafe finance descriptions, impossible dates and excessive amounts"
   fireEvent.submit(document.querySelector(".finance-payment-form"));
   expect(screen.getByRole("alert")).toHaveTextContent("positive amount");
   expect(finance.createFinanceTransaction).not.toHaveBeenCalled();
+});
+
+it("loads transaction pages and clamps a page when records disappear", async () => {
+  finance.pages = 3;
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+  await screen.findByText("Page 2 / 3");
+  fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+  await screen.findByText("Page 1 / 3");
+  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+  await screen.findByText("Page 2 / 3");
+  finance.pages = 1;
+  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+  await screen.findByText("Page 1 / 1");
+});
+
+it("shows a preview error and allows retry", async () => {
+  await renderFinance();
+  finance.getFinanceLedger.mockRejectedValueOnce(new Error("Preview failed"));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: financeUi.ui.filters.downloadPreviewLabel,
+    }),
+  );
+  expect(
+    await screen.findByRole("dialog", {
+      name: /We couldn’t complete that request/i,
+    }),
+  ).toBeVisible();
+});
+
+it("keeps a failed submission available for retry within the session", async () => {
+  finance.createFinanceTransaction
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValueOnce({ id: "saved" });
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  completeForm();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Offline");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry original submission" }),
+  );
+  await waitFor(() =>
+    expect(finance.createFinanceTransaction).toHaveBeenCalledTimes(2),
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: "Retry original submission" }),
+    ).toBeNull(),
+  );
+  expect(finance.createFinanceTransaction.mock.calls[0][0]).toEqual(
+    finance.createFinanceTransaction.mock.calls[1][0],
+  );
+});
+
+it("shows the blocking error for a failed initial load", async () => {
+  finance.getFinanceLedger.mockRejectedValueOnce(new Error("Unavailable"));
+  render(<Finance />);
+  expect(
+    await screen.findByRole("heading", {
+      name: "We couldn’t complete that request.",
+    }),
+  ).toBeVisible();
+});
+
+it("handles a failed recovery and allows a later retry", async () => {
+  finance.createFinanceTransaction.mockRejectedValue(new Error("Offline"));
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  completeForm();
+  await screen.findByRole("alert");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry original submission" }),
+  );
+  await waitFor(() =>
+    expect(finance.createFinanceTransaction).toHaveBeenCalledTimes(2),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry original submission" }),
+  );
+  expect(
+    await screen.findByRole("dialog", {
+      name: /We couldn’t complete that request/i,
+    }),
+  ).toBeVisible();
+});
+
+it("closes the transaction confirmation with Escape", async () => {
+  await renderFinance();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Delete transaction: Rental payment" }),
+  );
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+
+function clickHandlerDirectly(button) {
+  const key = Object.keys(button).find((name) =>
+    name.startsWith("__reactProps"),
+  );
+  button[key].onClick();
+}
+
+it("keeps the payment form open while its request is saving", async () => {
+  let finish;
+  finance.createFinanceTransaction.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  completeForm();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.getByRole("dialog")).toBeVisible();
+  await act(async () => finish({ id: "saved" }));
+});
+
+it("prevents duplicate preview requests while preparing", async () => {
+  let finish;
+  finance.getFinanceLedger
+    .mockImplementationOnce(() => Promise.resolve(structuredClone(ledger)))
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+  await renderFinance();
+  const button = screen.getByRole("button", {
+    name: financeUi.ui.filters.downloadPreviewLabel,
+  });
+  fireEvent.click(button);
+  clickHandlerDirectly(button);
+  expect(finance.getFinanceLedger).toHaveBeenCalledTimes(2);
+  await act(async () => finish({ ...structuredClone(ledger), months: [] }));
+  expect(
+    await screen.findByRole("dialog", { name: /December 2026/i }),
+  ).toBeVisible();
+});
+
+it("does not render a ledger without an account", async () => {
+  finance.getFinanceLedger.mockResolvedValue({
+    ...structuredClone(ledger),
+    account: null,
+  });
+  const view = render(<Finance />);
+  await waitFor(() => expect(finance.getFinanceLedger).toHaveBeenCalled());
+  await waitFor(() =>
+    expect(screen.queryByText("Loading finance ledger…")).toBeNull(),
+  );
+  expect(view.container).toBeEmptyDOMElement();
+});
+
+it("keeps deletion confirmation open while deletion is in progress", async () => {
+  let finish;
+  const { deleteFinanceTransaction } =
+    await import("../../../src/services/admin/finance.js");
+  deleteFinanceTransaction.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await renderFinance();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Delete transaction: Rental payment" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Delete transaction" }));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.getByRole("alertdialog")).toBeVisible();
+  await act(async () => finish());
+});
+
+it("does not start a second recovery while the first is pending", async () => {
+  let finish;
+  finance.createFinanceTransaction
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+  await renderFinance();
+  fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Choose transaction date" }),
+  );
+  completeForm();
+  await screen.findByRole("alert");
+  const retry = screen.getByRole("button", {
+    name: "Retry original submission",
+  });
+  act(() => {
+    clickHandlerDirectly(retry);
+    clickHandlerDirectly(retry);
+  });
+  expect(finance.createFinanceTransaction).toHaveBeenCalledTimes(2);
+  await act(async () => finish({ id: "saved" }));
+});
+
+it("ignores a rejected request after unmount", async () => {
+  let reject;
+  finance.getFinanceLedger.mockImplementation(
+    () =>
+      new Promise((_resolve, fail) => {
+        reject = fail;
+      }),
+  );
+  const view = render(<Finance />);
+  await waitFor(() => expect(reject).toBeTypeOf("function"));
+  view.unmount();
+  await act(async () => reject(new Error("Aborted")));
 });

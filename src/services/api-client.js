@@ -53,11 +53,13 @@ export async function apiRequest(
     (expectedStatus !== undefined && response.status !== expectedStatus)
   ) {
     const payload = await response.json().catch(() => null);
+    const requestId =
+      payload?.error?.requestId || response.headers.get("X-Request-Id");
     reportUiError({
       path,
       status: response.status,
       code: payload?.error?.code,
-      requestId: payload?.error?.requestId,
+      requestId,
     });
     throw Object.assign(
       new Error(
@@ -65,13 +67,23 @@ export async function apiRequest(
       ),
       {
         status: response.status,
-        requestId: payload?.error?.requestId,
+        requestId,
         code: payload?.error?.code,
         retryAfter: response.headers.get("Retry-After"),
       },
     );
   }
-  const payload = response.status === 204 ? null : await response.json();
+  const payload =
+    response.status === 204
+      ? null
+      : await response.json().catch((error) => {
+          reportUiError({
+            path,
+            requestId: response.headers.get("X-Request-Id"),
+            errorName: error instanceof Error ? error.name : "unknown",
+          });
+          throw error;
+        });
   if (
     payload?.content &&
     path.startsWith("/admin/") &&

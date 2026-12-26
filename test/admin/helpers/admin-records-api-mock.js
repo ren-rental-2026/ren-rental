@@ -139,30 +139,117 @@ export function createAdminRecordsResponse(
 ) {
   const pathname = new URL(String(url), "http://localhost").pathname;
   const reservationId = pathname.match(/\/reservations\/([^/]+)$/)?.[1];
-  const records = pathname.endsWith("/invoices")
-    ? invoices.map(toApiInvoice)
-    : reservationId
-      ? toApiReservation(
-          reservations.find(
-            (reservation) =>
-              reservation.reservationId === decodeURIComponent(reservationId) ||
-              `db-${reservation.reservationId}` ===
-                decodeURIComponent(reservationId),
-          ),
-        )
-      : reservations.map(toApiReservation);
-  const pageSize = 100;
-
+  const records = pathname.endsWith("/invoices/reservation-options")
+    ? reservations
+        .filter((item) => item.status === "COMPLETED")
+        .map(toApiReservation)
+    : pathname.endsWith("/invoices")
+      ? invoices.map(toApiInvoice)
+      : reservationId
+        ? toApiReservation(
+            reservations.find(
+              (reservation) =>
+                reservation.reservationId ===
+                  decodeURIComponent(reservationId) ||
+                `db-${reservation.reservationId}` ===
+                  decodeURIComponent(reservationId),
+            ),
+          )
+        : reservations.map(toApiReservation);
+  const query = new URL(String(url), "http://localhost").searchParams;
+  const localMonth = (value) => [
+    String(new Date(value).getUTCFullYear()),
+    String(new Date(value).getUTCMonth() + 1).padStart(2, "0"),
+  ];
+  const pageSize = Number(query.get("pageSize")) || 100;
+  const page = Number(query.get("page")) || 1;
+  let filtered = records;
+  if (Array.isArray(records) && query.has("history")) {
+    const status = query.get("status");
+    const search = (query.get("search") || "").toLowerCase();
+    const year = query.get("year");
+    const month = query.get("month");
+    filtered = records.filter(
+      (r) =>
+        (!status || r.status === status) &&
+        (!query.has("excludeVoid") || r.status !== "VOID") &&
+        (!search || JSON.stringify(r).toLowerCase().includes(search)) &&
+        (!year ||
+          Number(localMonth(r.issuedAt || r.pickupAt || r.createdAt)[0]) ===
+            Number(year)) &&
+        (!month ||
+          Number(localMonth(r.issuedAt || r.pickupAt || r.createdAt)[1]) ===
+            Number(month)),
+    );
+    if (query.get("sort")) {
+      const field = query.get("sort");
+      const direction = query.get("order") === "asc" ? 1 : -1;
+      filtered = [...filtered].sort(
+        (a, b) =>
+          direction *
+          (field === "totalAmountRupees"
+            ? (a.totalAmountRupees || a.totalRupees || 0) -
+              (b.totalAmountRupees || b.totalRupees || 0)
+            : String(a.pickupAt).localeCompare(String(b.pickupAt))),
+      );
+    }
+  }
+  const counts = Array.isArray(records)
+    ? records.reduce((out, r) => {
+        out[r.status] = (out[r.status] || 0) + 1;
+        return out;
+      }, {})
+    : {};
+  const total = Array.isArray(filtered) ? filtered.length : 1;
   return {
     ok: true,
     status: 200,
     json: async () => ({
-      data: records,
+      data: Array.isArray(filtered)
+        ? filtered.slice((page - 1) * pageSize, page * pageSize)
+        : filtered,
+      ...(pathname.endsWith("/reservations") &&
+        Array.isArray(records) && {
+          summary: (() => {
+            const confirmed = records.filter((r) => r.status === "CONFIRMED");
+            return {
+              totalCount: records.length,
+              vehicleCount: new Set(confirmed.map((r) => r.vehicleId)).size,
+              confirmedCount: confirmed.length,
+              depositsHeldInRupees: confirmed.reduce(
+                (sum, r) => sum + (r.securityDepositRupees || 0),
+                0,
+              ),
+              pickupLocations: [
+                ...new Set(
+                  confirmed.map((r) => r.pickupLocation).filter(Boolean),
+                ),
+              ],
+            };
+          })(),
+        }),
       pagination: {
-        page: 1,
+        page,
         pageSize,
-        total: records.length,
-        totalPages: Math.ceil(records.length / pageSize),
+        total,
+        totalPages: Math.ceil(total / pageSize),
+      },
+      history: {
+        months: Array.isArray(records)
+          ? [
+              ...new Set(
+                records
+                  .map((r) =>
+                    localMonth(r.issuedAt || r.pickupAt || r.createdAt).join(
+                      "-",
+                    ),
+                  )
+                  .filter(Boolean),
+              ),
+            ]
+          : [],
+        counts,
+        stats: {},
       },
     }),
   };

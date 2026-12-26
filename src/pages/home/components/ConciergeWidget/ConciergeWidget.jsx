@@ -178,7 +178,7 @@ export default function ConciergeWidget({
             ? copy.messages.emailFailedWhatsAppOpened
             : copy.messages.emailFailedWhatsAppNotOpened;
         setSubmitFeedback({
-          type: result?.emailSent ? "success" : "error",
+          type: "success",
           message,
           whatsappUrl: result?.whatsappUrl,
         });

@@ -82,6 +82,7 @@ describe("API client", () => {
     fetch.mockResolvedValue({
       ok: false,
       status: 403,
+      headers: new Headers(),
       json: vi.fn().mockResolvedValue({ error: { message: "Access denied" } }),
     });
     const { apiRequest } = await import("../../../src/services/api-client.js");
@@ -93,7 +94,12 @@ describe("API client", () => {
     ["missing message", vi.fn().mockResolvedValue({ error: {} })],
     ["invalid JSON", vi.fn().mockRejectedValue(new Error("invalid JSON"))],
   ])("uses the status fallback for %s", async (_label, json) => {
-    fetch.mockResolvedValue({ ok: false, status: 502, json });
+    fetch.mockResolvedValue({
+      ok: false,
+      status: 502,
+      json,
+      headers: new Headers(),
+    });
     const { apiRequest } = await import("../../../src/services/api-client.js");
 
     await expect(apiRequest("/health")).rejects.toThrow("Request failed (502)");
@@ -137,4 +143,37 @@ describe("API client", () => {
       expect.objectContaining({ method: "GET", credentials: "include" }),
     );
   });
+});
+
+it("reports network and JSON failures and publishes admin content", async () => {
+  const { apiRequest } = await import("../../../src/services/api-client.js");
+  const errors = [],
+    content = [];
+  const onError = (e) => errors.push(e.detail),
+    onContent = (e) => content.push(e.detail);
+  window.addEventListener("ren-rental-ui-error", onError);
+  window.addEventListener("admin-page-content", onContent);
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockRejectedValueOnce("offline")
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+        json: () => Promise.reject(new Error("bad json")),
+      })
+      .mockResolvedValueOnce(Response.json({ content: { title: "Settings" } })),
+  );
+  await expect(apiRequest("/public/home")).rejects.toThrow("offline");
+  await expect(apiRequest("/public/home")).rejects.toBe("offline");
+  await expect(apiRequest("/admin/settings")).rejects.toThrow("bad json");
+  await apiRequest("/admin/settings");
+  expect(errors).toHaveLength(3);
+  expect(content).toEqual([{ title: "Settings" }]);
+  window.removeEventListener("ren-rental-ui-error", onError);
+  window.removeEventListener("admin-page-content", onContent);
+  vi.unstubAllGlobals();
 });

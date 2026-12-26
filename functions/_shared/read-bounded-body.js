@@ -4,9 +4,8 @@
  */
 export const MAX_BODY_BYTES = 64 * 1024;
 
-export async function readBoundedBody(request) {
-  if (Number(request.headers.get("Content-Length")) > MAX_BODY_BYTES)
-    return null;
+export async function readBoundedBody(request, maxBytes = MAX_BODY_BYTES) {
+  if (Number(request.headers.get("Content-Length")) > maxBytes) return null;
   const reader = request.body?.getReader();
   if (!reader) return new Uint8Array();
   const chunks = [];
@@ -16,7 +15,7 @@ export async function readBoundedBody(request) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_BODY_BYTES) {
+      if (size > maxBytes) {
         await reader.cancel();
         return null;
       }

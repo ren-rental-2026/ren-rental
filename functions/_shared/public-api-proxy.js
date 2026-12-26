@@ -7,6 +7,7 @@ import {
   API_BASE_PATH,
   DATA_ENDPOINTS,
 } from "../../config/api-endpoints.js";
+import { proxyError } from "./proxy-error.js";
 import { readBoundedBody } from "./read-bounded-body.js";
 
 const responseHeaders = {
@@ -26,9 +27,11 @@ export async function proxyPublicCollection({
     ? DATA_ENDPOINTS[resource]
     : undefined;
   if (!endpoint) {
-    return Response.json(
-      { error: { code: "NOT_FOUND", message: "Route was not found." } },
-      { status: 404, headers: responseHeaders },
+    return proxyError(
+      404,
+      "NOT_FOUND",
+      "Route was not found.",
+      responseHeaders,
     );
   }
 
@@ -39,14 +42,11 @@ export async function proxyPublicCollection({
       (origin && origin !== sourceUrl.origin) ||
       request.headers.get("Sec-Fetch-Site") === "cross-site"
     ) {
-      return Response.json(
-        {
-          error: {
-            code: "CROSS_SITE_REQUEST",
-            message: "Cross-site writes are not allowed.",
-          },
-        },
-        { status: 403, headers: responseHeaders },
+      return proxyError(
+        403,
+        "CROSS_SITE_REQUEST",
+        "Cross-site writes are not allowed.",
+        responseHeaders,
       );
     }
     const targetUrl = new URL(
@@ -55,14 +55,11 @@ export async function proxyPublicCollection({
     );
     const body = await readBoundedBody(request);
     if (body === null) {
-      return Response.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request body is too large.",
-          },
-        },
-        { status: 413, headers: responseHeaders },
+      return proxyError(
+        413,
+        "PAYLOAD_TOO_LARGE",
+        "Request body is too large.",
+        responseHeaders,
       );
     }
     const headers = new Headers({
@@ -102,20 +99,19 @@ export async function proxyPublicCollection({
         );
     const responseHeadersWithRetry = new Headers(responseHeaders);
     const retryAfter = upstream.headers.get("Retry-After");
+    const requestId = upstream.headers.get("X-Request-Id");
     if (retryAfter) responseHeadersWithRetry.set("Retry-After", retryAfter);
+    if (requestId) responseHeadersWithRetry.set("X-Request-Id", requestId);
     return new Response(upstream.body, {
       status: upstream.status,
       headers: responseHeadersWithRetry,
     });
   } catch {
-    return Response.json(
-      {
-        error: {
-          code: "PUBLIC_API_UNAVAILABLE",
-          message: "The request could not be completed.",
-        },
-      },
-      { status: 502, headers: responseHeaders },
+    return proxyError(
+      502,
+      "PUBLIC_API_UNAVAILABLE",
+      "The request could not be completed.",
+      responseHeaders,
     );
   }
 }

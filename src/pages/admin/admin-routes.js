@@ -68,12 +68,28 @@ export function canonicalizeAdminPath(path) {
 }
 
 export function getAdminRoute(path, pageByPath) {
+  try {
+    return parseAdminRoute(path, pageByPath);
+  } catch (error) {
+    if (error instanceof URIError) return { invalid: true };
+    throw error;
+  }
+}
+
+function decodeRouteIdentifier(segment) {
+  const id = decodeURIComponent(segment);
+  if (!/^[a-z\d_-]{1,80}$/i.test(id))
+    throw new URIError("Invalid route identifier");
+  return id;
+}
+
+function parseAdminRoute(path, pageByPath) {
   const canonicalPath = canonicalizeAdminPath(path);
   const vehicleEdit = canonicalPath.match(/^\/admin\/vehicles\/([^/]+)\/edit$/);
   if (vehicleEdit)
     return {
       page: "vehicle-intake",
-      vehicleId: decodeURIComponent(vehicleEdit[1]),
+      vehicleId: decodeRouteIdentifier(vehicleEdit[1]),
     };
   const reservationEdit = canonicalPath.match(
     /^\/admin\/reservations\/([^/]+)\/edit$/,
@@ -81,7 +97,7 @@ export function getAdminRoute(path, pageByPath) {
   if (reservationEdit) {
     return {
       page: "reservation-intake",
-      reservationId: decodeURIComponent(reservationEdit[1]),
+      reservationId: decodeRouteIdentifier(reservationEdit[1]),
     };
   }
 
@@ -91,7 +107,7 @@ export function getAdminRoute(path, pageByPath) {
   if (reservationInvoice) {
     return {
       page: "bill-intake",
-      invoiceReservationId: decodeURIComponent(reservationInvoice[1]),
+      invoiceReservationId: decodeRouteIdentifier(reservationInvoice[1]),
     };
   }
 
@@ -100,7 +116,7 @@ export function getAdminRoute(path, pageByPath) {
     if (invoiceId && invoiceId !== "new" && !invoiceId.includes("/")) {
       return {
         page: "bill-intake",
-        invoiceId: decodeURIComponent(invoiceId),
+        invoiceId: decodeRouteIdentifier(invoiceId),
       };
     }
   }
@@ -116,10 +132,12 @@ export function getAdminRoute(path, pageByPath) {
     ) {
       return {
         page: "reservations",
-        reservationPreviewId: decodeURIComponent(reservationId),
+        reservationPreviewId: decodeRouteIdentifier(reservationId),
       };
     }
   }
 
-  return { page: pageByPath[canonicalPath] };
+  if (Object.hasOwn(pageByPath, canonicalPath))
+    return { page: pageByPath[canonicalPath] };
+  return canonicalPath.startsWith("/admin/") ? { invalid: true } : {};
 }

@@ -33,6 +33,7 @@ import {
   DashboardContentContext,
   useDashboardContent,
 } from "./dashboard-content-context.js";
+import { useAdminContent } from "../shared/admin-content-context.js";
 import { usePageContent } from "../shared/admin-page-content.js";
 
 export default function DashboardOverview({ header, onNavigate }) {
@@ -49,6 +50,19 @@ export default function DashboardOverview({ header, onNavigate }) {
 function DashboardOverviewContent({ header, onNavigate }) {
   const copy = useDashboardContent();
   const theme = useContext(AdminThemeContext);
+  const preferences = useAdminContent().contextPreferences;
+  const canExport =
+    !preferences?.permissions ||
+    preferences.permissions.includes("billing:read");
+  const canBook =
+    !preferences?.permissions ||
+    preferences.permissions.includes("reservations:write");
+  const allowedPaths = new Map([
+    [ADMIN_PATHS.newReservation, "reservation-intake"],
+    [ADMIN_PATHS.newInvoice, "bill-intake"],
+    [ADMIN_PATHS.finance, "finance"],
+    [ADMIN_PATHS.vehicles, "vehicles"],
+  ]);
   const defaultPeriod =
     theme?.preferences?.display?.graphPeriod ??
     theme?.settings?.values.display?.graphPeriod;
@@ -158,7 +172,11 @@ function DashboardOverviewContent({ header, onNavigate }) {
       "directions_car",
       ADMIN_PATHS.vehicles,
     ],
-  ];
+  ].filter(
+    ([, , , path]) =>
+      !preferences?.allowedPages ||
+      preferences.allowedPages.includes(allowedPaths.get(path)),
+  );
   async function exportReport() {
     if (!data?.invoices) return;
     setExporting(true);
@@ -199,21 +217,29 @@ function DashboardOverviewContent({ header, onNavigate }) {
         breadcrumbTrail="dashboard"
         header={header}
         actions={[
-          {
-            id: "export",
-            label: copy.actions.report,
-            icon: "download",
-            variant: "secondary",
-            disabled: exporting,
-            onClick: exportReport,
-          },
-          {
-            id: "new",
-            label: copy.actions.new,
-            icon: "add",
-            variant: "primary",
-            onClick: () => onNavigate?.(ADMIN_PATHS.newReservation),
-          },
+          ...(canExport
+            ? [
+                {
+                  id: "export",
+                  label: copy.actions.report,
+                  icon: "download",
+                  variant: "secondary",
+                  disabled: exporting,
+                  onClick: exportReport,
+                },
+              ]
+            : []),
+          ...(canBook
+            ? [
+                {
+                  id: "new",
+                  label: copy.actions.new,
+                  icon: "add",
+                  variant: "primary",
+                  onClick: () => onNavigate?.(ADMIN_PATHS.newReservation),
+                },
+              ]
+            : []),
         ]}
         showBadge={false}
       />

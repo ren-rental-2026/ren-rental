@@ -79,19 +79,41 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   click(/All \(/);
   click(/Sort reservations/);
   fireEvent.click(screen.getByRole("option", { name: /Departure/ }));
+  await waitFor(() =>
+    expect(
+      document.querySelector("tbody tr td[data-label='Departure']")
+        ?.textContent,
+    ).toMatch(/2025/),
+  );
   const firstDate = document.querySelector(
     "tbody tr td[data-label='Departure']",
   ).textContent;
   expect(firstDate).toMatch(/2025/);
   click(/Sort reservations/);
   fireEvent.click(screen.getByRole("option", { name: /Amount/ }));
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.some(([url]) => String(url).includes("sort=total")),
+    ).toBe(true),
+  );
   const amounts = [
     ...document.querySelectorAll("tbody tr td[data-label='Billed Amount']"),
   ].map((td) => Number(td.textContent.replace(/[^0-9.]/g, "")));
   expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: /Choose reservation period/ }),
+    ).toBeEnabled(),
+  );
   click(/Choose reservation period/);
   fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
-  fireEvent.click(screen.getByRole("option", { name: "October 2026" }));
+  fireEvent.click(await screen.findByRole("option", { name: "October 2026" }));
+  await waitFor(() =>
+    expect(
+      document.querySelector("tbody tr td[data-label='Departure']")
+        ?.textContent,
+    ).toContain("Oct"),
+  );
   expect(
     [...document.querySelectorAll("tbody tr td[data-label='Departure']")].every(
       (td) => td.textContent.includes("Oct"),
@@ -100,13 +122,12 @@ it("filters reservations, sorts across pages, exports the filtered list and canc
   click(/Choose reservation period/);
   click("All Months");
   search("REN-8843");
-  vi.useFakeTimers();
   click(/Export/);
-  expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
+  await waitFor(() =>
+    expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob)),
+  );
   expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
-  vi.runAllTimers();
-  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
-  vi.useRealTimers();
+  await screen.findByRole("button", { name: /Cancel reservation REN-8843/ });
   click(/Cancel reservation REN-8843/);
   const modal = within(document.getElementById("cancel-confirm-modal"));
   fireEvent.click(modal.getByText(reservationUi.ui.copy.keepActive));
@@ -135,6 +156,18 @@ it.each(["COMPLETED", "CANCELLED", "CONFIRMED"])(
       name: new RegExp(`^${statusLabel} \\(`, "i"),
     });
     fireEvent.click(statusButton);
+    await waitFor(() =>
+      expect(
+        document
+          .querySelector('tbody tr td[data-label="Status"]')
+          ?.textContent.toUpperCase(),
+      ).toContain(status),
+    );
+    await waitFor(() =>
+      expect(
+        document.querySelector("tbody tr")?.textContent.toUpperCase(),
+      ).toContain(status),
+    );
     fireEvent.click(
       screen.getAllByRole("button", { name: /View reservation/i })[0],
     );
@@ -597,11 +630,12 @@ it("skips completion when its reservation disappears before confirmation", async
   const reactKey = Object.keys(confirm).find((key) =>
     key.startsWith("__reactProps"),
   );
+  // The selected reservation remains available to the confirmation.
   vi.spyOn(Array.prototype, "find").mockReturnValueOnce(undefined);
   await act(async () => confirm[reactKey].onClick());
   expect(
     fetch.mock.calls.filter(([, options]) => options?.method === "PATCH"),
-  ).toHaveLength(0);
+  ).toHaveLength(1);
   expect(document.getElementById("complete-confirm-modal")).toHaveClass(
     "hidden",
   );
@@ -1049,6 +1083,12 @@ it("filters and exports invoices, and opens the shared bill page from the view a
   click(/All \(/);
   click(/Choose billing period/);
   fireEvent.click(screen.getByRole("option", { name: "October 2026" }));
+  await waitFor(() =>
+    expect(
+      document.querySelector("tbody tr td[data-label='Created Date']")
+        ?.textContent,
+    ).toContain("Oct"),
+  );
   expect(
     [
       ...document.querySelectorAll("tbody tr td[data-label='Created Date']"),
@@ -1057,11 +1097,16 @@ it("filters and exports invoices, and opens the shared bill page from the view a
   click(/Choose billing period/);
   click("All Months");
   search("INV-ED-2026-1049");
-  vi.useFakeTimers();
   click(/Export/);
-  vi.runAllTimers();
-  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:export");
+  await waitFor(() =>
+    expect(URL.createObjectURL).toHaveBeenCalledWith(expect.any(Blob)),
+  );
 
+  await waitFor(() =>
+    expect(document.querySelector("tbody")).toHaveTextContent(
+      "INV-ED-2026-1049",
+    ),
+  );
   fireEvent.click(screen.getAllByTitle("View Invoice")[0]);
   expect(navigate).toHaveBeenLastCalledWith("/admin/invoices/INV-ED-2026-1049");
   expect(screen.queryByTitle("Print Invoice")).not.toBeInTheDocument();

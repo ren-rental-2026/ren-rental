@@ -6,6 +6,44 @@
   .admin-records-filter-search {
     width: 100%;
   }
+  @media (width < 992px) {
+    .admin-records-table {
+      display: block;
+      width: 100%;
+    }
+    .admin-records-table thead {
+      display: none;
+    }
+    .admin-records-table tbody,
+    .admin-records-table tr,
+    .admin-records-table td {
+      display: block;
+      width: 100%;
+    }
+    .admin-records-table tbody tr {
+      margin: 12px;
+      padding: 12px;
+      border: 1px solid var(--admin-outline-variant, #4d4635);
+      border-radius: 16px;
+      background: var(--admin-surface-container-low, #1a1a1a);
+    }
+    .admin-records-table td {
+      display: grid;
+      grid-template-columns: minmax(110px, 40%) minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 10px 4px;
+      text-align: left;
+    }
+    .admin-records-table td::before {
+      content: attr(data-label);
+      color: var(--admin-outline, #a9a08d);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  }
   @media (min-width: 1280px) {
     .admin-records-filter-bar {
       display: grid;
@@ -695,7 +733,7 @@
       padding: 32px;
     }
   }
-  @media (max-width: 767px) {
+  @media (max-width: 992px) {
     .admin-records-inspector-backdrop {
       padding: 12px;
     }
@@ -707,39 +745,6 @@
     h1 {
       font-size: 24px;
       line-height: 1.4;
-    }
-    table,
-    tbody,
-    tr,
-    td {
-      display: block;
-      width: 100%;
-    }
-    thead {
-      display: none;
-    }
-    tbody tr {
-      margin: 12px 0;
-      padding: 12px;
-      border: 1px solid var(--admin-outline-variant, #4d4635);
-      border-radius: 16px;
-      background: var(--admin-surface-container-low, #1c1b1b);
-    }
-    tbody td {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 8px;
-      text-align: right;
-      white-space: normal;
-    }
-    tbody td::before {
-      content: attr(data-label);
-      font-size: 10px;
-      color: var(--admin-outline, #99907c);
-      text-transform: uppercase;
-      text-align: left;
     }
   }
 }
