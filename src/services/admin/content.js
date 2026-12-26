@@ -12,6 +12,35 @@ import {
   localAdminContent,
 } from "../../data/admin/content/admin-content-bundle.js";
 import { apiRequest, CONTENT_API_BASE_URL } from "../api-client.js";
+import contextPreview from "../../data/admin/admin-context-preview.json";
+import themePreview from "../../data/admin/themes/themes.json";
+
+// Keep the preview session stable for the lifetime of this local page load.
+const previewStartedAt = new Date(
+  Date.now() - contextPreview.session.elapsedMinutes * 60000,
+).toISOString();
+
+function getLocalAdminContext() {
+  const theme = themePreview.themes.find(
+    ({ id }) => id === themePreview.defaultThemeId,
+  );
+  return {
+    ...localAdminContent.content,
+    contextPreferences: {
+      profile: contextPreview.profile,
+      staffId: contextPreview.staffId,
+      allowedPages: contextPreview.allowedPages,
+      permissions: contextPreview.permissions,
+      session: {
+        status: contextPreview.session.status,
+        startedAt: previewStartedAt,
+        lastLoginAt: previewStartedAt,
+      },
+      theme: { ...theme, name: theme.label },
+      defaultThemeId: themePreview.defaultThemeId,
+    },
+  };
+}
 
 function matchesContent(value, reference) {
   if (reference === null) return value === null || Number.isFinite(value);
@@ -197,7 +226,8 @@ function isLocalAdminContentEnabled() {
 }
 
 export async function getAdminContext() {
-  if (!isLocalAdminContentEnabled()) {
+  if (isLocalAdminContentEnabled()) return getLocalAdminContext();
+  {
     const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.adminContext, {
       method: "GET",
       expectedStatus: 200,
@@ -245,7 +275,6 @@ export async function getAdminContext() {
       contextPreferences: response.data,
     };
   }
-  return getAdminContent();
 }
 
 export async function getAdminContent() {

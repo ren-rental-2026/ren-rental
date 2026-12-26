@@ -633,13 +633,24 @@ function AllReservationsContent({
     );
   }
 
+  const [exporting, setExporting] = useState(false);
+  const exportLock = useRef(false);
   async function exportLedger() {
+    if (exportLock.current) return;
+    exportLock.current = true;
+    setExporting(true);
     let rows;
     try {
       rows = local ? visibleRows : await exportHistory("reservations", filters);
     } catch (error) {
-      setCompletionError(error);
+      setCompletionError({
+        code: error.name === "TimeoutError" ? "EXPORT_TIMEOUT" : error.code,
+        status: error.status,
+      });
       return;
+    } finally {
+      exportLock.current = false;
+      setExporting(false);
     }
     const csv = [
       "Reservation Number,Status,Client,Vehicle,Pickup,Return,Amount",
@@ -690,6 +701,7 @@ function AllReservationsContent({
               icon: "file_download",
               label: header.exportLabel,
               variant: "secondary",
+              disabled: exporting,
               onClick: exportLedger,
             },
             ...(canWrite

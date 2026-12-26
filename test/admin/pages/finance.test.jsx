@@ -327,7 +327,9 @@ describe("Finance page", () => {
       { target: { value: "parking" } },
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Complete Month & Start Next" }),
+      await screen.findByRole("button", {
+        name: "Complete Month & Start Next",
+      }),
     );
     await waitFor(() =>
       expect(
@@ -345,7 +347,9 @@ describe("Finance page", () => {
     ).toHaveValue("");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Complete Month & Start Next" }),
+      await screen.findByRole("button", {
+        name: "Complete Month & Start Next",
+      }),
     );
     await waitFor(() =>
       expect(
@@ -353,7 +357,9 @@ describe("Finance page", () => {
       ).toHaveTextContent("February 2027"),
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Complete Month & Start Next" }),
+      await screen.findByRole("button", {
+        name: "Complete Month & Start Next",
+      }),
     );
     await waitFor(() =>
       expect(

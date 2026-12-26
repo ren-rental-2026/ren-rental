@@ -31,6 +31,25 @@ vi.mock(
   }),
 );
 afterEach(() => vi.restoreAllMocks());
+it("updates the countdown while waiting for a rate limit", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    fill(
+      vi.fn().mockRejectedValue(
+        Object.assign(new Error("limited"), {
+          status: 429,
+          retryAt: Date.now() + 60000,
+        }),
+      ),
+    );
+    submit();
+    await act(async () => {});
+    expect(screen.getByRole("button", { name: /Try again in/ })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(1000));
+  } finally {
+    vi.useRealTimers();
+  }
+});
 function fill(onSubmit) {
   render(
     <ConciergeWidget
@@ -49,6 +68,16 @@ function fill(onSubmit) {
   });
 }
 const submit = () => fireEvent.submit(document.querySelector("form"));
+it("honors the retry delay after a rate-limited request", async () => {
+  const error = Object.assign(new Error("rate limited"), {
+    status: 429,
+    retryAt: Date.now() + 60000,
+  });
+  fill(vi.fn().mockRejectedValue(error));
+  submit();
+  const button = await screen.findByRole("button", { name: /Try again in/ });
+  expect(button).toBeDisabled();
+});
 it.each([
   [true, true],
   [true, false],

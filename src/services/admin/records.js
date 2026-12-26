@@ -10,13 +10,22 @@ import { apiRequest } from "../api-client.js";
 import { mapInvoiceRecord } from "./invoice-record-mapper.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 import { mapReservationRecord } from "./reservation-record-mapper.js";
+import { requireCollectionResponse } from "./response-contracts.js";
 
 function paginatedEndpoint(endpoint, page) {
   const separator = endpoint.includes("?") ? "&" : "?";
   return `${endpoint}${separator}page=${page}&pageSize=100`;
 }
 
-async function getPaginatedCollection(endpoint, collectionName, signal) {
+const MAX_EXPORT_ROWS = 5000;
+const EXPORT_TIMEOUT_MS = 60_000;
+
+async function getPaginatedCollection(
+  endpoint,
+  collectionName,
+  signal,
+  maxRows = Infinity,
+) {
   const all = [];
   let page = 1;
   let totalPages;
@@ -31,6 +40,20 @@ async function getPaginatedCollection(endpoint, collectionName, signal) {
     if (!Array.isArray(response?.data)) {
       throw new Error(
         `The ${collectionName} API returned an invalid response.`,
+      );
+    }
+    if (
+      response.pagination?.total > maxRows ||
+      all.length + response.data.length > maxRows ||
+      (Number.isFinite(maxRows) &&
+        page >= Math.ceil(maxRows / 100) &&
+        response.pagination?.totalPages > page)
+    ) {
+      throw Object.assign(
+        new Error(
+          "Exports are limited to 5,000 records. Narrow the filters and try again.",
+        ),
+        { code: "EXPORT_LIMIT_EXCEEDED" },
       );
     }
     all.push(...response.data);
@@ -55,7 +78,7 @@ async function getAllRecords(endpoint, collectionName, signal) {
 }
 
 async function getRecords(collection, signal, mapRecord) {
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
     const { localAdminRecords } = await import("./records-mock.js");
     return localAdminRecords[collection]();
   }
@@ -108,18 +131,22 @@ export async function getHistoryPage(
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     },
   );
-  if (
-    !Array.isArray(response?.data) ||
-    !Number.isInteger(response.pagination?.total) ||
-    !response.history
-  )
-    throw new Error("The history API returned an invalid response.");
+  requireCollectionResponse(response, kind, { history: true });
   return { ...response, data: response.data.map(historyMappers[kind]) };
 }
 
-export async function exportHistory(kind, filters) {
-  const rows = await getAllRecords(historyEndpoint(kind, filters), kind);
-  return rows.map(historyMappers[kind]);
+export async function exportHistory(kind, filters, signal) {
+  const endpoint = filters
+    ? historyEndpoint(kind, filters)
+    : PAGES_FUNCTION_ENDPOINTS[kind];
+  const deadline = AbortSignal.timeout(EXPORT_TIMEOUT_MS);
+  const { data } = await getPaginatedCollection(
+    endpoint,
+    kind,
+    signal ? AbortSignal.any([signal, deadline]) : deadline,
+    MAX_EXPORT_ROWS,
+  );
+  return data.map(historyMappers[kind]);
 }
 
 export function getAdminReservations(signal) {
@@ -216,7 +243,7 @@ export async function getBillingReservationOptions(signal, permissions) {
 export async function getAdminReservationById(id, signal, permissions) {
   if (!id) throw new Error("A reservation identifier is required.");
 
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
     const { getLocalMockReservationById } = await import("./records-mock.js");
     const reservation = getLocalMockReservationById(id);
     if (!reservation) throw new Error("The reservation could not be found.");
@@ -234,7 +261,15 @@ export async function getAdminReservationById(id, signal, permissions) {
     signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
   });
 
-  if (!data || typeof data !== "object")
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    typeof data.id !== "string" ||
+    !data.id ||
+    !Number.isFinite(Date.parse(data.pickupAt)) ||
+    !Number.isFinite(Date.parse(data.returnAt))
+  )
     throw new Error("The reservation detail API returned an invalid response.");
   return mapReservationRecord(data);
 }
@@ -263,7 +298,7 @@ async function updateReservationStatus(
   payload,
   mockStatus,
 ) {
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
     const { updateLocalMockReservationStatus } =
       await import("./records-mock.js");
     return updateLocalMockReservationStatus(
@@ -302,7 +337,7 @@ export async function voidAdminInvoice(invoice, reason) {
     throw new Error("Enter a reason of 1 to 300 characters.");
   }
 
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
     const { voidLocalMockInvoice } = await import("./records-mock.js");
     return voidLocalMockInvoice(invoice.invoiceId, normalizedReason);
   }

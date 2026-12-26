@@ -231,7 +231,7 @@ export default function Vehicles({ onNavigate }) {
           onDelete={
             canWrite
               ? async () => {
-                  if (isLocalMockAdminRecords()) {
+                  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
                     const { deleteLocalMockVehicle } =
                       await import("../../../services/admin/records-mock.js");
                     deleteLocalMockVehicle(selectedVehicle.id);

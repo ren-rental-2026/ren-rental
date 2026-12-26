@@ -162,14 +162,14 @@ Errors from POST intake do not offer automatic Retry, because blindly repeating 
 
 ### Draft/edit boundaries
 
-- Draft form state is saved in browser `localStorage` under `ren-rental-reservation-draft`.
+- Save Draft retains a limited set of fields in staff-scoped session storage for 30 minutes. Restore requires re-entering customer details and verifying dispatch checks. Legacy persistent drafts are removed when the admin area opens.
 - The optional local mock-record implementation uses `ren-rental-reservations` and a local reservation sequence key. Browser-local records are not shared across users/devices and are not production database records.
 - In API mode, the edit route loads one reservation with `GET /api/v1/admin/reservations/:id`, pre-fills the intake form, and persists changes through `PATCH /api/v1/admin/reservations/:id`. The API validates the merged reservation, recalculates totals and rejects edits to completed or cancelled reservations. Local mock mode edits only its browser-local record.
 - A pre-submission preview is just a preview. The reservation is created only when the create action submits the intake POST.
 
 ## 8. Billing/invoice flow
 
-`src/pages/admin/billing/BillIntake.jsx` is an admin invoice intake form driven by admin content. It calculates rental duration, billing scheme, rates, toll/fuel/driver/cleaning/late/damage/custom charges, discount, GST, payment allocations and balance. It has browser-local draft support under `ren-rental-billing-draft`.
+`src/pages/admin/billing/BillIntake.jsx` is an admin invoice intake form driven by admin content. It calculates rental duration, billing scheme, rates, toll/fuel/driver/cleaning/late/damage/custom charges, discount, GST, payment allocations and balance. Limited session drafts exclude customer details and custom charges. Select a completed reservation before restoring a draft and verify its dispatch checks again.
 
 On invoice submission, `createInvoiceInApi()` in `src/services/admin/intake.js`:
 

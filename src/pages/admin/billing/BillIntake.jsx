@@ -68,6 +68,7 @@ import "./BillIntake.scss";
 import usePendingSubmission from "../shared/use-pending-submission.js";
 import { rentalFormError, textError } from "../../../utils/input-validation.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
+import { readIntakeDraft, saveIntakeDraft } from "../shared/intake-drafts.js";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
 
@@ -83,6 +84,12 @@ export default function Billing({
   const paymentDefaults =
     theme?.settings?.values.payments ?? theme?.preferences?.payments;
   const adminContent = useAdminContent();
+  const staffId =
+    adminContent.contextPreferences?.staffId ??
+    (isLocalMockAdminRecords() ? "local-mock" : null);
+  const [draftAvailable, setDraftAvailable] = useState(() =>
+    Boolean(readIntakeDraft(staffId, "billing")),
+  );
   const permissions = adminContent.contextPreferences?.permissions;
   const canWriteBilling = !permissions || permissions.includes("billing:write");
   const defaultVehicle = getDefaultIntakeVehicle(adminContent);
@@ -508,14 +515,29 @@ export default function Billing({
 
   const handleSaveDraft = () => {
     try {
-      window.localStorage.setItem(
-        "ren-rental-billing-draft",
-        JSON.stringify({ form, customCharges, dispatchChecks }),
+      saveIntakeDraft(staffId, "billing", form);
+      setDraftAvailable(true);
+      setNotice(
+        "Limited draft saved for this session for 30 minutes. Customer details and custom charges are excluded.",
       );
-      setNotice(displayText.messages.draftSaved);
     } catch {
       setNotice(displayText.messages.draftSaveFailed);
     }
+  };
+
+  const restoreDraft = () => {
+    const draft = readIntakeDraft(staffId, "billing");
+    setDraftAvailable(Boolean(draft));
+    if (!draft) return;
+    setForm({
+      ...reservationBillingForm(selectedReservation, defaultVehicle),
+      ...draft.form,
+    });
+    setCustomCharges([]);
+    setDispatchChecks([]);
+    setNotice(
+      "Draft restored. Verify the reservation and re-enter excluded details and custom charges.",
+    );
   };
 
   const handlePrint = () => {
@@ -1655,6 +1677,18 @@ export default function Billing({
               </span>
               {displayText.actions.saveDraft}
             </button>
+            {draftAvailable &&
+              selectedReservation &&
+              !invoiceId &&
+              !invoiceSubmission.pending && (
+                <button
+                  type="button"
+                  onClick={restoreDraft}
+                  className="text-sm text-primary"
+                >
+                  Restore draft
+                </button>
+              )}
             {notice && (
               <span aria-live="polite" className="text-[10px] text-primary">
                 {notice}

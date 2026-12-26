@@ -3,15 +3,6 @@
  * GitHub: sathiskumar-c
  */
 import { toIndiaFormDateTime } from "../../../utils/date-time.js";
-import customerFixture from "../../../data/admin/fixtures/customers.json";
-import vehicleFixture from "../../../data/admin/fixtures/vehicles.json";
-
-const customersById = new Map(
-  customerFixture.customers.map((customer) => [customer.customerId, customer]),
-);
-const vehiclesById = new Map(
-  vehicleFixture.vehicles.map((vehicle) => [vehicle.vehicleId, vehicle]),
-);
 
 function toRupeeInput(amountInRupees) {
   return amountInRupees == null ? "" : String(amountInRupees);
@@ -28,15 +19,9 @@ function displayVehicleName(vehicle) {
     .join(" ");
 }
 
-export function reservationToForm(reservation, initialForm) {
-  const customer =
-    reservation.customerSnapshot ||
-    customersById.get(reservation.customerId) ||
-    {};
-  const vehicle =
-    reservation.vehicleSnapshot ||
-    vehiclesById.get(reservation.vehicleId) ||
-    {};
+export function reservationToForm(reservation, initialForm = {}) {
+  const customer = reservation.customerSnapshot || {};
+  const vehicle = reservation.vehicleSnapshot || {};
   const pickup = toIndiaFormDateTime(reservation.pickupAt);
   const returnTrip = toIndiaFormDateTime(reservation.returnAt);
 
@@ -63,6 +48,8 @@ export function reservationToForm(reservation, initialForm) {
     vehicleRegistration:
       vehicle?.registrationNumber || initialForm.vehicleRegistration,
     billingScheme: reservation.pricing?.billingScheme || "day",
+    dailyRate: toRupeeInput(reservation.pricing?.dailyRateInRupees),
+    extraHourRate: toRupeeInput(reservation.pricing?.extraHourRateInRupees),
     perKmRate: toRupeeInput(reservation.pricing?.perKmRateInRupees),
     plannedDistance: String(reservation.itinerary?.plannedDistanceKm || ""),
     packageAmount: toRupeeInput(reservation.pricing?.packageAmountInRupees),

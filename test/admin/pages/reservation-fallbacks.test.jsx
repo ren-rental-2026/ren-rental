@@ -5,11 +5,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import fixture from "../../../src/data/admin/fixtures/reservation-details.json";
+import { beforeEach, afterEach } from "vitest";
+
+beforeEach(() => vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true"));
+afterEach(() => vi.unstubAllEnvs());
 
 vi.mock("../../../src/data/admin/fixtures/customers.json", () => ({
+  customers: [],
   default: { schemaVersion: 1, customers: [] },
 }));
 vi.mock("../../../src/data/admin/fixtures/vehicles.json", () => ({
+  vehicles: [],
   default: { schemaVersion: 1, vehicles: [] },
 }));
 vi.mock(
@@ -17,6 +23,21 @@ vi.mock(
   async (importOriginal) => {
     const original = await importOriginal();
     return {
+      reservations: original.default.reservations.map((row, index) =>
+        index === 0
+          ? {
+              ...row,
+              driver: {},
+              itinerary: {},
+              pricing: {},
+              payment: {},
+              createdBy: undefined,
+              referredBy: undefined,
+              takenBy: undefined,
+              selfDrive: undefined,
+            }
+          : row,
+      ),
       default: {
         ...original.default,
         reservations: original.default.reservations.map((row, index) =>
@@ -77,7 +98,9 @@ it("opens an incomplete historical reservation using safe defaults", async () =>
   expect(
     screen.getByRole("heading", { name: "Edit Reservation" }),
   ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /Preview Trip Sheet/ }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: /Preview Trip Sheet/ }),
+  );
   expect(screen.getByRole("dialog")).toHaveTextContent(id);
   expect(screen.getByRole("dialog")).toHaveTextContent("Day Basis");
 });

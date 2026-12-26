@@ -12,8 +12,74 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { saveIntakeDraft } from "../../../src/pages/admin/shared/intake-drafts.js";
 import Reservations from "../../../src/pages/admin/reservations/ReservationIntake";
 import { AdminThemeContext } from "../../../src/pages/admin/shared/admin-theme-context.js";
+
+beforeEach(() => vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true"));
+
+it("ignores billing options received after leaving", async () => {
+  let resolveOptions;
+  vi.spyOn(adminRecords, "getBillingReservationOptions").mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        resolveOptions = resolve;
+      }),
+  );
+  const page = render(<Billing portalRoot={document.body} />);
+  await waitFor(() => expect(resolveOptions).toBeTypeOf("function"));
+  page.unmount();
+  await act(async () => resolveOptions([]));
+  vi.restoreAllMocks();
+});
+
+it("handles a reservation draft removed before restoring", () => {
+  saveIntakeDraft("test-staff", "reservation", {});
+  render(<Reservations />);
+  const restore = screen.getByRole("button", { name: "Restore draft" });
+  sessionStorage.removeItem("ren-rental-intake-draft:test-staff:reservation");
+  fireEvent.click(restore);
+  expect(
+    screen.queryByRole("button", { name: "Restore draft" }),
+  ).not.toBeInTheDocument();
+});
+
+it("handles a billing draft removed before restoring", async () => {
+  makeReservationBillable();
+  saveIntakeDraft("test-staff", "billing", {});
+  renderBilling();
+  await continueWithReservation();
+  const restore = await screen.findByRole("button", { name: "Restore draft" });
+  sessionStorage.removeItem("ren-rental-intake-draft:test-staff:billing");
+  fireEvent.click(restore);
+  expect(
+    screen.queryByRole("button", { name: "Restore draft" }),
+  ).not.toBeInTheDocument();
+});
+
+it.each(["resolve", "reject"])(
+  "ignores an edit response after leaving (%s)",
+  async (outcome) => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
+    let settle;
+    vi.spyOn(adminRecords, "getAdminReservationById").mockImplementation(
+      () =>
+        new Promise((resolve, reject) => {
+          settle =
+            outcome === "resolve"
+              ? () => resolve(reservationDetails.reservations[0])
+              : () => reject(new Error("aborted"));
+        }),
+    );
+    const page = render(<Reservations reservationId="REN-1" />);
+    await waitFor(() => expect(settle).toBeTypeOf("function"));
+    page.unmount();
+    await act(async () => settle());
+    vi.restoreAllMocks();
+  },
+);
+afterEach(() => vi.unstubAllEnvs());
 
 it("applies loaded reservation defaults only to new reservations", async () => {
   const view = render(
@@ -165,6 +231,31 @@ beforeEach(() => {
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "true");
   localStorage.clear();
   vi.spyOn(window, "print").mockImplementation(() => {});
+});
+
+it("restores a limited reservation draft without restoring customer details", () => {
+  saveIntakeDraft("test-staff", "reservation", {
+    dailyRate: "3210",
+    customerName: "Private",
+  });
+  render(<Reservations />);
+  fireEvent.click(screen.getByRole("button", { name: "Restore draft" }));
+  expect(screen.getByLabelText(/daily rate/i)).toHaveValue("3210");
+  expect(document.querySelector('[name="customerName"]')).toHaveValue("");
+  expect(screen.getByText(/Draft restored/)).toBeVisible();
+});
+
+it("restores a limited billing draft after selecting a reservation", async () => {
+  makeReservationBillable();
+  saveIntakeDraft("test-staff", "billing", {
+    dailyRate: "3210",
+    paymentReference: "private",
+  });
+  renderBilling();
+  await continueWithReservation();
+  const restore = await screen.findByRole("button", { name: "Restore draft" });
+  fireEvent.click(restore);
+  expect(screen.getByText(/Draft restored/)).toBeVisible();
 });
 afterEach(() => {
   sessionStorage.clear();
@@ -849,9 +940,11 @@ it("validates emergency contact, attribution and the reservation payment choice"
   expect(draft("ren-rental-reservations")).toBeNull();
 });
 
-it("loads pickup collection for an existing unpaid reservation", () => {
+it("loads pickup collection for an existing unpaid reservation", async () => {
   render(<Reservations reservationId="REN-UNPAID" />);
-  expect(screen.getByRole("button", { name: /Not paid/ })).toBeInTheDocument();
+  expect(
+    await screen.findByRole("button", { name: /Not paid/ }),
+  ).toBeInTheDocument();
 });
 
 it("loads an existing reservation and its checklist from the API detail route", async () => {
@@ -1229,6 +1322,9 @@ it("uses the reservation reference when the selected table row has no API id", a
     return Promise.resolve(
       Response.json({
         data: {
+          id: "db-REN-NO-ID",
+          pickupAt: "2035-01-01T00:00:00Z",
+          returnAt: "2035-01-02T00:00:00Z",
           reference: "REN-NO-ID",
           status: "COMPLETED",
           customerSnapshot: {
@@ -1277,6 +1373,8 @@ it("looks up a direct reservation by reference when the table row has no API id"
       Response.json({
         data: {
           id: "db-REN-NO-ID",
+          pickupAt: "2035-01-01T00:00:00Z",
+          returnAt: "2035-01-02T00:00:00Z",
           reference: "REN-NO-ID",
           status: "COMPLETED",
         },
@@ -1508,6 +1606,8 @@ it.each([
         Response.json({
           data: {
             id: "db-REN-8843",
+            pickupAt: "2035-01-01T00:00:00Z",
+            returnAt: "2035-01-02T00:00:00Z",
             reference: "REN-8843",
             status,
             activeInvoice,
@@ -1688,7 +1788,11 @@ it("creates a reservation, stores calculated totals, prints, and resets without 
   fireEvent.click(check);
   click(/Save Draft/);
   click(/Save Draft/);
-  expect(draft("ren-rental-reservation-draft").dispatchChecks).toHaveLength(1);
+  expect(
+    JSON.parse(
+      sessionStorage.getItem("ren-rental-intake-draft:test-staff:reservation"),
+    ),
+  ).not.toHaveProperty("dispatchChecks");
   fireEvent.submit(document.querySelector("form"));
   await waitFor(() => expect(window.print).toHaveBeenCalled());
   let saved = draft("ren-rental-reservations");
@@ -1935,9 +2039,13 @@ it("saves reservation edits through the API and refreshes the saved form", async
   const reservation = reservationDetails.reservations.find(
     ({ reservationId }) => reservationId === "REN-8843",
   );
-  vi.spyOn(adminRecords, "getAdminReservationById").mockResolvedValueOnce(
-    reservation,
-  );
+  vi.spyOn(adminRecords, "getAdminReservationById").mockResolvedValueOnce({
+    ...reservation,
+    customerSnapshot: {
+      fullName: "Ananya Sundaram",
+      phoneNumber: "9876543210",
+    },
+  });
   const apiResponse = await createAdminRecordsResponse(
     "http://localhost/api/v1/admin/reservations/db-REN-8843",
   ).json();
@@ -1992,9 +2100,13 @@ it("shows the API failure when saving reservation edits fails", async () => {
   const reservation = reservationDetails.reservations.find(
     ({ reservationId }) => reservationId === "REN-8843",
   );
-  vi.spyOn(adminRecords, "getAdminReservationById").mockResolvedValueOnce(
-    reservation,
-  );
+  vi.spyOn(adminRecords, "getAdminReservationById").mockResolvedValueOnce({
+    ...reservation,
+    customerSnapshot: {
+      fullName: "Ananya Sundaram",
+      phoneNumber: "9876543210",
+    },
+  });
   vi.mocked(updateReservationInApi).mockRejectedValueOnce(
     new Error("API refused"),
   );
@@ -2025,6 +2137,33 @@ it("shows a load error when an edit reservation cannot be fetched", async () => 
   expect(await screen.findByRole("dialog")).toHaveTextContent(
     "We couldn’t complete that request.",
   );
+});
+
+it("retries loading an edit and returns to reservations", async () => {
+  vi.stubEnv("DEV", false);
+  const navigate = vi.fn();
+  vi.spyOn(adminRecords, "getAdminReservationById")
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce({
+      reservationId: "R1",
+      customerSnapshot: { fullName: "Guest" },
+      dispatchChecks: [],
+    });
+  render(<Reservations reservationId="R1" onNavigate={navigate} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+  await waitFor(() =>
+    expect(document.querySelector('[name="customerName"]')).toHaveValue(
+      "Guest",
+    ),
+  );
+  vi.mocked(adminRecords.getAdminReservationById).mockRejectedValueOnce(
+    new Error("offline"),
+  );
+  render(<Reservations reservationId="R2" onNavigate={navigate} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: /Back to public site/ }),
+  );
+  expect(navigate).toHaveBeenCalledWith("/admin/reservations");
 });
 
 it("prints the vehicle details returned by the API", async () => {
@@ -2080,7 +2219,7 @@ it("persists a billing intake before opening the invoice preview and keeps faile
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("edits a saved reservation in place and returns to the list", () => {
+it("edits a saved reservation in place and returns to the list", async () => {
   localStorage.setItem(
     "ren-rental-reservations",
     JSON.stringify([
@@ -2093,8 +2232,10 @@ it("edits a saved reservation in place and returns to the list", () => {
   );
   const navigate = vi.fn();
   render(<Reservations reservationId="REN-TEST" onNavigate={navigate} />);
-  expect(document.querySelector('[name="customerName"]')).toHaveValue(
-    "Old Guest",
+  await waitFor(() =>
+    expect(document.querySelector('[name="customerName"]')).toHaveValue(
+      "Old Guest",
+    ),
   );
   guest();
   selectReservationParty();
@@ -2113,10 +2254,14 @@ it("edits a saved reservation in place and returns to the list", () => {
 
 it.each(["bad json", "{}", "[]"])(
   "loads a new reservation form despite storage containing %s",
-  (stored) => {
+  async (stored) => {
     localStorage.setItem("ren-rental-reservations", stored);
     render(<Reservations reservationId="REN-8840" />);
-    expect(document.querySelector('[name="customerName"]')).not.toHaveValue("");
+    await waitFor(() =>
+      expect(document.querySelector('[name="customerName"]')).not.toHaveValue(
+        "",
+      ),
+    );
     expect(
       screen.queryByText("Pickup date cannot be in the past"),
     ).not.toBeInTheDocument();
@@ -2124,7 +2269,7 @@ it.each(["bad json", "{}", "[]"])(
 );
 
 it("rejects invalid durations and dates and reports storage failures", () => {
-  render(<Reservations reservationId="UNKNOWN" />);
+  render(<Reservations />);
   fireEvent.submit(document.querySelector("form"));
   expect(screen.getByRole("status")).toHaveTextContent("Choose a valid pickup");
   dates("2035-01-02", "2035-01-01");
@@ -2170,9 +2315,11 @@ it("supports vehicle editing, all pricing schemes, terrains, payment selection a
   fireEvent.mouseDown(document.body);
   expect(screen.getAllByText("Select payment method")).toHaveLength(1);
   click(/Save Draft/);
-  expect(draft("ren-rental-reservation-draft").form.vehicleRegistration).toBe(
-    "TN01TEST",
-  );
+  expect(
+    JSON.parse(
+      sessionStorage.getItem("ren-rental-intake-draft:test-staff:reservation"),
+    ).form.vehicleRegistration,
+  ).toBe("TN01TEST");
 });
 
 it("calculates and persists billing charges across day, kilometre and package schemes", async () => {
@@ -2204,11 +2351,12 @@ it("calculates and persists billing charges across day, kilometre and package sc
   fireEvent.click(checkbox);
   fireEvent.click(checkbox);
   click(/Save Draft/);
-  expect(draft("ren-rental-billing-draft")).toMatchObject({
-    form: { customerPhone: "9876543210", dailyRate: "2000" },
-    customCharges: [{ label: "Parking", amount: "50" }],
-    dispatchChecks: [],
-  });
+  const savedDraft = JSON.parse(
+    sessionStorage.getItem("ren-rental-intake-draft:test-staff:billing"),
+  );
+  expect(savedDraft.form.dailyRate).toBe("2000");
+  expect(savedDraft.form).not.toHaveProperty("customerPhone");
+  expect(savedDraft).not.toHaveProperty("customCharges");
   click(/Preview/i);
   expect(
     screen.getByRole("dialog", { name: /Final Bill Preview/i }),

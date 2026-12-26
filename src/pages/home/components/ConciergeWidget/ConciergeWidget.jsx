@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import CalendarDatePicker from "../../../../components/CalendarDatePicker/CalendarDatePicker.jsx";
+import { toIndiaFormDateTime } from "../../../../utils/date-time.js";
 import "./ConciergeWidget.scss";
 
 const MOBILE_INPUT_PATTERN = /^\d{0,10}$/;
@@ -13,9 +14,7 @@ const EMAIL_PATTERN =
   /^[A-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,63}$/i;
 
 function getToday() {
-  const date = new Date();
-  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return localDate.toISOString().slice(0, 10);
+  return toIndiaFormDateTime(Date.now()).date;
 }
 
 function isValidTravelDate(value) {
@@ -80,7 +79,16 @@ export default function ConciergeWidget({
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const indiaToday = getToday();
   const [submitFeedback, setSubmitFeedback] = useState(null);
+  const [retryAt, setRetryAt] = useState(0);
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    if (retryAt <= Date.now()) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
 
   const resetForm = useCallback(() => {
     setIsCalendarOpen(false);
@@ -119,7 +127,7 @@ export default function ConciergeWidget({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (isSubmitting) {
+    if (isSubmitting || Date.now() < retryAt) {
       return;
     }
 
@@ -185,6 +193,10 @@ export default function ConciergeWidget({
       })
       .catch((error) => {
         console.error("Callback request submission failed.");
+        if (error?.status === 429 && Number.isFinite(error.retryAt)) {
+          setRetryAt(error.retryAt);
+          setNow(Date.now());
+        }
         setSubmitFeedback({
           type: "error",
           message:
@@ -263,7 +275,8 @@ export default function ConciergeWidget({
                     isOpen={isCalendarOpen}
                     label={copy.calendar.label}
                     labels={copy.calendar}
-                    minDate={getToday()}
+                    minDate={indiaToday}
+                    todayDate={indiaToday}
                     onDateChange={(date) => {
                       setTravelDate(date);
                       setShowDateError(false);
@@ -401,15 +414,21 @@ export default function ConciergeWidget({
 
               <button
                 className="rr-concierge-widget__submit"
-                disabled={isSubmitting || submitFeedback?.type === "success"}
+                disabled={
+                  isSubmitting ||
+                  submitFeedback?.type === "success" ||
+                  now < retryAt
+                }
                 type="submit"
               >
                 <span>
-                  {isSubmitting
-                    ? copy.buttons.submitting
-                    : submitFeedback?.type === "success"
-                      ? copy.buttons.sent
-                      : copy.buttons.submit}
+                  {now < retryAt
+                    ? `Try again in ${Math.ceil((retryAt - now) / 1000)}s`
+                    : isSubmitting
+                      ? copy.buttons.submitting
+                      : submitFeedback?.type === "success"
+                        ? copy.buttons.sent
+                        : copy.buttons.submit}
                 </span>
                 <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
                   <path

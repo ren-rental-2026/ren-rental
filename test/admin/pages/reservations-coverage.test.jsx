@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -30,6 +31,37 @@ it("filters, sorts, changes periods and exports reservations", async () => {
   await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
 });
 import * as records from "../../../src/services/admin/records.js";
+
+it("prevents simultaneous reservation exports", async () => {
+  let finish;
+  const exportRequest = vi.spyOn(records, "exportHistory").mockImplementation(
+    () =>
+      new Promise((_, reject) => {
+        finish = reject;
+      }),
+  );
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByText("REN-8843");
+  const button = screen.getByRole("button", { name: /Export/ });
+  act(() => {
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  expect(exportRequest).toHaveBeenCalledTimes(1);
+  await act(async () => finish(new Error("Export cancelled")));
+});
+
+it("reports reservation export timeouts", async () => {
+  vi.spyOn(records, "exportHistory").mockRejectedValue(
+    Object.assign(new Error("timeout"), { name: "TimeoutError" }),
+  );
+  render(<AllReservations onNavigate={vi.fn()} />);
+  await screen.findByText("REN-8843");
+  fireEvent.click(screen.getByRole("button", { name: /Export/ }));
+  expect(
+    await screen.findByRole("button", { name: "Close error" }),
+  ).toBeVisible();
+});
 import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
 import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import { createAdminRecordsResponse } from "../helpers/admin-records-api-mock.js";

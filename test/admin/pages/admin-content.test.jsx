@@ -64,7 +64,9 @@ it("uses explicit local content and validates optional legacy metadata", async (
   vi.stubEnv("DEV", true);
   vi.stubEnv("VITE_USE_MOCK_ADMIN_CONTENT", "true");
   expect(await getAdminContent()).toBe(localAdminContent.content);
-  expect(await getAdminContext()).toBe(localAdminContent.content);
+  expect(
+    (await getAdminContext()).contextPreferences.profile.name,
+  ).toBeTruthy();
   vi.stubEnv("VITE_USE_MOCK_ADMIN_CONTENT", "false");
   const data = structuredClone(localAdminContent);
   delete data.content.navigation.labels;

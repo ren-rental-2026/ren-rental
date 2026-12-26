@@ -201,7 +201,7 @@ export async function recordInvoicePaymentInApi({
       : {}),
   };
 
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
     const { recordLocalMockInvoicePayment } = await import("./records-mock.js");
     return recordLocalMockInvoicePayment(invoiceId, payment);
   }

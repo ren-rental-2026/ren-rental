@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import AdminSidebar from "./layout/AdminSidebar.jsx";
+import AdminProfilePopover from "./layout/AdminProfilePopover.jsx";
 import {
   lazy,
   Suspense,
@@ -32,6 +33,7 @@ import {
   getLoadingHeader,
 } from "./shared/admin-loading-header.js";
 import ApiErrorScreen from "../../components/ApiErrorScreen/ApiErrorScreen.jsx";
+import { removeLegacyIntakeDrafts } from "./shared/intake-drafts.js";
 
 const AdminSettings = lazy(() => import("./settings/AdminSettings.jsx"));
 
@@ -64,6 +66,9 @@ export default function AdminDashboard({
   reservationId,
   reservationPreviewId,
 }) {
+  useEffect(() => {
+    removeLegacyIntakeDrafts();
+  }, []);
   const [contentState, setContentState] = useState({
     status: "loading",
     content: null,
@@ -342,41 +347,40 @@ export default function AdminDashboard({
                     </button>
                   )}
                   <a
-                    className="flex items-center gap-2 px-3 py-1.5 rounded border border-outline-variant/40 text-on-surface-variant hover:border-primary hover:text-primary transition-all duration-200"
+                    className="admin-header-button"
                     href="/"
                     onClick={(event) => {
                       event.preventDefault();
                       onBack?.();
                     }}
                   >
-                    <span className="material-symbols-outlined text-[16px]">
-                      arrow_back
-                    </span>
-                    <span className="font-label-caps text-[11px] tracking-wider uppercase">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className="shrink-0"
+                    >
+                      <path d="M19 12H5m7-7-7 7 7 7" />
+                    </svg>
+                    <span className="admin-header-button-label">
                       {navigation.menu.backToPublicSite}
                     </span>
                   </a>
                 </div>
                 <div className="flex items-center gap-6">
-                  <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded bg-surface-container border border-primary/30">
-                    <span className="font-label-caps text-[10px] text-primary tracking-widest font-bold uppercase">
-                      {navigation.header.securityClearance}
-                    </span>
-                    <span className="material-symbols-outlined text-primary text-[14px]">
-                      verified_user
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 pl-4 border-l border-outline-variant/30">
-                    <div className="flex flex-col text-right">
-                      <span className="font-body-md text-[13px] font-semibold text-on-surface leading-tight">
-                        {navigation.header.staffLabel}
-                      </span>
-                    </div>
-                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                      <span className="material-symbols-outlined text-on-primary text-[18px]">
-                        person
-                      </span>
-                    </div>
+                  <div>
+                    <AdminProfilePopover
+                      preferences={adminContent.contextPreferences}
+                      themeState={adminTheme}
+                      label={navigation.header.staffLabel}
+                      onNavigate={onNavigate}
+                    />
                   </div>
                 </div>
               </header>

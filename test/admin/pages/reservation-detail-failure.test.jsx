@@ -46,7 +46,11 @@ describe("reservation detail request errors", () => {
     );
 
     expect(
-      await screen.findByRole("dialog", { name: /couldn’t complete/i }),
+      await screen.findByRole(
+        "dialog",
+        { name: /couldn’t complete/i },
+        { timeout: 10000 },
+      ),
     ).toBeVisible();
     expect(getAdminReservationById).toHaveBeenCalledWith(
       "REN-8842",

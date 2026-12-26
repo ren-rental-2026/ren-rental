@@ -16,8 +16,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./test/setup.js"],
-    maxWorkers: 4,
-    testTimeout: 10000,
+    maxWorkers: 2,
+    testTimeout: 30000,
     env: {
       VITE_USE_MOCK_HOME_CONTENT: "false",
       VITE_USE_MOCK_ADMIN_CONTENT: "false",

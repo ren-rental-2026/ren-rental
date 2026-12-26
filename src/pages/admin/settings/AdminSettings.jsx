@@ -9,6 +9,7 @@ import { Field, DropdownField } from "../shared/AdminFormComponents.jsx";
 import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import "./AdminSettings.scss";
 import { useAdminPermission } from "../shared/admin-content-context.js";
+import { clearIntakeDrafts } from "../shared/intake-drafts.js";
 
 function SettingsPanel({ tab, values, themeState }) {
   const canWrite = useAdminPermission("settings:write");
@@ -32,6 +33,7 @@ function SettingsPanel({ tab, values, themeState }) {
       {tab.id === "security" && (
         <a
           className="settings-logout-button"
+          onClick={clearIntakeDrafts}
           href={`/cdn-cgi/access/logout?returnTo=${encodeURIComponent(window.location.origin + "/")}`}
         >
           <span className="material-symbols-outlined" aria-hidden="true">
@@ -129,7 +131,9 @@ function SettingsPanel({ tab, values, themeState }) {
 }
 
 export default function AdminSettings({ header }) {
-  const [tabId, setTabId] = useState(null);
+  const [tabId, setTabId] = useState(() =>
+    window.location.hash === "#security" ? "security" : null,
+  );
   const themeState = useContext(AdminThemeContext);
   const { settings, requestError, saving, saveStatus, dirty } = themeState;
   const canWrite = useAdminPermission("settings:write");

@@ -26,6 +26,7 @@ import {
   formatRupees,
 } from "../../../src/pages/admin/dashboard/dashboard-format.js";
 import {
+  exportHistory,
   getAdminReservations,
   getAdminInvoices,
   getAdminVehicles,
@@ -41,6 +42,7 @@ vi.mock("../../../src/services/admin/records-mode.js", () => ({
 vi.mock("../../../src/services/api-client.js", () => ({ apiRequest: vi.fn() }));
 
 vi.mock("../../../src/services/admin/records.js", () => ({
+  exportHistory: vi.fn(),
   getAdminReservations: vi.fn(),
   getAdminInvoices: vi.fn(),
   getAdminVehicles: vi.fn(),
@@ -168,7 +170,7 @@ it("uses one dashboard request in API mode and handles invalid responses", async
   expect(result.reservationCounts.total).toBe(3);
   expect(result.invoiceCount).toBe(2);
   expect(apiRequest).toHaveBeenCalledTimes(1);
-  expect(apiRequest.mock.calls[0][0]).toBe("/admin/dashboard");
+  expect(apiRequest.mock.calls[0][0]).toBe("/admin/dashboard?chart=weekly");
   expect(getAdminReservations).not.toHaveBeenCalled();
   apiRequest.mockResolvedValueOnce({ data: {} });
   expect(await loadDashboard()).toEqual({ error: true });
@@ -358,7 +360,9 @@ it("loads the complete invoice list for export and reports failures", async () =
       invoices: { total: 10, totalAmountRupees: 5000 },
     },
   });
-  getAdminInvoices.mockRejectedValueOnce(new Error("offline"));
+  vi.mocked(exportHistory)
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce([invoice]);
   render(<DashboardOverview header={{ title: "Dashboard" }} />);
   const button = await screen.findByRole("button", { name: /Export Report/ });
   await waitFor(() => expect(button).toBeEnabled());
@@ -378,9 +382,43 @@ it("loads the complete invoice list for export and reports failures", async () =
     .mockImplementation(() => {});
   fireEvent.click(button);
   await waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:test"));
-  expect(getAdminInvoices).toHaveBeenCalledTimes(2);
+  expect(exportHistory).toHaveBeenCalledTimes(2);
   click.mockRestore();
   vi.unstubAllGlobals();
+});
+
+it.each([
+  [
+    Object.assign(new Error("timeout"), { name: "TimeoutError" }),
+    /Export timed out/,
+  ],
+  [
+    Object.assign(new Error("limit"), { code: "EXPORT_LIMIT_EXCEEDED" }),
+    /5,000 records/,
+  ],
+])("reports export errors", async (error, message) => {
+  isLocalMockAdminRecords.mockReturnValue(false);
+  apiRequest.mockResolvedValue({
+    data: {
+      overview: {
+        vehicleCount: 0,
+        rentedCount: 0,
+        recentReservations: [],
+        invoices: [invoice],
+        history: [],
+        transactions: [],
+        pending: { summary: {} },
+      },
+      reservations: { total: 0, confirmed: 0, completed: 0, cancelled: 0 },
+      invoices: { total: 1, totalAmountRupees: 500 },
+    },
+  });
+  vi.mocked(exportHistory).mockRejectedValueOnce(error);
+  render(<DashboardOverview header={{ title: "Dashboard" }} />);
+  const button = await screen.findByRole("button", { name: /Export Report/ });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  expect(await screen.findByText(message)).toBeVisible();
 });
 
 it("shows unknown fleet counts when reservations are unavailable", async () => {

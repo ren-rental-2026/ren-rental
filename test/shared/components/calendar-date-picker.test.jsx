@@ -3,6 +3,44 @@ import { useState } from "react";
 import { expect, it, vi } from "vitest";
 import CalendarDatePicker from "../../../src/components/CalendarDatePicker/CalendarDatePicker.jsx";
 
+it("moves keyboard focus across days and months within bounds", () => {
+  const onOpenChange = vi.fn();
+  const onDateChange = vi.fn();
+  render(
+    <CalendarDatePicker
+      label="Travel"
+      date="2027-01-31"
+      todayDate="2027-01-15"
+      minDate="2027-01-10"
+      maxDate="2027-02-20"
+      isOpen
+      portal
+      onOpenChange={onOpenChange}
+      onDateChange={onDateChange}
+    />,
+  );
+  const focused = document.activeElement;
+  fireEvent.keyDown(focused, { key: "ArrowRight" });
+  expect(
+    screen.getByRole("heading", { name: "February 2027" }),
+  ).toBeInTheDocument();
+  for (const key of [
+    "ArrowDown",
+    "ArrowUp",
+    "ArrowLeft",
+    "Home",
+    "End",
+    "Enter",
+  ]) {
+    fireEvent.keyDown(document.activeElement, { key });
+  }
+  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(
+    screen.getByRole("button", { name: "Choose travel date" }),
+  ).toHaveFocus();
+});
+
 function Picker({ portal = false }) {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState("2027-01-15");

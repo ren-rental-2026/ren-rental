@@ -53,6 +53,11 @@ export async function apiRequest(
     (expectedStatus !== undefined && response.status !== expectedStatus)
   ) {
     const payload = await response.json().catch(() => null);
+    const retryAfter = response.headers.get("Retry-After");
+    const retryAt =
+      retryAfter && /^\d+$/.test(retryAfter)
+        ? Date.now() + Number(retryAfter) * 1000
+        : Date.parse(retryAfter ?? "");
     const requestId =
       payload?.error?.requestId || response.headers.get("X-Request-Id");
     reportUiError({
@@ -69,7 +74,8 @@ export async function apiRequest(
         status: response.status,
         requestId,
         code: payload?.error?.code,
-        retryAfter: response.headers.get("Retry-After"),
+        retryAfter,
+        ...(response.status === 429 && Number.isFinite(retryAt) && { retryAt }),
       },
     );
   }

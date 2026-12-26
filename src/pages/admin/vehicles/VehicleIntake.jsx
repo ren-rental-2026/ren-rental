@@ -194,7 +194,7 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
         await saveNewVehicle({ requestId: crypto.randomUUID(), payload });
         return;
       }
-      if (isLocalMockAdminRecords()) {
+      if (import.meta.env.DEV && isLocalMockAdminRecords()) {
         const { updateLocalMockVehicle } =
           await import("../../../services/admin/records-mock.js");
         updateLocalMockVehicle(vehicleId, payload);

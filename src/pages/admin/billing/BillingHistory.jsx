@@ -29,7 +29,7 @@ import {
   getAdminInvoices,
   voidAdminInvoice,
 } from "../../../services/admin/records.js";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./BillingHistory.scss";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import { exportHistory } from "../../../services/admin/records.js";
@@ -343,13 +343,27 @@ function BillingHistoryContent({ invoices: mockInvoices, onNavigate, retry }) {
       setIsVoiding(false);
     }
   }
+  const [exporting, setExporting] = useState(false);
+  const exportLock = useRef(false);
   async function exportLedger() {
+    if (exportLock.current) return;
+    exportLock.current = true;
+    setExporting(true);
     let rows;
     try {
       rows = local ? visibleRows : await exportHistory("invoices", filters);
-    } catch {
-      setNotice("Could not export invoices. Please try again.");
+    } catch (error) {
+      setNotice(
+        error.name === "TimeoutError"
+          ? "Export timed out. Narrow the filters and try again."
+          : error.code === "EXPORT_LIMIT_EXCEEDED"
+            ? "Exports are limited to 5,000 records. Narrow the filters and try again."
+            : "Could not export invoices. Please try again.",
+      );
       return;
+    } finally {
+      exportLock.current = false;
+      setExporting(false);
     }
     const csv = [
       "Invoice Number,Status,Reservation Number,Created At,Total Amount",
@@ -386,6 +400,7 @@ function BillingHistoryContent({ invoices: mockInvoices, onNavigate, retry }) {
               icon: "file_download",
               label: header.exportLabel,
               variant: "secondary",
+              disabled: exporting,
               onClick: exportLedger,
             },
             ...(canWrite

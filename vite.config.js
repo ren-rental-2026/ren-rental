@@ -46,6 +46,25 @@ function localVehicleFormContent() {
   };
 }
 
+function preventAdminFixturesInBuild() {
+  return {
+    name: "prevent-admin-fixtures-in-build",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== "chunk") continue;
+        for (const id of Object.keys(chunk.modules)) {
+          if (id.replaceAll("\\", "/").includes("/data/admin/fixtures/")) {
+            this.error(
+              "Admin record fixtures must stay out of the production bundle.",
+            );
+          }
+        }
+      }
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "VITE_");
@@ -53,6 +72,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      preventAdminFixturesInBuild(),
       ...(env.VITE_USE_MOCK_ADMIN_RECORDS === "true"
         ? [localVehicleFormContent()]
         : []),

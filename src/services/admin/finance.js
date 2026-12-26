@@ -6,10 +6,10 @@ import {
   ADMIN_RECORDS_REQUEST_TIMEOUT_MS,
   PAGES_FUNCTION_ENDPOINTS,
 } from "../../../config/api-endpoints.js";
-import financeMockData from "../../data/admin/fixtures/finance-ledger.json";
 import { apiRequest } from "../api-client.js";
 import { submitIdempotentRequest } from "./idempotent-request.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
+import { requireFinanceResponse } from "./response-contracts.js";
 
 function mockSummary(month, transactions) {
   const rows = transactions.filter(
@@ -29,7 +29,7 @@ function mockSummary(month, transactions) {
   };
 }
 
-function getMockLedger(month) {
+function getMockLedger(financeMockData, month) {
   const months = financeMockData.months;
   const activeMonth = months.find(({ isClosed }) => !isClosed) ?? null;
   const selectedMonth =
@@ -103,7 +103,7 @@ function nextMonthKey(month) {
   return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-function assertMockActiveMonth(month) {
+function assertMockActiveMonth(financeMockData, month) {
   const activeMonth = financeMockData.months.find(({ isClosed }) => !isClosed);
   if (!activeMonth || activeMonth.month !== month) {
     throw Object.assign(
@@ -123,8 +123,10 @@ export async function getFinanceLedgerPage(
   { month, page, pageSize, type, search },
   signal,
 ) {
-  if (isLocalMockAdminRecords()) {
-    const data = getMockLedger(month);
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
+    const { default: financeMockData } =
+      await import("../../data/admin/fixtures/finance-ledger.json");
+    const data = getMockLedger(financeMockData, month);
     const query = search.trim().toLowerCase();
     const rows = data.transactions
       .filter((row) => {
@@ -169,29 +171,30 @@ export async function getFinanceLedgerPage(
     `${PAGES_FUNCTION_ENDPOINTS.finance}?${query}`,
     { expectedStatus: 200, cache: "no-store", signal: financeSignal(signal) },
   );
-  if (
-    !Array.isArray(response?.data?.transactions) ||
-    !Number.isInteger(response.pagination?.total)
-  )
-    throw new Error("The finance API returned an invalid response.");
+  requireFinanceResponse(response, true);
   return { ...response.data, pagination: response.pagination };
 }
 
 export async function getFinanceLedger(month, signal) {
-  if (isLocalMockAdminRecords()) return getMockLedger(month);
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
+    const { default: financeMockData } =
+      await import("../../data/admin/fixtures/finance-ledger.json");
+    return getMockLedger(financeMockData, month);
+  }
   const query = month ? "?" + new URLSearchParams({ month }) : "";
   const response = await apiRequest(
     `${PAGES_FUNCTION_ENDPOINTS.finance}${query}`,
     { expectedStatus: 200, cache: "no-store", signal: financeSignal(signal) },
   );
-  if (!Array.isArray(response?.data?.transactions))
-    throw new Error("The finance API returned an invalid response.");
+  requireFinanceResponse(response);
   return response.data;
 }
 
 export async function createFinanceTransaction(transaction) {
-  if (isLocalMockAdminRecords()) {
-    assertMockActiveMonth(transaction.month);
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
+    const { default: financeMockData } =
+      await import("../../data/admin/fixtures/finance-ledger.json");
+    assertMockActiveMonth(financeMockData, transaction.month);
     const row = {
       id:
         Math.max(
@@ -219,7 +222,9 @@ export async function createFinanceTransaction(transaction) {
 }
 
 export async function updateFinanceTransaction(id, transaction) {
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
+    const { default: financeMockData } =
+      await import("../../data/admin/fixtures/finance-ledger.json");
     const row = financeMockData.transactions.find(
       (item) => String(item.id) === String(id),
     );
@@ -229,7 +234,7 @@ export async function updateFinanceTransaction(id, transaction) {
         code: "FINANCE_TRANSACTION_NOT_FOUND",
       });
     }
-    assertMockActiveMonth(row.date.slice(0, 7));
+    assertMockActiveMonth(financeMockData, row.date.slice(0, 7));
     Object.assign(row, {
       ...(transaction.date && { date: transaction.date }),
       ...(transaction.type && { type: transaction.type }),
@@ -253,7 +258,9 @@ export async function updateFinanceTransaction(id, transaction) {
 }
 
 export async function deleteFinanceTransaction(id) {
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
+    const { default: financeMockData } =
+      await import("../../data/admin/fixtures/finance-ledger.json");
     const index = financeMockData.transactions.findIndex(
       (item) => String(item.id) === String(id),
     );
@@ -263,7 +270,10 @@ export async function deleteFinanceTransaction(id) {
         code: "FINANCE_TRANSACTION_NOT_FOUND",
       });
     }
-    assertMockActiveMonth(financeMockData.transactions[index].date.slice(0, 7));
+    assertMockActiveMonth(
+      financeMockData,
+      financeMockData.transactions[index].date.slice(0, 7),
+    );
     return financeMockData.transactions.splice(index, 1)[0];
   }
   await apiRequest(
@@ -273,8 +283,10 @@ export async function deleteFinanceTransaction(id) {
 }
 
 export async function completeFinanceMonth(month) {
-  if (isLocalMockAdminRecords()) {
-    const activeMonth = assertMockActiveMonth(month);
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
+    const { default: financeMockData } =
+      await import("../../data/admin/fixtures/finance-ledger.json");
+    const activeMonth = assertMockActiveMonth(financeMockData, month);
     const summary = mockSummary(month, financeMockData.transactions);
     const nextMonth = nextMonthKey(month);
     activeMonth.isClosed = true;

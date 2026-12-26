@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -60,6 +61,42 @@ beforeEach(() => {
   service.list.mockReset().mockResolvedValue([row]);
 });
 afterEach(() => vi.restoreAllMocks());
+
+it.each([
+  [
+    Object.assign(new Error("timeout"), { name: "TimeoutError" }),
+    /Export timed out/,
+  ],
+  [
+    Object.assign(new Error("limit"), { code: "EXPORT_LIMIT_EXCEEDED" }),
+    /Exports are limited/,
+  ],
+])("reports a specific export failure", async (error, message) => {
+  service.export.mockRejectedValue(error);
+  render(<BillingHistory />);
+  await screen.findByText("INV-1");
+  fireEvent.click(screen.getByRole("button", { name: /Export/ }));
+  expect(await screen.findByText(message)).toBeInTheDocument();
+});
+
+it("starts only one export for simultaneous clicks", async () => {
+  let finish;
+  service.export.mockImplementation(
+    () =>
+      new Promise((_, reject) => {
+        finish = reject;
+      }),
+  );
+  render(<BillingHistory />);
+  await screen.findByText("INV-1");
+  const button = screen.getByRole("button", { name: /Export/ });
+  act(() => {
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  expect(service.export).toHaveBeenCalledTimes(1);
+  await act(async () => finish(new Error("Export cancelled")));
+});
 
 it("loads server history, filters and exports", async () => {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});

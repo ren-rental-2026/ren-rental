@@ -8,7 +8,7 @@ import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import { dashboardChartHistory, loadDashboard } from "./dashboard-data.js";
-import { getAdminInvoices } from "../../../services/admin/records.js";
+import { exportHistory } from "../../../services/admin/records.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import {
   dashboardContent as copy,
@@ -67,7 +67,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
     theme?.preferences?.display?.graphPeriod ??
     theme?.settings?.values.display?.graphPeriod;
   const [data, setData] = useState(null);
-  const [exportError, setExportError] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [exporting, setExporting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [chosenPeriod, setPeriod] = useState(null);
@@ -178,18 +178,25 @@ function DashboardOverviewContent({ header, onNavigate }) {
       preferences.allowedPages.includes(allowedPaths.get(path)),
   );
   async function exportReport() {
-    if (!data?.invoices) return;
+    if (!data?.invoices || exporting) return;
     setExporting(true);
-    setExportError(false);
+    setExportError("");
     let reportInvoices;
     try {
       reportInvoices = isLocalMockAdminRecords()
         ? invoices
-        : await getAdminInvoices();
-    } catch {
-      setExportError(true);
-      setExporting(false);
+        : await exportHistory("invoices");
+    } catch (error) {
+      setExportError(
+        error.name === "TimeoutError"
+          ? "Export timed out. Use Billing History to filter by month and try again."
+          : error.code === "EXPORT_LIMIT_EXCEEDED"
+            ? "Exports are limited to 5,000 records. Filter in Billing History to export a smaller set."
+            : copy.labels.error,
+      );
       return;
+    } finally {
+      setExporting(false);
     }
     const report =
       [copy.labels.reference, copy.labels.status, copy.labels.amount].join(
@@ -209,7 +216,6 @@ function DashboardOverviewContent({ header, onNavigate }) {
     anchor.download = "dashboard-invoices.csv";
     anchor.click();
     URL.revokeObjectURL(url);
-    setExporting(false);
   }
   return (
     <div className="dashboard-overview">
@@ -260,7 +266,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
         </div>
       ) : (
         <>
-          {exportError && <p role="alert">{copy.labels.error}</p>}
+          {exportError && <p role="alert">{exportError}</p>}
           {!overview && Object.values(data).some((value) => value === null) && (
             <div role="alert">
               {copy.labels.error}{" "}

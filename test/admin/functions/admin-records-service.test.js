@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  exportHistory,
   getAdminInvoicesForReservation,
   getAdminInvoices,
   getAdminInvoiceById,
@@ -12,6 +13,22 @@ import {
   markAdminReservationCompleted,
   voidAdminInvoice,
 } from "../../../src/services/admin/records.js";
+
+it("limits exports using totals, accumulated rows and page counts", async () => {
+  stubApiPages([{ data: [], pagination: { total: 5001 } }]);
+  await expect(exportHistory("invoices")).rejects.toMatchObject({
+    code: "EXPORT_LIMIT_EXCEEDED",
+  });
+  stubApiPages(
+    Array.from({ length: 50 }, () => ({
+      data: [],
+      pagination: { totalPages: 51 },
+    })),
+  );
+  await expect(exportHistory("invoices")).rejects.toMatchObject({
+    code: "EXPORT_LIMIT_EXCEEDED",
+  });
+});
 import {
   getLocalMockReservationById,
   localAdminRecords,
@@ -44,6 +61,20 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+it("rejects missing local reservations and combines export cancellation signals", async () => {
+  vi.stubEnv("DEV", true);
+  await expect(getAdminReservationById("missing")).rejects.toThrow(
+    "The reservation could not be found.",
+  );
+  await expect(getAdminReservationById("REN-8843")).resolves.toMatchObject({
+    reservationId: "REN-8843",
+  });
+  stubApiPages([{ data: [], pagination: { totalPages: 1 } }]);
+  await expect(
+    exportHistory("invoices", undefined, new AbortController().signal),
+  ).resolves.toEqual([]);
 });
 
 describe("admin record API adapters", () => {
@@ -605,7 +636,6 @@ describe("admin record API adapters", () => {
 
 import {
   getHistoryPage,
-  exportHistory,
   getBillingReservationOptionsPage,
   getBillingReservationOptions,
 } from "../../../src/services/admin/records.js";
@@ -639,7 +669,16 @@ it("validates history and billing picker contracts and forwards permissions", as
   ).resolves.toMatchObject({ reservations: [] });
   stubApiPages([{ data: [], pagination: { totalPages: 1 } }]);
   await expect(exportHistory("invoices", filters)).resolves.toEqual([]);
-  stubApiPages([{ data: { id: "db-r", reference: "R1" } }]);
+  stubApiPages([
+    {
+      data: {
+        id: "db-r",
+        reference: "R1",
+        pickupAt: "2030-01-01T00:00:00Z",
+        returnAt: "2030-01-02T00:00:00Z",
+      },
+    },
+  ]);
   await expect(
     getAdminReservationById("db-r", undefined, ["billing:read"]),
   ).resolves.toMatchObject({ reservationId: "R1" });

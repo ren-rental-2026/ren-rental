@@ -57,6 +57,19 @@ it("shows enabled switches and missing select values in the preview", async () =
 });
 afterEach(() => vi.resetAllMocks());
 
+it("opens the security tab from the profile link", async () => {
+  window.location.hash = "security";
+  try {
+    getAdminSettings.mockResolvedValue(mockSettings());
+    render(<SettingsHarness header={header} />);
+    expect(
+      await screen.findByRole("tab", { name: "Security & Access" }),
+    ).toHaveAttribute("aria-selected", "true");
+  } finally {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+});
+
 it("cancels changes across tabs and restores the saved theme without a request", async () => {
   getAdminSettings.mockResolvedValue(mockSettings());
   render(<SettingsHarness header={header} />);

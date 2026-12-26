@@ -143,7 +143,16 @@ export default function usePendingSubmission(scope) {
     busy.current = true;
     inFlight.add(key);
     try {
-      sessionStorage.setItem(key, JSON.stringify(metadata));
+      try {
+        sessionStorage.setItem(key, JSON.stringify(metadata));
+      } catch {
+        throw Object.assign(
+          new Error(
+            "Storage unavailable. Enable browser session storage and try again. This submission was not sent.",
+          ),
+          { code: "SUBMISSION_STORAGE_UNAVAILABLE" },
+        );
+      }
       forgetPayload(key);
       memory.set(key, original);
       expiryTimers.set(

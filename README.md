@@ -60,7 +60,7 @@ npm run preview
 
 - `npm run check` runs `npm audit` and `npm outdated`. Audit findings fail the command; outdated-package output is informational.
 - `npm run contract:check` verifies the UI Pages Function endpoint map against the backend data endpoint map.
-- `npm run ready` formats project files, runs ESLint, builds the production site, then checks the Git diff for whitespace errors.
+- `npm run ready` formats project files, runs tests and ESLint, builds the production site, then checks the Git diff for whitespace errors.
 - `npm run lint` checks the project with ESLint.
 - `npm run build` creates the production site in `dist/`.
 - `npm run format` formats matching JavaScript, JSX, JSON, CSS, SCSS, HTML, and Markdown files in place.
@@ -135,7 +135,7 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - The CMS content JSON is bundled fallback/configuration; live content is fetched through the API. Reservation, invoice, customer, vehicle, and finance fixture JSON is for local mock mode and tests only.
 - `public/` - static assets copied into the production build.
 
-In deployed builds, the admin history screens use paginated reservation and invoice API responses. The UI requests every page to preserve its existing client-side search, filters, summaries, sorting, and export behavior. The API returns related customer and vehicle records with each history item. Monetary values are whole rupees; invoice totals reconcile as subtotal plus tax minus discount.
+In deployed builds, the admin history screens request one page of filtered results at a time. CSV exports fetch matching pages up to 5,000 records and allow up to 60 seconds. Narrow the filters if an export reaches either limit. Dashboard exports use the same limits. The build rejects any bundled admin record fixture. Monetary values are whole rupees; invoice totals reconcile as subtotal plus tax minus discount.
 
 Staff enter monetary amounts as whole rupees in the reservation and billing forms. The billing form rounds calculated GST to the nearest rupee before adding it to the total; records and displays use rupees throughout.
 

@@ -9,6 +9,15 @@
 const shared = (description) => ({ customer: description, admin: description });
 
 export const API_ERROR_MESSAGES = {
+  SUBMISSION_STORAGE_UNAVAILABLE: shared(
+    "Enable browser session storage and try again. This submission was not sent.",
+  ),
+  EXPORT_LIMIT_EXCEEDED: shared(
+    "Exports are limited to 5,000 records. Narrow the filters and try again.",
+  ),
+  EXPORT_TIMEOUT: shared("Export timed out. Narrow the filters and try again."),
+  VEHICLE_NOT_FOUND: shared("Vehicle not found."),
+  VEHICLE_IN_USE: shared("This vehicle has an upcoming or active reservation."),
   ACCESS_DENIED: {
     customer:
       "You don’t have permission to do that. Contact Ren Rental if you need access.",
