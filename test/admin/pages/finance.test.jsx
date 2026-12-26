@@ -64,7 +64,11 @@ function expectedDefaultPaymentDate(monthKey) {
 
 async function renderFinance() {
   const view = render(<Finance />);
-  await screen.findByRole("heading", { name: "Finance" });
+  await waitFor(() =>
+    expect(
+      screen.queryByText("Loading finance ledger…"),
+    ).not.toBeInTheDocument(),
+  );
   return view;
 }
 
@@ -97,7 +101,9 @@ describe("Finance page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Credit" }));
     expect(screen.getByText("Gopi - EMI")).toBeVisible();
-    expect(screen.queryByText("Monthly EMI")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("Monthly EMI")).not.toBeInTheDocument(),
+    );
 
     fireEvent.change(
       screen.getByRole("textbox", {
@@ -106,7 +112,9 @@ describe("Finance page", () => {
       { target: { value: "11/1/26" } },
     );
     expect(screen.getAllByText("Interest").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Sathis - EMI")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("Sathis - EMI")).not.toBeInTheDocument(),
+    );
 
     fireEvent.change(
       screen.getByRole("textbox", {
@@ -115,7 +123,7 @@ describe("Finance page", () => {
       { target: { value: "no matching transaction" } },
     );
     expect(
-      screen.getByText("No transactions match the current filter."),
+      await screen.findByText("No transactions match the current filter."),
     ).toBeVisible();
   });
 
@@ -204,14 +212,14 @@ describe("Finance page", () => {
     expect(screen.getByText("+₹75.00")).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Register Payment" }));
     const dialog = screen.getByRole("dialog");
     fireEvent.mouseDown(dialog);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: "Enter" });
+    fireEvent.keyDown(document, { key: "Enter" });
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.mouseDown(dialog.parentElement);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -319,7 +327,9 @@ describe("Finance page", () => {
       { target: { value: "parking" } },
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Complete Month & Start Next" }),
+      await screen.findByRole("button", {
+        name: "Complete Month & Start Next",
+      }),
     );
     await waitFor(() =>
       expect(
@@ -337,7 +347,9 @@ describe("Finance page", () => {
     ).toHaveValue("");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Complete Month & Start Next" }),
+      await screen.findByRole("button", {
+        name: "Complete Month & Start Next",
+      }),
     );
     await waitFor(() =>
       expect(
@@ -345,7 +357,9 @@ describe("Finance page", () => {
       ).toHaveTextContent("February 2027"),
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Complete Month & Start Next" }),
+      await screen.findByRole("button", {
+        name: "Complete Month & Start Next",
+      }),
     );
     await waitFor(() =>
       expect(

@@ -202,8 +202,32 @@ describe("standalone pending money service", () => {
     });
     await listPendingMoneyEntries(filters);
     expect(mocks.apiRequest).toHaveBeenLastCalledWith(
-      "/admin/pending-money",
+      "/admin/pending-money?page=1&pageSize=100",
       expect.objectContaining({ method: "GET" }),
     );
   });
+});
+
+it("validates pagination responses and defaults invalid page counts", async () => {
+  mocks.local = false;
+  mocks.apiRequest.mockResolvedValueOnce({ data: null });
+  await expect(listPendingMoneyEntries(filters)).rejects.toThrow(
+    "invalid response",
+  );
+  for (const totalPages of [0, undefined]) {
+    mocks.apiRequest.mockResolvedValueOnce({
+      data: [],
+      pagination: { totalPages },
+    });
+    expect((await listPendingMoneyEntries(filters)).data).toEqual([]);
+  }
+  mocks.apiRequest
+    .mockResolvedValueOnce({ data: [], pagination: { totalPages: 2 } })
+    .mockResolvedValueOnce({
+      data: [{ id: "second" }],
+      pagination: { totalPages: 2 },
+    });
+  expect((await listPendingMoneyEntries(filters)).data).toEqual([
+    { id: "second" },
+  ]);
 });

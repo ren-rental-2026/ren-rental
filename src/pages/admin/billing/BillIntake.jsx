@@ -6,6 +6,7 @@ import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.js
 import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AdminThemeContext } from "../shared/admin-theme-context.js";
+import { useDialogFocus } from "../shared/use-dialog-focus.js";
 import { createPortal } from "react-dom";
 import usePdfTitle from "../shared/use-pdf-title.js";
 import { useAdminContent } from "../shared/admin-content-context.js";
@@ -39,7 +40,7 @@ import {
   getAdminInvoiceById,
   getAdminReservationById,
   getAdminInvoicesForReservation,
-  getAdminReservations,
+  getBillingReservationOptions,
 } from "../../../services/admin/records.js";
 import {
   createInvoiceInApi,
@@ -67,6 +68,7 @@ import "./BillIntake.scss";
 import usePendingSubmission from "../shared/use-pending-submission.js";
 import { rentalFormError, textError } from "../../../utils/input-validation.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
+import { readIntakeDraft, saveIntakeDraft } from "../shared/intake-drafts.js";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
 
@@ -82,6 +84,14 @@ export default function Billing({
   const paymentDefaults =
     theme?.settings?.values.payments ?? theme?.preferences?.payments;
   const adminContent = useAdminContent();
+  const staffId =
+    adminContent.contextPreferences?.staffId ??
+    (isLocalMockAdminRecords() ? "local-mock" : null);
+  const [draftAvailable, setDraftAvailable] = useState(() =>
+    Boolean(readIntakeDraft(staffId, "billing")),
+  );
+  const permissions = adminContent.contextPreferences?.permissions;
+  const canWriteBilling = !permissions || permissions.includes("billing:write");
   const defaultVehicle = getDefaultIntakeVehicle(adminContent);
   const { billing, reservation } = adminContent.screens;
   const { intake } = adminContent.shared;
@@ -153,6 +163,7 @@ export default function Billing({
             reservationDetails = await getAdminReservationById(
               invoice.reservationId,
               controller.signal,
+              permissions,
             );
           }
           if (controller.signal.aborted) return;
@@ -204,7 +215,10 @@ export default function Billing({
           return;
         }
 
-        const reservationResult = await getAdminReservations(controller.signal);
+        const local = isLocalMockAdminRecords();
+        const reservationResult = local
+          ? await getBillingReservationOptions(controller.signal, permissions)
+          : [];
         const reservations = Array.isArray(reservationResult)
           ? reservationResult
           : reservationResult.reservations;
@@ -216,11 +230,21 @@ export default function Billing({
         });
 
         if (!initialReservationReference.current) return;
-        const found = reservations.find(
-          (item) =>
-            item.reference === initialReservationReference.current ||
-            item.displayReference === initialReservationReference.current,
-        );
+        const found = local
+          ? reservations.find(
+              (item) =>
+                item.reference === initialReservationReference.current ||
+                item.displayReference === initialReservationReference.current,
+            )
+          : await getAdminReservationById(
+              initialReservationReference.current,
+              controller.signal,
+              permissions,
+            ).catch((error) => {
+              if (error.status === 404) return null;
+              throw error;
+            });
+        if (controller.signal.aborted) return;
         if (!found) {
           setReservationPickerNotice(
             "That reservation could not be found. Select a completed reservation below.",
@@ -253,10 +277,13 @@ export default function Billing({
           return;
         }
 
-        const reservationDetails = await getAdminReservationById(
-          found.apiId || found.reservationId,
-          controller.signal,
-        );
+        const reservationDetails = local
+          ? await getAdminReservationById(
+              found.apiId || found.reservationId,
+              controller.signal,
+              permissions,
+            )
+          : found;
         if (controller.signal.aborted) return;
         setSelectedReservation(reservationDetails);
         setForm(reservationBillingForm(reservationDetails, defaultVehicle));
@@ -282,7 +309,7 @@ export default function Billing({
 
     void loadReservationContext();
     return () => controller.abort();
-  }, [defaultVehicle, onNavigate, reservationContextRetry]);
+  }, [permissions, defaultVehicle, onNavigate, reservationContextRetry]);
 
   const eligibleReservations = useMemo(
     () =>
@@ -488,14 +515,29 @@ export default function Billing({
 
   const handleSaveDraft = () => {
     try {
-      window.localStorage.setItem(
-        "ren-rental-billing-draft",
-        JSON.stringify({ form, customCharges, dispatchChecks }),
+      saveIntakeDraft(staffId, "billing", form);
+      setDraftAvailable(true);
+      setNotice(
+        "Limited draft saved for this session for 30 minutes. Customer details and custom charges are excluded.",
       );
-      setNotice(displayText.messages.draftSaved);
     } catch {
       setNotice(displayText.messages.draftSaveFailed);
     }
+  };
+
+  const restoreDraft = () => {
+    const draft = readIntakeDraft(staffId, "billing");
+    setDraftAvailable(Boolean(draft));
+    if (!draft) return;
+    setForm({
+      ...reservationBillingForm(selectedReservation, defaultVehicle),
+      ...draft.form,
+    });
+    setCustomCharges([]);
+    setDispatchChecks([]);
+    setNotice(
+      "Draft restored. Verify the reservation and re-enter excluded details and custom charges.",
+    );
   };
 
   const handlePrint = () => {
@@ -580,6 +622,17 @@ export default function Billing({
     }
   };
 
+  const invoiceDialogRef = useDialogFocus(
+    isBillPreviewOpen && Boolean(portalRoot),
+    closeBillPreview,
+  );
+  const paymentDialogRef = useDialogFocus(
+    isPaymentCaptureOpen && Boolean(portalRoot),
+    () => {
+      if (!isRecordingPayment) setIsPaymentCaptureOpen(false);
+    },
+  );
+
   const openPaymentCapture = () => {
     setPaymentMethodForCapture(
       paymentDefaults?.method || getPaymentCaptureMethod(savedInvoice, form),
@@ -594,7 +647,9 @@ export default function Billing({
 
   const handleMarkInvoicePaid = async () => {
     if (paymentSubmission.pending) {
-      await savePayment(paymentSubmission.pending);
+      if (paymentSubmission.hasPayload)
+        await savePayment(paymentSubmission.original);
+      else await paymentSubmission.check();
       return;
     }
     if (!savedInvoice || !paymentMethodForCapture) {
@@ -695,6 +750,8 @@ export default function Billing({
     try {
       const details = await getAdminReservationById(
         selected.apiId || selected.reservationId,
+        undefined,
+        permissions,
       );
       if (details.status !== "COMPLETED")
         throw new Error("Only completed reservations can be billed.");
@@ -775,21 +832,24 @@ export default function Billing({
             onContinue={handleReservationContinue}
             onRetry={retryReservationContext}
             reservations={eligibleReservations}
+            serverPaging={!isLocalMockAdminRecords()}
           />,
           document.body,
         )}
-      {invoiceSubmission.pending && !invoiceId && (
+      {!invoiceId && canWriteBilling && (
         <PendingSubmission
           label="Invoice"
+          recovery={invoiceSubmission}
           busy={isSubmitting}
-          onRetry={() => saveInvoice(invoiceSubmission.pending)}
+          onRetry={() => saveInvoice(invoiceSubmission.original)}
         />
       )}
-      {paymentSubmission.pending && !isBillPreviewOpen && (
+      {canWriteBilling && !isBillPreviewOpen && (
         <PendingSubmission
           label="Invoice payment"
+          recovery={paymentSubmission}
           busy={isRecordingPayment}
-          onRetry={() => savePayment(paymentSubmission.pending)}
+          onRetry={() => savePayment(paymentSubmission.original)}
         />
       )}
       {paymentNotice && !isBillPreviewOpen && (
@@ -802,8 +862,8 @@ export default function Billing({
           error={submissionFailure.error}
           message="Retry the original invoice to recover its result."
           onRetry={
-            invoiceSubmission.pending
-              ? () => saveInvoice(invoiceSubmission.pending)
+            invoiceSubmission.hasPayload
+              ? () => saveInvoice(invoiceSubmission.original)
               : undefined
           }
           onClose={() => setSubmissionFailure(null)}
@@ -1617,6 +1677,18 @@ export default function Billing({
               </span>
               {displayText.actions.saveDraft}
             </button>
+            {draftAvailable &&
+              selectedReservation &&
+              !invoiceId &&
+              !invoiceSubmission.pending && (
+                <button
+                  type="button"
+                  onClick={restoreDraft}
+                  className="text-sm text-primary"
+                >
+                  Restore draft
+                </button>
+              )}
             {notice && (
               <span aria-live="polite" className="text-[10px] text-primary">
                 {notice}
@@ -1657,6 +1729,8 @@ export default function Billing({
                 aria-labelledby="billing-invoice-title"
                 aria-modal="true"
                 className="billing-invoice-dialog"
+                ref={invoiceDialogRef}
+                tabIndex={-1}
                 role="dialog"
               >
                 <div className="billing-invoice-toolbar">
@@ -1670,14 +1744,15 @@ export default function Billing({
                     <p>{displayText.preview.description}</p>
                   </div>
                   <div className="billing-invoice-toolbar-actions">
-                    {paymentSubmission.pending && (
+                    {canWriteBilling && (
                       <PendingSubmission
-                        label={`Invoice payment (${formatMoney(paymentSubmission.pending.amountRupees)})`}
+                        label="Invoice payment"
+                        recovery={paymentSubmission}
                         busy={isRecordingPayment}
-                        onRetry={() => savePayment(paymentSubmission.pending)}
+                        onRetry={() => savePayment(paymentSubmission.original)}
                       />
                     )}
-                    {savedInvoice?.status === "PENDING" ? (
+                    {savedInvoice?.status === "PENDING" && canWriteBilling ? (
                       <button
                         className="inline-flex min-h-[38px] items-center gap-1.5 rounded-DEFAULT border border-emerald-500/40 bg-emerald-500/10 px-3 text-[11px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
                         onClick={openPaymentCapture}
@@ -2183,6 +2258,8 @@ export default function Billing({
                   aria-labelledby="billing-payment-capture-title"
                   aria-modal="true"
                   className="billing-payment-dialog"
+                  ref={paymentDialogRef}
+                  tabIndex={-1}
                   role="dialog"
                 >
                   <header className="billing-payment-dialog-header">

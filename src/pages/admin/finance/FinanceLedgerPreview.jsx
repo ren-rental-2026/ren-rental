@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import { useEffect } from "react";
+import { useDialogFocus } from "../shared/use-dialog-focus.js";
 import { createPortal } from "react-dom";
 import { AdminRecordsSummary } from "../shared/records/AdminRecordsComponents.jsx";
 
@@ -45,18 +46,14 @@ export default function FinanceLedgerPreview({
   transactions,
   totals,
 }) {
+  const dialogRef = useDialogFocus(true, onClose);
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, []);
 
   const orderedTransactions = [...transactions].sort(
     (left, right) =>
@@ -136,6 +133,8 @@ export default function FinanceLedgerPreview({
         aria-modal="true"
         className="finance-preview-dialog"
         role="dialog"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="finance-preview-toolbar">
           <div className="finance-preview-toolbar-copy">

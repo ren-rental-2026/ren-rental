@@ -20,76 +20,28 @@ import {
   createFinanceTransaction,
   deleteFinanceTransaction,
   getFinanceLedger,
+  getFinanceLedgerPage,
   updateFinanceTransaction,
 } from "../../../services/admin/finance.js";
 import "./Finance.scss";
+import { useDialogFocus } from "../shared/use-dialog-focus.js";
+import { useAdminPermission } from "../shared/admin-content-context.js";
 import { textError, isCalendarDate } from "../../../utils/input-validation.js";
 import usePendingSubmission from "../shared/use-pending-submission.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
+import {
+  defaultPaymentDate,
+  formatDate,
+  formatMonth,
+  formatPaymentDate,
+  formatRupees,
+  getCategoryClass,
+  monthEnd,
+  monthStart,
+  shiftMonth,
+} from "./finance-utils.js";
 
 const EMPTY_FINANCE_LIST = Object.freeze([]);
-
-function formatRupees(amount) {
-  return `₹${Number(amount).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-function formatMonth(monthKey) {
-  const [year, month] = monthKey.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-IN", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, 1)));
-}
-
-function formatDate(dateValue) {
-  const [year, month, day] = dateValue.split("-").map(Number);
-  return `${month}/${day}/${String(year).slice(-2)}`;
-}
-
-function formatPaymentDate(dateValue, placeholder) {
-  if (!dateValue) return placeholder;
-  const [year, month, day] = dateValue.split("-");
-  return `${day}-${month}-${year}`;
-}
-
-function monthStart(monthKey) {
-  return `${monthKey}-01`;
-}
-
-function defaultPaymentDate(monthKey) {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const today = `${year}-${month}-${String(now.getDate()).padStart(2, "0")}`;
-  return today.startsWith(`${monthKey}-`) ? today : monthStart(monthKey);
-}
-
-function shiftMonth(monthKey, offset = -1) {
-  const [year, month] = monthKey.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1 + offset, 1));
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
-function monthEnd(monthKey) {
-  const [year, month] = monthKey.split("-").map(Number);
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return `${monthKey}-${String(lastDay).padStart(2, "0")}`;
-}
-
-function getCategoryClass(category) {
-  const normalized = category.toLowerCase();
-  if (normalized.includes("interest")) return "cat-interest";
-  if (normalized.includes("emi")) return "cat-emi";
-  if (normalized.includes("customer")) return "cat-customer";
-  if (normalized.includes("parking")) return "cat-parking";
-  if (normalized.includes("cashback")) return "cat-cashback";
-  if (normalized.includes("owner")) return "cat-owners";
-  return "cat-default";
-}
 
 function PaymentModal({
   copy,
@@ -105,13 +57,9 @@ function PaymentModal({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const categories = copy.paymentModal.categories;
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  const dialogRef = useDialogFocus(true, () => {
+    if (!isSaving) onClose();
+  });
 
   const typeCategories = categories[payment.type] ?? [];
   const categoryOptions = typeCategories.map((category) => ({
@@ -130,6 +78,8 @@ function PaymentModal({
         aria-labelledby="finance-modal-title"
         aria-modal="true"
         className="finance-payment-modal ambient-gold-shadow"
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
       >
         <div className="finance-modal-accent" aria-hidden="true" />
@@ -357,6 +307,7 @@ function PaymentModal({
 
 export default function Finance() {
   const copy = useAdminContent().screens.finance;
+  const canWrite = useAdminPermission("finance:write");
   const categories = copy.paymentModal.categories;
   const [ledger, setLedger] = useState(null);
   const [selectedMonth, setSelectedMonth] = useState(null);
@@ -366,11 +317,17 @@ export default function Finance() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [previewReport, setPreviewReport] = useState(null);
+  const [isPreparingReport, setIsPreparingReport] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [deletingTransaction, setDeletingTransaction] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const deleteDialogRef = useDialogFocus(Boolean(deletingTransaction), () => {
+    if (!isDeleting) setDeletingTransaction(null);
+  });
   const transactionSubmission = usePendingSubmission("finance-transaction");
   const loadedLedgerRef = useRef(null);
   const [formError, setFormError] = useState("");
@@ -381,44 +338,72 @@ export default function Finance() {
     usage: "",
     amount: "",
   });
-  const loadLedger = useCallback(async (month, signal, requestRefreshKey) => {
-    setLedgerError(null);
-    try {
-      const data = await getFinanceLedger(month, signal);
-      if (signal?.aborted) return;
-      loadedLedgerRef.current = {
-        month: data.selectedMonth,
-        refreshKey: requestRefreshKey,
-      };
-      setLedger(data);
-      if (!month) setSelectedMonth(data.selectedMonth);
-    } catch (error) {
-      if (error.name !== "AbortError") setLedgerError(error);
-    } finally {
-      if (!signal?.aborted) setIsLoading(false);
-    }
-  }, []);
+  const loadLedger = useCallback(
+    async (month, signal, requestRefreshKey, page, type, search) => {
+      setLedgerError(null);
+      try {
+        const data = await getFinanceLedgerPage(
+          { month, page, pageSize: 20, type, search },
+          signal,
+        );
+        if (signal?.aborted) return;
+        loadedLedgerRef.current = {
+          month: data.selectedMonth,
+          refreshKey: requestRefreshKey,
+          page,
+          type,
+          search,
+        };
+        if (page > Math.max(1, data.pagination.totalPages)) {
+          setPage(Math.max(1, data.pagination.totalPages));
+          return;
+        }
+        setLedger(data);
+        if (!month) setSelectedMonth(data.selectedMonth);
+      } catch (error) {
+        if (!signal?.aborted) setLedgerError(error);
+      } finally {
+        if (!signal?.aborted) setIsLoading(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (
       selectedMonth &&
       loadedLedgerRef.current?.month === selectedMonth &&
-      loadedLedgerRef.current?.refreshKey === refreshKey
+      loadedLedgerRef.current?.refreshKey === refreshKey &&
+      loadedLedgerRef.current?.page === page &&
+      loadedLedgerRef.current?.type === activeFilter &&
+      loadedLedgerRef.current?.search === searchQuery
     ) {
       return;
     }
 
     const controller = new AbortController();
-    Promise.resolve().then(() =>
-      loadLedger(selectedMonth, controller.signal, refreshKey),
+    const timer = window.setTimeout(
+      () =>
+        loadLedger(
+          selectedMonth,
+          controller.signal,
+          refreshKey,
+          page,
+          activeFilter,
+          searchQuery,
+        ),
+      150,
     );
-    return () => controller.abort();
-  }, [loadLedger, refreshKey, selectedMonth]);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadLedger, refreshKey, selectedMonth, page, activeFilter, searchQuery]);
 
   const account = ledger?.account;
   const transactions = ledger?.transactions ?? EMPTY_FINANCE_LIST;
   const months = ledger?.months ?? EMPTY_FINANCE_LIST;
-  const monthTransactions = transactions;
+  const pageCount = Math.max(1, ledger?.pagination?.totalPages ?? 1);
   const totals = {
     Credit: ledger?.summary.totalCreditRupees ?? 0,
     Debit: ledger?.summary.totalDebitRupees ?? 0,
@@ -444,33 +429,21 @@ export default function Finance() {
       })),
     [monthOptions],
   );
-  const filteredTransactions = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return [...monthTransactions]
-      .sort(
-        (left, right) =>
-          left.date.localeCompare(right.date) ||
-          String(left.id).localeCompare(String(right.id), undefined, {
-            numeric: true,
-          }),
-      )
-      .filter((transaction) => {
-        const matchesType =
-          activeFilter === "All" || transaction.type === activeFilter;
-        const matchesSearch =
-          !query ||
-          [
-            transaction.reference,
-            transaction.usage,
-            transaction.category,
-            formatDate(transaction.date),
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(query);
-        return matchesType && matchesSearch;
-      });
-  }, [activeFilter, monthTransactions, searchQuery]);
+  const filteredTransactions = transactions;
+
+  async function openPreview() {
+    if (isPreparingReport || !selectedMonth) return;
+    setIsPreparingReport(true);
+    try {
+      const report = await getFinanceLedger(selectedMonth);
+      setPreviewReport(report);
+      setIsPreviewOpen(true);
+    } catch (error) {
+      setLedgerError(error);
+    } finally {
+      setIsPreparingReport(false);
+    }
+  }
 
   function openRegisterModal() {
     if (transactionSubmission.pending) {
@@ -542,7 +515,7 @@ export default function Finance() {
     }
     if (
       !Number.isFinite(amountRupees) ||
-      amountRupees <= 0 ||
+      amountRupees < 0.01 ||
       amountRupees > 20_000_000 ||
       Math.abs(amountRupees * 100 - Math.round(amountRupees * 100)) >= 1e-6
     ) {
@@ -582,7 +555,7 @@ export default function Finance() {
     setIsSaving(true);
     try {
       await transactionSubmission.run(
-        transactionSubmission.pending,
+        transactionSubmission.original,
         createFinanceTransaction,
       );
       closeModal();
@@ -602,6 +575,7 @@ export default function Finance() {
     try {
       const result = await completeFinanceMonth(selectedMonth);
       setIsLoading(true);
+      setPage(1);
       setSelectedMonth(result.nextMonth);
       setActiveFilter("All");
       setSearchQuery("");
@@ -665,7 +639,7 @@ export default function Finance() {
             createIcon: "add",
           }}
           actions={
-            isMonthClosed
+            isMonthClosed || !canWrite
               ? []
               : [
                   {
@@ -681,9 +655,10 @@ export default function Finance() {
           showExport={false}
         />
 
-        {transactionSubmission.pending && (
+        {canWrite && (
           <PendingSubmission
             label="Finance transaction"
+            recovery={transactionSubmission}
             busy={isSaving}
             onRetry={recoverTransaction}
           />
@@ -760,14 +735,20 @@ export default function Finance() {
             placeholder: copy.filters.searchPlaceholder,
           }}
           query={searchQuery}
-          setSearch={setSearchQuery}
+          setSearch={(value) => {
+            setPage(1);
+            setSearchQuery(value);
+          }}
           tabs={[
             { value: "All", label: copy.filters.all },
             { value: "Credit", label: copy.filters.credit },
             { value: "Debit", label: copy.filters.debit },
           ]}
           status={activeFilter}
-          setStatus={setActiveFilter}
+          setStatus={(value) => {
+            setPage(1);
+            setActiveFilter(value);
+          }}
           wrapTabs
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -785,12 +766,14 @@ export default function Finance() {
               value={selectedMonth}
               onChange={(month) => {
                 setIsLoading(true);
+                setPage(1);
                 setSelectedMonth(month);
               }}
             />
             <button
               className="finance-download-button"
-              onClick={() => setIsPreviewOpen(true)}
+              onClick={openPreview}
+              disabled={isPreparingReport}
               type="button"
             >
               <span className="material-symbols-outlined" aria-hidden="true">
@@ -866,40 +849,42 @@ export default function Finance() {
                           {formatRupees(transaction.amountRupees)}
                         </td>
                         <td className="text-right">
-                          {ledger.canCompleteMonth && !isMonthClosed && (
-                            <div className="inline-flex items-center justify-end gap-1">
-                              <button
-                                aria-label={`${copy.table.editTransaction}: ${transaction.usage}`}
-                                className="finance-edit-button"
-                                onClick={() => openEditModal(transaction)}
-                                title={copy.table.editTransaction}
-                                type="button"
-                              >
-                                <span
-                                  className="material-symbols-outlined text-[18px]"
-                                  aria-hidden="true"
+                          {canWrite &&
+                            ledger.canCompleteMonth &&
+                            !isMonthClosed && (
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <button
+                                  aria-label={`${copy.table.editTransaction}: ${transaction.usage}`}
+                                  className="finance-edit-button"
+                                  onClick={() => openEditModal(transaction)}
+                                  title={copy.table.editTransaction}
+                                  type="button"
                                 >
-                                  edit
-                                </span>
-                              </button>
-                              <button
-                                aria-label={`${copy.table.deleteTransaction}: ${transaction.usage}`}
-                                className="finance-delete-button"
-                                onClick={() =>
-                                  setDeletingTransaction(transaction)
-                                }
-                                title={copy.table.deleteTransaction}
-                                type="button"
-                              >
-                                <span
-                                  className="material-symbols-outlined text-[18px]"
-                                  aria-hidden="true"
+                                  <span
+                                    className="material-symbols-outlined text-[18px]"
+                                    aria-hidden="true"
+                                  >
+                                    edit
+                                  </span>
+                                </button>
+                                <button
+                                  aria-label={`${copy.table.deleteTransaction}: ${transaction.usage}`}
+                                  className="finance-delete-button"
+                                  onClick={() =>
+                                    setDeletingTransaction(transaction)
+                                  }
+                                  title={copy.table.deleteTransaction}
+                                  type="button"
                                 >
-                                  delete
-                                </span>
-                              </button>
-                            </div>
-                          )}
+                                  <span
+                                    className="material-symbols-outlined text-[18px]"
+                                    aria-hidden="true"
+                                  >
+                                    delete
+                                  </span>
+                                </button>
+                              </div>
+                            )}
                         </td>
                       </tr>
                     );
@@ -908,6 +893,34 @@ export default function Finance() {
               </tbody>
             </table>
           </div>
+          <nav
+            aria-label="Finance transaction pages"
+            className="admin-records-pagination"
+          >
+            <div className="admin-records-page-navigation">
+              <button
+                type="button"
+                className="admin-records-page-navigation-button"
+                aria-label="Previous page"
+                disabled={page <= 1}
+                onClick={() => setPage(page - 1)}
+              >
+                ‹
+              </button>
+              <span aria-live="polite">
+                Page {page} / {pageCount}
+              </span>
+              <button
+                type="button"
+                className="admin-records-page-navigation-button"
+                aria-label="Next page"
+                disabled={page >= pageCount}
+                onClick={() => setPage(page + 1)}
+              >
+                ›
+              </button>
+            </div>
+          </nav>
         </section>
 
         <section
@@ -930,7 +943,7 @@ export default function Finance() {
           </div>
           <button
             className="finance-primary-button whitespace-nowrap"
-            disabled={!ledger.canCompleteMonth || isSaving}
+            disabled={!canWrite || !ledger.canCompleteMonth || isSaving}
             onClick={completeMonth}
             type="button"
           >
@@ -967,6 +980,8 @@ export default function Finance() {
               aria-labelledby="finance-delete-title"
               aria-modal="true"
               className="finance-payment-modal finance-delete-dialog"
+              ref={deleteDialogRef}
+              tabIndex={-1}
               role="alertdialog"
             >
               <div className="finance-modal-accent" />
@@ -1007,11 +1022,11 @@ export default function Finance() {
             </section>
           </div>
         )}
-        {isPreviewOpen && (
+        {isPreviewOpen && previewReport && (
           <FinanceLedgerPreview
             account={account}
             availableBalance={availableBalance}
-            closingBalance={selectedMonthClosingBalance}
+            closingBalance={previewReport.summary.closingBalanceRupees}
             copy={{
               ...copy.preview,
               ...copy.preview.table,
@@ -1031,16 +1046,27 @@ export default function Finance() {
               closingTitle: copy.closing.titlePrefix,
               openingBalanceLabel: copy.closing.lastMonthClosingPrefix,
             }}
-            currentBalance={currentBalance}
-            lastMonthClosingBalance={lastMonthClosingBalance}
-            minimumBalance={account.minimumBalanceRupees}
-            monthLabel={formatMonth(selectedMonth)}
-            netFlow={netFlow}
+            currentBalance={previewReport.currentBalanceRupees}
+            lastMonthClosingBalance={
+              previewReport.lastMonthClosingBalanceRupees
+            }
+            minimumBalance={previewReport.account.minimumBalanceRupees}
+            monthLabel={formatMonth(previewReport.selectedMonth)}
+            netFlow={previewReport.summary.netFlowRupees}
             onClose={closePreview}
-            openingBalance={openingBalance}
-            previousMonthLabel={formatMonth(previousMonth)}
-            transactions={monthTransactions}
-            totals={totals}
+            openingBalance={
+              previewReport.months.find(
+                ({ month }) => month === previewReport.selectedMonth,
+              )?.openingBalanceRupees ?? 0
+            }
+            previousMonthLabel={formatMonth(
+              shiftMonth(previewReport.selectedMonth),
+            )}
+            transactions={previewReport.transactions}
+            totals={{
+              Credit: previewReport.summary.totalCreditRupees,
+              Debit: previewReport.summary.totalDebitRupees,
+            }}
           />
         )}
       </div>

@@ -33,12 +33,10 @@ it("handles unknown admin paths and public navigation", () => {
   vi.useFakeTimers();
   window.history.replaceState({}, "", "/admin/unknown");
   render(<App />);
-  expect(window.location.pathname).toBe("/");
-  expect(
-    screen.getByRole("button", { name: "Open admin" }),
-  ).toBeInTheDocument();
-  window.history.pushState({}, "", "/admin/settings");
-  fireEvent.popState(window);
+  expect(window.location.pathname).toBe("/admin/unknown");
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Back to public site/ }));
+  expect(window.location.pathname).toBe("/admin/dashboard");
   fireEvent.click(screen.getByRole("button", { name: "Back to public" }));
   expect(window.location.pathname).toBe("/");
   vi.advanceTimersByTime(1250);

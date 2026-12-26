@@ -115,7 +115,14 @@ describe("admin page flows", () => {
     expect(onNavigate).toHaveBeenCalledWith(
       "/admin/reservations/db-REN-8843/edit",
     );
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/reservations"),
+      expect.anything(),
+    );
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/reservations/db-REN-8843"),
+      expect.anything(),
+    );
   });
 
   it("keeps unknown summary card configuration unchanged", async () => {

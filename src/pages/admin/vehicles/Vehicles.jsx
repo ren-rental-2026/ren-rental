@@ -25,6 +25,7 @@ import { apiRequest } from "../../../services/api-client.js";
 import { PAGES_FUNCTION_ENDPOINTS } from "../../../../config/api-endpoints.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import "./Vehicles.scss";
+import { useHistoryPage } from "../shared/records/use-history-page.js";
 
 function vehicleTitle({ make, model, variant, modelYear }) {
   return [make, model, variant, `(${modelYear})`].filter(Boolean).join(" ");
@@ -63,18 +64,34 @@ function vehiclePresentation(vehicle, copy, emptyValue) {
   };
 }
 
+const noLocalVehicles = () => null;
+const vehicleTable = { defaultPageSize: 12, pageSizeOptions: [12] };
+
 export default function Vehicles({ onNavigate }) {
-  const { screens, shared } = useAdminContent();
+  const { screens, shared, contextPreferences } = useAdminContent();
+  const canWrite =
+    !contextPreferences?.permissions ||
+    contextPreferences.permissions.includes("fleet:write");
+  const local = isLocalMockAdminRecords();
   const copy = screens.vehicles;
   const emptyValue = shared.formControls.emptyValue;
   const {
-    content: vehicles,
+    content: localVehicles,
     error,
     retry,
-  } = useAdminRecordsData(getAdminVehicles);
+  } = useAdminRecordsData(local ? getAdminVehicles : noLocalVehicles);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const server = useHistoryPage(
+    "vehicles",
+    { search, status },
+    vehicleTable,
+    !local,
+  );
+  const vehicles = local ? localVehicles : server.content?.data;
+  const history = server.content?.history;
+  const { pagination } = server;
   const matching = (vehicles ?? []).filter((vehicle) =>
     vehicleMatchesSearch(vehicle, search),
   );
@@ -84,13 +101,15 @@ export default function Vehicles({ onNavigate }) {
   }
   const tabs = copy.filters.map((filter) => ({
     ...filter,
-    count:
-      filter.value === "ALL"
+    count: history
+      ? (history.counts[filter.value] ?? 0)
+      : filter.value === "ALL"
         ? matching.length
         : (counts.get(filter.value) ?? 0),
   }));
-  const visible =
-    status === "ALL"
+  const visible = !local
+    ? (vehicles ?? [])
+    : status === "ALL"
       ? matching
       : matching.filter((vehicle) => vehicle.availability === status);
   const selected =
@@ -104,24 +123,35 @@ export default function Vehicles({ onNavigate }) {
         actions={[]}
         showBadge={false}
         trailingContent={
-          <AdminRecordsCreateButton
-            label={copy.addVehicleButton.label}
-            icon={copy.addVehicleButton.icon}
-            onClick={() => onNavigate(ADMIN_PATHS.newVehicle)}
-          />
+          canWrite && (
+            <AdminRecordsCreateButton
+              label={copy.addVehicleButton.label}
+              icon={copy.addVehicleButton.icon}
+              onClick={() => onNavigate(ADMIN_PATHS.newVehicle)}
+            />
+          )
         }
       />
-      {error ? (
-        <ApiErrorScreen error={error} onRetry={retry} />
+      {error || server.error ? (
+        <ApiErrorScreen
+          error={error || server.error}
+          onRetry={local ? retry : server.retry}
+        />
       ) : vehicles ? (
         <>
           <AdminRecordsFilters
             search={copy.search}
             query={search}
-            setSearch={setSearch}
+            setSearch={(value) => {
+              setSearch(value);
+              pagination.setPage(1);
+            }}
             tabs={tabs}
             status={status}
-            setStatus={setStatus}
+            setStatus={(value) => {
+              setStatus(value);
+              pagination.setPage(1);
+            }}
             wrapTabs
           />
           {visible.length ? (
@@ -143,8 +173,40 @@ export default function Vehicles({ onNavigate }) {
             </div>
           ) : (
             <p className="mt-6 text-on-surface-variant" role="status">
-              {vehicles.length ? copy.messages.noMatches : copy.messages.empty}
+              {search || status !== "ALL"
+                ? copy.messages.noMatches
+                : copy.messages.empty}
             </p>
+          )}
+          {!local && pagination.pageCount > 1 && (
+            <nav
+              className="admin-records-pagination"
+              aria-label="Vehicle pages"
+            >
+              <div className="admin-records-page-navigation">
+                <button
+                  className="admin-records-page-navigation-button"
+                  type="button"
+                  aria-label="Previous page"
+                  disabled={pagination.currentPage <= 1}
+                  onClick={() => pagination.setPage(pagination.currentPage - 1)}
+                >
+                  ‹
+                </button>
+                <span aria-live="polite">
+                  Page {pagination.currentPage} / {pagination.pageCount}
+                </span>
+                <button
+                  className="admin-records-page-navigation-button"
+                  type="button"
+                  aria-label="Next page"
+                  disabled={pagination.currentPage >= pagination.pageCount}
+                  onClick={() => pagination.setPage(pagination.currentPage + 1)}
+                >
+                  ›
+                </button>
+              </div>
+            </nav>
           )}
         </>
       ) : (
@@ -158,26 +220,35 @@ export default function Vehicles({ onNavigate }) {
           availabilityLabel={selected.availabilityLabel}
           pricing={selected.pricing}
           copy={copy.details}
-          onEdit={() => {
-            setSelectedVehicle(null);
-            onNavigate(getVehicleEditPath(selectedVehicle.id));
-          }}
-          onDelete={async () => {
-            if (isLocalMockAdminRecords()) {
-              const { deleteLocalMockVehicle } =
-                await import("../../../services/admin/records-mock.js");
-              deleteLocalMockVehicle(selectedVehicle.id);
-            } else {
-              await apiRequest(
-                PAGES_FUNCTION_ENDPOINTS.vehicles +
-                  "/" +
-                  encodeURIComponent(selectedVehicle.id),
-                { method: "DELETE" },
-              );
-            }
-            setSelectedVehicle(null);
-            retry();
-          }}
+          onEdit={
+            canWrite
+              ? () => {
+                  setSelectedVehicle(null);
+                  onNavigate(getVehicleEditPath(selectedVehicle.id));
+                }
+              : undefined
+          }
+          onDelete={
+            canWrite
+              ? async () => {
+                  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
+                    const { deleteLocalMockVehicle } =
+                      await import("../../../services/admin/records-mock.js");
+                    deleteLocalMockVehicle(selectedVehicle.id);
+                  } else {
+                    await apiRequest(
+                      PAGES_FUNCTION_ENDPOINTS.vehicles +
+                        "/" +
+                        encodeURIComponent(selectedVehicle.id),
+                      { method: "DELETE" },
+                    );
+                  }
+                  setSelectedVehicle(null);
+                  if (local) retry();
+                  else server.retry();
+                }
+              : undefined
+          }
           onClose={() => setSelectedVehicle(null)}
         />
       )}

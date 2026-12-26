@@ -25,10 +25,10 @@ export function isDefinitiveSubmissionError(error) {
         "VEHICLE_UNAVAILABLE",
         "INVOICE_ALREADY_EXISTS",
         "FINANCE_MONTH_NOT_ACTIVE",
+        "FINANCE_BALANCE_OUT_OF_RANGE",
         "INVOICE_VOID",
         "RESERVATION_NOT_COMPLETED",
         "IDEMPOTENCY_CONFLICT",
-        "IDEMPOTENCY_RESULT_UNAVAILABLE",
       ].includes(error.code))
   );
 }
@@ -43,7 +43,21 @@ export async function submitIdempotentRequest(path, options) {
       });
     } catch (error) {
       if (attempt >= 1 || !isRetryableSubmissionError(error)) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      const header = error.retryAfter?.trim();
+      const retryDelay =
+        header && /^\d+$/.test(header)
+          ? Number(header) * 1000
+          : header
+            ? Math.max(0, Date.parse(header) - Date.now())
+            : NaN;
+      if (
+        retryDelay > ADMIN_RECORDS_REQUEST_TIMEOUT_MS ||
+        (error.status === 429 && !Number.isFinite(retryDelay))
+      )
+        throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, Number.isFinite(retryDelay) ? retryDelay : 300),
+      );
     }
   }
 }

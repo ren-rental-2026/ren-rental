@@ -94,6 +94,8 @@ vi.mock("../../../src/services/admin/pending-money.js", () => ({
   updatePendingMoneyEntry: (...args) => pendingMocks.update(...args),
   deletePendingMoneyEntry: (...args) => pendingMocks.remove(...args),
 }));
+import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
+import { localAdminContent } from "../../../src/data/admin/content/admin-content-bundle.js";
 import FinancePendingQueue from "../../../src/pages/admin/finance/FinancePendingQueue.jsx";
 
 vi.mock(
@@ -286,6 +288,7 @@ function rowFor(name) {
 
 describe("Pending Queue screen", () => {
   beforeEach(() => {
+    sessionStorage.clear();
     vi.spyOn(globalThis.crypto, "randomUUID").mockReturnValue("test-entry-id");
     pendingMocks.entries = [
       {
@@ -359,6 +362,7 @@ describe("Pending Queue screen", () => {
   });
 
   afterEach(() => {
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -713,4 +717,79 @@ describe("Pending Queue screen", () => {
     await Promise.resolve();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
+});
+vi.mock("../../../src/services/admin/records-mode.js", () => ({
+  isLocalMockAdminRecords: () => true,
+}));
+it("closes entry and delete dialogs with Escape", async () => {
+  render(<FinancePendingQueue />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Add Pending Entry" }),
+  );
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Delete Logapriyan" }));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+
+it("hides mutation actions for read-only finance staff", async () => {
+  const content = structuredClone(localAdminContent.content);
+  content.contextPreferences = { permissions: ["finance:read"] };
+  render(
+    <AdminContentContext.Provider value={content}>
+      <FinancePendingQueue />
+    </AdminContentContext.Provider>,
+  );
+  await screen.findByText("Karthik Rajan");
+  expect(
+    screen.queryByRole("button", { name: "Add Pending Entry" }),
+  ).toBeNull();
+});
+it("keeps the entry dialog open while saving", async () => {
+  let finish;
+  vi.spyOn(pendingMocks, "create").mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await renderQueue();
+  fireEvent.click(screen.getByRole("button", { name: "Add Pending Entry" }));
+  const dialog = screen.getByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText("Name"), {
+    target: { value: "Owner Name" },
+  });
+  fireEvent.change(within(dialog).getByLabelText("Amount (₹)"), {
+    target: { value: "50" },
+  });
+  fireEvent.change(within(dialog).getByLabelText("Comments / Details"), {
+    target: { value: "Details" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Save Entry" }));
+  await waitFor(() => expect(finish).toBeTypeOf("function"));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(dialog).toBeVisible();
+  const { act } = await import("@testing-library/react");
+  await act(async () => finish());
+});
+
+it("keeps delete confirmation open during deletion", async () => {
+  let finish;
+  vi.spyOn(pendingMocks, "remove").mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await renderQueue();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Delete Logapriyan" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Delete Entry" }));
+  await waitFor(() => expect(finish).toBeTypeOf("function"));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.getByRole("alertdialog")).toBeVisible();
+  const { act } = await import("@testing-library/react");
+  await act(async () => finish());
 });

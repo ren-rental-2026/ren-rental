@@ -20,11 +20,19 @@ export default function Founders({ content }) {
   };
 
   const handleWhatsApp = (phone) => {
-    window.open(`https://wa.me/${phone.replace("+", "")}`, "_blank");
+    window.open(
+      `https://wa.me/${phone.replace("+", "")}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const handleInstagram = (instagram) => {
-    window.open(`https://instagram.com/${instagram}`, "_blank");
+    window.open(
+      `https://instagram.com/${instagram}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const handleEmail = (email) => {

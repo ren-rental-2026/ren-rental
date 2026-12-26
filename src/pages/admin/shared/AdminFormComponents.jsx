@@ -2,7 +2,7 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import CalendarDatePicker from "../../../components/CalendarDatePicker/CalendarDatePicker.jsx";
 import "./AdminFormComponents.scss";
 import { useAdminContent } from "./admin-content-context.js";
@@ -119,6 +119,9 @@ export function DropdownField({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const triggerRef = useRef(null);
+  const optionRefs = useRef([]);
+  const menuId = useId();
   const selectedOption = options.find((option) => option.value === value);
 
   useEffect(() => {
@@ -139,6 +142,61 @@ export function DropdownField({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const selectedIndex = options.findIndex(
+      (option) => option.value === value && !option.disabled,
+    );
+    const firstEnabled = options.findIndex((option) => !option.disabled);
+    const index = selectedIndex >= 0 ? selectedIndex : firstEnabled;
+    if (index >= 0) optionRefs.current[index]?.focus();
+  }, [isOpen, options, value]);
+
+  const focusOption = (index) => {
+    const option = optionRefs.current[index];
+    if (option && !option.disabled) option.focus();
+  };
+
+  const handleTriggerKeyDown = (event) => {
+    if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      setIsOpen(true);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setIsOpen(false);
+    }
+  };
+
+  const handleOptionKeyDown = (event, index) => {
+    const enabledIndexes = options
+      .map((option, optionIndex) => (option.disabled ? -1 : optionIndex))
+      .filter((optionIndex) => optionIndex >= 0);
+    const currentPosition = enabledIndexes.indexOf(index);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      focusOption(
+        enabledIndexes[(currentPosition + 1) % enabledIndexes.length],
+      );
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      focusOption(
+        enabledIndexes[
+          (currentPosition - 1 + enabledIndexes.length) % enabledIndexes.length
+        ],
+      );
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      focusOption(enabledIndexes[0]);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      focusOption(enabledIndexes.at(-1));
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    }
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-1">
       {!hideLabel && (
@@ -148,11 +206,14 @@ export function DropdownField({
       )}
       <div className="admin-dropdown-field" ref={dropdownRef}>
         <button
+          aria-controls={menuId}
           aria-expanded={isOpen}
           aria-haspopup="listbox"
           aria-label={label}
           className={`admin-dropdown-trigger${isOpen ? " is-active" : ""}`}
           onClick={() => setIsOpen((current) => !current)}
+          onKeyDown={handleTriggerKeyDown}
+          ref={triggerRef}
           type="button"
         >
           <span className={selectedOption ? "" : "is-placeholder"}>
@@ -164,19 +225,24 @@ export function DropdownField({
         </button>
         {isOpen && (
           <div
+            id={menuId}
             aria-label={label}
             className="admin-dropdown-menu"
             role="listbox"
           >
-            {options.map((option) => (
+            {options.map((option, index) => (
               <button
                 aria-selected={value === option.value}
                 disabled={option.disabled}
                 className={`admin-dropdown-option${value === option.value ? " is-selected" : ""}`}
                 key={option.value}
+                onKeyDown={(event) => handleOptionKeyDown(event, index)}
                 onClick={() => {
                   onChange(option.value);
                   setIsOpen(false);
+                }}
+                ref={(element) => {
+                  optionRefs.current[index] = element;
                 }}
                 role="option"
                 type="button"

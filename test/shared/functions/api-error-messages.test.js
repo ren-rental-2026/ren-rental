@@ -38,7 +38,7 @@ describe("API error descriptions", () => {
     [
       422,
       "admin",
-      "We couldn’t process this request. Review the information and try again.",
+      "The submitted information is invalid. Review it and try again.",
     ],
     [
       0,
@@ -67,4 +67,10 @@ describe("API error descriptions", () => {
       "We couldn’t complete your request right now. Please try again shortly or contact support.",
     );
   });
+});
+
+it("uses the generic validation fallback for other client errors", () => {
+  expect(getApiErrorDescription({ status: 400 })).toBe(
+    "We couldn’t process this request. Review the information and try again.",
+  );
 });

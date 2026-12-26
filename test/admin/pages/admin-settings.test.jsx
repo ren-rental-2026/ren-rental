@@ -57,6 +57,19 @@ it("shows enabled switches and missing select values in the preview", async () =
 });
 afterEach(() => vi.resetAllMocks());
 
+it("opens the security tab from the profile link", async () => {
+  window.location.hash = "security";
+  try {
+    getAdminSettings.mockResolvedValue(mockSettings());
+    render(<SettingsHarness header={header} />);
+    expect(
+      await screen.findByRole("tab", { name: "Security & Access" }),
+    ).toHaveAttribute("aria-selected", "true");
+  } finally {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+});
+
 it("cancels changes across tabs and restores the saved theme without a request", async () => {
   getAdminSettings.mockResolvedValue(mockSettings());
   render(<SettingsHarness header={header} />);
@@ -292,4 +305,31 @@ it("rejects unsafe settings input before saving", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("HTML");
   expect(saveAdminSettings).not.toHaveBeenCalled();
+});
+
+it("supports keyboard navigation across settings tabs", async () => {
+  getAdminSettings.mockResolvedValue(mockSettings());
+  render(<SettingsHarness header={header} />);
+  const first = await screen.findByRole("tab", { name: "Business Profile" });
+  fireEvent.keyDown(first, { key: "ArrowLeft" });
+  const last = screen.getByRole("tab", { name: "Display" });
+  expect(last).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(last, { key: "ArrowRight" });
+  expect(first).toHaveAttribute("aria-selected", "true");
+  fireEvent.keyDown(first, { key: "End" });
+  fireEvent.keyDown(last, { key: "Home" });
+  fireEvent.keyDown(first, { key: "Tab" });
+  fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
+  expect(first).toHaveAttribute("aria-selected", "true");
+});
+
+it("offers retry when settings fail to load", async () => {
+  getAdminSettings
+    .mockRejectedValueOnce(new Error("Unavailable"))
+    .mockResolvedValue(mockSettings());
+  render(<SettingsHarness header={header} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+  expect(
+    await screen.findByRole("heading", { name: "Business & Brand Profile" }),
+  ).toBeVisible();
 });

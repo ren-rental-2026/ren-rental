@@ -8,7 +8,7 @@ import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import { dashboardChartHistory, loadDashboard } from "./dashboard-data.js";
-import { getAdminInvoices } from "../../../services/admin/records.js";
+import { exportHistory } from "../../../services/admin/records.js";
 import { isLocalMockAdminRecords } from "../../../services/admin/records-mode.js";
 import {
   dashboardContent as copy,
@@ -33,6 +33,7 @@ import {
   DashboardContentContext,
   useDashboardContent,
 } from "./dashboard-content-context.js";
+import { useAdminContent } from "../shared/admin-content-context.js";
 import { usePageContent } from "../shared/admin-page-content.js";
 
 export default function DashboardOverview({ header, onNavigate }) {
@@ -49,11 +50,24 @@ export default function DashboardOverview({ header, onNavigate }) {
 function DashboardOverviewContent({ header, onNavigate }) {
   const copy = useDashboardContent();
   const theme = useContext(AdminThemeContext);
+  const preferences = useAdminContent().contextPreferences;
+  const canExport =
+    !preferences?.permissions ||
+    preferences.permissions.includes("billing:read");
+  const canBook =
+    !preferences?.permissions ||
+    preferences.permissions.includes("reservations:write");
+  const allowedPaths = new Map([
+    [ADMIN_PATHS.newReservation, "reservation-intake"],
+    [ADMIN_PATHS.newInvoice, "bill-intake"],
+    [ADMIN_PATHS.finance, "finance"],
+    [ADMIN_PATHS.vehicles, "vehicles"],
+  ]);
   const defaultPeriod =
     theme?.preferences?.display?.graphPeriod ??
     theme?.settings?.values.display?.graphPeriod;
   const [data, setData] = useState(null);
-  const [exportError, setExportError] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [exporting, setExporting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [chosenPeriod, setPeriod] = useState(null);
@@ -158,20 +172,31 @@ function DashboardOverviewContent({ header, onNavigate }) {
       "directions_car",
       ADMIN_PATHS.vehicles,
     ],
-  ];
+  ].filter(
+    ([, , , path]) =>
+      !preferences?.allowedPages ||
+      preferences.allowedPages.includes(allowedPaths.get(path)),
+  );
   async function exportReport() {
-    if (!data?.invoices) return;
+    if (!data?.invoices || exporting) return;
     setExporting(true);
-    setExportError(false);
+    setExportError("");
     let reportInvoices;
     try {
       reportInvoices = isLocalMockAdminRecords()
         ? invoices
-        : await getAdminInvoices();
-    } catch {
-      setExportError(true);
-      setExporting(false);
+        : await exportHistory("invoices");
+    } catch (error) {
+      setExportError(
+        error.name === "TimeoutError"
+          ? "Export timed out. Use Billing History to filter by month and try again."
+          : error.code === "EXPORT_LIMIT_EXCEEDED"
+            ? "Exports are limited to 5,000 records. Filter in Billing History to export a smaller set."
+            : copy.labels.error,
+      );
       return;
+    } finally {
+      setExporting(false);
     }
     const report =
       [copy.labels.reference, copy.labels.status, copy.labels.amount].join(
@@ -191,7 +216,6 @@ function DashboardOverviewContent({ header, onNavigate }) {
     anchor.download = "dashboard-invoices.csv";
     anchor.click();
     URL.revokeObjectURL(url);
-    setExporting(false);
   }
   return (
     <div className="dashboard-overview">
@@ -199,21 +223,29 @@ function DashboardOverviewContent({ header, onNavigate }) {
         breadcrumbTrail="dashboard"
         header={header}
         actions={[
-          {
-            id: "export",
-            label: copy.actions.report,
-            icon: "download",
-            variant: "secondary",
-            disabled: exporting,
-            onClick: exportReport,
-          },
-          {
-            id: "new",
-            label: copy.actions.new,
-            icon: "add",
-            variant: "primary",
-            onClick: () => onNavigate?.(ADMIN_PATHS.newReservation),
-          },
+          ...(canExport
+            ? [
+                {
+                  id: "export",
+                  label: copy.actions.report,
+                  icon: "download",
+                  variant: "secondary",
+                  disabled: exporting,
+                  onClick: exportReport,
+                },
+              ]
+            : []),
+          ...(canBook
+            ? [
+                {
+                  id: "new",
+                  label: copy.actions.new,
+                  icon: "add",
+                  variant: "primary",
+                  onClick: () => onNavigate?.(ADMIN_PATHS.newReservation),
+                },
+              ]
+            : []),
         ]}
         showBadge={false}
       />
@@ -234,7 +266,7 @@ function DashboardOverviewContent({ header, onNavigate }) {
         </div>
       ) : (
         <>
-          {exportError && <p role="alert">{copy.labels.error}</p>}
+          {exportError && <p role="alert">{exportError}</p>}
           {!overview && Object.values(data).some((value) => value === null) && (
             <div role="alert">
               {copy.labels.error}{" "}

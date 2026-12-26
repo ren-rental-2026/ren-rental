@@ -1,0 +1,50 @@
+name: UI production check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ren-rental
+      - name: Read tracked API revision
+        id: api-revision
+        run: |
+          API_CONTRACT_SHA="$(tr -d '\r\n' < ren-rental/config/api-contract-revision.txt)"
+          if [[ ! "$API_CONTRACT_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "::error::Set config/api-contract-revision.txt to the full API commit SHA for this UI release."
+            exit 1
+          fi
+          echo "sha=$API_CONTRACT_SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ren-rental-2026/ren-rental-api
+          # Update this SHA alongside changes to the API contract used by the UI.
+          ref: ${{ steps.api-revision.outputs.sha }}
+          token: ${{ secrets.API_CONTRACT_READ_TOKEN || github.token }}
+          persist-credentials: false
+          path: ren-rental-api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ren-rental/package-lock.json
+      - run: npm ci
+        working-directory: ren-rental
+      - run: npm run lint
+        working-directory: ren-rental
+      - run: npm run contract:check
+        working-directory: ren-rental
+        env:
+          REN_RENTAL_API_ROOT: ${{ github.workspace }}/ren-rental-api
+      - run: npm run build
+        working-directory: ren-rental
+      - run: npm audit --omit=dev
+        working-directory: ren-rental

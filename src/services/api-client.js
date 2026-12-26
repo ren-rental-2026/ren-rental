@@ -5,6 +5,7 @@
 import { CONTENT_PATH, API_BASE_PATH } from "../../config/api-endpoints.js";
 
 import { validatePayload } from "../utils/input-validation.js";
+import { reportUiError } from "./telemetry.js";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || API_BASE_PATH
@@ -30,31 +31,65 @@ export async function apiRequest(
         code: "VALIDATION_ERROR",
       });
   }
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...options,
-    credentials,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-  });
+  let response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      ...options,
+      credentials,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
+  } catch (error) {
+    reportUiError({
+      path,
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    throw error;
+  }
   if (
     !response.ok ||
     (expectedStatus !== undefined && response.status !== expectedStatus)
   ) {
     const payload = await response.json().catch(() => null);
+    const retryAfter = response.headers.get("Retry-After");
+    const retryAt =
+      retryAfter && /^\d+$/.test(retryAfter)
+        ? Date.now() + Number(retryAfter) * 1000
+        : Date.parse(retryAfter ?? "");
+    const requestId =
+      payload?.error?.requestId || response.headers.get("X-Request-Id");
+    reportUiError({
+      path,
+      status: response.status,
+      code: payload?.error?.code,
+      requestId,
+    });
     throw Object.assign(
       new Error(
         payload?.error?.message || `Request failed (${response.status})`,
       ),
       {
         status: response.status,
-        requestId: payload?.error?.requestId,
+        requestId,
         code: payload?.error?.code,
+        retryAfter,
+        ...(response.status === 429 && Number.isFinite(retryAt) && { retryAt }),
       },
     );
   }
-  const payload = response.status === 204 ? null : await response.json();
+  const payload =
+    response.status === 204
+      ? null
+      : await response.json().catch((error) => {
+          reportUiError({
+            path,
+            requestId: response.headers.get("X-Request-Id"),
+            errorName: error instanceof Error ? error.name : "unknown",
+          });
+          throw error;
+        });
   if (
     payload?.content &&
     path.startsWith("/admin/") &&

@@ -7,6 +7,11 @@ import { localAdminContent } from "../../../data/admin/content/admin-content-bun
 
 export const AdminContentContext = createContext(localAdminContent.content);
 
+export function useAdminPermission(permission) {
+  const permissions = useAdminContent().contextPreferences?.permissions;
+  return !permissions || permissions.includes(permission);
+}
+
 export function useAdminContent() {
   return useContext(AdminContentContext);
 }

@@ -8,8 +8,11 @@ import AdminHeader from "../layout/AdminHeader.jsx";
 import { Field, DropdownField } from "../shared/AdminFormComponents.jsx";
 import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import "./AdminSettings.scss";
+import { useAdminPermission } from "../shared/admin-content-context.js";
+import { clearIntakeDrafts } from "../shared/intake-drafts.js";
 
 function SettingsPanel({ tab, values, themeState }) {
+  const canWrite = useAdminPermission("settings:write");
   return (
     <section
       className="settings-panel"
@@ -30,6 +33,7 @@ function SettingsPanel({ tab, values, themeState }) {
       {tab.id === "security" && (
         <a
           className="settings-logout-button"
+          onClick={clearIntakeDrafts}
           href={`/cdn-cgi/access/logout?returnTo=${encodeURIComponent(window.location.origin + "/")}`}
         >
           <span className="material-symbols-outlined" aria-hidden="true">
@@ -50,7 +54,7 @@ function SettingsPanel({ tab, values, themeState }) {
               }
               aria-pressed={themeState.selectedId === theme.id}
               onClick={() => themeState.selectTheme(theme.id)}
-              disabled={themeState.saving}
+              disabled={!canWrite || themeState.saving}
               aria-label={theme.label}
             >
               <span className="settings-theme-top">
@@ -84,7 +88,7 @@ function SettingsPanel({ tab, values, themeState }) {
                 role="switch"
                 aria-label={field.label}
                 aria-checked={Boolean(values[field.key])}
-                disabled={field.disabled || themeState.saving}
+                disabled={!canWrite || field.disabled || themeState.saving}
                 onClick={() =>
                   themeState.updateField(tab.id, field.key, !values[field.key])
                 }
@@ -105,7 +109,7 @@ function SettingsPanel({ tab, values, themeState }) {
                 options={field.options.map((option) => ({
                   label: field.optionLabels?.[option] ?? option,
                   value: option,
-                  disabled: field.disabled || themeState.saving,
+                  disabled: !canWrite || field.disabled || themeState.saving,
                 }))}
               />
             </div>
@@ -117,7 +121,7 @@ function SettingsPanel({ tab, values, themeState }) {
               onChange={(event) =>
                 themeState.updateField(tab.id, field.key, event.target.value)
               }
-              readOnly={field.disabled || themeState.saving}
+              readOnly={!canWrite || field.disabled || themeState.saving}
             />
           ),
         )}
@@ -127,9 +131,12 @@ function SettingsPanel({ tab, values, themeState }) {
 }
 
 export default function AdminSettings({ header }) {
-  const [tabId, setTabId] = useState(null);
+  const [tabId, setTabId] = useState(() =>
+    window.location.hash === "#security" ? "security" : null,
+  );
   const themeState = useContext(AdminThemeContext);
   const { settings, requestError, saving, saveStatus, dirty } = themeState;
+  const canWrite = useAdminPermission("settings:write");
   const content = settings?.content;
   const selectedTab = tabId ?? content?.tabs[0]?.id;
   const tab = content?.tabs.find((item) => item.id === selectedTab);
@@ -141,7 +148,8 @@ export default function AdminSettings({ header }) {
         showBadge={false}
         actions={[]}
         trailingContent={
-          content && (
+          content &&
+          canWrite && (
             <div className="settings-theme-actions">
               {tab?.id === "themes" && (
                 <button
@@ -179,7 +187,28 @@ export default function AdminSettings({ header }) {
           )
         }
       />
-      <div className="settings-tabs" role="tablist" aria-label={header.title}>
+      <div
+        className="settings-tabs"
+        role="tablist"
+        aria-label={header.title}
+        onKeyDown={(event) => {
+          const tabs = Array.from(
+            event.currentTarget.querySelectorAll('[role="tab"]'),
+          );
+          const index = tabs.indexOf(event.target);
+          if (index < 0) return;
+          let next;
+          if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft")
+            next = (index + tabs.length - 1) % tabs.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          tabs[next]?.focus();
+          tabs[next]?.click();
+        }}
+      >
         {content?.tabs.map((item) => (
           <button
             type="button"
@@ -188,6 +217,7 @@ export default function AdminSettings({ header }) {
             id={"settings-tab-" + item.id}
             aria-controls={"settings-panel-" + item.id}
             aria-selected={selectedTab === item.id}
+            tabIndex={selectedTab === item.id ? 0 : -1}
             onClick={() => setTabId(item.id)}
           >
             <span className="material-symbols-outlined" aria-hidden="true">

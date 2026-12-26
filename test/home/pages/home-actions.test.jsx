@@ -12,9 +12,6 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Home from "../../../src/pages/home/Home";
 import homeContent from "../../../src/data/home/content/home-content-bundle.js";
-import emailjs from "@emailjs/browser";
-
-vi.mock("@emailjs/browser", () => ({ default: { send: vi.fn() } }));
 // Delivery integration is tested here; real widget validation is tested separately.
 vi.mock(
   "../../../src/pages/home/components/ConciergeWidget/ConciergeWidget.jsx",
@@ -44,15 +41,26 @@ vi.mock(
   }),
 );
 beforeEach(() => {
+  window.sessionStorage.clear();
   vi.stubGlobal(
     "fetch",
-    vi.fn().mockResolvedValue(Response.json({ data: homeContent })),
+    vi
+      .fn()
+      .mockImplementation((_url, options) =>
+        options?.method === "POST"
+          ? Promise.resolve(
+              Response.json(
+                { data: { emailSent: true, status: "RECEIVED" } },
+                { status: 201 },
+              ),
+            )
+          : Promise.resolve(Response.json({ data: homeContent })),
+      ),
   );
   vi.spyOn(window, "open").mockReturnValue({ opener: "parent" });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   Element.prototype.scrollIntoView = vi.fn();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  emailjs.send.mockResolvedValue({ status: 200 });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -76,6 +84,7 @@ it("waits for Home API content before opening the booking message", async () => 
   expect(window.open).toHaveBeenCalledWith(
     expect.stringContaining("https://wa.me/919498059432?text="),
     "_blank",
+    "noopener,noreferrer",
   );
 });
 
@@ -118,11 +127,13 @@ it("navigates sections, opens contacts, downloads the brochure and handles the a
   expect(window.open).toHaveBeenCalledWith(
     expect.stringContaining("wa.me/"),
     "_blank",
+    "noopener,noreferrer",
   );
   fireEvent.click(document.querySelector(".ed-social-btn"));
   expect(window.open).toHaveBeenCalledWith(
     "https://www.instagram.com/ren.rental",
     "_blank",
+    "noopener,noreferrer",
   );
   fireEvent.click(document.querySelectorAll(".ed-social-btn")[1]);
   fireEvent.click(document.querySelectorAll(".ed-social-btn")[2]);
@@ -136,22 +147,255 @@ it("navigates sections, opens contacts, downloads the brochure and handles the a
   expect(screen.queryByText("Ren Enquiry")).not.toBeInTheDocument();
 });
 
-it.each(["unconfigured", "success", "blocked", "popup throws", "email fails"])(
-  "handles callback delivery: %s",
+it.each([
+  "success",
+  "blocked",
+  "popup throws",
+  "email fails",
+  "api fails",
+  "rate limited",
+])("handles callback delivery: %s", async (mode) => {
+  fetch.mockImplementation((_url, options) => {
+    if (options?.method !== "POST")
+      return Promise.resolve(Response.json({ data: homeContent }));
+    if (mode === "api fails")
+      return Promise.resolve(
+        Response.json(
+          {
+            error: {
+              code: "INTERNAL_SERVER_ERROR",
+              message: "Callback API unavailable.",
+            },
+          },
+          { status: 500 },
+        ),
+      );
+    if (mode === "rate limited")
+      return Promise.resolve(
+        Response.json(
+          {
+            error: {
+              code: "RATE_LIMITED",
+              message: "Too many requests.",
+            },
+          },
+          { status: 429 },
+        ),
+      );
+    return Promise.resolve(
+      Response.json(
+        {
+          data: {
+            emailSent: mode !== "email fails",
+            status: "RECEIVED",
+          },
+        },
+        { status: 201 },
+      ),
+    );
+  });
+  if (mode === "blocked") window.open.mockReturnValue(null);
+  if (mode === "popup throws")
+    window.open.mockImplementation(() => {
+      throw Error("blocked");
+    });
+  render(
+    <>
+      <Home />
+      <output />
+    </>,
+  );
+  await screen.findByText("Spacious 7 Seater");
+  fireEvent.click(screen.getByText("Send test request"));
+  await waitFor(() =>
+    expect(document.querySelector("output").textContent).not.toBe(""),
+  );
+  const text = document.querySelector("output").textContent;
+  if (mode === "api fails") expect(text).toBe("Callback API unavailable.");
+  else if (mode === "rate limited") expect(text).toBe("Too many requests.");
+  else {
+    expect(JSON.parse(text)).toMatchObject({
+      emailSent: mode !== "email fails",
+      whatsappPopupOpened: !["blocked", "popup throws"].includes(mode),
+    });
+    const callbackCall = fetch.mock.calls.find(
+      ([, options]) => options?.method === "POST",
+    );
+    expect(callbackCall).toBeTruthy();
+    expect(JSON.parse(callbackCall[1].body)).toMatchObject({
+      mobile: "9876543210",
+      travelDate: "2035-01-01",
+      source: "callback",
+    });
+    expect(JSON.parse(callbackCall[1].body).requestId).toMatch(
+      /^[0-9a-f-]{36}$/i,
+    );
+  }
+});
+
+it("omits optional contact details from an email request", async () => {
+  render(
+    <>
+      <Home />
+      <output data-name="" data-email="" />
+    </>,
+  );
+  await screen.findByText("Spacious 7 Seater");
+  fireEvent.click(screen.getByText("Send test request"));
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.some(([, options]) => options?.method === "POST"),
+    ).toBe(true),
+  );
+  const callbackCall = fetch.mock.calls.find(
+    ([, options]) => options?.method === "POST",
+  );
+  expect(JSON.parse(callbackCall[1].body)).toMatchObject({
+    name: "",
+    email: "",
+  });
+});
+
+it("reuses a callback request ID only for the same payload", async () => {
+  fetch.mockImplementation((_url, options) => {
+    if (options?.method !== "POST")
+      return Promise.resolve(Response.json({ data: homeContent }));
+    return Promise.resolve(
+      Response.json(
+        { data: { emailSent: false, status: "RECEIVED" } },
+        { status: 201 },
+      ),
+    );
+  });
+  render(
+    <>
+      <Home />
+      <output data-name="" data-email="" />
+    </>,
+  );
+  await screen.findByText("Spacious 7 Seater");
+  const output = document.querySelector("output");
+  fireEvent.click(screen.getByText("Send test request"));
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.filter(([, options]) => options?.method === "POST"),
+    ).toHaveLength(1),
+  );
+  fireEvent.click(screen.getByText("Send test request"));
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.filter(([, options]) => options?.method === "POST"),
+    ).toHaveLength(2),
+  );
+  const callbackCalls = fetch.mock.calls.filter(
+    ([, options]) => options?.method === "POST",
+  );
+  const firstRequest = JSON.parse(callbackCalls[0][1].body);
+  const secondRequest = JSON.parse(callbackCalls[1][1].body);
+  expect(secondRequest.requestId).toBe(firstRequest.requestId);
+
+  output.dataset.name = "Edited Guest";
+  fireEvent.click(screen.getByText("Send test request"));
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.filter(([, options]) => options?.method === "POST"),
+    ).toHaveLength(3),
+  );
+  const editedRequest = JSON.parse(
+    fetch.mock.calls.filter(([, options]) => options?.method === "POST")[2][1]
+      .body,
+  );
+  expect(editedRequest.requestId).not.toBe(firstRequest.requestId);
+});
+
+it.each([
+  "legacy",
+  "invalid",
+  "blocked storage",
+  "invalid response",
+  "remove blocked",
+])("recovers callback state: %s", async (mode) => {
+  const key = "ren-rental-pending-callback";
+  if (mode === "legacy")
+    sessionStorage.setItem(
+      key,
+      JSON.stringify({
+        requestId: "old-id",
+        payload: JSON.stringify({
+          travelDate: "2035-01-01",
+          mobile: "9876543210",
+          name: "Guest",
+          email: "guest@example.com",
+          source: "callback",
+        }),
+      }),
+    );
+  if (mode === "invalid") sessionStorage.setItem(key, "{bad");
+  if (mode === "blocked storage") {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw Error("blocked");
+    });
+  }
+  if (mode === "remove blocked")
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw Error("blocked");
+    });
+  if (mode === "invalid response")
+    fetch.mockImplementation(async (_url, options) =>
+      options?.method === "POST"
+        ? Response.json({ data: {} }, { status: 201 })
+        : Response.json({ data: homeContent }),
+    );
+  render(
+    <>
+      <Home />
+      <output />
+    </>,
+  );
+  await screen.findByText("Spacious 7 Seater");
+  fireEvent.click(screen.getByText("Send test request"));
+  await waitFor(() =>
+    expect(document.querySelector("output").textContent).not.toBe(""),
+  );
+  if (mode === "legacy") {
+    const call = fetch.mock.calls.find(([, o]) => o?.method === "POST");
+    expect(JSON.parse(call[1].body).requestId).toBe("old-id");
+  }
+  if (mode === "invalid response")
+    expect(document.querySelector("output")).toHaveTextContent(
+      "could not be confirmed",
+    );
+});
+
+it.each(["valid", "legacy storage failure", "invalid shape"])(
+  "loads %s callback metadata",
   async (mode) => {
-    if (mode !== "unconfigured")
-      for (const key of ["SERVICE_ID", "TEMPLATE_ID", "PUBLIC_KEY"])
-        vi.stubEnv(`VITE_EMAILJS_${key}`, key);
-    else
-      for (const key of ["SERVICE_ID", "TEMPLATE_ID", "PUBLIC_KEY"])
-        vi.stubEnv(`VITE_EMAILJS_${key}`, "");
-    if (mode === "blocked") window.open.mockReturnValue(null);
-    if (mode === "popup throws")
-      window.open.mockImplementation(() => {
+    const key = "ren-rental-pending-callback";
+    sessionStorage.setItem(
+      key,
+      JSON.stringify(
+        mode === "valid"
+          ? {
+              requestId: "valid-id",
+              salt: "salt",
+              fingerprint: "fingerprint",
+              expiresAt: Date.now() + 60000,
+            }
+          : mode === "legacy storage failure"
+            ? { requestId: "legacy-id", payload: "old payload" }
+            : { unexpected: true },
+      ),
+    );
+    if (mode === "legacy storage failure")
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
         throw Error("blocked");
       });
-    if (mode === "email fails")
-      emailjs.send.mockRejectedValue(Error("network"));
     render(
       <>
         <Home />
@@ -163,40 +407,8 @@ it.each(["unconfigured", "success", "blocked", "popup throws", "email fails"])(
     await waitFor(() =>
       expect(document.querySelector("output").textContent).not.toBe(""),
     );
-    const text = document.querySelector("output").textContent;
-    if (mode === "unconfigured") expect(text).toBe("EMAILJS_NOT_CONFIGURED");
-    else {
-      expect(JSON.parse(text)).toMatchObject({
-        emailSent: mode !== "email fails",
-        whatsappPopupOpened: !["blocked", "popup throws"].includes(mode),
-      });
-      expect(emailjs.send).toHaveBeenCalledWith(
-        "SERVICE_ID",
-        "TEMPLATE_ID",
-        expect.objectContaining({
-          customer_mobile: "9876543210",
-          preferred_travel_date: "2035-01-01",
-        }),
-        expect.objectContaining({ publicKey: "PUBLIC_KEY" }),
-      );
-    }
+    const call = fetch.mock.calls.find(([, o]) => o?.method === "POST");
+    expect(call).toBeTruthy();
+    expect(JSON.parse(call[1].body).requestId).toMatch(/^[0-9a-f-]{36}$/i);
   },
 );
-
-it("omits optional contact details from an email request", async () => {
-  for (const key of ["SERVICE_ID", "TEMPLATE_ID", "PUBLIC_KEY"])
-    vi.stubEnv(`VITE_EMAILJS_${key}`, key);
-  render(
-    <>
-      <Home />
-      <output data-name="" data-email="" />
-    </>,
-  );
-  await screen.findByText("Spacious 7 Seater");
-  fireEvent.click(screen.getByText("Send test request"));
-  await waitFor(() => expect(emailjs.send).toHaveBeenCalled());
-  expect(emailjs.send.mock.calls[0][2]).toMatchObject({
-    customer_name: "Not provided",
-    customer_email: "Not provided",
-  });
-});

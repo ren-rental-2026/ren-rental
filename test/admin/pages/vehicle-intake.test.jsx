@@ -4,6 +4,7 @@
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { AdminContentContext } from "../../../src/pages/admin/shared/admin-content-context.js";
 import VehicleIntake from "../../../src/pages/admin/vehicles/VehicleIntake.jsx";
 import form from "../../../src/data/admin/content/vehicle-intake-content.json";
 import {
@@ -37,11 +38,11 @@ afterEach(() => {
 });
 
 it("resolves vehicle edit navigation and loading headers", () => {
-  const path = getVehicleEditPath("id 1");
-  expect(path).toBe("/admin/vehicles/id%201/edit");
+  const path = getVehicleEditPath("id-1");
+  expect(path).toBe("/admin/vehicles/id-1/edit");
   expect(getAdminRoute(path, {})).toEqual({
     page: "vehicle-intake",
-    vehicleId: "id 1",
+    vehicleId: "id-1",
   });
   expect(canonicalizeAdminPath("/admin/reservations/edit/R1")).toBe(
     "/admin/reservations/R1/edit",
@@ -84,7 +85,16 @@ it("handles form errors, retries and cancels", async () => {
     .mockResolvedValueOnce(formResponse());
   vi.stubGlobal("fetch", fetch);
   const navigate = vi.fn();
-  render(<VehicleIntake onNavigate={navigate} />);
+  render(
+    <AdminContentContext.Provider
+      value={{
+        ...localAdminContent.content,
+        contextPreferences: { staffId: "staff-1" },
+      }}
+    >
+      <VehicleIntake onNavigate={navigate} />
+    </AdminContentContext.Provider>,
+  );
   await screen.findByText("We couldn’t complete that request.", {
     exact: false,
   });
@@ -113,7 +123,16 @@ it("creates a vehicle across tabs and shows save failures", async () => {
     );
   });
   vi.stubGlobal("fetch", fetch);
-  render(<VehicleIntake onNavigate={vi.fn()} />);
+  render(
+    <AdminContentContext.Provider
+      value={{
+        ...localAdminContent.content,
+        contextPreferences: { staffId: "staff-1" },
+      }}
+    >
+      <VehicleIntake onNavigate={vi.fn()} />
+    </AdminContentContext.Provider>,
+  );
   const save = await screen.findByRole("button", { name: "Save Vehicle" });
   for (const [label, value] of [
     ["Make", "Renault"],
@@ -179,7 +198,16 @@ it("loads legacy transmissions and reports missing records", async () => {
 
 it("validates numeric, select and URL fields and previews a photo", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(formResponse()));
-  render(<VehicleIntake onNavigate={vi.fn()} />);
+  render(
+    <AdminContentContext.Provider
+      value={{
+        ...localAdminContent.content,
+        contextPreferences: { staffId: "staff-1" },
+      }}
+    >
+      <VehicleIntake onNavigate={vi.fn()} />
+    </AdminContentContext.Provider>,
+  );
   const save = await screen.findByRole("button", { name: "Save Vehicle" });
   for (const [label, value] of [
     ["Make", "Renault"],
@@ -294,7 +322,16 @@ it("saves a new vehicle successfully and handles unclassified save errors", asyn
   });
   vi.stubGlobal("fetch", fetch);
   const navigate = vi.fn();
-  render(<VehicleIntake onNavigate={navigate} />);
+  render(
+    <AdminContentContext.Provider
+      value={{
+        ...localAdminContent.content,
+        contextPreferences: { staffId: "staff-1" },
+      }}
+    >
+      <VehicleIntake onNavigate={navigate} />
+    </AdminContentContext.Provider>,
+  );
   const save = await screen.findByRole("button", { name: "Save Vehicle" });
   for (const [label, value] of [
     ["Make", "Renault"],

@@ -7,6 +7,8 @@ import {
   PUBLIC_CONTENT_ROUTES,
 } from "../../../../../config/api-endpoints.js";
 
+import { proxyError } from "../../../../_shared/proxy-error.js";
+
 export async function onRequestGet({ params, request, env = {} }) {
   if (!Object.hasOwn(PUBLIC_CONTENT_ROUTES, params.key)) {
     return Response.json(
@@ -48,8 +50,10 @@ export async function onRequestGet({ params, request, env = {} }) {
   }
 
   console.error("Home content proxy failed", { transport, failure });
-  return Response.json(
-    { error: { message: "Content is temporarily unavailable." } },
-    { status: 502, headers: { "Cache-Control": "no-store" } },
+  return proxyError(
+    502,
+    "PUBLIC_API_UNAVAILABLE",
+    "Content is temporarily unavailable.",
+    { "Cache-Control": "no-store" },
   );
 }

@@ -18,6 +18,36 @@ const apiError = {
   requestId: "request-123",
 };
 
+it("counts down rate limits and displays the pending retry state", async () => {
+  vi.useFakeTimers();
+  try {
+    let finish;
+    const retry = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const view = render(
+      <ApiErrorScreen
+        error={{ status: 429, retryAt: Date.now() + 2000 }}
+        onRetry={retry}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /Try again in/ })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(3000));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(
+      screen.getByRole("button", { name: "Reconnecting…" }),
+    ).toBeDisabled();
+    await act(async () => finish());
+    expect(retry).toHaveBeenCalledOnce();
+    view.unmount();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 describe("API error screen", () => {
   afterEach(() => vi.restoreAllMocks());
 

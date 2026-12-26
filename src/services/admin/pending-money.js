@@ -148,20 +148,36 @@ function requestSignal(signal) {
 export async function listPendingMoneyEntries(filters, signal) {
   if (isLocalMockAdminRecords())
     return buildMockResponse(readMockEntries(), filters);
-  const query = new URLSearchParams();
-  for (const key of ["month", "partyType", "status", "search"])
-    if (filters[key] != null && filters[key] !== "")
-      query.set(key, String(filters[key]));
-  const queryString = query.toString();
-  return apiRequest(
-    `${PAGES_FUNCTION_ENDPOINTS.pendingMoney}${queryString ? `?${queryString}` : ""}`,
-    {
-      method: "GET",
-      expectedStatus: 200,
-      cache: "no-store",
-      signal: requestSignal(signal),
-    },
-  );
+  let page = 1;
+  let totalPages;
+  let firstResponse;
+  const data = [];
+  do {
+    const query = new URLSearchParams({ page: String(page), pageSize: "100" });
+    for (const key of ["month", "partyType", "status", "search"])
+      if (filters[key] != null && filters[key] !== "")
+        query.set(key, String(filters[key]));
+    const response = await apiRequest(
+      `${PAGES_FUNCTION_ENDPOINTS.pendingMoney}?${query.toString()}`,
+      {
+        method: "GET",
+        expectedStatus: 200,
+        cache: "no-store",
+        signal: requestSignal(signal),
+      },
+    );
+    if (!Array.isArray(response?.data))
+      throw new Error("The pending-money API returned an invalid response.");
+    firstResponse ??= response;
+    data.push(...response.data);
+    const nextTotalPages = response.pagination?.totalPages;
+    totalPages =
+      Number.isInteger(nextTotalPages) && nextTotalPages > 0
+        ? nextTotalPages
+        : 1;
+    page += 1;
+  } while (page <= totalPages);
+  return { ...firstResponse, data };
 }
 
 export async function createPendingMoneyEntry(input, requestId) {

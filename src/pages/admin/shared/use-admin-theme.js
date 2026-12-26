@@ -6,6 +6,7 @@ import { settingsError } from "../../../utils/input-validation.js";
 import { useEffect, useLayoutEffect, useState } from "react";
 import {
   getAdminSettings,
+  saveAdminTheme,
   saveAdminSettings,
 } from "../../../services/admin/settings.js";
 
@@ -22,6 +23,25 @@ export function useAdminTheme(
   const [saveStatus, setSaveStatus] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [savedPreferences, setSavedPreferences] = useState(null);
+  const [quickCatalog, setQuickCatalog] = useState(null);
+
+  async function loadQuickCatalog() {
+    const result = await getAdminSettings();
+    setQuickCatalog(result.catalog);
+  }
+
+  async function applyQuickTheme(id) {
+    const catalog = quickCatalog;
+    const selected = catalog?.themes.find((item) => item.id === id);
+    if (!selected) throw new Error("Unknown theme.");
+    await saveAdminTheme(id);
+    setSavedPreferences((previous) => ({
+      ...contextPreferences,
+      ...previous,
+      theme: { ...selected, name: selected.label },
+      defaultThemeId: catalog.defaultThemeId,
+    }));
+  }
 
   useEffect(() => {
     if (!enabled || activePage !== "settings") return;
@@ -110,6 +130,7 @@ export function useAdminTheme(
       setDraft(values);
       setSelectedId(values.themes.selected);
       setSavedPreferences({
+        ...contextPreferences,
         theme: catalog.themes.find(
           (theme) => theme.id === values.themes.selected,
         ),
@@ -125,6 +146,9 @@ export function useAdminTheme(
   }
 
   return {
+    quickCatalog,
+    loadQuickCatalog,
+    applyQuickTheme,
     settings,
     preferences,
     draft,

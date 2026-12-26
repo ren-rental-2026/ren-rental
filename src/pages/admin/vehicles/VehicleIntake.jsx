@@ -194,7 +194,7 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
         await saveNewVehicle({ requestId: crypto.randomUUID(), payload });
         return;
       }
-      if (isLocalMockAdminRecords()) {
+      if (import.meta.env.DEV && isLocalMockAdminRecords()) {
         const { updateLocalMockVehicle } =
           await import("../../../services/admin/records-mock.js");
         updateLocalMockVehicle(vehicleId, payload);
@@ -258,11 +258,12 @@ export default function VehicleIntake({ onNavigate, vehicleId }) {
           ) : undefined
         }
       />
-      {!vehicleId && submission.pending && (
+      {!vehicleId && (
         <PendingSubmission
           label="Vehicle"
+          recovery={submission}
           busy={saving}
-          onRetry={() => saveNewVehicle(submission.pending)}
+          onRetry={() => saveNewVehicle(submission.original)}
         />
       )}
       {loadError ? (

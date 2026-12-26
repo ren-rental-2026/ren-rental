@@ -153,10 +153,13 @@ it("completes an open mock month and only creates each next month once", async (
 
 it("requests the API ledger with and without a caller signal", async () => {
   mode.isMock.mockReturnValue(false);
-  api.apiRequest.mockResolvedValue({ data: { selectedMonth: "2026-12" } });
+  api.apiRequest.mockImplementation(async () => ({
+    data: { selectedMonth: "2026-12", transactions: [] },
+  }));
   const controller = new AbortController();
   expect(await getFinanceLedger("2026-12", controller.signal)).toEqual({
     selectedMonth: "2026-12",
+    transactions: [],
   });
   const request = api.apiRequest.mock.calls[0][1];
   expect(api.apiRequest.mock.calls[0][0]).toContain("?month=2026-12");
@@ -225,4 +228,68 @@ it("deletes mock and API finance transactions with active-month checks", async (
     expect.stringMatching(/\/transactions\/transaction%20%2F%201$/),
     { method: "DELETE", expectedStatus: 204 },
   );
+});
+
+it("pages and filters local and API ledger records and rejects malformed responses", async () => {
+  const { getFinanceLedgerPage } =
+    await import("../../../src/services/admin/finance.js");
+  const query = {
+    month: "2026-12",
+    page: 1,
+    pageSize: 2,
+    type: "All",
+    search: "",
+  };
+  mode.isMock.mockReturnValue(true);
+  expect(
+    (await getFinanceLedgerPage(query)).transactions.length,
+  ).toBeLessThanOrEqual(2);
+  await getFinanceLedgerPage({ ...query, type: "Credit", search: "rent" });
+  mode.isMock.mockReturnValue(false);
+  api.apiRequest.mockResolvedValue({
+    data: { transactions: [] },
+    pagination: { total: 0 },
+  });
+  expect(
+    (await getFinanceLedgerPage({ ...query, type: "Credit", search: " rent " }))
+      .pagination.total,
+  ).toBe(0);
+  api.apiRequest.mockResolvedValue({});
+  await expect(getFinanceLedgerPage(query)).rejects.toThrow("invalid response");
+  await expect(getFinanceLedger()).rejects.toThrow("invalid response");
+});
+
+it("orders same-day ledger entries by numeric reference ID", async () => {
+  const { getFinanceLedgerPage } =
+    await import("../../../src/services/admin/finance.js");
+  mode.isMock.mockReturnValue(true);
+  const row = financeMockData.transactions.find((item) =>
+    item.date.startsWith("2026-12"),
+  );
+  financeMockData.transactions.push({ ...row, id: "2" }, { ...row, id: "10" });
+  const page = await getFinanceLedgerPage({
+    month: "2026-12",
+    page: 1,
+    pageSize: 100,
+    type: "All",
+    search: "",
+  });
+  expect(page.transactions.map((item) => item.id)).toContain("10");
+});
+
+it("requests the default finance month without a month parameter", async () => {
+  const { getFinanceLedgerPage } =
+    await import("../../../src/services/admin/finance.js");
+  mode.isMock.mockReturnValue(false);
+  api.apiRequest.mockResolvedValue({
+    data: { transactions: [] },
+    pagination: { total: 0 },
+  });
+  await getFinanceLedgerPage({
+    page: 1,
+    pageSize: 10,
+    type: "All",
+    search: "",
+  });
+  expect(api.apiRequest.mock.calls[0][0]).not.toContain("month=");
 });

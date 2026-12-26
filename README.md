@@ -59,7 +59,8 @@ npm run preview
 ```
 
 - `npm run check` runs `npm audit` and `npm outdated`. Audit findings fail the command; outdated-package output is informational.
-- `npm run ready` formats project files, runs ESLint, builds the production site, then checks the Git diff for whitespace errors.
+- `npm run contract:check` verifies the UI Pages Function endpoint map against the backend data endpoint map.
+- `npm run ready` formats project files, runs tests and ESLint, builds the production site, then checks the Git diff for whitespace errors.
 - `npm run lint` checks the project with ESLint.
 - `npm run build` creates the production site in `dist/`.
 - `npm run format` formats matching JavaScript, JSX, JSON, CSS, SCSS, HTML, and Markdown files in place.
@@ -67,7 +68,7 @@ npm run preview
 
 ## Home content API
 
-Browser-facing Pages Function paths are grouped under `PAGES_FUNCTION_ENDPOINTS`; backend Worker resource paths remain in `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/api-endpoints.js`. Locally, set `VITE_CONTENT_API_ORIGIN` in the ignored `.env.local` file to call the content Worker directly from the browser. The Worker must allow `http://localhost:5173` in its `CORS_ORIGIN` setting. In Cloudflare Pages, leave `VITE_CONTENT_API_ORIGIN` unset and keep `VITE_API_BASE_URL=/api/v1` so the browser uses the same-origin Pages Functions. Keep the existing Service binding named `CONTENT_API` targeting `ren-rental-api` under the Pages project's Settings > Bindings. Set it for Production and any Preview environment that needs live content. For deployments without the service binding, `CONTENT_API_ORIGIN` can point to an API origin reachable by the Pages Function.
+Browser-facing Pages Function paths are grouped under `PAGES_FUNCTION_ENDPOINTS`; backend Worker resource paths remain in `CONTENT_ENDPOINTS` and `DATA_ENDPOINTS` in `config/api-endpoints.js`. Locally, set `VITE_CONTENT_API_ORIGIN` in the ignored `.env.local` file to call the content Worker directly from the browser. The Worker must allow `http://localhost:5173` in its `CORS_ORIGIN` setting. In Cloudflare Pages, leave `VITE_CONTENT_API_ORIGIN` unset and keep `VITE_API_BASE_URL=/api/v1` so the browser uses the same-origin Pages Functions. Keep the existing Service binding named `CONTENT_API` targeting `ren-rental-api` under the Pages project's Settings > Bindings. Set it for Production and any Preview environment that needs live content. Configure a Pages rate limit for `/api/v1/telemetry` if an environment-wide limit is required. The checked-in handler also caps telemetry per instance. For deployments without the service binding, `CONTENT_API_ORIGIN` can point to an API origin reachable by the Pages Function.
 
 Home loads feature cards, rental plans, policy notes, and founder profiles from one `GET /api/v1/public/content/home` Pages Function request. Local development calls the Worker origin directly at its existing `/api/v1/content/home` endpoint; Vite rewrites the namespaced local route to that backend path. The Pages route at `functions/api/v1/public/content/[key].js` forwards production requests and permits only endpoints listed in `PUBLIC_CONTENT_ROUTES`.
 
@@ -85,7 +86,7 @@ My Vehicles uses the shared admin content for labels. It reads fleet records fro
 
 ## Callback email setup
 
-The callback form sends its email through the EmailJS browser SDK. Create an EmailJS service and template. Set the template's **To Email** to the fixed Ren Rental address `ren.rental.2026@gmail.com`; do not make the recipient depend on a visitor-provided template variable. Include these template variables:
+The callback form sends its request to the API. The API stores the enquiry and optionally sends email through EmailJS. The browser still opens WhatsApp with the same request details. Create an EmailJS service and template. Set the template's **To Email** to the fixed Ren Rental address `ren.rental.2026@gmail.com`; do not make the recipient depend on a visitor-provided template variable. Include these template variables:
 
 - `vehicle_name`
 - `preferred_travel_date`
@@ -94,7 +95,7 @@ The callback form sends its email through the EmailJS browser SDK. Create an Ema
 - `customer_email`
 - `message`
 
-Copy `.env.example` to `.env.local` and fill in the service ID, template ID, and public key from EmailJS. For production, also set these three variables in the Cloudflare Pages build environment and redeploy. These Vite values are public in the browser bundle; never put an EmailJS private key or mail password in them. Restrict the EmailJS service to the production site domain and configure account-level abuse limits in the EmailJS dashboard. The SDK's client-side rate limit is only an additional safeguard and can be bypassed; this browser-only setup cannot provide server-enforced abuse protection.
+Configure `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, and `EMAILJS_PUBLIC_KEY` on the API. Configure `EMAILJS_PRIVATE_KEY` only if the EmailJS account requires it and keep it server-only. The UI no longer needs EmailJS Vite variables. The API stores callback requests and applies server-side rate limiting; email delivery failure does not discard the captured enquiry.
 
 Submitting starts the email request and opens WhatsApp with the same request details, including the preferred travel date and any name, mobile number, and email the visitor provided. These details are included in the WhatsApp URL and shared with WhatsApp when opened. The visitor still needs to press **Send** in WhatsApp. Email and WhatsApp outcomes are reported separately; if the browser blocks the WhatsApp popup, a fallback link is shown.
 
@@ -103,6 +104,15 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/` - public rental landing page.
 - Admin access opens by tapping the landing-page logo five times within ten seconds; the admin entry route is `/admin/dashboard`.
 - `/admin/reservations` - reservation records, filters, previews, and export.
+
+## Rollback and compatibility
+
+- Keep the existing Pages Function route map and API response fields during a rollout.
+- If callback API routing fails, restore the previous UI callback handler only after the API endpoint and server-side EmailJS configuration are confirmed.
+- If CSP blocks a required resource, restore the previous CSP only for the affected source while preserving `frame-ancestors`, `object-src`, `base-uri`, and `form-action`.
+- If pagination appears incomplete, restore the previous unpaginated request only as a temporary compatibility measure; do not remove server-side bounds permanently.
+- If a RBAC role map is incomplete, remove `ADMIN_ROLE_MAP` to restore the existing full-staff role, then configure the map before re-enabling restricted roles.
+- Roll back a Pages deployment by promoting the last known-good build. Keep the API and UI versions compatible during rollback.
 - `/admin/reservations/new` - reservation intake, draft saving, and trip pass preview.
 - `/admin/dashboard` - Admin landing page. `/admin` opens this page too.
 - `/admin/invoices` - Search, filter, preview, and export invoice records. The Pages Function route is `GET /api/v1/admin/invoices` and proxies to the API Worker's `/api/v1/invoices` route.
@@ -125,7 +135,7 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - The CMS content JSON is bundled fallback/configuration; live content is fetched through the API. Reservation, invoice, customer, vehicle, and finance fixture JSON is for local mock mode and tests only.
 - `public/` - static assets copied into the production build.
 
-In deployed builds, the admin history screens use paginated reservation and invoice API responses. The UI requests every page to preserve its existing client-side search, filters, summaries, sorting, and export behavior. The API returns related customer and vehicle records with each history item. Monetary values are whole rupees; invoice totals reconcile as subtotal plus tax minus discount.
+In deployed builds, the admin history screens request one page of filtered results at a time. CSV exports fetch matching pages up to 5,000 records and allow up to 60 seconds. Narrow the filters if an export reaches either limit. Dashboard exports use the same limits. The build rejects any bundled admin record fixture. Monetary values are whole rupees; invoice totals reconcile as subtotal plus tax minus discount.
 
 Staff enter monetary amounts as whole rupees in the reservation and billing forms. The billing form rounds calculated GST to the nearest rupee before adding it to the total; records and displays use rupees throughout.
 
@@ -133,10 +143,14 @@ Reservation records use `payment.method` for the selected payment method and `op
 
 The reservation form supports only `cash` and `upi` payment methods. Historical sample records use the same choices, and the invoice preview shows their readable labels. Invoice status colors match the billing history table.
 
-The admin shell's `sessionStorage` state is only a UI convenience. Admin content and record APIs enforce Cloudflare Access authentication and staff authorization. Callback email delivery uses the EmailJS third-party API from the browser.
+The admin shell's `sessionStorage` state is only a UI convenience. Admin content and record APIs enforce Cloudflare Access authentication and staff authorization. Callback capture and email delivery are handled by the API; WhatsApp remains a browser action.
 
 Billing drafts, reservation drafts, and new intake submissions are still stored only in the current browser; they do not sync across devices. Deployed history reads use the database APIs, while edit and cancellation writes remain separate API work. Settings is a placeholder.
 
 ## Brochure asset
 
 The landing page's **BROCHURE** action downloads `public/images/brochure.png`.
+
+### Cross-repository contract check
+
+Update `config/api-contract-revision.txt` to the full approved API commit SHA for this UI release. Commit and publish the API revision first so CI can fetch it. The checked-in SHA currently names the last published API revision. Bump it before releasing UI changes that require the new Finance, history, or recovery contracts. If the API repository is private, set the `API_CONTRACT_READ_TOKEN` Actions secret to a credential with read-only access to the API repository. Protected secrets are unavailable to fork pull requests, so run the cross-repo check from a trusted branch when needed. Local checks can use the sibling API checkout or set `REN_RENTAL_API_ROOT` to an explicit checkout.

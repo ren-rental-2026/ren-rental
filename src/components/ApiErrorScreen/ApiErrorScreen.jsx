@@ -35,17 +35,32 @@ export default function ApiErrorScreen({
   const descriptionId = useId();
   const [dismissedError, setDismissedError] = useState(null);
   const [retrying, setRetrying] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  const retryUntil = Number(error?.status) === 429 ? (error.retryAt ?? 0) : 0;
   const open = Boolean(error && (blocking || dismissedError !== error));
+
+  useEffect(() => {
+    if (!open || retryUntil <= Date.now()) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [open, retryUntil]);
 
   useEffect(() => {
     if (!open) return;
     const element = dialog.current;
+    const previousFocus = document.activeElement;
     if (typeof element.showModal === "function") {
       element.showModal();
-      return () => element.close();
+      return () => {
+        element.close();
+        previousFocus?.focus();
+      };
     }
     element.setAttribute("open", "");
-    return () => element.removeAttribute("open");
+    return () => {
+      element.removeAttribute("open");
+      previousFocus?.focus();
+    };
   }, [open]);
 
   if (!error) return null;
@@ -63,6 +78,7 @@ export default function ApiErrorScreen({
   };
 
   const retry = async () => {
+    if (Date.now() < retryUntil) return;
     setRetrying(true);
     try {
       await onRetry();
@@ -194,11 +210,15 @@ export default function ApiErrorScreen({
           {onRetry && (
             <button
               className="api-error-primary"
-              disabled={retrying}
+              disabled={retrying || now < retryUntil}
               onClick={retry}
               type="button"
             >
-              {retrying ? "Reconnecting…" : "Try again"}
+              {retrying
+                ? "Reconnecting…"
+                : now < retryUntil
+                  ? `Try again in ${Math.ceil((retryUntil - now) / 1000)}s`
+                  : "Try again"}
             </button>
           )}
         </div>

@@ -153,7 +153,7 @@ it("shows the empty ledger state and closes from Escape", () => {
     <FinanceLedgerPreview {...baseProps} onClose={onClose} transactions={[]} />,
   );
   expect(screen.getByText(copy.empty)).toBeVisible();
-  fireEvent.keyDown(window, { key: "Escape" });
+  fireEvent.keyDown(document, { key: "Escape" });
   expect(onClose).toHaveBeenCalledOnce();
 });
 
@@ -188,8 +188,8 @@ it("uses fallback branding, styles negative flow and ignores unrelated keys", ()
       within(dialog).getByRole("region", { name: copy.monthlySummary }),
     ).getByText("-₹12.00"),
   ).toHaveClass("text-rose-400");
-  fireEvent.keyDown(window, { key: "Tab" });
+  fireEvent.keyDown(document, { key: "Tab" });
   expect(onClose).not.toHaveBeenCalled();
-  fireEvent.keyDown(window, { key: "Escape" });
+  fireEvent.keyDown(document, { key: "Escape" });
   expect(onClose).toHaveBeenCalledOnce();
 });

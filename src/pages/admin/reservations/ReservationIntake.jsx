@@ -3,6 +3,7 @@
  * GitHub: sathiskumar-c
  */
 import ApiErrorScreen from "../../../components/ApiErrorScreen/ApiErrorScreen.jsx";
+import AdminContentLoading from "../shared/AdminContentLoading.jsx";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AdminThemeContext } from "../shared/admin-theme-context.js";
 import { createPortal } from "react-dom";
@@ -12,7 +13,6 @@ import { useAdminContent } from "../shared/admin-content-context.js";
 import { ADMIN_PATHS } from "../admin-routes.js";
 import AdminHeader from "../layout/AdminHeader.jsx";
 import { paymentMethodLabel } from "../shared/payment-method-label.js";
-import allReservationData from "../../../data/admin/fixtures/reservation-details.json";
 import { getDefaultIntakeVehicle } from "../../../data/admin/content/admin-content-bundle.js";
 import { reservationToForm } from "./reservation-form-mapper.js";
 import { createReservationId } from "./reservation-id.js";
@@ -43,6 +43,7 @@ import "./ReservationIntake.scss";
 import usePendingSubmission from "../shared/use-pending-submission.js";
 import { rentalFormError } from "../../../utils/input-validation.js";
 import PendingSubmission from "../shared/PendingSubmission.jsx";
+import { readIntakeDraft, saveIntakeDraft } from "../shared/intake-drafts.js";
 import "../shared/AdminDocumentPreview.scss";
 import "../shared/AdminIntakeActions.scss";
 
@@ -91,26 +92,6 @@ function getSavedReservation(reservationId) {
   } catch {
     return null;
   }
-}
-
-function getInitialReservationForm(reservationId, initialForm) {
-  if (!reservationId) return { ...initialForm };
-
-  const savedReservation = getSavedReservation(reservationId);
-  if (savedReservation)
-    return {
-      ...initialForm,
-      ...savedReservation,
-      pickupLocation:
-        savedReservation.pickupLocation || initialForm.pickupLocation,
-    };
-
-  const reservation = allReservationData.reservations.find(
-    (item) => item.reservationId === reservationId,
-  );
-  return reservation
-    ? reservationToForm(reservation, initialForm)
-    : { ...initialForm };
 }
 
 function SelfRentalControl({ content, checked, onChange }) {
@@ -165,9 +146,30 @@ export default function Reservations({ onNavigate, reservationId }) {
   );
   const isEditMode = Boolean(reservationId);
   const reservationSubmission = usePendingSubmission("reservation");
-  const [form, setForm] = useState(() =>
-    getInitialReservationForm(reservationId, initialForm),
+  const staffId =
+    adminContent.contextPreferences?.staffId ??
+    (isLocalMockAdminRecords() ? "local-mock" : null);
+  const [draftAvailable, setDraftAvailable] = useState(() =>
+    Boolean(readIntakeDraft(staffId, "reservation")),
   );
+  const [form, setForm] = useState(() => ({ ...initialForm }));
+  const [editLoad, setEditLoad] = useState(null);
+  const [editAttempt, setEditAttempt] = useState(0);
+  const editReady =
+    !isEditMode ||
+    (editLoad?.id === reservationId &&
+      editLoad.attempt === editAttempt &&
+      !editLoad.error);
+  const editError =
+    editLoad &&
+    editLoad.id === reservationId &&
+    editLoad.attempt === editAttempt
+      ? editLoad.error
+      : null;
+  const editDefaults = useRef(initialForm);
+  useEffect(() => {
+    editDefaults.current = initialForm;
+  }, [initialForm]);
   const appliedDefaults = useRef(defaults);
   useEffect(() => {
     if (!defaults || appliedDefaults.current === defaults) return;
@@ -205,17 +207,44 @@ export default function Reservations({ onNavigate, reservationId }) {
   useEffect(() => {
     if (!reservationId) return undefined;
     const controller = new AbortController();
-    getAdminReservationById(reservationId, controller.signal)
-      .then((record) => {
+    async function loadEdit() {
+      const defaults = editDefaults.current;
+      const saved = isLocalMockAdminRecords()
+        ? getSavedReservation(reservationId)
+        : null;
+      if (saved)
+        return {
+          form: {
+            ...defaults,
+            ...saved,
+            pickupLocation: saved.pickupLocation || defaults.pickupLocation,
+          },
+          checks: saved.dispatchChecks ?? [],
+        };
+      const record = await getAdminReservationById(
+        reservationId,
+        controller.signal,
+      );
+      return {
+        form: reservationToForm(record, defaults),
+        checks: record.dispatchChecks,
+      };
+    }
+    loadEdit()
+      .then(({ form: loadedForm, checks }) => {
         if (controller.signal.aborted) return;
-        setForm(reservationToForm(record, initialForm));
-        setDispatchChecks(record.dispatchChecks);
+        setForm(loadedForm);
+        setDispatchChecks(checks);
+        setConfirmedSnapshot(null);
+        setIsPreviewOpen(false);
+        setEditLoad({ id: reservationId, attempt: editAttempt });
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setSubmissionFailure({ error });
+        if (!controller.signal.aborted)
+          setEditLoad({ id: reservationId, attempt: editAttempt, error });
       });
     return () => controller.abort();
-  }, [reservationId, initialForm]);
+  }, [reservationId, editAttempt]);
 
   const requiredFields = [
     form.customerName.trim(),
@@ -386,14 +415,25 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const saveDraft = () => {
     try {
-      window.localStorage.setItem(
-        "ren-rental-reservation-draft",
-        JSON.stringify({ form, dispatchChecks }),
+      saveIntakeDraft(staffId, "reservation", form);
+      setDraftAvailable(true);
+      setNotice(
+        "Limited draft saved for this session for 30 minutes. Re-enter customer details when restoring.",
       );
-      setNotice(displayText.messages.draftSaved);
     } catch {
       setNotice(displayText.messages.draftSaveFailed);
     }
+  };
+
+  const restoreDraft = () => {
+    const draft = readIntakeDraft(staffId, "reservation");
+    setDraftAvailable(Boolean(draft));
+    if (!draft) return;
+    setForm({ ...initialForm, ...draft.form, requestId: crypto.randomUUID() });
+    setConfirmedSnapshot(null);
+    setVehicleEditOpen(false);
+    setDispatchChecks([]);
+    setNotice("Draft restored. Enter customer details before saving.");
   };
 
   const openPreview = () => {
@@ -434,13 +474,15 @@ export default function Reservations({ onNavigate, reservationId }) {
 
   const createReservation = async (event) => {
     event.preventDefault();
-    if (isEditMode && isSubmitting) return;
+    if (!editReady || (isEditMode && isSubmitting)) return;
     if (!isEditMode && confirmedSnapshot && !isLocalMockAdminRecords()) return;
     if (!isEditMode && reservationSubmission.pending) {
-      await saveReservation(
-        reservationSubmission.pending.form,
-        reservationSubmission.pending.checks,
-      );
+      if (reservationSubmission.hasPayload)
+        await saveReservation(
+          reservationSubmission.original.form,
+          reservationSubmission.original.checks,
+        );
+      else await reservationSubmission.check();
       return;
     }
     if (!duration.valid) {
@@ -579,6 +621,59 @@ export default function Reservations({ onNavigate, reservationId }) {
     }, 0);
   };
 
+  const header = (
+    <AdminHeader
+      breadcrumbTrail={isEditMode ? "editReservation" : "newReservation"}
+      showBadge={false}
+      strongDivider
+      header={{
+        title: isEditMode
+          ? displayText.page.editTitle
+          : displayText.page.createTitle,
+        description: displayText.page.description,
+      }}
+      trailingContent={
+        <span
+          className="admin-page-status flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary md:self-auto"
+          style={{
+            borderRadius: 2,
+            minWidth: 152,
+            height: 44,
+            boxSizing: "border-box",
+          }}
+        >
+          <span className="material-symbols-outlined text-[18px]">
+            verified_user
+          </span>
+          <span className="reservation-status-label">
+            {isEditMode
+              ? displayText.page.editStatus
+              : displayText.page.createStatus}
+          </span>
+        </span>
+      }
+    />
+  );
+
+  if (!editReady) {
+    return (
+      <>
+        {header}
+        {editError ? (
+          <ApiErrorScreen
+            blocking
+            error={editError}
+            message="The reservation could not be loaded."
+            onRetry={() => setEditAttempt((attempt) => attempt + 1)}
+            onBack={() => onNavigate?.(ADMIN_PATHS.reservations)}
+          />
+        ) : (
+          <AdminContentLoading label="Loading reservation…" />
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       {submissionFailure && (
@@ -591,60 +686,31 @@ export default function Reservations({ onNavigate, reservationId }) {
           }
           onClose={() => setSubmissionFailure(null)}
           onRetry={
-            !isEditMode && reservationSubmission.pending
+            !isEditMode && reservationSubmission.hasPayload
               ? () =>
                   saveReservation(
-                    reservationSubmission.pending.form,
-                    reservationSubmission.pending.checks,
+                    reservationSubmission.original?.form,
+                    reservationSubmission.original?.checks,
                   )
               : undefined
           }
         />
       )}
-      {!isEditMode && reservationSubmission.pending && (
+      {!isEditMode && (
         <PendingSubmission
           label="Reservation"
+          recovery={reservationSubmission}
           busy={isSubmitting}
           onRetry={() =>
             saveReservation(
-              reservationSubmission.pending.form,
-              reservationSubmission.pending.checks,
+              reservationSubmission.original?.form,
+              reservationSubmission.original?.checks,
             )
           }
         />
       )}
       <form className="flex w-full flex-col" onSubmit={createReservation}>
-        <AdminHeader
-          breadcrumbTrail={isEditMode ? "editReservation" : "newReservation"}
-          showBadge={false}
-          strongDivider
-          header={{
-            title: isEditMode
-              ? displayText.page.editTitle
-              : displayText.page.createTitle,
-            description: displayText.page.description,
-          }}
-          trailingContent={
-            <span
-              className="admin-page-status flex items-center gap-2 self-start rounded-DEFAULT border border-primary/30 bg-surface-container-low px-4 py-2 font-label-caps text-[10px] uppercase tracking-wider text-primary md:self-auto"
-              style={{
-                borderRadius: 2,
-                minWidth: 152,
-                height: 44,
-                boxSizing: "border-box",
-              }}
-            >
-              <span className="material-symbols-outlined text-[18px]">
-                verified_user
-              </span>
-              <span className="reservation-status-label">
-                {isEditMode
-                  ? displayText.page.editStatus
-                  : displayText.page.createStatus}
-              </span>
-            </span>
-          }
-        />
+        {header}
 
         <div className="mt-6 grid grid-cols-1 items-start gap-gutter lg:grid-cols-12">
           <div className="flex flex-col gap-gutter lg:col-span-8">
@@ -1275,6 +1341,17 @@ export default function Reservations({ onNavigate, reservationId }) {
               </span>
               {displayText.actions.saveDraft}
             </button>
+            {draftAvailable &&
+              !isEditMode &&
+              !reservationSubmission.pending && (
+                <button
+                  type="button"
+                  onClick={restoreDraft}
+                  className="text-sm text-primary"
+                >
+                  Restore draft
+                </button>
+              )}
             {notice && (
               <span
                 aria-live="polite"

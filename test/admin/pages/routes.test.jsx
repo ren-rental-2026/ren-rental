@@ -38,9 +38,9 @@ afterEach(() => {
 });
 it.each([
   [
-    "/admin/reservations/REN%20TEST/edit",
-    { page: "reservation-intake", reservationId: "REN TEST" },
-    "/admin/reservations/REN%20TEST/edit",
+    "/admin/reservations/REN-TEST/edit",
+    { page: "reservation-intake", reservationId: "REN-TEST" },
+    "/admin/reservations/REN-TEST/edit",
   ],
   [
     "/admin/invoices/reservation/REN-1",
@@ -81,13 +81,12 @@ it.each([
     );
   },
 );
-it("redirects an unknown admin path to the public page", () => {
+it("shows recovery for an unknown admin path", () => {
   history.replaceState({}, "", "/admin/unknown");
   render(<App />);
-  expect(screen.getByRole("heading")).toHaveTextContent("Public home");
-  expect(window.location.pathname).toBe("/");
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(window.location.pathname).toBe("/admin/unknown");
 });
-
 it("invokes the public admin entry gesture", () => {
   history.replaceState({}, "", "/");
   render(<App />);

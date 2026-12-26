@@ -2,7 +2,13 @@
  * @author Sathis Kumar Chandran <sathiskumarc0304@gmail.com>
  * GitHub: sathiskumar-c
  */
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Vehicles from "../../../src/pages/admin/vehicles/Vehicles";
 import reservationData from "../../../src/data/admin/fixtures/reservation-details.json";
@@ -37,7 +43,19 @@ const rentedVehicle = {
 };
 
 function page(vehicles, totalPages = 1) {
-  return Response.json({ data: vehicles, pagination: { totalPages } });
+  return Response.json({
+    data: vehicles,
+    pagination: { page: 1, pageSize: 12, total: vehicles.length, totalPages },
+    history: {
+      counts: {
+        ALL: vehicles.length,
+        AVAILABLE: vehicles.filter((v) => v.availability === "AVAILABLE")
+          .length,
+        ON_RENT: vehicles.filter((v) => v.availability === "ON_RENT").length,
+      },
+      months: [],
+    },
+  });
 }
 
 beforeEach(() => {
@@ -116,6 +134,31 @@ it("loads all API vehicles once and reuses admin search and status filters", asy
       rentedVehicle,
     ]),
   );
+  fetch.mockImplementation(async (url) => {
+    const query = new URL(String(url), "http://localhost").searchParams;
+    const all = [
+      availableVehicle,
+      {
+        ...availableVehicle,
+        id: "vehicle-3",
+        registrationNumber: "TN 01 EL 0008",
+        variant: "RXZ",
+        imageUrl: undefined,
+      },
+      rentedVehicle,
+    ];
+    const rows = all.filter(
+      (v) =>
+        (!query.get("status") || v.availability === query.get("status")) &&
+        (!query.get("search") ||
+          [v.make, v.model, v.variant, v.registrationNumber]
+            .join("")
+            .toLowerCase()
+            .replace(/\s/g, "")
+            .includes(query.get("search").toLowerCase().replace(/\s/g, ""))),
+    );
+    return page(rows);
+  });
   vi.stubGlobal("fetch", fetch);
   const onNavigate = vi.fn();
   render(<Vehicles onNavigate={onNavigate} />);
@@ -142,10 +185,10 @@ it("loads all API vehicles once and reuses admin search and status filters", asy
   ).toHaveTextContent("My Vehicles");
   expect(fetch).toHaveBeenCalledOnce();
   expect(fetch.mock.calls[0][0]).toContain("/vehicles");
-  expect(fetch.mock.calls[0][0]).not.toContain("?");
+  expect(fetch.mock.calls[0][0]).toContain("history=1");
 
   fireEvent.click(screen.getByRole("button", { name: /On Rent/ }));
-  expect(screen.getAllByRole("article")).toHaveLength(1);
+  await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
   expect(
     screen.getByRole("heading", { name: "Tata Punch (2025)" }),
   ).toBeInTheDocument();
@@ -154,13 +197,14 @@ it("loads all API vehicles once and reuses admin search and status filters", asy
   fireEvent.change(screen.getByRole("textbox", { name: /Search by vehicle/ }), {
     target: { value: "tn01el0007" },
   });
+  await screen.findByText("TN 01 EL 0007");
   expect(screen.getAllByRole("article")).toHaveLength(1);
   expect(screen.getByText("TN 01 EL 0007")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /On Rent/ }));
-  expect(screen.getByRole("status")).toHaveTextContent(
-    "No vehicles match your filters.",
-  );
-  expect(fetch).toHaveBeenCalledOnce();
+  expect(
+    await screen.findByText("No vehicles match your filters."),
+  ).toBeVisible();
+  expect(fetch.mock.calls.length).toBeGreaterThan(1);
 });
 
 it("does not claim availability when the API omits the status", async () => {

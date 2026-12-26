@@ -1,0 +1,351 @@
+.admin-profile {
+  position: relative;
+}
+.admin-header-button,
+.admin-profile-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--admin-outline-variant, var(--color-outline-variant)) 40%,
+      transparent
+    );
+  border-radius: 4px;
+  background: transparent;
+  color: var(--admin-on-surface-variant, var(--color-on-surface-variant));
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 200ms,
+    color 200ms;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--admin-primary, var(--color-primary));
+    color: var(--admin-primary, var(--color-primary));
+  }
+}
+.admin-header-button .admin-header-button-label {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: normal;
+  text-transform: lowercase;
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+.admin-profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: currentColor;
+  line-height: 1;
+}
+.admin-profile-avatar svg {
+  display: block;
+}
+.admin-profile-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: min(307.2px, calc(100vw - 25.6px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  text-align: left;
+  color: var(--admin-on-surface, var(--color-on-surface));
+  background: var(
+    --admin-surface-container-low,
+    var(--color-surface-container-low)
+  );
+  border: 2px solid var(--admin-outline-variant, var(--color-outline-variant));
+  border-radius: 3.2px;
+  box-shadow: 0 16px 36px #0009;
+}
+.admin-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--admin-surface-container, var(--color-surface-container));
+  border-bottom: 1px solid
+    var(--admin-outline-variant, var(--color-outline-variant));
+}
+.admin-profile-initials {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 38.4px;
+  height: 38.4px;
+  border: 2px solid var(--admin-primary, var(--color-primary));
+  border-radius: 50%;
+  background: var(
+    --admin-surface-container-lowest,
+    var(--color-surface-container-lowest)
+  );
+  color: var(--admin-primary, var(--color-primary));
+  font-size: 13.6px;
+  font-weight: 700;
+  i {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 10.4px;
+    height: 10.4px;
+    border: 2px solid
+      var(--admin-surface-container, var(--color-surface-container));
+    border-radius: 50%;
+    background: var(--admin-primary, var(--color-primary));
+  }
+}
+.admin-profile-person {
+  flex: 1;
+  min-width: 0;
+}
+.admin-profile-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6.4px;
+  strong {
+    font-size: 12.8px;
+    font-weight: 600;
+  }
+}
+.admin-profile-person p {
+  margin: 3.2px 0 0;
+  color: var(--admin-on-surface-variant, var(--color-on-surface-variant));
+  font-size: 9.6px;
+  overflow-wrap: anywhere;
+}
+.admin-profile-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.4px 5.6px;
+  border: 1px solid var(--admin-outline-variant, var(--color-outline-variant));
+  background: var(
+    --admin-surface-container-lowest,
+    var(--color-surface-container-lowest)
+  );
+  color: var(--admin-primary, var(--color-primary));
+  font-size: 8px;
+  &::before {
+    content: "";
+    width: 4.8px;
+    height: 4.8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+.admin-profile-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 3.2px 6.4px;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--admin-primary, var(--color-primary)) 40%,
+      transparent
+    );
+  background: color-mix(
+    in srgb,
+    var(--admin-primary, var(--color-primary)) 10%,
+    transparent
+  );
+  color: var(--admin-primary, var(--color-primary));
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  span {
+    font-size: 10.4px;
+  }
+}
+.admin-profile-session {
+  border-top: 1px solid
+    var(--admin-outline-variant, var(--color-outline-variant));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(
+    --admin-surface-container-lowest,
+    var(--color-surface-container-lowest)
+  );
+  border-bottom: 1px solid
+    var(--admin-outline-variant, var(--color-outline-variant));
+  > div {
+    display: grid;
+    align-content: center;
+    gap: 5px;
+    padding: 12px 14px;
+    line-height: 1.25;
+  }
+  > div + div {
+    border-left: 1px solid
+      var(--admin-outline-variant, var(--color-outline-variant));
+  }
+  span {
+    font-size: 8px;
+    color: var(--admin-outline, var(--color-outline));
+  }
+  strong {
+    font-size: 9.6px;
+    font-weight: 600;
+  }
+}
+.admin-profile-links {
+  display: contents;
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 9.6px;
+    width: calc(100% - 20px);
+    margin: 0 10px;
+    padding: 8px 12px;
+    line-height: 18px;
+    text-align: left;
+    font-size: 11.2px;
+    color: var(--admin-on-surface, var(--color-on-surface));
+    border-radius: 2.4px;
+    span:first-child {
+      font-size: 15.2px;
+      color: var(--admin-on-surface-variant, var(--color-on-surface-variant));
+    }
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background: var(
+        --admin-surface-container-high,
+        var(--color-surface-container-high)
+      );
+      color: var(--admin-primary, var(--color-primary));
+    }
+    &:disabled {
+      cursor: default;
+    }
+  }
+}
+.admin-profile-chevron {
+  margin-left: auto;
+  font-size: 12.8px;
+  color: var(--admin-outline, var(--color-outline));
+}
+.admin-profile-theme {
+  margin: 0;
+  padding: 12px 14px;
+  line-height: 1.25;
+  border-top: 0;
+}
+.admin-profile-theme-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4.8px;
+  margin-bottom: 9px;
+  font-size: 8px;
+  span {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--admin-outline, var(--color-outline));
+  }
+  strong {
+    color: var(--admin-primary, var(--color-primary));
+    font-weight: 500;
+  }
+}
+.admin-profile-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  button {
+    display: flex;
+    align-items: center;
+    gap: 5.6px;
+    min-width: 0;
+    height: 34px;
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 7px 8px;
+    line-height: 14px;
+    border: 1px solid var(--admin-outline-variant, var(--color-outline-variant));
+    background: var(
+      --admin-surface-container-lowest,
+      var(--color-surface-container-lowest)
+    );
+    color: var(--admin-on-surface-variant, var(--color-on-surface-variant));
+    font-size: 8.8px;
+    text-align: left;
+    > span:not(.admin-profile-swatches):not(.admin-profile-check) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    &[aria-pressed="true"] {
+      border-color: var(--admin-primary, var(--color-primary));
+      color: var(--admin-primary, var(--color-primary));
+      background: color-mix(
+        in srgb,
+        var(--admin-primary, var(--color-primary)) 10%,
+        transparent
+      );
+    }
+  }
+}
+.admin-profile-swatches {
+  display: flex;
+  flex: 0 0 11.2px;
+  height: 11.2px;
+  overflow: hidden;
+  border-radius: 2px;
+  i {
+    width: 50%;
+    height: 100%;
+  }
+}
+.admin-profile-check {
+  margin-left: auto;
+  flex: 0 0 8px;
+  font-size: 8px;
+  line-height: 1;
+}
+.admin-profile-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 7.8px 8.8px;
+  border-top: 1px solid
+    var(--admin-outline-variant, var(--color-outline-variant));
+  background: var(
+    --admin-surface-container-lowest,
+    var(--color-surface-container-lowest)
+  );
+  button,
+  a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6.4px;
+    border: 1px solid var(--admin-outline-variant, var(--color-outline-variant));
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 3px;
+  }
+  a {
+    color: #ffb4ab;
+    border-color: #73302d;
+    background: #381918;
+  }
+  span {
+    font-size: 12.8px;
+  }
+}

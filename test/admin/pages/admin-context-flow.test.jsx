@@ -95,6 +95,7 @@ it("normalizes legacy navigation labels in the legacy content endpoint", async (
 });
 
 it("retries failed form content and applies vehicle content from the API", async () => {
+  vi.stubEnv("DEV", false);
   vi.stubEnv("VITE_USE_MOCK_ADMIN_RECORDS", "false");
   const content = structuredClone(localAdminContent.content);
   let attempts = 0;

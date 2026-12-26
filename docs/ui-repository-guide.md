@@ -100,11 +100,11 @@ Bundled content is under `src/data/home/content/` and assembled by `home-content
 - Hero, vehicle facts, experience/features, plans, founders, concierge/contact and footer.
 - Enquiry popup offers contact actions; brochure download uses the URL/name from content.
 - Contact links can launch telephone, email, WhatsApp and Instagram.
-- Callback form validates user input in `ConciergeWidget`. The browser sends the callback via EmailJS and separately opens WhatsApp with the request details; the user still must press Send in WhatsApp. Callback is **not** a Ren Rental API record submission.
-- EmailJS service/template/public key are Vite build-time public values. Callback form throttling in the browser is not server-side abuse protection.
+- Callback form validates user input in `ConciergeWidget`. The browser posts the callback to the API and separately opens WhatsApp with the request details; the user still must press Send in WhatsApp. The API stores the enquiry and attempts server-side email delivery.
+- EmailJS configuration is API/server configuration. Browser callback throttling is no longer the only abuse safeguard; the API applies server-side rate limiting.
 - The customer-facing error variant adds email/WhatsApp/Instagram links. Error copy comes from UI config; backend `error.message` is not presented as the user-facing explanation.
 
-**Customer API boundary:** the public UI currently reads Home content. It does not create a reservation through the reservation-intake API. The callback uses EmailJS and WhatsApp separately.
+**Customer API boundary:** the public UI reads Home content and posts callback enquiries to the API. It does not create a reservation through the reservation-intake API.
 
 ## 6. Shared admin shell and content
 
@@ -162,14 +162,14 @@ Errors from POST intake do not offer automatic Retry, because blindly repeating 
 
 ### Draft/edit boundaries
 
-- Draft form state is saved in browser `localStorage` under `ren-rental-reservation-draft`.
+- Save Draft retains a limited set of fields in staff-scoped session storage for 30 minutes. Restore requires re-entering customer details and verifying dispatch checks. Legacy persistent drafts are removed when the admin area opens.
 - The optional local mock-record implementation uses `ren-rental-reservations` and a local reservation sequence key. Browser-local records are not shared across users/devices and are not production database records.
 - In API mode, the edit route loads one reservation with `GET /api/v1/admin/reservations/:id`, pre-fills the intake form, and persists changes through `PATCH /api/v1/admin/reservations/:id`. The API validates the merged reservation, recalculates totals and rejects edits to completed or cancelled reservations. Local mock mode edits only its browser-local record.
 - A pre-submission preview is just a preview. The reservation is created only when the create action submits the intake POST.
 
 ## 8. Billing/invoice flow
 
-`src/pages/admin/billing/BillIntake.jsx` is an admin invoice intake form driven by admin content. It calculates rental duration, billing scheme, rates, toll/fuel/driver/cleaning/late/damage/custom charges, discount, GST, payment allocations and balance. It has browser-local draft support under `ren-rental-billing-draft`.
+`src/pages/admin/billing/BillIntake.jsx` is an admin invoice intake form driven by admin content. It calculates rental duration, billing scheme, rates, toll/fuel/driver/cleaning/late/damage/custom charges, discount, GST, payment allocations and balance. Limited session drafts exclude customer details and custom charges. Select a completed reservation before restoring a draft and verify its dispatch checks again.
 
 On invoice submission, `createInvoiceInApi()` in `src/services/admin/intake.js`:
 
@@ -248,7 +248,7 @@ After invoice creation, a Pending invoice can be marked Paid in full from its pr
 | Pending dues               | Pending Money API; local mock fixture in `pending-money.js`        | Independent PostgreSQL records; never linked to reservation/invoice/ledger data    |
 | Reservation/Billing drafts | Browser `localStorage`                                             | Device/browser only; not submitted until intake action                             |
 | Intake PDF                 | React document + browser print                                     | Generated in browser; not sent/stored by UI                                        |
-| Callback request           | EmailJS + WhatsApp launch                                          | Separate from reservation/invoice API records                                      |
+| Callback request           | API capture/email + WhatsApp launch                                | Stored as a customer inquiry; email and WhatsApp outcomes are reported separately  |
 
 Mock admin records are used only if all conditions hold: Vite development build, `VITE_USE_MOCK_ADMIN_RECORDS="true"`, and loopback hostname (`localhost`, `127.0.0.1`, or `[::1]`). A deployed build always uses API records. Restart Vite after changing `.env.local` values.
 
@@ -339,7 +339,6 @@ Copy `.env.example` to `.env.local` for local development. Relevant variables:
 - `VITE_API_PROXY_TARGET`: local Vite `/api` proxy target; defaults to `http://localhost:4000`.
 - `VITE_CONTENT_API_ORIGIN`: optional direct content API origin.
 - `VITE_USE_MOCK_ADMIN_RECORDS`: only the literal string `true` enables local mock record mode, and only under the local gate above.
-- `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, `VITE_EMAILJS_PUBLIC_KEY`: public callback-email configuration.
 - `CONTENT_API_ORIGIN`: Pages Function fallback origin if no `CONTENT_API` binding is configured.
 
 ```powershell

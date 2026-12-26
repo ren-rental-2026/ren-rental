@@ -7,7 +7,7 @@ import { apiRequest } from "../api-client.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 
 export async function listActivityYears({ signal } = {}) {
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
     const { default: fixture } =
       await import("../../data/admin/fixtures/activity.json");
     const entries = fixture.entries;
@@ -39,7 +39,7 @@ export async function listActivity({
   cursor,
   signal,
 }) {
-  if (isLocalMockAdminRecords()) {
+  if (import.meta.env.DEV && isLocalMockAdminRecords()) {
     const { default: fixture } =
       await import("../../data/admin/fixtures/activity.json");
     const entries = fixture.entries;

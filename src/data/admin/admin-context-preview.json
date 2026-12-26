@@ -1,0 +1,39 @@
+{
+  "profile": {
+    "name": "Ren Team",
+    "email": "admin@renrental.in",
+    "role": "Administrator",
+    "clearanceLabel": "L4 Security Clearance"
+  },
+  "session": {
+    "status": "Online",
+    "elapsedMinutes": 134
+  },
+  "staffId": "local-admin",
+  "allowedPages": [
+    "dashboard",
+    "reservations",
+    "reservation-intake",
+    "editReservation",
+    "vehicles",
+    "vehicle-intake",
+    "billing-history",
+    "bill-intake",
+    "finance",
+    "finance-pending",
+    "settings",
+    "activity-history"
+  ],
+  "permissions": [
+    "dashboard:read",
+    "reservations:read",
+    "reservations:write",
+    "fleet:read",
+    "fleet:write",
+    "billing:read",
+    "billing:write",
+    "finance:read",
+    "settings:read",
+    "activity:read"
+  ]
+}

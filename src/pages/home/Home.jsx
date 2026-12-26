@@ -3,7 +3,6 @@
  * GitHub: sathiskumar-c
  */
 import { useEffect, useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
 import "./Home.scss";
 import { useHomeContent } from "./use-home-content.js";
 import ConciergeWidget from "./components/ConciergeWidget/ConciergeWidget.jsx";
@@ -17,8 +16,68 @@ import ConciergeSection from "./components/ConciergeSection/ConciergeSection.jsx
 import FoundersSection from "./components/FoundersSection/FoundersSection.jsx";
 import EnquiryPopup from "./components/EnquiryPopup/EnquiryPopup.jsx";
 import HomeFooter from "./components/HomeFooter/HomeFooter.jsx";
+import { apiRequest } from "../../services/api-client.js";
+import { PAGES_FUNCTION_ENDPOINTS } from "../../../config/api-endpoints.js";
 
 const HOME_SECTIONS = ["Fleet", "Experience", "Packages", "Enquiry"];
+const CALLBACK_REQUEST_KEY = "ren-rental-pending-callback";
+const CALLBACK_REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
+
+async function callbackFingerprint(salt, serializedPayload) {
+  const bytes = new TextEncoder().encode(
+    JSON.stringify([salt, serializedPayload]),
+  );
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (value) =>
+    value.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+async function readCallbackRequestState() {
+  try {
+    const saved = window.sessionStorage.getItem(CALLBACK_REQUEST_KEY);
+    if (!saved) return null;
+    const state = JSON.parse(saved);
+    if (
+      typeof state?.requestId === "string" &&
+      typeof state.salt === "string" &&
+      typeof state.fingerprint === "string" &&
+      state.expiresAt > Date.now()
+    )
+      return state;
+    window.sessionStorage.removeItem(CALLBACK_REQUEST_KEY);
+    if (
+      typeof state?.requestId === "string" &&
+      typeof state.payload === "string"
+    ) {
+      // Upgrade a pending request from the previous UI without retaining raw contact details.
+      const salt = crypto.randomUUID();
+      const upgraded = {
+        requestId: state.requestId,
+        salt,
+        fingerprint: await callbackFingerprint(salt, state.payload),
+        expiresAt: Date.now() + CALLBACK_REQUEST_TTL_MS,
+      };
+      try {
+        window.sessionStorage.setItem(
+          CALLBACK_REQUEST_KEY,
+          JSON.stringify(upgraded),
+        );
+      } catch {
+        /* The raw payload has been removed. */
+      }
+      return upgraded;
+    }
+    return null;
+  } catch {
+    try {
+      window.sessionStorage.removeItem(CALLBACK_REQUEST_KEY);
+    } catch {
+      /* Storage is unavailable. */
+    }
+    return null;
+  }
+}
 
 export default function Home({ onAdminOpen }) {
   const { content, error, retry } = useHomeContent();
@@ -26,6 +85,11 @@ export default function Home({ onAdminOpen }) {
   const [scrolled, setScrolled] = useState(false);
   const [showEnquiryPopup, setShowEnquiryPopup] = useState(false);
   const logoTapsRef = useRef({ start: 0, count: 0 });
+  const callbackRequestStateRef = useRef(null);
+  const callbackStorageRef = useRef(null);
+  useEffect(() => {
+    callbackStorageRef.current ??= readCallbackRequestState();
+  }, []);
 
   const heroRef = useRef(null);
   const experienceRef = useRef(null);
@@ -101,18 +165,11 @@ export default function Home({ onAdminOpen }) {
     window.open(
       `https://wa.me/${content.contact.whatsappCountryCode}${content.contact.phoneNumber}?text=${encodeURIComponent(content.contact.bookingWhatsAppMessage.replaceAll("{vehicleName}", content.hero.vehicleName))}`,
       "_blank",
+      "noopener,noreferrer",
     );
   };
 
   const handleCallbackRequest = async ({ travelDate, mobile, name, email }) => {
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-    if (!serviceId || !templateId || !publicKey) {
-      throw new Error("EMAILJS_NOT_CONFIGURED");
-    }
-
     const { contact, hero } = content;
     const messageCopy = contact.callbackMessage;
     const message = [
@@ -137,34 +194,73 @@ export default function Home({ onAdminOpen }) {
       console.error("Could not open WhatsApp:", error);
     }
 
+    const payload = { travelDate, mobile, name, email, source: "callback" };
+    const previous =
+      callbackRequestStateRef.current ??
+      (await (callbackStorageRef.current ??= readCallbackRequestState()));
+    const salt =
+      previous?.expiresAt > Date.now() ? previous.salt : crypto.randomUUID();
+    const fingerprint = await callbackFingerprint(
+      salt,
+      JSON.stringify(payload),
+    );
+    const state =
+      previous?.expiresAt > Date.now() && previous.fingerprint === fingerprint
+        ? previous
+        : {
+            requestId: crypto.randomUUID(),
+            salt,
+            fingerprint,
+            expiresAt: Date.now() + CALLBACK_REQUEST_TTL_MS,
+          };
+    const { requestId } = state;
+    callbackRequestStateRef.current = state;
     try {
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          vehicle_name: hero.vehicleName,
-          preferred_travel_date: travelDate,
-          customer_mobile: mobile,
-          customer_name: name || messageCopy.missingValue,
-          customer_email: email || messageCopy.missingValue,
-          message,
-        },
-        {
-          publicKey,
-          blockHeadless: true,
-          limitRate: { id: "ren-rental-callback", throttle: 60000 },
-        },
+      window.sessionStorage.setItem(
+        CALLBACK_REQUEST_KEY,
+        JSON.stringify(state),
       );
     } catch {
-      console.error("EmailJS callback delivery failed.");
-      return { emailSent: false, whatsappPopupOpened, whatsappUrl };
+      // Keep the in-memory request ID if browser storage is unavailable.
     }
-
-    return { emailSent: true, whatsappPopupOpened, whatsappUrl };
+    const response = await apiRequest(
+      `${PAGES_FUNCTION_ENDPOINTS.inquiries}/callback`,
+      {
+        method: "POST",
+        credentials: "omit",
+        expectedStatus: 201,
+        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify({ ...payload, requestId }),
+      },
+    );
+    if (
+      response?.data?.status !== "RECEIVED" ||
+      typeof response.data.emailSent !== "boolean"
+    )
+      throw new Error("The callback response could not be confirmed.");
+    const emailSent = response.data.emailSent;
+    if (emailSent) {
+      callbackRequestStateRef.current = null;
+      callbackStorageRef.current = Promise.resolve(null);
+      try {
+        window.sessionStorage.removeItem(CALLBACK_REQUEST_KEY);
+      } catch {
+        // The in-memory request ID is already cleared.
+      }
+    }
+    return {
+      emailSent,
+      whatsappPopupOpened,
+      whatsappUrl,
+    };
   };
 
   const handleInstagramClick = () => {
-    window.open("https://www.instagram.com/ren.rental", "_blank");
+    window.open(
+      "https://www.instagram.com/ren.rental",
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const handleMailClick = () => {

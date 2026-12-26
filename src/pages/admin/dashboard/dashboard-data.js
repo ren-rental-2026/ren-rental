@@ -20,12 +20,15 @@ export async function loadDashboard(signal) {
   if (!isLocalMockAdminRecords()) {
     const timeout = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
     try {
-      const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.dashboard, {
-        method: "GET",
-        expectedStatus: 200,
-        cache: "no-store",
-        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-      });
+      const response = await apiRequest(
+        PAGES_FUNCTION_ENDPOINTS.dashboard + "?chart=weekly",
+        {
+          method: "GET",
+          expectedStatus: 200,
+          cache: "no-store",
+          signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        },
+      );
       if (!response?.data?.overview)
         throw new Error("Invalid dashboard response.");
       const { overview, reservations, invoices } = response.data;
