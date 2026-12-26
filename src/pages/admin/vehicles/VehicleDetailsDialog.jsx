@@ -36,8 +36,12 @@ function VehicleDeleteConfirmation({
   const descriptionId = useId();
   useEffect(() => {
     const dialog = ref.current;
+    const previousFocus = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      previousFocus?.focus();
+    };
   }, []);
   return (
     <dialog
@@ -129,8 +133,12 @@ export default function VehicleDetailsDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      previousFocus?.focus();
+    };
   }, []);
 
   return (

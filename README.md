@@ -59,6 +59,7 @@ npm run preview
 ```
 
 - `npm run check` runs `npm audit` and `npm outdated`. Audit findings fail the command; outdated-package output is informational.
+- `npm run contract:check` verifies the UI Pages Function endpoint map against the backend data endpoint map.
 - `npm run ready` formats project files, runs ESLint, builds the production site, then checks the Git diff for whitespace errors.
 - `npm run lint` checks the project with ESLint.
 - `npm run build` creates the production site in `dist/`.
@@ -85,7 +86,7 @@ My Vehicles uses the shared admin content for labels. It reads fleet records fro
 
 ## Callback email setup
 
-The callback form sends its email through the EmailJS browser SDK. Create an EmailJS service and template. Set the template's **To Email** to the fixed Ren Rental address `ren.rental.2026@gmail.com`; do not make the recipient depend on a visitor-provided template variable. Include these template variables:
+The callback form sends its request to the API. The API stores the enquiry and optionally sends email through EmailJS. The browser still opens WhatsApp with the same request details. Create an EmailJS service and template. Set the template's **To Email** to the fixed Ren Rental address `ren.rental.2026@gmail.com`; do not make the recipient depend on a visitor-provided template variable. Include these template variables:
 
 - `vehicle_name`
 - `preferred_travel_date`
@@ -94,7 +95,7 @@ The callback form sends its email through the EmailJS browser SDK. Create an Ema
 - `customer_email`
 - `message`
 
-Copy `.env.example` to `.env.local` and fill in the service ID, template ID, and public key from EmailJS. For production, also set these three variables in the Cloudflare Pages build environment and redeploy. These Vite values are public in the browser bundle; never put an EmailJS private key or mail password in them. Restrict the EmailJS service to the production site domain and configure account-level abuse limits in the EmailJS dashboard. The SDK's client-side rate limit is only an additional safeguard and can be bypassed; this browser-only setup cannot provide server-enforced abuse protection.
+Configure `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, and `EMAILJS_PUBLIC_KEY` on the API. Configure `EMAILJS_PRIVATE_KEY` only if the EmailJS account requires it and keep it server-only. The UI no longer needs EmailJS Vite variables. The API stores callback requests and applies server-side rate limiting; email delivery failure does not discard the captured enquiry.
 
 Submitting starts the email request and opens WhatsApp with the same request details, including the preferred travel date and any name, mobile number, and email the visitor provided. These details are included in the WhatsApp URL and shared with WhatsApp when opened. The visitor still needs to press **Send** in WhatsApp. Email and WhatsApp outcomes are reported separately; if the browser blocks the WhatsApp popup, a fallback link is shown.
 
@@ -103,6 +104,15 @@ Submitting starts the email request and opens WhatsApp with the same request det
 - `/` - public rental landing page.
 - Admin access opens by tapping the landing-page logo five times within ten seconds; the admin entry route is `/admin/dashboard`.
 - `/admin/reservations` - reservation records, filters, previews, and export.
+
+## Rollback and compatibility
+
+- Keep the existing Pages Function route map and API response fields during a rollout.
+- If callback API routing fails, restore the previous UI callback handler only after the API endpoint and server-side EmailJS configuration are confirmed.
+- If CSP blocks a required resource, restore the previous CSP only for the affected source while preserving `frame-ancestors`, `object-src`, `base-uri`, and `form-action`.
+- If pagination appears incomplete, restore the previous unpaginated request only as a temporary compatibility measure; do not remove server-side bounds permanently.
+- If a RBAC role map is incomplete, remove `ADMIN_ROLE_MAP` to restore the existing full-staff role, then configure the map before re-enabling restricted roles.
+- Roll back a Pages deployment by promoting the last known-good build. Keep the API and UI versions compatible during rollback.
 - `/admin/reservations/new` - reservation intake, draft saving, and trip pass preview.
 - `/admin/dashboard` - Admin landing page. `/admin` opens this page too.
 - `/admin/invoices` - Search, filter, preview, and export invoice records. The Pages Function route is `GET /api/v1/admin/invoices` and proxies to the API Worker's `/api/v1/invoices` route.
@@ -133,7 +143,7 @@ Reservation records use `payment.method` for the selected payment method and `op
 
 The reservation form supports only `cash` and `upi` payment methods. Historical sample records use the same choices, and the invoice preview shows their readable labels. Invoice status colors match the billing history table.
 
-The admin shell's `sessionStorage` state is only a UI convenience. Admin content and record APIs enforce Cloudflare Access authentication and staff authorization. Callback email delivery uses the EmailJS third-party API from the browser.
+The admin shell's `sessionStorage` state is only a UI convenience. Admin content and record APIs enforce Cloudflare Access authentication and staff authorization. Callback capture and email delivery are handled by the API; WhatsApp remains a browser action.
 
 Billing drafts, reservation drafts, and new intake submissions are still stored only in the current browser; they do not sync across devices. Deployed history reads use the database APIs, while edit and cancellation writes remain separate API work. Settings is a placeholder.
 

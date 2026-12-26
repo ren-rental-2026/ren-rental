@@ -40,12 +40,19 @@ export default function ApiErrorScreen({
   useEffect(() => {
     if (!open) return;
     const element = dialog.current;
+    const previousFocus = document.activeElement;
     if (typeof element.showModal === "function") {
       element.showModal();
-      return () => element.close();
+      return () => {
+        element.close();
+        previousFocus?.focus();
+      };
     }
     element.setAttribute("open", "");
-    return () => element.removeAttribute("open");
+    return () => {
+      element.removeAttribute("open");
+      previousFocus?.focus();
+    };
   }, [open]);
 
   if (!error) return null;

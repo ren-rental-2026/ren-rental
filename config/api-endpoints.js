@@ -42,6 +42,7 @@ export const PAGES_FUNCTION_ENDPOINTS = Object.freeze({
   adminContext: "/admin/context",
   activity: "/admin/activity",
   adminForms: "/admin/forms",
+  inquiries: "/inquiries",
   dashboard: "/admin/dashboard",
   vehicles: "/admin/vehicles",
   reservations: "/admin/reservations",

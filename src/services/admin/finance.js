@@ -121,17 +121,37 @@ function financeSignal(signal) {
 
 export async function getFinanceLedger(month, signal) {
   if (isLocalMockAdminRecords()) return getMockLedger(month);
-  const query = month ? `?month=${encodeURIComponent(month)}` : "";
-  const response = await apiRequest(
-    `${PAGES_FUNCTION_ENDPOINTS.finance}${query}`,
-    {
-      method: "GET",
-      expectedStatus: 200,
-      cache: "no-store",
-      signal: financeSignal(signal),
-    },
-  );
-  return response.data;
+  let page = 1;
+  let totalPages;
+  let firstData;
+  const transactions = [];
+  do {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "100",
+    });
+    if (month) query.set("month", month);
+    const response = await apiRequest(
+      `${PAGES_FUNCTION_ENDPOINTS.finance}?${query.toString()}`,
+      {
+        method: "GET",
+        expectedStatus: 200,
+        cache: "no-store",
+        signal: financeSignal(signal),
+      },
+    );
+    if (!Array.isArray(response?.data?.transactions))
+      throw new Error("The finance API returned an invalid response.");
+    firstData ??= response.data;
+    transactions.push(...response.data.transactions);
+    const nextTotalPages = response.pagination?.totalPages;
+    totalPages =
+      Number.isInteger(nextTotalPages) && nextTotalPages > 0
+        ? nextTotalPages
+        : 1;
+    page += 1;
+  } while (page <= totalPages);
+  return { ...firstData, transactions };
 }
 
 export async function createFinanceTransaction(transaction) {

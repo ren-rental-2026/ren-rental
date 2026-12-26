@@ -7,6 +7,7 @@ import {
   API_BASE_PATH,
   DATA_ENDPOINTS,
 } from "../../config/api-endpoints.js";
+import { readBoundedBody } from "./read-bounded-body.js";
 
 const responseHeaders = {
   "Cache-Control": "no-store",
@@ -34,38 +35,6 @@ export function getAccessAssertion(request) {
   } catch {
     return null;
   }
-}
-
-const MAX_BODY_BYTES = 64 * 1024;
-
-async function readBoundedBody(request) {
-  if (Number(request.headers.get("Content-Length")) > MAX_BODY_BYTES)
-    return null;
-  const reader = request.body?.getReader();
-  if (!reader) return new Uint8Array();
-  const chunks = [];
-  let size = 0;
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_BODY_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const result = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return result;
 }
 
 export async function proxyAdminCollection({
@@ -148,9 +117,12 @@ export async function proxyAdminCollection({
       }),
     );
 
+    const responseHeadersWithRetry = new Headers(responseHeaders);
+    const retryAfter = response.headers.get("Retry-After");
+    if (retryAfter) responseHeadersWithRetry.set("Retry-After", retryAfter);
     return new Response(response.body, {
       status: response.status,
-      headers: responseHeaders,
+      headers: responseHeadersWithRetry,
     });
   } catch {
     return Response.json(

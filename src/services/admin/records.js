@@ -11,19 +11,47 @@ import { mapInvoiceRecord } from "./invoice-record-mapper.js";
 import { isLocalMockAdminRecords } from "./records-mode.js";
 import { mapReservationRecord } from "./reservation-record-mapper.js";
 
+function paginatedEndpoint(endpoint, page) {
+  const separator = endpoint.includes("?") ? "&" : "?";
+  return `${endpoint}${separator}page=${page}&pageSize=100`;
+}
+
+async function getPaginatedCollection(endpoint, collectionName, signal) {
+  const all = [];
+  let page = 1;
+  let totalPages;
+  let summary;
+  do {
+    const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
+    const response = await apiRequest(paginatedEndpoint(endpoint, page), {
+      method: "GET",
+      expectedStatus: 200,
+      signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
+    });
+    if (!Array.isArray(response?.data)) {
+      throw new Error(
+        `The ${collectionName} API returned an invalid response.`,
+      );
+    }
+    all.push(...response.data);
+    summary ??= response.summary;
+    const nextTotalPages = response.pagination?.totalPages;
+    totalPages =
+      Number.isInteger(nextTotalPages) && nextTotalPages > 0
+        ? nextTotalPages
+        : 1;
+    page += 1;
+  } while (page <= totalPages);
+  return { data: all, summary };
+}
+
 async function getAllRecords(endpoint, collectionName, signal) {
-  const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
-  const response = await apiRequest(endpoint, {
-    method: "GET",
-    expectedStatus: 200,
-    signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
-  });
-
-  if (!Array.isArray(response?.data)) {
-    throw new Error(`The ${collectionName} API returned an invalid response.`);
-  }
-
-  return response.data;
+  const { data } = await getPaginatedCollection(
+    endpoint,
+    collectionName,
+    signal,
+  );
+  return data;
 }
 
 async function getRecords(collection, signal, mapRecord) {
@@ -80,21 +108,15 @@ function summarizeReservations(reservations) {
 }
 
 async function getReservationsList(signal) {
-  const timeoutSignal = AbortSignal.timeout(ADMIN_RECORDS_REQUEST_TIMEOUT_MS);
-  const response = await apiRequest(PAGES_FUNCTION_ENDPOINTS.reservations, {
-    method: "GET",
-    expectedStatus: 200,
-    signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
-  });
-
-  if (!Array.isArray(response?.data)) {
-    throw new Error("The reservations API returned an invalid response.");
-  }
-
-  const reservations = response.data.map(mapReservationRecord);
+  const { data, summary } = await getPaginatedCollection(
+    PAGES_FUNCTION_ENDPOINTS.reservations,
+    "reservations",
+    signal,
+  );
+  const reservations = data.map(mapReservationRecord);
   return {
     reservations,
-    summary: response.summary || summarizeReservations(reservations),
+    summary: summary || summarizeReservations(reservations),
   };
 }
 

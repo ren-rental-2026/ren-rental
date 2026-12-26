@@ -210,7 +210,8 @@
 }
 
 .api-error-panel a:focus-visible {
-  outline: 0;
+  outline: 2px solid var(--admin-primary, #f2ca50);
+  outline-offset: 3px;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;

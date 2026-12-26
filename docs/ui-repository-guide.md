@@ -100,11 +100,11 @@ Bundled content is under `src/data/home/content/` and assembled by `home-content
 - Hero, vehicle facts, experience/features, plans, founders, concierge/contact and footer.
 - Enquiry popup offers contact actions; brochure download uses the URL/name from content.
 - Contact links can launch telephone, email, WhatsApp and Instagram.
-- Callback form validates user input in `ConciergeWidget`. The browser sends the callback via EmailJS and separately opens WhatsApp with the request details; the user still must press Send in WhatsApp. Callback is **not** a Ren Rental API record submission.
-- EmailJS service/template/public key are Vite build-time public values. Callback form throttling in the browser is not server-side abuse protection.
+- Callback form validates user input in `ConciergeWidget`. The browser posts the callback to the API and separately opens WhatsApp with the request details; the user still must press Send in WhatsApp. The API stores the enquiry and attempts server-side email delivery.
+- EmailJS configuration is API/server configuration. Browser callback throttling is no longer the only abuse safeguard; the API applies server-side rate limiting.
 - The customer-facing error variant adds email/WhatsApp/Instagram links. Error copy comes from UI config; backend `error.message` is not presented as the user-facing explanation.
 
-**Customer API boundary:** the public UI currently reads Home content. It does not create a reservation through the reservation-intake API. The callback uses EmailJS and WhatsApp separately.
+**Customer API boundary:** the public UI reads Home content and posts callback enquiries to the API. It does not create a reservation through the reservation-intake API.
 
 ## 6. Shared admin shell and content
 
@@ -248,7 +248,7 @@ After invoice creation, a Pending invoice can be marked Paid in full from its pr
 | Pending dues               | Pending Money API; local mock fixture in `pending-money.js`        | Independent PostgreSQL records; never linked to reservation/invoice/ledger data    |
 | Reservation/Billing drafts | Browser `localStorage`                                             | Device/browser only; not submitted until intake action                             |
 | Intake PDF                 | React document + browser print                                     | Generated in browser; not sent/stored by UI                                        |
-| Callback request           | EmailJS + WhatsApp launch                                          | Separate from reservation/invoice API records                                      |
+| Callback request           | API capture/email + WhatsApp launch                                | Stored as a customer inquiry; email and WhatsApp outcomes are reported separately  |
 
 Mock admin records are used only if all conditions hold: Vite development build, `VITE_USE_MOCK_ADMIN_RECORDS="true"`, and loopback hostname (`localhost`, `127.0.0.1`, or `[::1]`). A deployed build always uses API records. Restart Vite after changing `.env.local` values.
 
@@ -339,7 +339,6 @@ Copy `.env.example` to `.env.local` for local development. Relevant variables:
 - `VITE_API_PROXY_TARGET`: local Vite `/api` proxy target; defaults to `http://localhost:4000`.
 - `VITE_CONTENT_API_ORIGIN`: optional direct content API origin.
 - `VITE_USE_MOCK_ADMIN_RECORDS`: only the literal string `true` enables local mock record mode, and only under the local gate above.
-- `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, `VITE_EMAILJS_PUBLIC_KEY`: public callback-email configuration.
 - `CONTENT_API_ORIGIN`: Pages Function fallback origin if no `CONTENT_API` binding is configured.
 
 ```powershell

@@ -12,9 +12,6 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Home from "../../../src/pages/home/Home";
 import homeContent from "../../../src/data/home/content/home-content-bundle.js";
-import emailjs from "@emailjs/browser";
-
-vi.mock("@emailjs/browser", () => ({ default: { send: vi.fn() } }));
 // Delivery integration is tested here; real widget validation is tested separately.
 vi.mock(
   "../../../src/pages/home/components/ConciergeWidget/ConciergeWidget.jsx",
@@ -46,13 +43,23 @@ vi.mock(
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",
-    vi.fn().mockResolvedValue(Response.json({ data: homeContent })),
+    vi
+      .fn()
+      .mockImplementation((_url, options) =>
+        options?.method === "POST"
+          ? Promise.resolve(
+              Response.json(
+                { data: { emailSent: true, status: "RECEIVED" } },
+                { status: 201 },
+              ),
+            )
+          : Promise.resolve(Response.json({ data: homeContent })),
+      ),
   );
   vi.spyOn(window, "open").mockReturnValue({ opener: "parent" });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   Element.prototype.scrollIntoView = vi.fn();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  emailjs.send.mockResolvedValue({ status: 200 });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -76,6 +83,7 @@ it("waits for Home API content before opening the booking message", async () => 
   expect(window.open).toHaveBeenCalledWith(
     expect.stringContaining("https://wa.me/919498059432?text="),
     "_blank",
+    "noopener,noreferrer",
   );
 });
 
@@ -118,11 +126,13 @@ it("navigates sections, opens contacts, downloads the brochure and handles the a
   expect(window.open).toHaveBeenCalledWith(
     expect.stringContaining("wa.me/"),
     "_blank",
+    "noopener,noreferrer",
   );
   fireEvent.click(document.querySelector(".ed-social-btn"));
   expect(window.open).toHaveBeenCalledWith(
     "https://www.instagram.com/ren.rental",
     "_blank",
+    "noopener,noreferrer",
   );
   fireEvent.click(document.querySelectorAll(".ed-social-btn")[1]);
   fireEvent.click(document.querySelectorAll(".ed-social-btn")[2]);
@@ -136,56 +146,93 @@ it("navigates sections, opens contacts, downloads the brochure and handles the a
   expect(screen.queryByText("Ren Enquiry")).not.toBeInTheDocument();
 });
 
-it.each(["unconfigured", "success", "blocked", "popup throws", "email fails"])(
-  "handles callback delivery: %s",
-  async (mode) => {
-    if (mode !== "unconfigured")
-      for (const key of ["SERVICE_ID", "TEMPLATE_ID", "PUBLIC_KEY"])
-        vi.stubEnv(`VITE_EMAILJS_${key}`, key);
-    else
-      for (const key of ["SERVICE_ID", "TEMPLATE_ID", "PUBLIC_KEY"])
-        vi.stubEnv(`VITE_EMAILJS_${key}`, "");
-    if (mode === "blocked") window.open.mockReturnValue(null);
-    if (mode === "popup throws")
-      window.open.mockImplementation(() => {
-        throw Error("blocked");
-      });
-    if (mode === "email fails")
-      emailjs.send.mockRejectedValue(Error("network"));
-    render(
-      <>
-        <Home />
-        <output />
-      </>,
-    );
-    await screen.findByText("Spacious 7 Seater");
-    fireEvent.click(screen.getByText("Send test request"));
-    await waitFor(() =>
-      expect(document.querySelector("output").textContent).not.toBe(""),
-    );
-    const text = document.querySelector("output").textContent;
-    if (mode === "unconfigured") expect(text).toBe("EMAILJS_NOT_CONFIGURED");
-    else {
-      expect(JSON.parse(text)).toMatchObject({
-        emailSent: mode !== "email fails",
-        whatsappPopupOpened: !["blocked", "popup throws"].includes(mode),
-      });
-      expect(emailjs.send).toHaveBeenCalledWith(
-        "SERVICE_ID",
-        "TEMPLATE_ID",
-        expect.objectContaining({
-          customer_mobile: "9876543210",
-          preferred_travel_date: "2035-01-01",
-        }),
-        expect.objectContaining({ publicKey: "PUBLIC_KEY" }),
+it.each([
+  "success",
+  "blocked",
+  "popup throws",
+  "email fails",
+  "api fails",
+  "rate limited",
+])("handles callback delivery: %s", async (mode) => {
+  fetch.mockImplementation((_url, options) => {
+    if (options?.method !== "POST")
+      return Promise.resolve(Response.json({ data: homeContent }));
+    if (mode === "api fails")
+      return Promise.resolve(
+        Response.json(
+          {
+            error: {
+              code: "INTERNAL_SERVER_ERROR",
+              message: "Callback API unavailable.",
+            },
+          },
+          { status: 500 },
+        ),
       );
-    }
-  },
-);
+    if (mode === "rate limited")
+      return Promise.resolve(
+        Response.json(
+          {
+            error: {
+              code: "RATE_LIMITED",
+              message: "Too many requests.",
+            },
+          },
+          { status: 429 },
+        ),
+      );
+    return Promise.resolve(
+      Response.json(
+        {
+          data: {
+            emailSent: mode !== "email fails",
+            status: "RECEIVED",
+          },
+        },
+        { status: 201 },
+      ),
+    );
+  });
+  if (mode === "blocked") window.open.mockReturnValue(null);
+  if (mode === "popup throws")
+    window.open.mockImplementation(() => {
+      throw Error("blocked");
+    });
+  render(
+    <>
+      <Home />
+      <output />
+    </>,
+  );
+  await screen.findByText("Spacious 7 Seater");
+  fireEvent.click(screen.getByText("Send test request"));
+  await waitFor(() =>
+    expect(document.querySelector("output").textContent).not.toBe(""),
+  );
+  const text = document.querySelector("output").textContent;
+  if (mode === "api fails") expect(text).toBe("Callback API unavailable.");
+  else if (mode === "rate limited") expect(text).toBe("Too many requests.");
+  else {
+    expect(JSON.parse(text)).toMatchObject({
+      emailSent: mode !== "email fails",
+      whatsappPopupOpened: !["blocked", "popup throws"].includes(mode),
+    });
+    const callbackCall = fetch.mock.calls.find(
+      ([, options]) => options?.method === "POST",
+    );
+    expect(callbackCall).toBeTruthy();
+    expect(JSON.parse(callbackCall[1].body)).toMatchObject({
+      mobile: "9876543210",
+      travelDate: "2035-01-01",
+      source: "callback",
+    });
+    expect(JSON.parse(callbackCall[1].body).requestId).toMatch(
+      /^[0-9a-f-]{36}$/i,
+    );
+  }
+});
 
 it("omits optional contact details from an email request", async () => {
-  for (const key of ["SERVICE_ID", "TEMPLATE_ID", "PUBLIC_KEY"])
-    vi.stubEnv(`VITE_EMAILJS_${key}`, key);
   render(
     <>
       <Home />
@@ -194,9 +241,16 @@ it("omits optional contact details from an email request", async () => {
   );
   await screen.findByText("Spacious 7 Seater");
   fireEvent.click(screen.getByText("Send test request"));
-  await waitFor(() => expect(emailjs.send).toHaveBeenCalled());
-  expect(emailjs.send.mock.calls[0][2]).toMatchObject({
-    customer_name: "Not provided",
-    customer_email: "Not provided",
+  await waitFor(() =>
+    expect(
+      fetch.mock.calls.some(([, options]) => options?.method === "POST"),
+    ).toBe(true),
+  );
+  const callbackCall = fetch.mock.calls.find(
+    ([, options]) => options?.method === "POST",
+  );
+  expect(JSON.parse(callbackCall[1].body)).toMatchObject({
+    name: "",
+    email: "",
   });
 });

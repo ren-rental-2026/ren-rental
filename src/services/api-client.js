@@ -5,6 +5,7 @@
 import { CONTENT_PATH, API_BASE_PATH } from "../../config/api-endpoints.js";
 
 import { validatePayload } from "../utils/input-validation.js";
+import { reportUiError } from "./telemetry.js";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || API_BASE_PATH
@@ -30,19 +31,34 @@ export async function apiRequest(
         code: "VALIDATION_ERROR",
       });
   }
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...options,
-    credentials,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-  });
+  let response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      ...options,
+      credentials,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
+  } catch (error) {
+    reportUiError({
+      path,
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    throw error;
+  }
   if (
     !response.ok ||
     (expectedStatus !== undefined && response.status !== expectedStatus)
   ) {
     const payload = await response.json().catch(() => null);
+    reportUiError({
+      path,
+      status: response.status,
+      code: payload?.error?.code,
+      requestId: payload?.error?.requestId,
+    });
     throw Object.assign(
       new Error(
         payload?.error?.message || `Request failed (${response.status})`,
@@ -51,6 +67,7 @@ export async function apiRequest(
         status: response.status,
         requestId: payload?.error?.requestId,
         code: payload?.error?.code,
+        retryAfter: response.headers.get("Retry-After"),
       },
     );
   }
